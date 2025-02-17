@@ -5,20 +5,9 @@
         max-width="400"
       >
         <template v-slot:activator="{ props: activatorProps }">
-          <!-- <v-btn
-            size="small"
-            class="text-none font-weight-regular"
-            v-bind="activatorProps"
-          ><v-icon icon="$vuetify"></v-icon></v-btn> -->
-
-          <!-- <v-btn v-bind="activatorProps" variant="text" size="small"> -->
-            <!-- <v-icon class="iconplus" icon="mdi-plus" v-bind="activatorProps" ></v-icon> -->
-            <i class="mdi-plus mdi v-icon notranslate v-theme--light v-icon--size-default v-icon--clickable iconplus" v-bind="activatorProps"></i>
-          <!-- </v-btn> -->
+            <v-icon class="iconplus" icon="mdi-plus" v-bind="activatorProps" ></v-icon>
         </template>
-  
         <v-card
-          
           title="User Profile"
         >
           <v-card-text>
@@ -33,14 +22,12 @@
                   v-model="acheteur"
                 ></v-text-field>
               </v-col>
-  
               <v-col
                 cols="12"
                 md="4"
                 sm="6"
               >
                 <v-text-field
-                 
                   label="Pôle"
                   v-model="pole"
                 ></v-text-field>

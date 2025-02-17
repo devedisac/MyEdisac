@@ -64,7 +64,6 @@
         cab     :   Boolean,
         repart  :   Boolean
     })
-    let isHovering =ref(false)
     let remise=ref(props.article.TYPE_PROMO&&props.article.VTE_EURO!=0?`${100*(1-(props.article.PRIX_PROMO/props.article.VTE_EURO)).toFixed(1)}%`:'')
     const etabDEPO=ref({'filliale':'DEPOT', 'etabliss':['DEPO','DWEB']})
     const etabAD=ref({'filliale':'AD', 'etabliss':['DEFEC','DEPAD','LITIG','NEGO','PHOTO','RECEP','TRANS']})
@@ -102,6 +101,7 @@
     }
     const etabclass2 = ref({
         'background-color': 'pink',
+        'cursor': 'pointer'
     })
     const backGroundColor=ref('')
     const sumStock = (obj) => {
@@ -128,8 +128,6 @@
         let oldPrix=value
         let newPrix=value
         store.commit('updatePromo',{'referenceCol':referenceCol,'key':referenceCol.CODEBARRE,'prix':{oldPrix,newPrix}})
-        // console.log(props.article.PRIX_PROMO);
-        // console.log(store.state.articles[props.article.CODE_MARQUE][props.article.CODE_THEME][props.article.REFERENCE_Y2][props.article.CODEBARRE].PRIX_PROMO);
         remise.value=props.article.TYPE_PROMO&&props.article.VTE_EURO!=0?`${100*(1-(props.article.PRIX_PROMO/props.article.VTE_EURO)).toFixed(1)}%`:''
         
     }
@@ -157,15 +155,12 @@ input {
     width: 40px;
     text-align: center;
     border-color: lightgrey;
-    /* border:0.01rem solid */
+    cursor: pointer;
     }
 .etabclass:hover{
     background-color: lightgrey
     }
-.etabclass2{
-    background-color: pink;
-    text-align: center;
-}
+
 .promo{
     color: blue;
     cursor: pointer;

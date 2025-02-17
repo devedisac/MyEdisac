@@ -5,7 +5,7 @@
       <NavigationDrawer></NavigationDrawer>
     </div>
 
-    <div class="col-2" style="border-right: 0.1em;">
+    <div class="col-2" style="border-right: 0.1em;border-color:lightgrey ;">
       <Recherche></Recherche>
     </div>
     <div class="col-9">

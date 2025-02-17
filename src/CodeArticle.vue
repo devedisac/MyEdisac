@@ -58,7 +58,7 @@
           <td width="100" ><img src="http://intranet.edisac.com/images/nopic2.gif" alt="Italian Trulli" width="100%" height="100%"> </td>
           <td colspan="20">
             <table>
-              <tbody>
+              <tbody class="tableArticle">
                 <tr>
                   <th width="90"> Couleur</th>
                   <th width="40">Taille</th>
@@ -83,7 +83,9 @@
                 <tr  class="codebarre" v-for="article in ordered(references)">
                   <Color  :article :col :cab :repart></Color>
                 </tr>
-                
+                <tr>
+                  
+                </tr>
               </tbody>
             </table> 
           </td>
@@ -102,6 +104,7 @@
   import DialogFicheArticle from './DialogFicheArticle.vue';
   import store from './store'
   
+  const activatorProps=ref(false)
   const cab=ref(false)
   const repart=ref(false)
   const props= defineProps({
@@ -175,11 +178,7 @@
     return false
     
   }
-  // let referenceCol=ref({})
-  // const updateCollection=(reference)=>{
-  //   referenceCol=reference
 
-  // }
 
   let collections=ref([`${collectionRef}`,'E23','E24','E25','H23','H24','H25','R23','R24','R25'].filter(el=>el!=collectionRef))
 
@@ -194,23 +193,7 @@
       } 
   })
 
-
-
-  // const updatePrix=(value)=>{
-  //   let referenceCol=props.references[Object.keys(props.references)[0]]
-  //     // console.log(referenceCol);
-      
-  //     let articlesTab=store.state.articles[referenceCol.CODE_MARQUE][referenceCol.CODE_THEME][referenceCol.REFERENCE_Y2]
-  //     for(let key in articlesTab){
-  //       // console.log(key);
-        
-  //       if(store.state.articles[referenceCol.CODE_MARQUE][referenceCol.CODE_THEME][referenceCol.REFERENCE_Y2][key].COLLECTION==oldcol){
-  //         store.commit('updateCollection',{'referenceCol':referenceCol,'key':key,'collection':{oldcol,newcol}})
-  //       }
-  //     } 
-  // }
   const updatePrix=(value)=>{
-    // console.log(value);
     let referenceCol=props.references[Object.keys(props.references)[0]]
     let oldPrix=value
     let newPrix=value
@@ -239,37 +222,25 @@
   </script>
   <style>
 td{
-    /* border-right: solid 1px;
-    border-bottom: solid 1px; */
     text-align: center;
     font-size: 10px;
-    /* padding-bottom: 5em; */
   }
 th{
-    /* border-right: solid 1px;
-    border-bottom: solid 1px; */
+
     text-align: center;
     font-size: 10px;
     background-color: antiquewhite;
-    /* padding-bottom: 5em; */
+
   }
 tbody{
-    /* border : solid 1px; */
     font-size: 10px;
     border-collapse: separate; 
   border-spacing: 5em;
   }
   
-   /* table {
-      border-collapse: separate;
-      text-indent: initial;
-      border-spacing: 2px;
-  }  */
-  .etabclass{
-    width: 40px;
-    /* background-color: aliceblue; */
-  }
-  .codebarre{  border-top:0.01rem solid
+  .codebarre{  
+    border-top:0.01rem solid;
+    border-color:lightgrey ;
 
   }
   .filiale {
@@ -285,5 +256,8 @@ tbody{
   .iconplus:hover{
     background-color: antiquewhite;
   }
-
+  .tableArticle{
+    border: 0.1em  solid;
+    border-color:lightgrey ;
+  }
   </style>

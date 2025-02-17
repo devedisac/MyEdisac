@@ -208,7 +208,6 @@
             itemsFamilles.value=Familles.value
             itemsSousFamilles.value=sousFamilles.value
             console.log( 'fetched'); 
-            // console.log(itemsFamilles.value);
             
 
         })
@@ -243,10 +242,8 @@
         };
         return   axios.request(config)
         .then((response) => {
-            // store.state.articles=response.data;
             store.commit('addArticles',response.data) 
-            store.commit('updateWaiting')
-        //    console.log(store.state.articles);          
+            store.commit('updateWaiting')      
         })
         .catch((error) => {
         console.log(error);

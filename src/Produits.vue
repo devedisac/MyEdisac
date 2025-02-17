@@ -6,18 +6,13 @@
     <div class="col-11">
       <button type="button" class="btn btn-primary" @click="getArticles()">Articles</button>
       <v-progress-linear  v-if="store.state.waiting"  color="antiquewhite" indeterminate></v-progress-linear>
-      <!-- <v-overlay   overlay="true" ></v-overlay> -->
-      
-      <!-- <button type="button" class="btn btn-primary" @click="test()">test</button> -->
         <div v-for="marque in store.state.articles">
           <div v-for="theme in marque">
             <div> {{ theme[Object.keys(theme)[0]][Object.keys(theme[Object.keys(theme)[0]])[0]].MARQUE }} | {{ theme[Object.keys(theme)[0]][Object.keys(theme[Object.keys(theme)[0]])[0]].THEME }} </div> 
-            <!-- <div> {{[theme]}} | {{[theme]}}  </div>  -->
-            <!-- <hr> -->
+
             <Theme :theme="theme"></Theme>
             <br>
             <br>
-            <!-- <hr> -->
           </div>
         </div>
     </div>
