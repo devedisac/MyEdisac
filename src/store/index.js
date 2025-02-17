@@ -1,0 +1,70 @@
+import {createStore}  from 'vuex'
+
+
+
+
+ const store= createStore ({
+    state(){
+        return {
+           count:1,
+           articles: {},
+           stockArticles:{},
+           waiting:false
+        }
+    },
+    mutations: {
+        updateWaiting(state){
+          state.waiting=!state.waiting
+        },
+        increment (state) {
+          state.count++
+        },
+        addArticles (state,payload){
+          state.articles=payload
+        },
+        stockArticles(state,payload){
+          state.stockArticles=payload},
+        updateCollection (state,payload){
+             state.articles[payload.referenceCol.CODE_MARQUE][payload.referenceCol.CODE_THEME][payload.referenceCol.REFERENCE_Y2][payload.key].COLLECTION=payload.collection.newcol
+        },
+        updateCollectionColor (state,payload){
+
+          state.articles[payload.referenceCol.CODE_MARQUE][payload.referenceCol.CODE_THEME][payload.referenceCol.REFERENCE_Y2][payload.key].COLLECTION=payload.collection.newcol
+        },
+        updatePrix (state,payload){
+          state.articles[payload.referenceCol.CODE_MARQUE][payload.referenceCol.CODE_THEME][payload.referenceCol.REFERENCE_Y2][payload.key].VTE_EURO=payload.prix.newPrix
+          if(payload.prix.newRemise){
+            state.articles[payload.referenceCol.CODE_MARQUE][payload.referenceCol.CODE_THEME][payload.referenceCol.REFERENCE_Y2][payload.key].PRIX_PROMO=payload.prix.newPrix*(1-payload.prix.newRemise.split('%')[0]/100)
+          }
+          
+        },
+        updatePromo (state,payload){
+          if (payload.prix.newPrix.match(/%/)) {
+            state.articles[payload.referenceCol.CODE_MARQUE][payload.referenceCol.CODE_THEME][payload.referenceCol.REFERENCE_Y2][payload.key].PRIX_PROMO=Number(state.articles[payload.referenceCol.CODE_MARQUE][payload.referenceCol.CODE_THEME][payload.referenceCol.REFERENCE_Y2][payload.key].VTE_EURO*(1-payload.prix.newPrix.split('%')[0]/100)).toFixed(1)
+          }else{
+            state.articles[payload.referenceCol.CODE_MARQUE][payload.referenceCol.CODE_THEME][payload.referenceCol.REFERENCE_Y2][payload.key].PRIX_PROMO=payload.prix.newPrix
+          }
+        },
+        addTypePromo (state,payload){
+          if (payload.prix.newType!='') {
+            state.articles[payload.referenceCol.CODE_MARQUE][payload.referenceCol.CODE_THEME][payload.referenceCol.REFERENCE_Y2][payload.key].TYPE_PROMO=payload.prix.newType
+          }else if(payload.prix.newType=='') {
+            state.articles[payload.referenceCol.CODE_MARQUE][payload.referenceCol.CODE_THEME][payload.referenceCol.REFERENCE_Y2][payload.key].TYPE_PROMO=''
+            state.articles[payload.referenceCol.CODE_MARQUE][payload.referenceCol.CODE_THEME][payload.referenceCol.REFERENCE_Y2][payload.key].PRIX_PROMO=''
+          }
+        },
+        updateRepart (state,payload){
+          if (payload.repart.newRepart!='') {
+            state.articles[payload.referenceCol.CODE_MARQUE][payload.referenceCol.CODE_THEME][payload.referenceCol.REFERENCE_Y2][payload.key].REPART[payload.repart.mag]=payload.repart.newRepart
+          }
+        },
+        updateReference (state,payload){
+          if (payload.data.value!='') {
+            state.articles[payload.referenceCol.CODE_MARQUE][payload.referenceCol.CODE_THEME][payload.referenceCol.REFERENCE_Y2][payload.key][payload.data.champs]=payload.data.value
+          }
+        }
+      },
+    getters:{},
+    actions :{}
+})
+export default store
