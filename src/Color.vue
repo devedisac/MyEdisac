@@ -23,34 +23,34 @@
     <td class="filiale"><span>{{ sumStock(etabEdiFrNord.etabliss)+sumStock(etabEdiPDC.etabliss)!=0&&!repart?sumStock(etabEdiFrNord.etabliss)+sumStock(etabEdiPDC.etabliss):'' }}</span></td>
     <td class="etabclass" :style="[filiale(props.article.REPART[el],props.article.STOCK[el],props.article.STOCK['DEPO'])?etabclass2:'' ]"  v-if="col.edisacFranceCol" v-for="el in etabEdiFrNord.etabliss " :key="el"> 
         <span v-if="!repart">{{ props.article.STOCK[el]?props.article.STOCK[el]:'' }}</span>
-        <span v-else><input type="text" :value="props.article.REPART[el]?props.article.REPART[el]:''" size="1" @change.prevent="updateRepart(el,$event.target.value)"/></span>
+        <span v-else><input type="text" :value="props.article.REPART[el]&&props.article.REPART[el]!=0?props.article.REPART[el]:''" size="1" @change.prevent="updateRepart(el,$event.target.value)"/></span>
         
     </td>
     <td class="etabclass"  v-if="col.edisacFranceCol"   v-for="el in etabEdiPDC.etabliss " :key="el">
         <span v-if="!repart">{{ props.article.STOCK[el]?props.article.STOCK[el]:'' }}</span>
-        <span v-else><input type="text" :value="props.article.REPART[el]?props.article.REPART[el]:''" size="1" @change.prevent="updateRepart(el,$event.target.value)"/></span>
+        <span v-else><input type="text" :value="props.article.REPART[el]&&props.article.REPART[el]!=0?props.article.REPART[el]:''" size="1" @change.prevent="updateRepart(el,$event.target.value)"/></span>
     </td>
 
     <td class="filiale"><span>{{ sumStock(etabEdiBE.etabliss)!=0&&!repart?sumStock(etabEdiBE.etabliss):'' }}</span></td>
 
     <td  class="etabclass" v-if="col.edisacBelgiqueCol"   v-for="el in etabEdiBE.etabliss " :key="el">
         <span v-if="!repart">{{ props.article.STOCK[el]?props.article.STOCK[el]:'' }}</span>
-        <span v-else><input type="text" :value="props.article.REPART[el]?props.article.REPART[el]:''" size="1" @change.prevent="updateRepart(el,$event.target.value)"/></span>
+        <span v-else><input type="text" :value="props.article.REPART[el]&&props.article.REPART[el]!=0?props.article.REPART[el]:''" size="1" @change.prevent="updateRepart(el,$event.target.value)"/></span>
     </td>
     <td class="filiale"><span>{{ sumStock(etabLc.etabliss)!=0&&!repart?sumStock(etabLc.etabliss):'' }}</span></td>
     <td class="etabclass" v-if="col.etabLcCol"  v-for="el in etabLc.etabliss " :key="el" > 
         <span v-if="!repart">{{ props.article.STOCK[el]?props.article.STOCK[el]:'' }}</span>
-        <span v-else><input type="text" :value="props.article.REPART[el]?props.article.REPART[el]:''" size="1" @change.prevent="updateRepart(el,$event.target.value)"/></span>
+        <span v-else><input type="text" :value="props.article.REPART[el]&&props.article.REPART[el]!=0?props.article.REPART[el]:''" size="1" @change.prevent="updateRepart(el,$event.target.value)"/></span>
     </td>
     <td class="filiale"><span>{{ sumStock(etabEtrier.etabliss)!=0&&!repart?sumStock(etabEtrier.etabliss):'' }}</span></td>
     <td class="etabclass"  v-if="col.etabEtrierCol"  v-for="el in etabEtrier.etabliss " :key="el" >
         <span v-if="!repart">{{ props.article.STOCK[el]?props.article.STOCK[el]:'' }}</span>
-        <span v-else><input type="text" :value="props.article.REPART[el]?props.article.REPART[el]:''" size="1" @change.prevent="updateRepart(el,$event.target.value)"/></span>
+        <span v-else><input type="text" :value="props.article.REPART[el]&&props.article.REPART[el]!=0?props.article.REPART[el]:''" size="1" @change.prevent="updateRepart(el,$event.target.value)"/></span>
     </td>
     <td class="filiale"><span>{{ sumStock(etabReflex.etabliss)!=0&&!repart?sumStock(etabReflex.etabliss):'' }}</span></td>
     <td class="etabclass"  v-if="col.etabReflexCol"  v-for="el in etabReflex.etabliss " :key="el" > 
         <span v-if="!repart">{{ props.article.STOCK[el]?props.article.STOCK[el]:'' }}</span>
-        <span v-else><input type="text" :value="props.article.REPART[el]?props.article.REPART[el]:''" size="1" @change.prevent="updateRepart(el,$event.target.value)"/></span>
+        <span v-else><input type="text" :value="props.article.REPART[el]&&props.article.REPART[el]!=0?props.article.REPART[el]:''" size="1" @change.prevent="updateRepart(el,$event.target.value)"/></span>
     </td>
     
 </template>
@@ -64,6 +64,7 @@
         cab     :   Boolean,
         repart  :   Boolean
     })
+    let isHovering =ref(false)
     let remise=ref(props.article.TYPE_PROMO&&props.article.VTE_EURO!=0?`${100*(1-(props.article.PRIX_PROMO/props.article.VTE_EURO)).toFixed(1)}%`:'')
     const etabDEPO=ref({'filliale':'DEPOT', 'etabliss':['DEPO','DWEB']})
     const etabAD=ref({'filliale':'AD', 'etabliss':['DEFEC','DEPAD','LITIG','NEGO','PHOTO','RECEP','TRANS']})
@@ -128,6 +129,8 @@
         let oldPrix=value
         let newPrix=value
         store.commit('updatePromo',{'referenceCol':referenceCol,'key':referenceCol.CODEBARRE,'prix':{oldPrix,newPrix}})
+        // console.log(props.article.PRIX_PROMO);
+        // console.log(store.state.articles[props.article.CODE_MARQUE][props.article.CODE_THEME][props.article.REFERENCE_Y2][props.article.CODEBARRE].PRIX_PROMO);
         remise.value=props.article.TYPE_PROMO&&props.article.VTE_EURO!=0?`${100*(1-(props.article.PRIX_PROMO/props.article.VTE_EURO)).toFixed(1)}%`:''
         
     }
@@ -155,12 +158,17 @@ input {
     width: 40px;
     text-align: center;
     border-color: lightgrey;
-    cursor: pointer;
+    
+    /* border:0.01rem solid */
     }
 .etabclass:hover{
     background-color: lightgrey
     }
-
+.etabclass2{
+    background-color: pink;
+    text-align: center;
+    cursor: pointer;
+}
 .promo{
     color: blue;
     cursor: pointer;

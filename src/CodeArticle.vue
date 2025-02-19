@@ -80,8 +80,8 @@
                   <th width="50" class="filiale" @click="edisacReflex()"><span >Reflex </span> </th>
                   <th class="etabclass"  v-if="etabReflexCol"   v-for="el in etabReflex.etabliss " :key="el"> {{ el }}</th>
                 </tr>
-                <tr  class="codebarre" v-for="article in ordered(references)">
-                  <Color  :article :col :cab :repart></Color>
+                <tr  class="codebarre" v-for="article in ordered(references)" style="margin-right: 0.5em;">
+                  <Color  :article :col :cab :repart ></Color>
                 </tr>
                 <tr>
                   
@@ -178,7 +178,11 @@
     return false
     
   }
+  // let referenceCol=ref({})
+  // const updateCollection=(reference)=>{
+  //   referenceCol=reference
 
+  // }
 
   let collections=ref([`${collectionRef}`,'E23','E24','E25','H23','H24','H25','R23','R24','R25'].filter(el=>el!=collectionRef))
 
@@ -193,7 +197,23 @@
       } 
   })
 
+
+
+  // const updatePrix=(value)=>{
+  //   let referenceCol=props.references[Object.keys(props.references)[0]]
+  //     // console.log(referenceCol);
+      
+  //     let articlesTab=store.state.articles[referenceCol.CODE_MARQUE][referenceCol.CODE_THEME][referenceCol.REFERENCE_Y2]
+  //     for(let key in articlesTab){
+  //       // console.log(key);
+        
+  //       if(store.state.articles[referenceCol.CODE_MARQUE][referenceCol.CODE_THEME][referenceCol.REFERENCE_Y2][key].COLLECTION==oldcol){
+  //         store.commit('updateCollection',{'referenceCol':referenceCol,'key':key,'collection':{oldcol,newcol}})
+  //       }
+  //     } 
+  // }
   const updatePrix=(value)=>{
+    // console.log(value);
     let referenceCol=props.references[Object.keys(props.references)[0]]
     let oldPrix=value
     let newPrix=value
@@ -211,7 +231,7 @@
   }
 
   onMounted(() => {
-    console.log(props.references[Object.keys(props.references)[0]].value);
+    // console.log(props.references[Object.keys(props.references)[0]].value);
     
     
   })
@@ -222,6 +242,8 @@
   </script>
   <style>
 td{
+    /* border-right: solid 1px;
+    border-bottom: solid 1px; */
     text-align: center;
     font-size: 10px;
   }

@@ -19,6 +19,7 @@
               >
                 <v-text-field
                   label="Acheteur"
+                  :value="props.references[Object.keys(props.references)[0]].ACHETEUR" 
                   v-model="acheteur"
                 ></v-text-field>
               </v-col>
@@ -29,6 +30,7 @@
               >
                 <v-text-field
                   label="Pôle"
+                  :value="props.references[Object.keys(props.references)[0]].POLE" 
                   v-model="pole"
                 ></v-text-field>
               </v-col>
@@ -40,8 +42,8 @@
               >
                 <v-text-field
                   label="Code dounier"
+                  :value="props.references[Object.keys(props.references)[0]].CODE_CATDOUANIE" 
                   v-model="douanier"
-                  
                 ></v-text-field>
               </v-col>
   
@@ -52,6 +54,7 @@
               >
                 <v-text-field
                   label="Composition"
+                  :value="props.references[Object.keys(props.references)[0]].CODE_COMPOSITION" 
                   v-model="composition"
                 ></v-text-field>
               </v-col>
@@ -62,7 +65,8 @@
                 sm="6"
               >
                 <v-text-field
-                  label="Pays*"
+                  label="Pays"
+                  :value="props.references[Object.keys(props.references)[0]].CODE_PAYSORIGINE" 
                   v-model="pays"
                 ></v-text-field>
               </v-col>
@@ -74,6 +78,7 @@
               >
                 <v-text-field
                   label="Fournisseur"
+                  :value="props.references[Object.keys(props.references)[0]].CODE_FOURN" 
                   v-model="fournisseur"
                 ></v-text-field>
               </v-col>
@@ -85,6 +90,7 @@
               >
               <v-text-field
                   label="Code Thème"
+                  :value="props.references[Object.keys(props.references)[0]].CODE_THEME" 
                   v-model="codeTheme"
                 ></v-text-field>
               </v-col>
@@ -96,6 +102,7 @@
               >
               <v-text-field
                   label="Code Marque"
+                  :value="props.references[Object.keys(props.references)[0]].CODE_MARQUE" 
                   v-model="codeMarque"
               ></v-text-field>
               

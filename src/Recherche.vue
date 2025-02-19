@@ -1,20 +1,19 @@
 <template>
     <!-- <div class="container"> -->
-        <span>Point de vente</span>
+        <!-- <span>Point de vente</span> -->
         <form action="" @submit.prevent="getArticles()">
-            <v-sheet  width="200">
-                <v-form @submit.prevent>
+            <v-sheet style="margin-top: 2em;margin-left:2em" width="200">
+                <v-form  @submit.prevent>
                     <v-combobox 
-                    label="Combobox"
+                    label="Point de vente"
                     :items="itemsEtabs"
                     variant="outlined"
                 ></v-combobox>
-                    <!-- <hr> -->
-                    <!-- <hr> -->
+                <barcodeScanner></barcodeScanner>
+                <h6>{{ scanBarCode }}</h6>
                 <v-text-field
                     clearable
                     v-model="article"
-                    
                     label="Article"
                 ></v-text-field>
                     <!-- <hr> -->
@@ -86,9 +85,10 @@
 
 </template>
 <script setup>
-    import { onMounted,provide,ref, watch } from 'vue';
+    import { onMounted,computed,ref, watch } from 'vue';
     import axios from 'axios'
     import store from './store'
+    import barcodeScanner from './barcodeScanner.vue';
 
     let checkedMarques=ref()
     let enStock=ref(true)
@@ -96,122 +96,40 @@
     let checkedRayons=ref()
     let checkedFamilles=ref()
     let checkedSousFamilles=ref()
-    let itemsSousFamilles=ref([])
-    let sousFamilles=ref([])
-    let itemsRayons=ref([])
-    let Rayons=ref([])
-    let itemsFamilles=ref([])
-    let Familles=ref([])
+    let itemsSousFamilles=ref(store.state.sousFamilles)
+    let itemsRayons=ref(store.state.rayons)
+    let itemsFamilles=ref(store.state.familles)
     let itemsCollections=ref(['E23','E24','E25','H23','H24','H25','R23','R24','R25'])
     let checkedCollections=ref()
-    let   itemsMarques=ref( [
-          'Patientez SVP'
-        ])
-        const itemsEtabs = ref(['DEPO','MN01'])
-    const itemsThemes=ref([])
-    const themes=ref([])
+    let itemsMarques=ref( store.state.marques)
+    const itemsEtabs = ref(['DEPO','MN01'])
+    let itemsThemes=ref([])
+    const article=ref('')
 
-    const article=ref('') 
-    const emits = defineEmits(['article'])
-    const onChange=(event)=>{
-       
-    }
-
-    const checkedM=()=>{
-        checkedMarques.value?checkedMarques.value.map(x=>x.split('-')[0].trim()):{}
-        return  checkedMarques.value
-        
-    }
     watch(checkedMarques,()=>{
-        
-        
-        itemsThemes.value=themes.value.filter(el=>checkedMarques.value.map(x=>x.split('-')[0].trim()).find(m=>m==el.split('|')[1].trim())).map(x=>x.split('|')[0].trim())
-        
-        itemsRayons.value=Rayons.value.filter(el=>checkedMarques.value.map(x=>x.split('-')[0].trim()).find(m=>m==el.split('|')[0].trim()))
-        itemsFamilles.value=Familles.value.filter(el=>checkedMarques.value.map(x=>x.split('-')[0].trim()).find(m=>m==el.split('|')[0].trim()))
-        itemsSousFamilles.value=sousFamilles.value.filter(el=>checkedMarques.value.map(x=>x.split('-')[0].trim()).find(m=>m==el.split('|')[0].trim()))
+
+        itemsThemes=store.state.themes.filter(el=>checkedMarques.value.map(x=>x.split('-')[0].trim()).find(m=>m==el.split('|')[1].trim())).map(x=>x.split('|')[0].trim())
+        itemsRayons=store.state.rayons.filter(el=>checkedMarques.value.map(x=>x.split('-')[0].trim()).find(m=>m==el.split('|')[0].trim()))
+        itemsFamilles=store.state.familles.filter(el=>checkedMarques.value.map(x=>x.split('-')[0].trim()).find(m=>m==el.split('|')[0].trim()))
+        itemsSousFamilles=store.state.sousFamilles.filter(el=>checkedMarques.value.map(x=>x.split('-')[0].trim()).find(m=>m==el.split('|')[0].trim()))
         
     })
     watch(checkedRayons,()=>{
-        itemsFamilles.value=Familles.value.filter(el=>checkedMarques.value.map(x=>x.split('-')[0].trim()).find(m=>m==el.split('|')[0].trim())).filter(el=>checkedRayons.value.map(x=>x.split('|')[1].trim()).find(m=>m==el.split('|')[1].trim()))
-        itemsSousFamilles.value=sousFamilles.value.filter(el=>checkedMarques.value.map(x=>x.split('-')[0].trim()).find(m=>m==el.split('|')[0].trim())).filter(el=>checkedRayons.value.map(x=>x.split('|')[1].trim()).find(m=>m==el.split('|')[1].trim()))
+        itemsFamilles=store.state.familles.filter(el=>checkedMarques.value.map(x=>x.split('-')[0].trim()).find(m=>m==el.split('|')[0].trim())).filter(el=>checkedRayons.value.map(x=>x.split('|')[1].trim()).find(m=>m==el.split('|')[1].trim()))
+        itemsSousFamilles=store.state.sousFamilles.filter(el=>checkedMarques.value.map(x=>x.split('-')[0].trim()).find(m=>m==el.split('|')[0].trim())).filter(el=>checkedRayons.value.map(x=>x.split('|')[1].trim()).find(m=>m==el.split('|')[1].trim()))
         
     })
     watch(checkedFamilles,()=>{
-        itemsSousFamilles.value=sousFamilles.value.filter(el=>checkedMarques.value.map(x=>x.split('-')[0].trim()).find(m=>m==el.split('|')[0].trim())).filter(el=>checkedRayons.value.map(x=>x.split('|')[1].trim()).find(m=>m==el.split('|')[1].trim())).filter(el=>checkedFamilles.value.map(x=>x.split('|')[2].trim()).find(m=>m==el.split('|')[2].trim()))
+        itemsSousFamilles=store.state.sousFamilles.filter(el=>checkedMarques.value.map(x=>x.split('-')[0].trim()).find(m=>m==el.split('|')[0].trim())).filter(el=>checkedRayons.value.map(x=>x.split('|')[1].trim()).find(m=>m==el.split('|')[1].trim())).filter(el=>checkedFamilles.value.map(x=>x.split('|')[2].trim()).find(m=>m==el.split('|')[2].trim()))
 
-        
     })
-    let overlay=ref(false)
-    watch(overlay, (val)=>{
-        val && setTimeout(() => {
-          overlay = false
-        }, 2000)
-      },
-    )
-    const rules =ref( [
-        value => {
-          if (value) return true
 
-          return 'You must enter an article.'
-        }
-      ])
-    const getRecherche=()=>{
-        store.commit('updateWaiting')
-        let config = {
-        method: 'get',
-        url: 'http://192.0.1.138:8090/api/recherche'
-        };
-        return   axios.request(config)
-        .then((response) => {
-            console.log( 'fetching recherche');    
-        itemsMarques.value =Object.keys(response.data).map((x) => x +" - " +response.data[x][Object.keys(response.data[x])[0]].MARQUE);
-        themes.value=[]
-        for (const keys in response.data) {
-            for (const key in response.data[keys]) {
-
-            themes.value.push([key] +' - '+ response.data[keys][key].THEME +' | '+  keys)
-            }
-        }
-        itemsThemes.value=themes.value  
-        console.log( 'fetched');        
-        store.commit('updateWaiting') 
-        })
-        .catch((error) => {
-        console.log(error);
-        });
-    }
+    let scanBarCode=computed(()=>{
+        console.log('recherche', store.state.scanBarCode);
+        
+        return store.state.scanBarCode
+    })
     
-    const getClassification=()=>{
-        let config = {
-        method: 'get',
-        url: 'http://192.0.1.138:8090/api/classification'
-        };
-        return   axios.request(config)
-        .then((response) => {
-            console.log( 'fetching classes'); 
-            for (const mar in response.data) {
-                for (const ray in response.data[mar]) {
-                Rayons.value.push([mar] +'|'+ [ray])
-                    for (const fam in response.data[mar][ray]) {
-                        Familles.value.push([mar] +'|'+ [ray]+'|'+[fam])
-                        for (const sfam in response.data[mar][ray][fam]) {
-                            sousFamilles.value.push([mar] +'|'+ [ray]+'|'+[fam]+'|'+[sfam])
-                        }
-                        
-                    }
-
-                }
-            }
-            
-            itemsRayons.value=Rayons.value
-            itemsFamilles.value=Familles.value
-            itemsSousFamilles.value=sousFamilles.value
-            console.log( 'fetched'); 
-            
-
-        })
-    }
     function getArticles(){   
         store.commit('updateWaiting')
         let chStock=enStock.value?(article.value?'&stock=true':'&stock=true'):''
@@ -248,11 +166,31 @@
         .catch((error) => {
         console.log(error);
         });
+        
     }
+    // const getData=()=>{
+        itemsMarques=computed(()=>{
+            return store.state.marques
+        })
+        itemsThemes=computed(()=>{
+            return store.state.themes
+        })
+        itemsRayons=computed(()=>{
+            return store.state.rayons
+        })
+        itemsFamilles=computed(()=>{
+            return store.state.familles
+        })
+        itemsSousFamilles=computed(()=>{
+            return store.state.sousFamilles
+        })
+        // }
+    
     onMounted(() => {
 
-        getRecherche()
-        getClassification()
+        // getData()
+        // getRecherche()
+        // getClassification()
     })
 
 </script>

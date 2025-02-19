@@ -9,10 +9,20 @@ import {createStore}  from 'vuex'
            count:1,
            articles: {},
            stockArticles:{},
-           waiting:false
+           waiting:false,
+           marques:[],
+           rayons:[],
+           familles:[],
+           sousFamilles:[],
+           thmes:[],
+           scanBarCode:''
+
         }
     },
     mutations: {
+        updateBarCode(state,payload){
+          state.scanBarCode=payload
+        },
         updateWaiting(state){
           state.waiting=!state.waiting
         },
@@ -62,7 +72,22 @@ import {createStore}  from 'vuex'
           if (payload.data.value!='') {
             state.articles[payload.referenceCol.CODE_MARQUE][payload.referenceCol.CODE_THEME][payload.referenceCol.REFERENCE_Y2][payload.key][payload.data.champs]=payload.data.value
           }
-        }
+        },
+        addMarques(state,payload){
+          state.marques=payload
+        },
+        addRayons(state,payload){
+          state.rayons=payload
+        },
+        addFamilles(state,payload){
+          state.familles=payload
+        },
+        addSousFamilles(state,payload){
+          state.sousFamilles=payload
+        },
+        addThemes(state,payload){
+          state.themes=payload
+        },
       },
     getters:{},
     actions :{}

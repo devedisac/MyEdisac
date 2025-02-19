@@ -1,10 +1,9 @@
 <template>
- <div class="container">
+ <div class="container" style="margin-top: 1em;">
     <div class="raw">
     <div class="col-1">
     </div>
     <div class="col-11">
-      <button type="button" class="btn btn-primary" @click="getArticles()">Articles</button>
       <v-progress-linear  v-if="store.state.waiting"  color="antiquewhite" indeterminate></v-progress-linear>
         <div v-for="marque in store.state.articles">
           <div v-for="theme in marque">
@@ -19,14 +18,11 @@
   </div> 
 </div> 
 
-
-
-<!-- <CodeArticle></CodeArticle> -->
 </template>
 <script setup>
   import Theme from './Theme.vue';
   import axios from 'axios'
-  import {onMounted,computed, ref, inject} from 'vue'
+  import {onMounted, ref } from 'vue'
   import store from './store'
 // const waiting=ref(false)
 const articles =ref(store.state.articles)
@@ -50,7 +46,7 @@ const getArticles=()=>{
 }
 onMounted(() => {
 
-    // getArticles()
+    getArticles()
   })
 
 

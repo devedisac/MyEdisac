@@ -1,38 +1,31 @@
 <template>
-  
-  <div class="row">
-    <div class="col-1">
-      <NavigationDrawer></NavigationDrawer>
-    </div>
+  <div >
+    <v-layout class="rounded rounded-md" >
+        <v-navigation-drawer v-if="navBar" >
+          
+          <Recherche></Recherche>
+      </v-navigation-drawer>
+      <v-app-bar >
+        <v-btn icon="$vuetify" @click="navBar=!navBar">
+        </v-btn>
+      </v-app-bar>
 
-    <div class="col-2" style="border-right: 0.1em;border-color:lightgrey ;">
-      <Recherche></Recherche>
-    </div>
-    <div class="col-9">
-      <div class="container">
-        <Produits ></Produits>
-      </div>
-      
-    </div>
+      <v-main class="d-flex align-center justify-center" style="min-height: 300px;">
+        <RouterView/>
+      </v-main>
+  </v-layout>
   </div>
 </template>
 <script setup>
 import Recherche from './Recherche.vue';
-import NavigationDrawer from './NavigationDrawer.vue';
-import Produits from './Produits.vue';
 import axios from 'axios'
-import {onMounted, ref} from 'vue'
+import {onBeforeMount, onMounted, ref} from 'vue'
 import store from './store'
 
-const colTitle= ref({
-  'col1':{lib:'Taille',code:'TAILLE'},
-  'col2':{lib:'Prix',code:'VTE_EURO'},
-  'col3':{lib:'Promo',code:'PRIX_PROMO'},
-  'col4':{lib:'Remise',code:'%'},
-  'col5':{lib:'Collection',code:'COLLECTION'}})
+let navBar=ref(true)
 
- function getArticles(){     
-  store.commit('updateWaiting')  
+const getArticles=()=>{     
+  // store.commit('updateWaiting')  
     let config = {
     method: 'get',
     url: 'http://192.0.1.138:8090/api/theme'
@@ -40,15 +33,85 @@ const colTitle= ref({
     return   axios.request(config)
     .then((response) => {
       store.commit('addArticles',response.data)    
-      store.commit('updateWaiting')     
+      // store.commit('updateWaiting')     
     })
     .catch((error) => {
-    store.commit('updateWaiting')
+    // store.commit('updateWaiting')
     console.log(error);
     });
   }
 
-onMounted(() => {
+  const getRecherche=()=>{
+        let themes=[]
+        // store.commit('updateWaiting')
+        let config = {
+        method: 'get',
+        url: 'http://192.0.1.138:8090/api/recherche'
+        };
+        return   axios.request(config)
+        .then((response) => {
+            console.log( 'fetching recherche');    
+        store.commit('addMarques',Object.keys(response.data).map((x) => x +" - " +response.data[x][Object.keys(response.data[x])[0]].MARQUE));
+        themes.value=[]
+        for (const keys in response.data) {
+            for (const key in response.data[keys]) {
+
+              themes.push([key] +' - '+ response.data[keys][key].THEME +' | '+  keys)
+            }
+        }
+        store.commit('addThemes',themes) 
+        console.log( 'fetched');        
+        store.commit('updateWaiting') 
+        })
+        .catch((error) => {
+        console.log(error);
+        });
+    }
+    
+    const getClassification=()=>{
+      let rayons=[]
+      let familles=[]
+      let sousFamilles=[]
+        let config = {
+        method: 'get',
+        url: 'http://192.0.1.138:8090/api/classification'
+        };
+        return   axios.request(config)
+        .then((response) => {
+            console.log( 'fetching classes'); 
+            for (const mar in response.data) {
+                for (const ray in response.data[mar]) {
+                rayons.push([mar] +'|'+ [ray])
+                    for (const fam in response.data[mar][ray]) {
+                        familles.push([mar] +'|'+ [ray]+'|'+[fam])
+                        for (const sfam in response.data[mar][ray][fam]) {
+                            sousFamilles.push([mar] +'|'+ [ray]+'|'+[fam]+'|'+[sfam])
+                        }
+                    }
+
+                }
+            }
+            store.commit('addRayons',rayons)
+            store.commit('addFamilles',familles)
+            store.commit('addSousFamilles',sousFamilles)
+            console.log( 'fetched'); 
+            
+
+        })
+    }
+    const waiting=()=>{
+      store.commit('updateWaiting') 
+    }
+    
+
+  onBeforeMount(()=>{
+    waiting()
+  })
+  onMounted(() => {
+    // store.commit('updateWaiting') 
+    // waiting()
+    getRecherche()
+    getClassification()
     getArticles()
   })
 </script>
