@@ -135,6 +135,9 @@
         let chMonStock=monStock.value?(article.value?`&monStock=${checkedEtab.value}`:''):''
         let chMarques=article.value?'&marques=':'marques='
         let chThemes='&themes='
+        let chRayons='&rayons='
+        let chFamilles='&familles='
+        let chSoufamilles='&sousfamilles='
         let chCollections='&collections='
         if (checkedMarques.value) {
             for (let i=0;i<checkedMarques.value.length;i++) {
@@ -151,7 +154,22 @@
                 chCollections=chCollections+','+checkedCollections.value[i].split('-')[0].trim()
             }
         }
-        let url=    `http://192.0.1.138:8090/api/articles`+`?${article.value?'reference='+article.value:''}`+`${chMarques.replace('marques=,','marques=').trim()}`+`${chThemes.replace('themes=,','themes=').trim()}`+`${chCollections.replace('collections=,','collections=').trim()}`+`${chStock.replace('stock=,','stock=').trim()}` +`${chMonStock.replace('monStock=,','monStock=').trim()}`
+        if(checkedRayons.value){
+            for (let i=0;i<checkedRayons.value.length;i++) {
+                chRayons=chRayons+','+checkedRayons.value[i].split('|')[1].trim()
+            }
+        }
+        if(checkedFamilles.value){
+            for (let i=0;i<checkedFamilles.value.length;i++) {
+                chFamilles=chFamilles+','+checkedFamilles.value[i].split('|')[2].trim()
+            }
+        }
+        if(checkedSousFamilles.value){
+            for (let i=0;i<checkedSousFamilles.value.length;i++) {
+                chSoufamilles=chSoufamilles+','+checkedSousFamilles.value[i].split('|')[3].trim()
+            }
+        }
+        let url=    `http://192.0.1.138:8090/api/articles`+`?${article.value?'reference='+article.value:''}`+`${chMarques.replace('marques=,','marques=').trim()}`+`${chThemes.replace('themes=,','themes=').trim()}`+`${chRayons.replace('rayons=,','rayons=').trim()}`+`${chFamilles.replace('familles=,','familles=').trim()}`+`${chSoufamilles.replace('sousfamilles=,','sousfamilles=').trim()}`+`${chCollections.replace('collections=,','collections=').trim()}`+`${chStock.replace('stock=,','stock=').trim()}` +`${chMonStock.replace('monStock=,','monStock=').trim()}`
         console.log(url);
         
         let config = {
