@@ -7,6 +7,7 @@
                     <v-combobox 
                     label="Point de vente"
                     :items="itemsEtabs"
+                    v-model="checkedEtab"
                     variant="outlined"
                 ></v-combobox>
                 <barcodeScanner></barcodeScanner>
@@ -15,8 +16,8 @@
                     clearable
                     v-model="article"
                     label="Article"
+                    variant="outlined"
                 ></v-text-field>
-                    <!-- <hr> -->
                 <v-combobox
                     clearable
                     chips
@@ -26,7 +27,6 @@
                     v-model="checkedMarques"
                     variant="outlined"
                 ></v-combobox>
-                <!-- <hr> -->
                 <v-combobox
                     clearable
                     chips
@@ -36,7 +36,6 @@
                     v-model="checkedThemes"
                     variant="outlined"
                 ></v-combobox>
-                <!-- <hr> -->
                 <v-combobox
                     clearable
                     chips
@@ -46,7 +45,6 @@
                     v-model="checkedRayons"
                     variant="outlined"
                 ></v-combobox>
-                <!-- <hr> -->
                 <v-combobox
                     clearable
                     chips
@@ -56,7 +54,6 @@
                     v-model="checkedFamilles"
                     variant="outlined"
                 ></v-combobox>
-                <!-- <hr> -->
                 <v-combobox
                     clearable
                     chips
@@ -66,7 +63,6 @@
                     v-model="checkedSousFamilles"
                     variant="outlined"
                 ></v-combobox>
-                <!-- <hr> -->
                 <v-combobox
                     clearable
                     chips
@@ -77,6 +73,7 @@
                     variant="outlined"
                 ></v-combobox>
                 <v-checkbox label="Stock?" v-model="enStock"></v-checkbox>
+                <v-checkbox label="monStock?" v-model="monStock"></v-checkbox>
                 <v-btn class="mt-2" type="submit" @click="getArticles()" block>Submit</v-btn>
                 <v-overlay v-model="store.state.waiting"></v-overlay>
                 </v-form>
@@ -92,6 +89,7 @@
 
     let checkedMarques=ref()
     let enStock=ref(true)
+    let monStock=ref(false)
     let checkedThemes=ref()
     let checkedRayons=ref()
     let checkedFamilles=ref()
@@ -102,7 +100,8 @@
     let itemsCollections=ref(['E23','E24','E25','H23','H24','H25','R23','R24','R25'])
     let checkedCollections=ref()
     let itemsMarques=ref( store.state.marques)
-    const itemsEtabs = ref(['DEPO','MN01'])
+    const itemsEtabs = ref(['DK03','MN01','EN11','FT04','LI02','RO06','AR09','CO18','HB21','BR08','NP10','GE22','OO10','CA24','VX05','PR25','LO07','DEPO','DWEB'])
+    let checkedEtab=ref('DEPO')
     let itemsThemes=ref([])
     const article=ref('')
 
@@ -133,6 +132,7 @@
     function getArticles(){   
         store.commit('updateWaiting')
         let chStock=enStock.value?(article.value?'&stock=true':'&stock=true'):''
+        let chMonStock=monStock.value?(article.value?`&monStock=${checkedEtab.value}`:''):''
         let chMarques=article.value?'&marques=':'marques='
         let chThemes='&themes='
         let chCollections='&collections='
@@ -151,7 +151,7 @@
                 chCollections=chCollections+','+checkedCollections.value[i].split('-')[0].trim()
             }
         }
-        let url=    `http://192.0.1.138:8090/api/articles`+`?${article.value?'reference='+article.value:''}`+`${chMarques.replace('marques=,','marques=').trim()}`+`${chThemes.replace('themes=,','themes=').trim()}`+`${chCollections.replace('collections=,','collections=').trim()}`+`${chStock.replace('stock=,','stock=').trim()}`
+        let url=    `http://192.0.1.138:8090/api/articles`+`?${article.value?'reference='+article.value:''}`+`${chMarques.replace('marques=,','marques=').trim()}`+`${chThemes.replace('themes=,','themes=').trim()}`+`${chCollections.replace('collections=,','collections=').trim()}`+`${chStock.replace('stock=,','stock=').trim()}` +`${chMonStock.replace('monStock=,','monStock=').trim()}`
         console.log(url);
         
         let config = {

@@ -1,12 +1,10 @@
 <template>
   <div class="container">
     <div class="row">
-      <div class="col-3">
+      <div class="col-2">
         <v-switch :label="cab?'CAB principale':'CAB secondaire'" v-model="cab" ></v-switch>
       </div>
-      <div class="col-3">
-        
-      </div>
+
       <div class="col-4">
         <v-switch :label="repart?'Répartition':'Stock'" v-model="repart" ></v-switch>
       </div>
@@ -35,7 +33,7 @@
           <td><input type="text" style="text-align:center" :value="props.references[Object.keys(props.references)[0]].REF_FOURN" @change.prevent="updateReference('REF_FOURN',$event.target.value)"/></td>
           <td><input type="text" style="text-align:center" :value="props.references[Object.keys(props.references)[0]].DESIGNATION" @change.prevent="updateReference('DESIGNATION',$event.target.value)"/></td>
           <td> 
-              <select name="collections" id="collections" v-model="collectionRef">
+              <select name="collections" id="collections" v-model="collectionRef" >
                 <option  v-for="key in collections">{{key}}</option>
               </select>
           </td>
@@ -63,9 +61,10 @@
                   <th width="90"> Couleur</th>
                   <th width="40">Taille</th>
                   <th width="50">Prix</th>
-                  <th width="40">Remise</th>
-                  <th width="60">Type</th>
-                  <th width="50">Promo</th>
+                  <th width="50" v-if="!visible">Promo</th>
+                  <th width="40" v-if="visible">Remise</th>
+                  <th width="60" v-if="visible">Type</th>
+                  <th width="50" v-if="visible">Promo</th>
                   <th width="50" >Collec.</th>
                   <th  class="etabclass"  v-for="el in etabDEPO.etabliss " :key="el"><span>{{ el }}</span></th>
                   <th width="50" class="filiale" @click="edisacFrance()"><span >France </span></th>
@@ -81,7 +80,7 @@
                   <th class="etabclass"  v-if="etabReflexCol"   v-for="el in etabReflex.etabliss " :key="el"> {{ el }}</th>
                 </tr>
                 <tr  class="codebarre" v-for="article in ordered(references)" style="margin-right: 0.5em;">
-                  <Color  :article :col :cab :repart ></Color>
+                  <Color  :article :col :cab :repart v-model="visible"></Color>
                 </tr>
                 <tr>
                   
@@ -104,7 +103,6 @@
   import DialogFicheArticle from './DialogFicheArticle.vue';
   import store from './store'
   
-  const activatorProps=ref(false)
   const cab=ref(false)
   const repart=ref(false)
   const props= defineProps({
@@ -129,6 +127,16 @@
     }
     return sum
   }
+  let visible=defineModel(false)
+  // =computed(()=>{
+  //   let cond=false
+  //   for(let key in props.references)
+  //   { if(props.references[key].TYPE_PROMO!=''){
+  //     return cond=true
+  //     }
+  //   }
+  //   return cond
+  // })
   let referenceGen=ref(props.references[Object.keys(props.references)[0]])
   const etabDEPO=ref({'filliale':'DEPOT', 'etabliss':['DEPO','DWEB']})
   const etabAD=ref({'filliale':'AD', 'etabliss':['DEFEC','DEPAD','LITIG','NEGO','PHOTO','RECEP','TRANS']})
@@ -155,7 +163,7 @@
       
       
     )
-    let typesPromo=ref(['PBG','OUTLET','BF','D1','D2','D3'])
+  let typesPromo=ref(['PBG','OUTLET','BF','D1','D2','D3'])
   const edisacBelgique=()=>{
     edisacBelgiqueCol.value=!edisacBelgiqueCol.value
   }
@@ -282,4 +290,5 @@ tbody{
     border: 0.1em  solid;
     border-color:lightgrey ;
   }
+
   </style>
