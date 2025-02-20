@@ -6,15 +6,15 @@
     </td>
     <td>{{ codebarre.TAILLE }}</td>
     <td>€<input type="text" :value="codebarre.VTE_EURO" size="1" @change.prevent="updatePrix($event.target.value)"/></td>
-    <td class="promo" width="50" v-if="!visible"><v-icon class="iconplus" icon="mdi-plus" @click="visible=!visible"></v-icon></td>
-    <td class="promo" :style="[codebarre.TYPE_PROMO=='PBG'?typePromoPBG:typePromo]" v-if="visible">{{ remise }}</td>
-    <td class="promo" v-if="visible" >
+    <td class="promo" width="50" v-if="!visible&&!visiblefunction"><v-icon class="iconplus" icon="mdi-plus" @click="visible=true;console.log(visible)"></v-icon></td>
+    <td class="promo" :style="[codebarre.TYPE_PROMO=='PBG'?typePromoPBG:typePromo]" v-if="visible||visiblefunction">{{ remise }}</td>
+    <td class="promo" v-if="visible||visiblefunction" >
     <select class="promo" :style="[codebarre.TYPE_PROMO=='PBG'?typePromoPBG:typePromo]" @change="addTypePromo($event.target.value)" width="100%">
         <option >{{codebarre.TYPE_PROMO}}</option>
         <option v-if="typesPromo.length>1" v-for="key in typesPromo">{{key}}</option>
     </select>
     </td >
-    <td v-if="visible" class="promo" :style="[codebarre.TYPE_PROMO=='PBG'?typePromoPBG:typePromo]"><span v-if="codebarre.PRIX_PROMO">€</span><input class="promo"  :style="[codebarre.TYPE_PROMO=='PBG'?typePromoPBG:typePromo]" type="text" :disabled="codebarre.TYPE_PROMO==''?true:false" :value="codebarre.PRIX_PROMO?Number(codebarre.PRIX_PROMO).toFixed(1):''" size="2" @change="addPromo($event.target.value)"/></td>
+    <td v-if="visible||visiblefunction" class="promo" :style="[codebarre.TYPE_PROMO=='PBG'?typePromoPBG:typePromo]"><span v-if="codebarre.PRIX_PROMO">€</span><input class="promo"  :style="[codebarre.TYPE_PROMO=='PBG'?typePromoPBG:typePromo]" type="text" :disabled="codebarre.TYPE_PROMO==''?true:false" :value="codebarre.PRIX_PROMO?Number(codebarre.PRIX_PROMO).toFixed(1):''" size="2" @change="addPromo($event.target.value)"/></td>
     <td>
     <select name="collections" id="collections" @change="updateCollection($event.target.value)"  >
         <option >{{codebarre.COLLECTION}}</option>
@@ -63,7 +63,8 @@
         article :   Object,
         col     :   Object,
         cab     :   Boolean,
-        repart  :   Boolean
+        repart  :   Boolean,
+        visiblefunction: Boolean
     })
     let visible= defineModel()
     // const emit = defineEmits(['update:visible'])

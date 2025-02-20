@@ -87,7 +87,7 @@
     import store from './store'
     import barcodeScanner from './barcodeScanner.vue';
 
-    let checkedMarques=ref()
+    let checkedMarques=ref('192 - LONGCHAMP')
     let enStock=ref(true)
     let monStock=ref(false)
     let checkedThemes=ref()

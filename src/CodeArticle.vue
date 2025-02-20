@@ -61,10 +61,10 @@
                   <th width="90"> Couleur</th>
                   <th width="40">Taille</th>
                   <th width="50">Prix</th>
-                  <th width="50" v-if="!visible">Promo</th>
-                  <th width="40" v-if="visible">Remise</th>
-                  <th width="60" v-if="visible">Type</th>
-                  <th width="50" v-if="visible">Promo</th>
+                  <th width="50" v-if="!visiblefunction&&!visible">Promo</th>
+                  <th width="40" v-if="visiblefunction||visible">Remise</th>
+                  <th width="60" v-if="visiblefunction||visible">Type</th>
+                  <th width="50" v-if="visiblefunction||visible">Promo</th>
                   <th width="50" >Collec.</th>
                   <th  class="etabclass"  v-for="el in etabDEPO.etabliss " :key="el"><span>{{ el }}</span></th>
                   <th width="50" class="filiale" @click="edisacFrance()"><span >France </span></th>
@@ -80,7 +80,7 @@
                   <th class="etabclass"  v-if="etabReflexCol"   v-for="el in etabReflex.etabliss " :key="el"> {{ el }}</th>
                 </tr>
                 <tr  class="codebarre" v-for="article in ordered(references)" style="margin-right: 0.5em;">
-                  <Color  :article :col :cab :repart v-model="visible"></Color>
+                  <Color  :article :col :cab :repart v-model="visible" :visiblefunction></Color>
                 </tr>
                 <tr>
                   
@@ -137,6 +137,16 @@
   //   }
   //   return cond
   // })
+  let visiblefunction=computed(()=>{
+      let cond=false
+      for(let key in props.references)
+      { if(props.references[key].TYPE_PROMO!=''){
+        return cond=true
+        }
+      }
+      
+      return cond
+  })
   let referenceGen=ref(props.references[Object.keys(props.references)[0]])
   const etabDEPO=ref({'filliale':'DEPOT', 'etabliss':['DEPO','DWEB']})
   const etabAD=ref({'filliale':'AD', 'etabliss':['DEFEC','DEPAD','LITIG','NEGO','PHOTO','RECEP','TRANS']})
@@ -240,6 +250,7 @@
 
   onMounted(() => {
     // console.log(props.references[Object.keys(props.references)[0]].value);
+    // visiblefunction()
     
     
   })
