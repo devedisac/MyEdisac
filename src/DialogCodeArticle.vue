@@ -1,345 +1,328 @@
 <template>
+  <form action="" @submit.prevent="addArticles()">
     <div class="pa-4 text-center">
-      <v-dialog
-        v-model="dialog"
-        max-width="600"
+    <v-dialog
+      v-model="dialog"
+      max-width="600"
+    >
+      <template v-slot:activator="{ props: activatorProps }">
+          <!-- <v-icon class="iconplus" icon="mdi-plus" v-bind="activatorProps" ></v-icon> -->
+          <v-btn prepend-icon="mdi-plus" v-bind="activatorProps" >
+            Ajouter
+        </v-btn>
+      </template>
+      <v-card
+        title="User Profile"
       >
-      <!-- <Recherche></Recherche> -->
-        <template v-slot:activator="{ props: activatorProps }">
-          <v-btn
-            class="text-none font-weight-regular"
-            prepend-icon="mdi-account"
-            text="Edit Profile"
-            variant="tonal"
-            v-bind="activatorProps"
-          ></v-btn>
-        </template>
-  
-        <v-card
-          prepend-icon="mdi-account"
-          title="User Profile"
-        >
+        
           <v-card-text>
-
-            
-                
-                <hr>
-                
-                <hr>
-                
-                <hr>
-                
-                <hr>
-                
-                <hr>
-                
-
-
-
             <v-row dense>
               <v-col
                 cols="12"
                 md="4"
                 sm="6"
               >
-                
+              <v-combobox
+                      clearable
+                      label="Marques"
+                      :items="itemsMarques"
+                      v-model="marque"
+                      variant="outlined"
+                      :rules="rules(marque,'Marques')"
+                  ></v-combobox>
               </v-col>
-  
               <v-col
                 cols="12"
                 md="4"
                 sm="6"
               >
-                
+              <v-combobox
+                      clearable
+                      label="thème"
+                      :items="itemsThemes"
+                      v-model="theme"
+                      variant="outlined"
+                      :rules="rules(theme,'thème')"
+                  ></v-combobox>
               </v-col>
-  
+
               <v-col
                 cols="12"
                 md="4"
                 sm="6"
               >
-                
+              <v-combobox
+                      clearable
+                      label="Composition"
+                      :items="itemsComposition"
+                      v-model="composition"
+                      variant="outlined"
+                      :rules="rules(composition,'Composition')"
+                  ></v-combobox>
               </v-col>
-  
+
               <v-col
                 cols="12"
                 md="4"
                 sm="6"
-              ><v-combobox
-                    clearable
-                    chips
-                    multiple
-                    label="Marques"
-                    :items="itemsMarques"
-                    v-model="checkedMarques"
-                    variant="outlined"
-                ></v-combobox>
-                
-              </v-col><v-combobox
-                    clearable
-                    chips
-                    multiple
-                    label="Thèmes"
-                    :items="itemsThemes"
-                    v-model="checkedThemes"
-                    variant="outlined"
-                ></v-combobox>
-  
+              >
+                <v-text-field
+                  label="Prix Public TTC"
+                  v-model="prixPVC"
+
+                  prefix="€"
+                  :rules="rules(prixPVC,'Prix PVC')"
+                ></v-text-field>
+              </v-col>
+
               <v-col
                 cols="12"
                 md="4"
                 sm="6"
-              ><v-combobox
-                    clearable
-                    chips
-                    multiple
-                    label="Rayons"
-                    :items="itemsRayons"
-                    v-model="checkedRayons"
-                    variant="outlined"
-                ></v-combobox>
-                
+              >
+              <v-combobox
+                      clearable
+                      label="SousFamille"
+                      :items="itemsSousFamille.filter(el=>el.split('')[0]=='F').sort()"
+                      v-model="sousFamille"
+                      variant="outlined"
+                      :rules="rules(sousFamille,'SousFamille')"
+                  ></v-combobox>
               </v-col>
-  
+
               <v-col
                 cols="12"
                 md="4"
                 sm="6"
-              ><v-combobox
-                    clearable
-                    chips
-                    multiple
-                    label="Familles"
-                    :items="itemsFamilles"
-                    v-model="checkedFamilles"
-                    variant="outlined"
-                ></v-combobox>
-                
+              >
+              <v-combobox
+                      clearable
+                      label="Lib Couleur"
+                      :items="itemsCouleur"
+                      v-model="couleur"
+                      variant="outlined"
+                      :rules="rules(couleur,'Lib Couleur')"
+                  ></v-combobox>
               </v-col>
-  
+
               <v-col
                 cols="12"
+                md="4"
                 sm="6"
-              ><v-combobox
-                    clearable
-                    chips
-                    multiple
-                    label="SousFamilles"
-                    :items="itemsSousFamilles"
-                    v-model="checkedSousFamilles"
-                    variant="outlined"
-                ></v-combobox>
-                
+              >
+              <v-text-field
+                  label="Prix Achat"
+                  v-model="prixAchat"
+                  prefix="€"
+                  :rules="rules(prixAchat,'Prix Achat')"
+                ></v-text-field>
               </v-col>
-  
+
               <v-col
                 cols="12"
+                md="4"
                 sm="6"
-              ><v-combobox
-                    clearable
-                    chips
-                    multiple
-                    label="Collections"
-                    :items="itemsCollections"
-                    v-model="checkedCollections"
-                    variant="outlined"
-                ></v-combobox>
-               
+              >
+              <v-text-field
+                  label="QTE"
+                  v-model="qteCommande"
+                  :rules="rules(prixAchat,'QTE')"
+              ></v-text-field>
+              
+              </v-col>
+              <v-col
+                cols="12"
+                md="4"
+                sm="6"
+              >
+              <v-text-field
+                  label="Poid"
+                  v-model="poid"
+              ></v-text-field>
+              
+              </v-col>
+              <v-col
+                cols="12"
+                md="4"
+                sm="6"
+              >
+              <v-text-field
+                  label="Dimensions"
+                  v-model="dimensions"
+              ></v-text-field>
+              
+              </v-col>
+              <v-col
+                cols="12"
+                md="4"
+                sm="6"
+              >
+              <v-text-field
+                  label="Litrage"
+                  v-model="litrage"
+              ></v-text-field>
+              
+              </v-col>
+              <v-col
+                cols="12"
+                md="4"
+                sm="6"
+              >
+              <v-text-field
+                  label="Fournisseur"
+                  v-model="codeFournisseur"
+              ></v-text-field>
+              
+              </v-col>
+              <v-col
+                cols="11"
+                md="4"
+                sm="6"
+              >
+              <v-text-field
+                  label="Remarque"
+                  v-model="remarque"
+              ></v-text-field>
+              
+              </v-col>
+              <v-col
+                cols="12"
+                md="4"
+                sm="6"
+              >
+              
+              </v-col>
+              <v-col
+                cols="12"
+                md="4"
+                sm="6"
+              >
+              <v-text-field
+                  label="Nombre"
+                  v-model="nbre"
+                  required
+                  :rules="rules(prixAchat,'Nombre')"
+              color="red"
+              ></v-text-field>
+              
               </v-col>
             </v-row>
-  
-            <small class="text-caption text-medium-emphasis">*indicates required field</small>
+
+            <small class="text-caption text-medium-emphasis">*les colonnes rouges sont obligatoires</small>
           </v-card-text>
-  
+
           <v-divider></v-divider>
-  
+
           <v-card-actions>
             <v-spacer></v-spacer>
-  
+
             <v-btn
-              text="Close"
+              text="Fermer"
               variant="plain"
               @click="dialog = false"
+              color="red"
             ></v-btn>
-  
+
             <v-btn
               color="primary"
-              text="Save"
-              variant="tonal"
-              @click="dialog = false"
+              text="Valider"
+              variant="plain"
+              :disabled="prixPVC<=0||composition||theme||marque||sousFamille||couleur||nbre<0?disabled:''"
+              @click="dialog = false;addArticles(nbre)"
+              type="submit" 
             ></v-btn>
-          </v-card-actions>
+            <!-- <v-btn 
+            class="mt-2" type="submit" @click="addArticles()" block>Submit</v-btn> -->
+          </v-card-actions>  
         </v-card>
-      </v-dialog>
-    </div>
-  </template>
-  <script>
-
-
-import { onMounted,provide,ref, watch } from 'vue';
-    import axios from 'axios'
-    import store from './store'
-
-    let checkedMarques=ref()
-    let checkedThemes=ref()
-    let checkedRayons=ref()
-    let checkedFamilles=ref()
-    let checkedSousFamilles=ref()
-    let itemsSousFamilles=ref([])
-    let sousFamilles=ref([])
-    let itemsRayons=ref([])
-    let Rayons=ref([])
-    let itemsFamilles=ref([])
-    let Familles=ref([])
-    let itemsCollections=ref(['E23','E24','E25','H23','H24','H25','R23','R24','R25'])
-    let checkedCollections=ref()
-    let   itemsMarques=ref( [
-          'Patientez SVP'
-        ])
-        const itemsEtabs = ref(['DEPO','MN01'])
-    const itemsThemes=ref([])
-    const themes=ref([])
-
-    const article=ref('') 
-
-
-    const checkedM=()=>{
-        checkedMarques.value?checkedMarques.value.map(x=>x.split('-')[0].trim()):{}
-        return  checkedMarques.value
         
-    }
-    watch(checkedMarques,()=>{
-        
-        
-        itemsThemes.value=themes.value.filter(el=>checkedMarques.value.map(x=>x.split('-')[0].trim()).find(m=>m==el.split('|')[1].trim())).map(x=>x.split('|')[0].trim())
-        
-        itemsRayons.value=Rayons.value.filter(el=>checkedMarques.value.map(x=>x.split('-')[0].trim()).find(m=>m==el.split('|')[0].trim()))
-        itemsFamilles.value=Familles.value.filter(el=>checkedMarques.value.map(x=>x.split('-')[0].trim()).find(m=>m==el.split('|')[0].trim()))
-        itemsSousFamilles.value=sousFamilles.value.filter(el=>checkedMarques.value.map(x=>x.split('-')[0].trim()).find(m=>m==el.split('|')[0].trim()))
-        
-    })
-    watch(checkedRayons,()=>{
-        itemsFamilles.value=Familles.value.filter(el=>checkedMarques.value.map(x=>x.split('-')[0].trim()).find(m=>m==el.split('|')[0].trim())).filter(el=>checkedRayons.value.map(x=>x.split('|')[1].trim()).find(m=>m==el.split('|')[1].trim()))
-        itemsSousFamilles.value=sousFamilles.value.filter(el=>checkedMarques.value.map(x=>x.split('-')[0].trim()).find(m=>m==el.split('|')[0].trim())).filter(el=>checkedRayons.value.map(x=>x.split('|')[1].trim()).find(m=>m==el.split('|')[1].trim()))
-        
-    })
-    watch(checkedFamilles,()=>{
-        itemsSousFamilles.value=sousFamilles.value.filter(el=>checkedMarques.value.map(x=>x.split('-')[0].trim()).find(m=>m==el.split('|')[0].trim())).filter(el=>checkedRayons.value.map(x=>x.split('|')[1].trim()).find(m=>m==el.split('|')[1].trim())).filter(el=>checkedFamilles.value.map(x=>x.split('|')[2].trim()).find(m=>m==el.split('|')[2].trim()))
+      
+    </v-dialog>
 
-        
-    })
-
-    const rules =ref( [
-        value => {
-          if (value) return true
-
-          return 'You must enter an article.'
-        }
-      ])
-    const getRecherche=()=>{
-
-        let config = {
-        method: 'get',
-        url: 'http://192.0.1.138:8090/api/recherche'
-        };
-        return   axios.request(config)
-        .then((response) => {
-            console.log( 'fetching recherche');    
-        itemsMarques.value =Object.keys(response.data).map((x) => x +" - " +response.data[x][Object.keys(response.data[x])[0]].MARQUE);
-        themes.value=[]
-        for (const keys in response.data) {
-            for (const key in response.data[keys]) {
-
-            themes.value.push([key] +' - '+ response.data[keys][key].THEME +' | '+  keys)
-            }
-        }
-        itemsThemes.value=themes.value  
-        console.log( 'fetched');         
-        })
-        .catch((error) => {
-        console.log(error);
-        });
-    }
-    
-    const getClassification=()=>{
-        let config = {
-        method: 'get',
-        url: 'http://192.0.1.138:8090/api/classification'
-        };
-        return   axios.request(config)
-        .then((response) => {
-            console.log( 'fetching classes'); 
-            for (const mar in response.data) {
-                for (const ray in response.data[mar]) {
-                Rayons.value.push([mar] +'|'+ [ray])
-                    for (const fam in response.data[mar][ray]) {
-                        Familles.value.push([mar] +'|'+ [ray]+'|'+[fam])
-                        for (const sfam in response.data[mar][ray][fam]) {
-                            sousFamilles.value.push([mar] +'|'+ [ray]+'|'+[fam]+'|'+[sfam])
-                        }
-                        
-                    }
-
-                }
-            }
-            
-            itemsRayons.value=Rayons.value
-            itemsFamilles.value=Familles.value
-            itemsSousFamilles.value=sousFamilles.value
-            console.log( 'fetched'); 
-            // console.log(itemsFamilles.value);
-            
-
-        })
-    }
-    function getArticles(){   
-        let chMarques=article.value?'&marques=':'marques='
-        let chThemes='&themes='
-        let chCollections='&collections='
-        if (checkedMarques.value) {
-            for (let i=0;i<checkedMarques.value.length;i++) {
-                chMarques=chMarques+','+checkedMarques.value[i].split('-')[0].trim()
-            }
-        }
-        if(checkedThemes.value){
-            for (let i=0;i<checkedThemes.value.length;i++) {
-                chThemes=chThemes+','+checkedThemes.value[i].split('-')[0].trim()
-            }
-        }
-        if(checkedCollections.value){
-            for (let i=0;i<checkedCollections.value.length;i++) {
-                chCollections=chCollections+','+checkedCollections.value[i].split('-')[0].trim()
-            }
-        }
-        let url=    `http://192.0.1.138:8090/api/articles`+`?${article.value?'reference='+article.value:''}`+`${chMarques.replace('marques=,','marques=').trim()}`+`${chThemes.replace('themes=,','themes=').trim()}`+`${chCollections.replace('collections=,','collections=').trim()}`
-        console.log(url);
-        
-        let config = {
-        method: 'get',
-        url: url
-        };
-        return   axios.request(config)
-        .then((response) => {
-            // store.state.articles=response.data;
-            store.commit('addArticles',response.data) 
-        //    console.log(store.state.articles);          
-        })
-        .catch((error) => {
-        console.log(error);
-        });
-    }
-    onMounted(() => {
-
-        getRecherche()
-        getClassification()
-    })
-    const dialog=ref(false)
-
-
-    // export default {
-    //   data: () => ({
-    //     dialog: false,
-    //   }),
-    // }
-  </script>
+  </div>
+  </form>
   
+</template>
+<script setup>
+import { ref,computed, onUnmounted, onMounted } from 'vue';
+import store from './store';
+ 
+ let nbre=ref()
+ let itemsMarques=computed(()=>{return store.state.marques})
+ let itemsThemes=ref(['FRP-Fripe','PTC-Particulier','LUX-Luxe'])
+ let itemsComposition=ref(['03-Cuir','06-Synthétique'])
+ let itemsSousFamille=computed(()=>{
+  let arr=store.state.familles.map(el=>el=el.split('|')[2])
+  return arr.filter((x, i) => arr.indexOf(x) === i)})
+ let itemsCouleur=ref(['black','red','green'])
+ let couleur=ref()
+ let sousFamille=ref()
+ let marque=ref()
+ let theme=ref()
+ let composition=ref()
+ let prixPVC=ref()
+ let prixAchat=ref()
+ let remarque=ref()
+ let codeFournisseur=ref()
+ let litrage=ref()
+ let dimensions=ref()
+ let poid=ref()
+ let qteCommande=ref()
+//  console.log(composition.value);
+ 
+ let article=computed(()=> {
+    return {
+      pole:'SecondLife',
+      refFourn:  `${prixPVC.value}-${composition.value?composition.value.split('-')[0]=='03'?'C':'S':''}-${sousFamille.value?sousFamille.value.split('-')[0]:''}`,
+      nomProduit: `${prixPVC.value}-${composition.value?composition.value.split('-')[0]=='03'?'C':'S':''}-${sousFamille.value?sousFamille.value.split('-')[0]:''}`,
+      marque:  marque.value,
+      theme:  composition.value,
+      composition:  theme.value,
+      prixPublicTTC:  prixPVC.value,
+      sousFamille:  sousFamille.value,
+      libCouleur:  couleur.value,
+      prixAchatHT:  prixAchat.value,
+      qteCommande:  qteCommande.value,
+      poidnet:  poid.value,
+      dimensions:  dimensions.value,
+      litrage:  litrage.value,
+      codeFournisseur:  codeFournisseur.value,
+      remarque:  remarque.value,
+      totalBrut:  qteCommande.value&&prixAchat.value?qteCommande.value*prixAchat.value:0,
+      coefBrut:  prixAchat.value&&prixPVC.value?Number(prixPVC.value/prixAchat.value).toFixed(2):0,
+      totalPVpublic:  qteCommande.value&&prixPVC.value?qteCommande.value*prixPVC.value:0
+      
+    }
+ })
+ let sum=(object,value)=>{
+  let sum=0
+  for(key in object){
+    sum=sum+key
+  }
+ }
+ let rules=(value,libelle)=>{
+  if (value) return [true]
+    return [`Vous devez renseigner le ${libelle}`]
+ }
+        
+          
+ const addArticles=(nbre)=>{
+  console.log(composition.value);
+  console.log(article.value);
+  for(let i=0 ;i<nbre;i++){
+    store.commit('addRowArticle',{...article.value,id:'FRI-'+(store.state.countId++).toString().padStart(8,"0")})
+    console.log(store.state.articlesFripe);
+    
+  }
+ 
+  
+ }
+  const dialog=ref(false)
+  const ordered=(referenced) =>{
+    return referenced.sort().reduce(
+        (a,b)=>a>b?1:-1
+      );
+  }
+
+
+</script>

@@ -22,7 +22,7 @@ import axios from 'axios'
 import {onBeforeMount, onMounted, ref} from 'vue'
 import store from './store'
 
-let navBar=ref(true)
+let navBar=ref(false)
 
 const getArticles=()=>{     
   // store.commit('updateWaiting')  

@@ -14,10 +14,16 @@ import {createStore}  from 'vuex'
            rayons:[],
            familles:[],
            sousFamilles:[],
-           thmes:[],
-           scanBarCode:''
-
-        }
+           themes:[],
+           scanBarCode:'',
+           countId:0,
+           articlesFripe:[{id:'FRI-00000001',refFourn:'30-C-F1', nomProduit:'30-C-F1',
+              marque:  'GUESS',  theme:  'FRIPE', composition:  'CUIR',  prixPublicTTC:  '30',  sousFamille:  'SAC BANDOULIERE', libCouleur:  'BLACK', prixAchatHT:  '7', qteCommande:  '1',  poidnet:  '', dimensions:  '', litrage:  '',  codeFournisseur:  '',  remarque:  '',  totalBrut:  '7',  coefBrut:  '4.28',  totalPVpublic:  '30'   
+            },
+            {id:'FRI-00000002',refFourn:'30-C-F1', nomProduit:'30-S-F2',
+              marque:  'OTHER',  theme:  'FRIPE',  composition:  'SYNTHETIQUE',  prixPublicTTC:  '10',  sousFamille:  'SAC PORTE EPAULE',  libCouleur:  'GREEN',  prixAchatHT:  '7',  qteCommande:  '1',  poidnet:  '',  dimensions:  '',  litrage:  '',  codeFournisseur:  '',  remarque:  '',  totalBrut:  '7',  coefBrut:  '1.42', totalPVpublic:  '10'
+              }]
+            }
     },
     mutations: {
         updateBarCode(state,payload){
@@ -88,6 +94,28 @@ import {createStore}  from 'vuex'
         addThemes(state,payload){
           state.themes=payload
         },
+        addRowArticle(state,payload){
+          state.articlesFripe.push(payload)
+          console.log(state.articlesFripe);
+          
+        },
+        deleteRowArticle(state,payload){
+          console.log(payload.id);
+          
+          state.articlesFripe=state.articlesFripe.filter(el=>el.id!=payload.id)
+          console.log('supprimé',state.articlesFripe);
+          
+        },
+        editRowArticle(state,payload){
+          for(let item in state.articlesFripe){
+            if(state.articlesFripe[item].id==payload.id){
+              state.articlesFripe[item][payload.champs]=payload.value
+              console.log(state.articlesFripe[item]);
+              
+            }
+          }
+          
+        }
       },
     getters:{},
     actions :{}

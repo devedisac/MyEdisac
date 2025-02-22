@@ -18,6 +18,7 @@
 // })
 
 // export default router
+import Fripe from "../Fripe.vue";
 import NotFound from "../NotFound.vue";
 import Produits from "../Produits.vue";
 
@@ -34,7 +35,8 @@ import { createRouter, createWebHistory } from "vue-router";
 const routes=[
   {path:'' ,name: 'home', component : Produits},
   {path:'/' , name: 'produits',component : Produits},
-  {path:'/test' , name: 'produits',component : NotFound}]
+  {path:'/test' , name: 'notFound',component : NotFound},
+  {path:'/fripe' , name: 'produits',component : Fripe}]
 
   // ,
   // {path:'/:catchAll(.*)' ,name: 'NotFound', componennt : NotFound}
