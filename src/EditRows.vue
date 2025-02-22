@@ -7,8 +7,7 @@
         <v-card
           
           prepend-icon="$error"
-          text="Vous voulez vraiment supprimer l'article?"
-          title="Suppression"
+          title="Modifier un article"
         >
         <v-card-text>
             <v-row dense>

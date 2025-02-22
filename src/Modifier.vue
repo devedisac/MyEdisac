@@ -6,7 +6,7 @@
         >
         <form action="" @submit.prevent="modifier()">
         <v-card
-            title="User Profile"
+            title="modifier un article"
             >
             
                 <v-card-text>
