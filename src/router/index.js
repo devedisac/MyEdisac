@@ -33,8 +33,8 @@ import Produits from "../Produits.vue";
 
 import { createRouter, createWebHistory } from "vue-router";
 const routes=[
-  {path:'' ,name: 'home', component : Produits},
-  {path:'/' , name: 'produits',component : Produits},
+  {path:'/' , name: 'notFound',component : NotFound},
+  {path:'/edisac' ,name: 'home', component : Produits},
   {path:'/test' , name: 'notFound',component : NotFound},
   {path:'/fripe' , name: 'produits',component : Fripe}]
 
