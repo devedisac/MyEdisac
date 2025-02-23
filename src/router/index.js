@@ -18,6 +18,7 @@
 // })
 
 // export default router
+import ReceptionFripeMag from "@/ReceptionFripeMag.vue";
 import Fripe from "../Fripe.vue";
 import NotFound from "../NotFound.vue";
 import Produits from "../Produits.vue";
@@ -33,10 +34,12 @@ import Produits from "../Produits.vue";
 
 import { createRouter, createWebHistory } from "vue-router";
 const routes=[
-  {path:'/' , name: 'notFound',component : NotFound},
+
   {path:'/edisac' ,name: 'home', component : Produits},
-  {path:'/test' , name: 'notFound',component : NotFound},
-  {path:'/fripe' , name: 'produits',component : Fripe}]
+  {path:'/' , name: 'notFound',component : NotFound},
+  {path:'/test' , name: 'test',component : NotFound},
+  {path:'/fripe' , name: 'produits',component : Fripe},
+  {path:'/reception' , name: 'produits',component : ReceptionFripeMag}]
 
   // ,
   // {path:'/:catchAll(.*)' ,name: 'NotFound', componennt : NotFound}

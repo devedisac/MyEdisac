@@ -76,7 +76,7 @@ import DialogCodeArticle from './DialogCodeArticle.vue'
 import Supprimer from './Supprimer.vue'
 
 import { ref, watch,onMounted , computed} from 'vue'
-import EditRows from './editRows.vue'
+import EditRows from './EditRows.vue'
 let itemtoDelete=ref()
 let itemtoEdit=ref()
 const supprimer=(item)=>{

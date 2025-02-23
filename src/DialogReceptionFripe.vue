@@ -1,0 +1,357 @@
+<template>
+    <form action="" @submit.prevent="addArticles()">
+      <div class="pa-4 text-center">
+      <v-dialog
+        v-model="dialog"
+        max-width="600"
+      >
+        <template v-slot:activator="{ props: activatorProps }">
+            <!-- <v-icon class="iconplus" icon="mdi-plus" v-bind="activatorProps" ></v-icon> -->
+            <v-btn prepend-icon="mdi-plus" v-bind="activatorProps" >
+              Ajouter
+          </v-btn>
+        </template>
+        <v-card
+          title="Ajouter un article"
+        >
+          
+            <v-card-text>
+              <v-row dense>
+                <v-col
+                  cols="12"
+                  md="4"
+                  sm="6"
+                >
+                <v-combobox
+                        clearable
+                        label="Marques"
+                        :items="itemsMarques"
+                        v-model="marque"
+                        variant="outlined"
+                        :rules="rules(marque,'Marques')"
+                    ></v-combobox>
+                </v-col>
+                <v-col
+                  cols="12"
+                  md="4"
+                  sm="6"
+                >
+                <v-combobox
+                        clearable
+                        label="thème"
+                        :items="itemsThemes"
+                        v-model="theme"
+                        variant="outlined"
+                        :rules="rules(theme,'thème')"
+                    ></v-combobox>
+                </v-col>
+  
+                <v-col
+                  cols="12"
+                  md="4"
+                  sm="6"
+                >
+                <v-combobox
+                        clearable
+                        label="Composition"
+                        :items="itemsComposition"
+                        v-model="composition"
+                        variant="outlined"
+                        :rules="rules(composition,'Composition')"
+                    ></v-combobox>
+                </v-col>
+  
+                <v-col
+                  cols="12"
+                  md="4"
+                  sm="6"
+                >
+                  <v-text-field
+                    label="Prix Public TTC"
+                    v-model="prixPVC"
+  
+                    prefix="€"
+                    :rules="rules(prixPVC,'Prix PVC')"
+                  ></v-text-field>
+                </v-col>
+  
+                <v-col
+                  cols="12"
+                  md="4"
+                  sm="6"
+                >
+                <v-combobox
+                        clearable
+                        label="Famille"
+                        :items="itemsSousFamille.filter(el=>el.split('')[0]=='F').sort()"
+                        v-model="sousFamille"
+                        variant="outlined"
+                        :rules="rules(sousFamille,'Famille')"
+                    ></v-combobox>
+                </v-col>
+  
+                <v-col
+                  cols="12"
+                  md="4"
+                  sm="6"
+                >
+                <v-combobox
+                        clearable
+                        label="Lib Couleur"
+                        :items="itemsCouleur"
+                        v-model="couleur"
+                        variant="outlined"
+                        :rules="rules(couleur,'Lib Couleur')"
+                    ></v-combobox>
+                </v-col>
+  
+                <v-col
+                  cols="12"
+                  md="4"
+                  sm="6"
+                >
+                <v-combobox
+                    clearable
+                    label="Grade"
+                    :items="itemsGrade"
+                    v-model="grade"
+                    :rules="rules(grade,'Grade')"
+                  ></v-combobox>
+                </v-col>
+  
+                <v-col
+                  cols="12"
+                  md="4"
+                  sm="6"
+                >
+                <v-text-field
+                    label="QTE"
+                    v-model="qteCommande"
+                    :rules="rules(qteCommande,'QTE')"
+                ></v-text-field>
+                
+                </v-col>
+                <v-col
+                  cols="12"
+                  md="4"
+                  sm="6"
+                >
+                <v-combobox
+                    clearable
+                    label="Accessoires"
+                    multiple
+                    :items="itemsAccessoires"
+                    v-model="accessoires"
+                    :rules="rules(accessoires,'Accessoires')"
+                  ></v-combobox>
+                
+                </v-col>
+                <v-col
+                  cols="12"
+                  md="4"
+                  sm="6"
+                >
+                <v-text-field
+                    label="Poid"
+                    v-model="poid"
+                ></v-text-field>
+                
+                </v-col>
+                <v-col
+                  cols="12"
+                  md="4"
+                  sm="6"
+                >
+                <v-text-field
+                    label="Dimensions"
+                    v-model="dimensions"
+                ></v-text-field>
+                
+                </v-col>
+                <v-col
+                  cols="12"
+                  md="4"
+                  sm="6"
+                >
+                <v-text-field
+                    label="Volume"
+                    v-model="litrage"
+                ></v-text-field>
+                
+                </v-col>
+
+                <v-col
+                  cols="12"
+                  md="8"
+                  sm="6"
+                >
+                <v-text-field
+                    label="Remarque"
+                    v-model="remarque"
+                ></v-text-field>
+                
+                </v-col>
+                <v-col
+                  cols="12"
+                  md="4"
+                  sm="6"
+                >
+                <v-text-field
+                    label="Nombre"
+                    v-model="nbre"
+                    required
+                    :rules="rules(nbre,'Nombre')"
+                ></v-text-field>
+                
+                </v-col>
+                <v-col
+                  cols="12"
+                  md="4"
+                  sm="6"
+                >
+                <v-text-field
+                    label="Prix Achat Ht"
+                    :value="prixAchat"
+                    required
+                    :disabled="true"
+                ></v-text-field>
+                
+                </v-col>
+              </v-row>
+  
+              <small class="text-caption text-medium-emphasis">*les colonnes rouges sont obligatoires</small>
+            </v-card-text>
+  
+            <v-divider></v-divider>
+  
+            <v-card-actions>
+              <v-spacer></v-spacer>
+  
+              <v-btn
+                text="Fermer"
+                variant="plain"
+                @click="dialog = false"
+                color="red"
+              ></v-btn>
+  
+              <v-btn
+                color="primary"
+                text="Valider"
+                variant="plain"
+                :disabledd="prixPVC<=0||!composition||!theme||!marque||!sousFamille||!couleur||nbre<0?disabled:''"
+                @click="dialog = false;addArticles(nbre)"
+                type="submit" 
+              ></v-btn>
+              <!-- <v-btn 
+              class="mt-2" type="submit" @click="addArticles()" block>Submit</v-btn> -->
+            </v-card-actions>  
+          </v-card>
+          
+        
+      </v-dialog>
+  
+    </div>
+    </form>
+    
+  </template>
+  <script setup>
+  import { ref,computed, } from 'vue';
+  import store from './store';
+   let disabled=ref()
+   let nbre=ref(1)
+   let itemsMarques=computed(()=>{return store.state.marques})
+   let itemsThemes=ref(['FRP-Fripe','PTC-Particulier','LUX-Luxe'])
+   let itemsComposition=ref(['03-Cuir','06-Synthétique'])
+   let itemsSousFamille=computed(()=>{
+    let arr=store.state.familles.map(el=>el=el.split('|')[2])
+    return arr.filter((x, i) => arr.indexOf(x) === i)})
+   let itemsCouleur=ref(['black','red','green'])
+   let itemsGrade=ref(['A','B','C'])
+   let itemsAccessoires=ref(['Bandoulière', 'Bijoux de sac' , 'Tote bag','Autres'])
+   let accessoires=ref()
+   let grade=ref()
+   let couleur=ref()
+   let sousFamille=ref()
+   let marque=ref()
+   let theme=ref()
+   let composition=ref()
+   let prixPVC=ref()
+   let prixAchat=computed(()=>{
+    let prix=0
+    switch (grade.value){
+        case "A":  prix= prixPVC.value?Number(prixPVC.value*0.45).toFixed(1):0
+        break
+        case "B":  prix= prixPVC.value?Number(prixPVC.value*0.35).toFixed(1):0
+        break
+        case "C": prix= prixPVC.value?Number(prixPVC.value*0.25).toFixed(1):0
+        break
+    }
+    return prix
+   })
+
+   let remarque=ref()
+   let codeFournisseur=ref()
+   let litrage=ref()
+   let dimensions=ref()
+   let poid=ref()
+   let qteCommande=ref()
+  //  console.log(composition.value);
+   
+   let article=computed(()=> {
+      return {
+        pole:'SecondLife',
+        refFourn:  `${prixPVC.value}-${composition.value?composition.value.split('-')[0]=='03'?'C':'S':''}-${sousFamille.value?sousFamille.value.split('-')[0]:''}`,
+        nomProduit: `${prixPVC.value}-${composition.value?composition.value.split('-')[0]=='03'?'C':'S':''}-${sousFamille.value?sousFamille.value.split('-')[0]:''}`,
+        marque:  marque.value,
+        theme:  composition.value,
+        grade:  grade.value,
+        composition:  theme.value,
+        prixPublicTTC:  prixPVC.value,
+        sousFamille:  sousFamille.value,
+        libCouleur:  couleur.value,
+        prixAchatHT:  prixAchat.value,
+        qteCommande:  qteCommande.value,
+        poidnet:  poid.value,
+        dimensions:  dimensions.value,
+        litrage:  litrage.value,
+        codeFournisseur:  codeFournisseur.value,
+        remarque:  remarque.value,
+        totalBrut:  qteCommande.value&&prixAchat.value?qteCommande.value*prixAchat.value:0,
+        coefBrut:  prixAchat.value&&prixPVC.value?Number(prixPVC.value/prixAchat.value).toFixed(2):0,
+        totalPVpublic:  qteCommande.value&&prixPVC.value?qteCommande.value*prixPVC.value:0
+        
+      }
+   })
+   let sum=(object,value)=>{
+    let sum=0
+    for(key in object){
+      sum=sum+key
+    }
+   }
+   let rules=(value,libelle)=>{
+    if (value) return [true]
+      return [`Vous devez renseigner le ${libelle}`]
+   }
+          
+            
+   const addArticles=(nbre)=>{
+    console.log(composition.value);
+    console.log(article.value);
+    for(let i=0 ;i<nbre;i++){
+      store.commit('addRowArticle',{...article.value,id:'FRI-'+(store.state.countId++).toString().padStart(8,"0")})
+      console.log(store.state.articlesFripe);
+      
+    }
+   
+    
+   }
+    const dialog=ref(false)
+    const ordered=(referenced) =>{
+      return referenced.sort().reduce(
+          (a,b)=>a>b?1:-1
+        );
+    }
+  
+  
+  </script>
+  

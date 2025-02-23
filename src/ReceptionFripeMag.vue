@@ -1,0 +1,315 @@
+<template>
+<v-form v-model="valid">
+    <v-container>
+        <v-sheet :elevation="24"  :width="1300" >
+            <h5>Bon n°{{ numeroBon }} du {{ date }}</h5>
+            <v-card-text>
+                <v-row>
+
+                    <v-col cols="12" md="6">
+                        <v-text-field v-model="informations" label="Remarque"></v-text-field>
+                    </v-col>
+                </v-row>
+            </v-card-text>
+
+        </v-sheet>
+        <v-sheet :elevation="24"  :width="1300" style="margin-top: 0.5em;">
+            <h5>Magasin</h5>
+            <v-card-text>
+                <v-row>
+                    <v-col cols="12" md="3">
+                    <v-combobox clearable label="Magasin" :items="['MN01']"></v-combobox>
+                    </v-col>
+                    <v-col cols="12" md="3">
+                        <v-text-field v-model="vendeur" label="Vendeuse/Vendeur"></v-text-field>
+                    </v-col>
+                    
+                </v-row>
+            </v-card-text>
+
+        </v-sheet>
+        <v-sheet :elevation="24"  :width="1300" style="margin-top: 0.5em;">
+            <h5>Client</h5>
+
+            <v-tabs v-model="tab" bg-color="grey">
+            <v-tab value="one">Recherche Client</v-tab>
+            <v-tab value="two">Créer Client</v-tab>
+            </v-tabs>               
+            <v-card-text>
+                <v-tabs-window v-model="tab">
+                    <v-tabs-window-item value="one">
+                        <form action="" @submit.prevent="getClients()">
+                        <v-card >
+                            <!-- <h5>Déjà client ?</h5> -->
+                            <v-row>
+                                <v-col cols="12" md="3">
+                                    <v-text-field v-model="firstname" label="Nom"></v-text-field>
+                                </v-col>
+                                <v-col cols="12" md="3">
+                                    <v-text-field
+                                        v-model="lastname"
+                                        label="Prénom">
+                                    </v-text-field>
+                                </v-col>
+                                <v-col cols="12" md="3">
+                                    <v-text-field v-model="telephone" label="Téléphone"></v-text-field>
+                                </v-col>
+                                <v-col cols="12" md="3">
+                                    <v-text-field v-model="ville" label="Ville"></v-text-field>
+                                </v-col>
+                                <v-col cols="12" md="3">
+                                    <v-btn block type="submit"> recherche</v-btn>
+                                </v-col>
+                                <v-col cols="12" md="3">
+                                <v-btn
+                                    :loading="loading"
+                                    @click="loading = !loading"
+                                    >
+                                    Rechercher
+
+                                    <!-- <template v-slot:loader> -->
+                                        <v-progress-linear indeterminate></v-progress-linear>
+                                    <!-- </template> -->
+                                </v-btn>
+                                </v-col>
+                            </v-row>
+                            <v-row>
+                                <v-sheet :elevation="24" >
+                                    <v-card style="border-bottom: 0.1em;">
+                                        <v-list-item link v-for="item in store.state.clients" :width="1300">
+                                            {{ `${item.T_LIBELLE} - ${item.T_PRENOM} - ${item.T_TELEPHONE} - ${item.T_VILLE} - ${item.T_PAYS} - ${item.T_TIERS}` }}
+                                        </v-list-item>
+                                    </v-card>
+                                </v-sheet>
+                            </v-row>
+                        </v-card> 
+                    </form>
+                    </v-tabs-window-item>
+
+                    <v-tabs-window-item value="two">
+                        <v-card>
+                            <v-row>
+                                <v-checkbox label="Mme." v-model="mme" @change="mr=false"></v-checkbox><v-checkbox label="M." v-model="mr" @change="mme=false"></v-checkbox> 
+                            </v-row>
+                            <v-row>
+                                <v-col  cols="12" md="3">
+                                    <v-text-field  v-model="firstname" label="Nom"></v-text-field>
+                                </v-col>
+
+                                <v-col cols="12" md="3" >
+                                    <v-text-field v-model="lastname" label="Prénom"></v-text-field>
+                                </v-col>
+
+                                <v-col cols="12" md="3">
+                                <v-text-field
+                                        v-model="birdhDay"
+                                        label="Date de naissance"
+                                    ></v-text-field>
+                                </v-col>
+                                <v-col cols="12" md="3">
+                                </v-col>
+                                <v-row>
+                                    <v-col cols="12"  md="3">
+                                        <v-text-field v-model="telephone" label="Téléphone"></v-text-field>
+                                    </v-col> 
+                                    <v-col cols="12" md="3">
+                                        <v-text-field v-model="email" label="E-mail" ></v-text-field>
+                                    </v-col> 
+                                </v-row>
+                            </v-row>
+                            <v-row>
+                                <v-col cols="12"  md="3">
+                                    <v-combobox clearable v-model="pays" label="Pays" :items="itemsPays"></v-combobox>
+                                    <!-- <v-text-field v-model="pays" label="Pays"></v-text-field> -->
+                                </v-col> 
+                                <v-col cols="12"  md="3">
+                                    <v-text-field v-model="codePostal" label="Code Postal"></v-text-field>
+                                </v-col> 
+                                <v-col cols="12" md="3">
+                                    <v-text-field v-model="ville" label="Ville" ></v-text-field>
+                                </v-col> 
+                            </v-row>
+                            <v-row>
+                                <v-col cols="12"  md="6">
+                                    <v-text-field v-model="adresse" label="Adresse"></v-text-field>
+                                </v-col> 
+                            </v-row>
+                        </v-card> 
+                    </v-tabs-window-item>
+                </v-tabs-window>
+            </v-card-text>
+        </v-sheet>
+        <v-sheet :elevation="24"  :width="1300" style="margin-top: 0.5em;">
+            <h5>Articles</h5>
+            <DialogReceptionFripe></DialogReceptionFripe>
+            <v-table>
+                <thead>
+                        <tr >
+                            <th>Action</th>
+                            <th v-for="item in headers"
+                                :key="item.name">{{ item.title }}
+                            </th>
+                        </tr>
+                </thead>
+                <tbody>
+                    <tr
+                        v-for="item in store.state.articlesFripe.sort((a, b) => a.marque - b.marque)"
+                                :key="item"
+                    >
+                        <td>
+                            <v-btn-group
+                            color="#b2d7ef"
+                            density="comfortable">
+                            <v-icon style="margin-top: 1em;" icon="$error"  color="error" @click="deleteDialog=true;supprimer(item)"></v-icon><span> </span>
+                            </v-btn-group>
+                        
+                        </td>
+                        <td>{{ item.marque }}</td> 
+                        <td>{{ item.theme }}</td>
+                        <td>{{ item.grade }}</td>
+                        <td>{{ item.refFourn }}</td>
+                        <td>{{ item.composition }}</td>
+                        <td>€{{item.prixPublicTTC}} </td>
+                        <td>{{ item.famille }}</td>
+                        <td>{{ item.libCouleur }}</td>
+                        <td>€{{ item.prixAchatHT }}</td>
+                        <td><input type="text" :value="item.qteCommande" style="text-align: center;" size="2" @change="modifier($event.target.value,item.id,'qteCommande')"> </td>
+                        <td>{{ item.accessoires }}</td>
+                        <td>{{ item.poidnet }}</td>
+                        <td>{{ item.dimensions }}</td>
+                        <td>{{ item.remarque }}</td>
+                        <td style="text-align: center;" size="2">€ {{ item.totalBrut }}</td>
+                    </tr>
+                    <tr>
+                        <td><h6>Total</h6> </td>
+                        <td v-for="i in 14"
+                            :key="i">
+                        </td>
+                        <td><h6>€ {{sum(store.state.articlesFripe,"totalPVpublic")}}</h6></td>
+                    </tr>
+                </tbody>
+            </v-table>
+            <Supprimer v-model="deleteDialog" :itemtoDelete></Supprimer>
+        </v-sheet>
+    </v-container>
+  </v-form>
+</template>
+<script setup>
+import { onMounted, ref,watch} from 'vue'
+import store from './store'
+import DialogReceptionFripe from './DialogReceptionFripe.vue'
+import Supprimer from './Supprimer.vue'
+import axios from 'axios'
+
+const date = new Date(Date.now()).toLocaleString().split(' ')[0];
+let informations=ref()
+let valid=ref()
+let vendeur=ref()
+let numeroBon=ref(10)
+let tab=ref(null)
+let firstname=ref()
+let lastname=ref()
+let telephone=ref()
+let ville=ref()
+let tiers=ref()
+let loading=ref(false)
+let email=ref()
+let birdhDay=ref()
+let adresse=ref()
+let codePostal=ref()
+let clients=ref([{
+    'T_TIERS':'WEB00000001557495',	'T_LIBELLE':'LAUWERS',	'T_PRENOM':'Pascale',	'T_ETABLISSEMENT':'WEDI',	'T_EMAIL':'PASCALE.LAUWERS@VMBUILDINGSOLUTIONS.CO',	'T_TELEPHONE':'076940',	'T_TELEX':'07694062',   'T_ADRESSE1':'Kapitteldreef',	'T_CODEPOSTAL':'9830',	'T_VILLE':'SINT MARTENS LATEM',	'T_PAYS':'BEL'
+    },
+    {
+    'T_TIERS':'WEB0000000155230',	'T_LIBELLE':'LAUdbWERS',	'T_PRENOM':'Passscale',	'T_ETABLISSEMENT':'MN01',	'T_EMAIL':'PASCALE.LAUWERS@VMBUILDINGSOLUTIONS.CO',	'T_TELEPHONE':'076940',	'T_TELEX':'07694062',   'T_ADRESSE1':'Kapitteldreef',	'T_CODEPOSTAL':'9830',	'T_VILLE':'SINT MARTENS LATEM',	'T_PAYS':'BEL'
+}
+])
+let itemsPays=ref(['France','Belgique','Pays Bas','Luxembourg','Espagne','Suisse'])
+let pays=ref()
+let headers=ref([
+    {key: 'marque',title: 'MARQUE'},
+    { key: 'theme', title: 'THEME' },
+    { key: 'grade', title: 'GRADE' },
+    { key: 'refFourn', title: 'REF_FOURN' },
+    { key: 'composition', title: 'COMPOSITION' },
+    { key: 'prixPublicTTC', title: 'PRIX_TTC' },
+    { key: 'sousFamille', title: 'FAMILLE' },
+    { key: 'libCouleur', title: 'COULEUR' },
+    { key: 'prixAchatHT', title: 'PRIX_ACHAT_HT' },
+    { key: 'qteCommande', title: 'QTE' },
+    { key: 'accessoires', title: 'Accessoires' },
+    { key: 'poidnet', title: 'POIDNET_Kg' },
+    { key: 'dimensions', title: 'DIMENSIONS_L*H*P' },
+    { key: 'remarque', title: 'REMARQUE_ACHETEUR' },
+    { key: 'totalBrut', title: 'TOTAL_BRUT' } 
+    ]) 
+
+
+watch(loading, ()=>{
+           setTimeout(() => (loading = false), 1000)
+})
+
+
+
+const modifier=(value,id,champs)=>{
+    store.commit('editRowArticle',{'value':value,'id':id,'champs':champs})
+}
+let itemtoDelete=ref()
+const supprimer=(item)=>{
+    itemtoDelete=item
+}
+
+let sum=(object,value)=>{
+  let sum=0
+//   console.log(object,value);
+  
+  for(let key in object){
+    sum=sum+(object[key][value]?Number(object[key][value]):0)
+  } 
+  return sum
+ }
+ let mme=ref(false)
+ let mr=ref(false)
+ let deleteDialog=ref()
+ let editDialog=ref()
+
+ function getClients(){   
+        // store.commit('updateWaiting')
+        let chtiers=tiers.value?'&tiers=':'tiers='
+        let chlibelle=firstname.value?'&libelle='+firstname.value:''
+        let chprenom=lastname.value?'&prenom='+lastname.value:''
+        let chetablissement='&etablissement='
+        let chemail=email.value?'&email='+email.value:''
+        let chtelephone=telephone.value?'&telephone='+telephone.value:''
+        let chcodepostal=codePostal.value?'&codepostal='+codePostal.value:''
+        let chville=ville.value?'&ville='+ville.value:''
+        let chpays='&pays='
+        let url=    `http://192.0.1.138:8090/api/clients`+`?${tiers.value?'tiers='+tiers.value:''}`+`${chlibelle.replace('libelle=,','libelle=').trim()}`+`${chprenom.replace('prenom=,','prenom=').trim()}`+`${chetablissement.replace('etablissement=,','etablissement=').trim()}`+`${chemail.replace('email=,','email=').trim()}`+`${chtelephone.replace('telephone=,','telephone=').trim()}`+`${chcodepostal.replace('codepostal=,','codepostal=').trim()}`+`${chville.replace('ville=,','ville=').trim()}` +`${chpays.replace('pays=,','pays=').trim()}`
+        console.log(url);
+        
+        let config = {
+        method: 'get',
+        url: url
+        };
+        return   axios.request(config)
+        .then((response) => {
+            store.commit('addClient',response.data) 
+            // store.commit('updateWaiting')      
+            console.log(store.state.clients);
+            
+        })
+        .catch((error) => {
+        console.log(error);
+        });
+        
+    }
+
+
+onMounted   (()=>{
+    // getClients()
+})
+
+</script>
+<style>
+
+</style>
