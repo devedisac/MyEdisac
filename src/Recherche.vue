@@ -74,7 +74,7 @@
                 ></v-combobox>
                 <v-checkbox label="Stock?" v-model="enStock"></v-checkbox>
                 <v-checkbox label="monStock?" v-model="monStock"></v-checkbox>
-                <v-btn class="mt-2" type="submit" @click="getArticles()" block>Submit</v-btn>
+                <v-btn class="mt-2"  @click="getArticles()" block type="submit">Submit</v-btn>
                 <v-overlay v-model="store.state.waiting"></v-overlay>
                 </v-form>
             </v-sheet>

@@ -2,7 +2,7 @@
 <v-form v-model="valid">
     <v-container>
         <v-sheet :elevation="24"  :width="1300" >
-            <h5>Bon n°{{ numeroBon }} du {{ date }}</h5>
+            <v-toolbar color="primary"><v-toolbar-title>Bon n°{{ numeroBon }} du {{ date }}</v-toolbar-title></v-toolbar>
             <v-card-text>
                 <v-row>
 
@@ -14,7 +14,8 @@
 
         </v-sheet>
         <v-sheet :elevation="24"  :width="1300" style="margin-top: 0.5em;">
-            <h5>Magasin</h5>
+            <v-toolbar color="primary"><v-toolbar-title>Magasin</v-toolbar-title></v-toolbar>
+            <!-- <h5>Magasin</h5> -->
             <v-card-text>
                 <v-row>
                     <v-col cols="12" md="3">
@@ -29,7 +30,8 @@
 
         </v-sheet>
         <v-sheet :elevation="24"  :width="1300" style="margin-top: 0.5em;">
-            <h5>Client</h5>
+            <v-toolbar color="primary"><v-toolbar-title>Client</v-toolbar-title></v-toolbar>
+            <!-- <h5>Client</h5> -->
 
             <v-tabs v-model="tab" bg-color="grey">
             <v-tab value="one">Recherche Client</v-tab>
@@ -39,51 +41,48 @@
                 <v-tabs-window v-model="tab">
                     <v-tabs-window-item value="one">
                         <form action="" @submit.prevent="getClients()">
-                        <v-card >
-                            <!-- <h5>Déjà client ?</h5> -->
-                            <v-row>
-                                <v-col cols="12" md="3">
-                                    <v-text-field v-model="firstname" label="Nom"></v-text-field>
-                                </v-col>
-                                <v-col cols="12" md="3">
-                                    <v-text-field
-                                        v-model="lastname"
-                                        label="Prénom">
-                                    </v-text-field>
-                                </v-col>
-                                <v-col cols="12" md="3">
-                                    <v-text-field v-model="telephone" label="Téléphone"></v-text-field>
-                                </v-col>
-                                <v-col cols="12" md="3">
-                                    <v-text-field v-model="ville" label="Ville"></v-text-field>
-                                </v-col>
-                                <v-col cols="12" md="3">
-                                    <v-btn block type="submit"> recherche</v-btn>
-                                </v-col>
-                                <v-col cols="12" md="3">
-                                <v-btn
-                                    :loading="loading"
-                                    @click="loading = !loading"
-                                    >
-                                    Rechercher
+                            <v-card >
+                                <v-row>
+                                    <v-col cols="12" md="3">
+                                        <v-text-field v-model="firstname" label="Nom"></v-text-field>
+                                    </v-col>
+                                    <v-col cols="12" md="3">
+                                        <v-text-field
+                                            v-model="lastname"
+                                            label="Prénom">
+                                        </v-text-field>
+                                    </v-col>
+                                    <v-col cols="12" md="3">
+                                        <v-text-field v-model="telephone" label="Téléphone"></v-text-field>
+                                    </v-col>
+                                    <v-col cols="12" md="3">
+                                        <v-text-field v-model="ville" label="Ville"></v-text-field>
+                                    </v-col>
+                                    <v-col cols="12" md="3" style="margin:auto">
+                                    <v-btn
+                                        :loading="loading"
+                                        @click="loading = true"
+                                        block type="submit"
+                                        >
+                                        Rechercher
 
-                                    <!-- <template v-slot:loader> -->
-                                        <v-progress-linear indeterminate></v-progress-linear>
-                                    <!-- </template> -->
-                                </v-btn>
-                                </v-col>
-                            </v-row>
-                            <v-row>
-                                <v-sheet :elevation="24" >
-                                    <v-card style="border-bottom: 0.1em;">
-                                        <v-list-item link v-for="item in store.state.clients" :width="1300">
-                                            {{ `${item.T_LIBELLE} - ${item.T_PRENOM} - ${item.T_TELEPHONE} - ${item.T_VILLE} - ${item.T_PAYS} - ${item.T_TIERS}` }}
-                                        </v-list-item>
-                                    </v-card>
-                                </v-sheet>
-                            </v-row>
-                        </v-card> 
-                    </form>
+                                        <!-- <template v-slot:loader> -->
+                                            <v-progress-linear indeterminate ></v-progress-linear>
+                                        <!-- </template> -->
+                                    </v-btn>
+                                    </v-col>
+                                </v-row>
+                                <v-row>
+                                    <!-- <v-sheet :elevation="24" > -->
+                                        <v-card style="border-bottom: 1em;">
+                                            <v-list-item link v-for="item in store.state.clients" :width="1300">
+                                                {{ `${item.T_LIBELLE} - ${item.T_PRENOM} - ${item.T_TELEPHONE} - ${item.T_VILLE} - ${item.T_PAYS} - ${item.T_TIERS}` }}
+                                            </v-list-item>
+                                        </v-card>
+                                    <!-- </v-sheet> -->
+                                </v-row>
+                            </v-card> 
+                        </form>
                     </v-tabs-window-item>
 
                     <v-tabs-window-item value="two">
@@ -140,7 +139,8 @@
             </v-card-text>
         </v-sheet>
         <v-sheet :elevation="24"  :width="1300" style="margin-top: 0.5em;">
-            <h5>Articles</h5>
+            <v-toolbar color="primary"><v-toolbar-title>Articles</v-toolbar-title></v-toolbar>
+            <!-- <h5>Articles</h5> -->
             <DialogReceptionFripe></DialogReceptionFripe>
             <v-table>
                 <thead>
@@ -296,6 +296,7 @@ let sum=(object,value)=>{
             store.commit('addClient',response.data) 
             // store.commit('updateWaiting')      
             console.log(store.state.clients);
+            loading.value=false
             
         })
         .catch((error) => {
