@@ -201,7 +201,8 @@
                         <v-btn
 
                             @click="validerArticles()"
-                        
+                            block
+                            color="primary"
                             >
                             Valider
 
