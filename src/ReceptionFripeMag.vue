@@ -1,7 +1,7 @@
 <template>
 <v-form v-model="valid">
     <v-container>
-        <v-sheet :elevation="24"  :width="1300" >
+        <v-sheet :elevation="10"  :width="1300" >
             <v-toolbar color="primary"><v-toolbar-title>Bon n°{{ numeroBon }} du {{ date }}</v-toolbar-title></v-toolbar>
             <v-card-text>
                 <v-row>
@@ -13,13 +13,13 @@
             </v-card-text>
 
         </v-sheet>
-        <v-sheet :elevation="24"  :width="1300" style="margin-top: 0.5em;">
+        <v-sheet :elevation="10"  :width="1300" style="margin-top: 0.5em;">
             <v-toolbar color="primary"><v-toolbar-title>Magasin</v-toolbar-title></v-toolbar>
             <!-- <h5>Magasin</h5> -->
             <v-card-text>
                 <v-row>
                     <v-col cols="12" md="3">
-                    <v-combobox clearable label="Magasin" :items="['MN01']"></v-combobox>
+                    <v-combobox clearable label="Magasin" :items="itemMagasin" v-model="magasin"></v-combobox>
                     </v-col>
                     <v-col cols="12" md="3">
                         <v-text-field v-model="vendeur" label="Vendeuse/Vendeur"></v-text-field>
@@ -29,7 +29,7 @@
             </v-card-text>
 
         </v-sheet>
-        <v-sheet :elevation="24"  :width="1300" style="margin-top: 0.5em;">
+        <v-sheet :elevation="10"  :width="1300" style="margin-top: 0.5em;">
             <v-toolbar color="primary"><v-toolbar-title>Client</v-toolbar-title></v-toolbar>
             <!-- <h5>Client</h5> -->
 
@@ -61,8 +61,9 @@
                                     <v-col cols="12" md="3" style="margin:auto">
                                     <v-btn
                                         :loading="loading"
-                                        @click="loading = true"
+                                        @click="loading = true;affichageClient=true"
                                         block type="submit"
+                                        
                                         >
                                         Rechercher
 
@@ -73,9 +74,9 @@
                                     </v-col>
                                 </v-row>
                                 <v-row>
-                                    <!-- <v-sheet :elevation="24" > -->
-                                        <v-card style="border-bottom: 1em;">
-                                            <v-list-item link v-for="item in store.state.clients" :width="1300">
+                                    <!-- <v-sheet :elevation="10" > -->
+                                        <v-card style="border-bottom: 1em;" v-if="affichageClient">
+                                            <v-list-item link v-for="item in store.state.clients" :width="1300" @click="choixClient(item);affichageClient=false">
                                                 {{ `${item.T_LIBELLE} - ${item.T_PRENOM} - ${item.T_TELEPHONE} - ${item.T_VILLE} - ${item.T_PAYS} - ${item.T_TIERS}` }}
                                             </v-list-item>
                                         </v-card>
@@ -129,8 +130,18 @@
                                 </v-col> 
                             </v-row>
                             <v-row>
-                                <v-col cols="12"  md="6">
+                                <v-col cols="12"  md="5">
                                     <v-text-field v-model="adresse" label="Adresse"></v-text-field>
+                                </v-col> 
+                                <v-col cols="12"  md="3">
+                                    <v-btn
+                                        :loading="loading"
+                                        @click="loading = true;addClient()">
+                                        {{libelleAjout}}
+                                        <!-- <template v-slot:loader> -->
+                                            <v-progress-linear indeterminate ></v-progress-linear>
+                                        <!-- </template> -->
+                                    </v-btn>
                                 </v-col> 
                             </v-row>
                         </v-card> 
@@ -138,9 +149,8 @@
                 </v-tabs-window>
             </v-card-text>
         </v-sheet>
-        <v-sheet :elevation="24"  :width="1300" style="margin-top: 0.5em;">
+        <v-sheet :elevation="10"  :width="1300" style="margin-top: 0.5em;">
             <v-toolbar color="primary"><v-toolbar-title>Articles</v-toolbar-title></v-toolbar>
-            <!-- <h5>Articles</h5> -->
             <DialogReceptionFripe></DialogReceptionFripe>
             <v-table>
                 <thead>
@@ -187,6 +197,19 @@
                         </td>
                         <td><h6>€ {{sum(store.state.articlesFripe,"totalPVpublic")}}</h6></td>
                     </tr>
+                    <tr>
+                        <v-btn
+
+                            @click="validerArticles()"
+                        
+                            >
+                            Valider
+
+                            <!-- <template v-slot:loader> -->
+                                <v-progress-linear indeterminate ></v-progress-linear>
+                            <!-- </template> -->
+                        </v-btn>
+                    </tr>
                 </tbody>
             </v-table>
             <Supprimer v-model="deleteDialog" :itemtoDelete></Supprimer>
@@ -202,6 +225,7 @@ import Supprimer from './Supprimer.vue'
 import axios from 'axios'
 
 const date = new Date(Date.now()).toLocaleString().split(' ')[0];
+let affichageClient=ref(true)
 let informations=ref()
 let valid=ref()
 let vendeur=ref()
@@ -217,6 +241,9 @@ let email=ref()
 let birdhDay=ref()
 let adresse=ref()
 let codePostal=ref()
+let itemMagasin=ref(['MN01','HB21'])
+let magasin=ref()
+let libelleAjout=ref('Ajouter')
 let clients=ref([{
     'T_TIERS':'WEB00000001557495',	'T_LIBELLE':'LAUWERS',	'T_PRENOM':'Pascale',	'T_ETABLISSEMENT':'WEDI',	'T_EMAIL':'PASCALE.LAUWERS@VMBUILDINGSOLUTIONS.CO',	'T_TELEPHONE':'076940',	'T_TELEX':'07694062',   'T_ADRESSE1':'Kapitteldreef',	'T_CODEPOSTAL':'9830',	'T_VILLE':'SINT MARTENS LATEM',	'T_PAYS':'BEL'
     },
@@ -226,6 +253,7 @@ let clients=ref([{
 ])
 let itemsPays=ref(['France','Belgique','Pays Bas','Luxembourg','Espagne','Suisse'])
 let pays=ref()
+
 let headers=ref([
     {key: 'marque',title: 'MARQUE'},
     { key: 'theme', title: 'THEME' },
@@ -245,12 +273,21 @@ let headers=ref([
     ]) 
 
 
-watch(loading, ()=>{
-           setTimeout(() => (loading = false), 1000)
-})
-
-
-
+const choixClient=(item)=>{
+    libelleAjout.value='Modifier'
+    tab.value="two"
+    store.state.clients=item
+    firstname.value=item.T_LIBELLE
+    lastname.value=item.T_PRENOM
+    telephone.value=item.T_TELEPHONE
+    ville.value=item.T_VILLE
+    tiers.value=item.T_TIERS
+    email.value=item.T_EMAIL
+    adresse.value=item.T_ADRESSE1
+    codePostal.value=item.T_CODEPOSTAL
+    pays.value=item.T_PAYS
+    magasin=item.T_ETABLISSEMENT
+}
 const modifier=(value,id,champs)=>{
     store.commit('editRowArticle',{'value':value,'id':id,'champs':champs})
 }
@@ -271,7 +308,34 @@ let sum=(object,value)=>{
  let mme=ref(false)
  let mr=ref(false)
  let deleteDialog=ref()
- let editDialog=ref()
+ const validerArticles=()=>{
+    store.state.articlesFripe
+    let data = store.state.articlesFripe
+
+
+
+    let config = {
+    method: 'post',
+    maxBodyLength: Infinity,
+    url: 'http://192.0.1.138:8090/api/article',
+    headers: { 
+        'Content-Type': 'application/json'
+    },
+    data : data
+    }
+    loading.value=false
+    return axios.request(config)
+    .then((response) => { 
+        console.log(response);
+        
+    })
+    .catch((error) => {
+    console.log(error);
+    });
+
+
+
+ }
 
  function getClients(){   
         // store.commit('updateWaiting')
@@ -294,9 +358,10 @@ let sum=(object,value)=>{
         return   axios.request(config)
         .then((response) => {
             store.commit('addClient',response.data) 
-            // store.commit('updateWaiting')      
+            // store.commit('updateWaiting')    
+            loading.value=false  
             console.log(store.state.clients);
-            loading.value=false
+            // loading.value=false
             
         })
         .catch((error) => {
@@ -304,6 +369,43 @@ let sum=(object,value)=>{
         });
         
     }
+const addClient=()=>{
+    let data = JSON.stringify({
+    "T_TIERS": '',
+    "T_LIBELLE": lastname.value,
+    "T_ETABLISSEMENT": magasin.value,
+    "T_EMAIL": email.value,
+    "T_TELEPHONE": telephone.value,
+    "T_TELEX": telephone.value,
+    "T_ADRESSE1": adresse.value,
+    "T_CODEPOSTAL": codePostal.value,
+    "T_VILLE": ville.value,
+    "T_PAYS": pays.value
+    });
+
+
+
+    let config = {
+    method: 'post',
+    maxBodyLength: Infinity,
+    url: 'http://192.0.1.138:8090/api/donne',
+    headers: { 
+        'Content-Type': 'application/json'
+    },
+    data : data
+    }
+    loading.value=false
+    return axios.request(config)
+    .then((response) => { 
+        console.log(response);
+        
+        // loading.value=false
+        
+    })
+    .catch((error) => {
+    console.log(error);
+    });
+}
 
 
 onMounted   (()=>{
