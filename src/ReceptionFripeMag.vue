@@ -1,7 +1,7 @@
 <template>
 <v-form v-model="valid">
     <v-container>
-        <v-sheet :elevation="10"  :width="1300" >
+        <v-sheet :elevation="10"  :width="900" >
             <v-toolbar color="primary"><v-toolbar-title>Bon n°{{ numeroBon }} du {{ date }}</v-toolbar-title></v-toolbar>
             <v-card-text>
                 <v-row>
@@ -13,7 +13,7 @@
             </v-card-text>
 
         </v-sheet>
-        <v-sheet :elevation="10"  :width="1300" style="margin-top: 0.5em;">
+        <v-sheet :elevation="10"  :width="900" style="margin-top: 0.5em;">
             <v-toolbar color="primary"><v-toolbar-title>Magasin</v-toolbar-title></v-toolbar>
             <!-- <h5>Magasin</h5> -->
             <v-card-text>
@@ -29,7 +29,7 @@
             </v-card-text>
 
         </v-sheet>
-        <v-sheet :elevation="10"  :width="1300" style="margin-top: 0.5em;">
+        <v-sheet :elevation="10"  :width="900" style="margin-top: 0.5em;">
             <v-toolbar color="primary"><v-toolbar-title>Client</v-toolbar-title></v-toolbar>
             <!-- <h5>Client</h5> -->
 
@@ -76,7 +76,7 @@
                                 <v-row>
                                     <!-- <v-sheet :elevation="10" > -->
                                         <v-card style="border-bottom: 1em;" v-if="affichageClient">
-                                            <v-list-item link v-for="item in store.state.clients" :width="1300" @click="choixClient(item);affichageClient=false">
+                                            <v-list-item link v-for="item in store.state.clients" :width="900" @click="choixClient(item);affichageClient=false">
                                                 {{ `${item.T_LIBELLE} - ${item.T_PRENOM} - ${item.T_TELEPHONE} - ${item.T_VILLE} - ${item.T_PAYS} - ${item.T_TIERS}` }}
                                             </v-list-item>
                                         </v-card>
@@ -149,7 +149,7 @@
                 </v-tabs-window>
             </v-card-text>
         </v-sheet>
-        <v-sheet :elevation="10"  :width="1300" style="margin-top: 0.5em;">
+        <v-sheet :elevation="10"  :width="900" style="margin-top: 0.5em;">
             <v-toolbar color="primary"><v-toolbar-title>Articles</v-toolbar-title></v-toolbar>
             <DialogReceptionFripe></DialogReceptionFripe>
             <v-table>
@@ -201,7 +201,8 @@
                         <v-btn
 
                             @click="validerArticles()"
-                        
+                            block
+                            color=primary
                             >
                             Valider
 
