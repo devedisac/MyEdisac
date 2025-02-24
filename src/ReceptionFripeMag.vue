@@ -1,7 +1,7 @@
 <template>
 <v-form v-model="valid">
     <v-container>
-        <v-sheet :elevation="10"  :width="1300" >
+        <v-sheet :elevation="10"  :width="800" >
             <v-toolbar color="primary"><v-toolbar-title>Bon n°{{ numeroBon }} du {{ date }}</v-toolbar-title></v-toolbar>
             <v-card-text>
                 <v-row>
@@ -13,7 +13,7 @@
             </v-card-text>
 
         </v-sheet>
-        <v-sheet :elevation="10"  :width="1300" style="margin-top: 0.5em;">
+        <v-sheet :elevation="10"  :width="800" style="margin-top: 0.5em;">
             <v-toolbar color="primary"><v-toolbar-title>Magasin</v-toolbar-title></v-toolbar>
             <!-- <h5>Magasin</h5> -->
             <v-card-text>
@@ -29,7 +29,7 @@
             </v-card-text>
 
         </v-sheet>
-        <v-sheet :elevation="10"  :width="1300" style="margin-top: 0.5em;">
+        <v-sheet :elevation="10"  :width="800" style="margin-top: 0.5em;">
             <v-toolbar color="primary"><v-toolbar-title>Client</v-toolbar-title></v-toolbar>
             <!-- <h5>Client</h5> -->
 
@@ -76,7 +76,7 @@
                                 <v-row>
                                     <!-- <v-sheet :elevation="10" > -->
                                         <v-card style="border-bottom: 1em;" v-if="affichageClient">
-                                            <v-list-item link v-for="item in store.state.clients" :width="1300" @click="choixClient(item);affichageClient=false">
+                                            <v-list-item link v-for="item in store.state.clients" :width="800" @click="choixClient(item);affichageClient=false">
                                                 {{ `${item.T_LIBELLE} - ${item.T_PRENOM} - ${item.T_TELEPHONE} - ${item.T_VILLE} - ${item.T_PAYS} - ${item.T_TIERS}` }}
                                             </v-list-item>
                                         </v-card>
@@ -149,7 +149,7 @@
                 </v-tabs-window>
             </v-card-text>
         </v-sheet>
-        <v-sheet :elevation="10"  :width="1300" style="margin-top: 0.5em;">
+        <v-sheet :elevation="10"  :width="800" style="margin-top: 0.5em;">
             <v-toolbar color="primary"><v-toolbar-title>Articles</v-toolbar-title></v-toolbar>
             <DialogReceptionFripe></DialogReceptionFripe>
             <v-table>
@@ -184,7 +184,7 @@
                         <td>{{ item.libCouleur }}</td>
                         <td>€{{ item.prixAchatHT }}</td>
                         <td><input type="text" :value="item.qteCommande" style="text-align: center;" size="2" @change="modifier($event.target.value,item.id,'qteCommande')"> </td>
-                        <td>{{ item.accessoires }}</td>
+                        <td><ul ><li v-for="el in item.accessoires">{{ el }}</li></ul></td>
                         <td>{{ item.poidnet }}</td>
                         <td>{{ item.dimensions }}</td>
                         <td>{{ item.remarque }}</td>
@@ -195,7 +195,7 @@
                         <td v-for="i in 14"
                             :key="i">
                         </td>
-                        <td><h6>€ {{sum(store.state.articlesFripe,"totalPVpublic")}}</h6></td>
+                        <td><h6>€ {{sum(store.state.articlesFripe,"totalBrut")}}</h6></td>
                     </tr>
                     <tr>
                         <v-btn
@@ -213,6 +213,11 @@
                 </tbody>
             </v-table>
             <Supprimer v-model="deleteDialog" :itemtoDelete></Supprimer>
+            <v-divider></v-divider>
+            <v-btn @click="photo=!photo"  block  color="primary">Photo</v-btn>
+            <v-card v-if="photo">
+              <Camera v-if="photo"></Camera>
+            </v-card>
         </v-sheet>
     </v-container>
   </v-form>
@@ -223,8 +228,12 @@ import store from './store'
 import DialogReceptionFripe from './DialogReceptionFripe.vue'
 import Supprimer from './Supprimer.vue'
 import axios from 'axios'
+import Camera from './Camera.vue'
+
+
 
 const date = new Date(Date.now()).toLocaleString().split(' ')[0];
+let photo=ref(false)
 let affichageClient=ref(true)
 let informations=ref()
 let valid=ref()
@@ -265,7 +274,7 @@ let headers=ref([
     { key: 'libCouleur', title: 'COULEUR' },
     { key: 'prixAchatHT', title: 'PRIX_ACHAT_HT' },
     { key: 'qteCommande', title: 'QTE' },
-    { key: 'accessoires', title: 'Accessoires' },
+    { key: 'accessoires', title: 'ACCESSOIRES' },
     { key: 'poidnet', title: 'POIDNET_Kg' },
     { key: 'dimensions', title: 'DIMENSIONS_L*H*P' },
     { key: 'remarque', title: 'REMARQUE_ACHETEUR' },
