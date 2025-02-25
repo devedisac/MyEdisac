@@ -429,6 +429,6 @@ onMounted   (()=>{
 </script>
 <style>
 .fit-picture {
-  width: 250px;
+  width: 1000px;
 }
 </style>
