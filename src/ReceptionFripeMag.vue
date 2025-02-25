@@ -222,7 +222,7 @@
                 <h6 style="margin: 0.5em;color:red">Signature:</h6>
 
                 <Signature v-if="signature&&!store.state.signature.exist" ></Signature>
-                <v-card v-if="store.state.signature.exist">
+                <v-card v-if="store.state.signature.exist" width="700" height="400" >
                 <img :src="store.state.signature.link"></img>
                 </v-card>
             </v-card>
