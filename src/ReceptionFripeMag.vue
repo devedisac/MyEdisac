@@ -212,7 +212,7 @@
                 <Camera v-if="photo"></Camera>
                 
             </v-card>
-            <v-card v-if="store.state.photoLinks.exist">
+            <v-card v-if="store.state.photoLinks.exist" >
                     <img  v-for=" el in store.state.photoLinks.link" :src="el"></img>
             </v-card>
             <v-btn @click="signature=!signature"  block  color="primary"  style="margin-top: 0.5em;" v-if="!store.state.signature.exist">Signature</v-btn>
@@ -222,8 +222,8 @@
                 <h6 style="margin: 0.5em;color:red">Signature:</h6>
 
                 <Signature v-if="signature&&!store.state.signature.exist" ></Signature>
-                <v-card v-if="store.state.signature.exist" width="700" height="400" >
-                <img :src="store.state.signature.link"></img>
+                <v-card v-if="store.state.signature.exist"  >
+                <img :src="store.state.signature.link" class="fit-picture"></img>
                 </v-card>
             </v-card>
             
@@ -428,5 +428,7 @@ onMounted   (()=>{
 
 </script>
 <style>
-
+.fit-picture {
+  width: 250px;
+}
 </style>
