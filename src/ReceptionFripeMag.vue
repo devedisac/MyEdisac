@@ -1,7 +1,7 @@
 <template>
 <v-form v-model="valid">
     <v-container>
-        <v-sheet :elevation="10"  :width="800" >
+        <v-sheet :elevation="10"  :width="700" >
             <v-toolbar color="primary" height="30"><v-toolbar-title>Bon n°{{ numeroBon }} du {{ date }}</v-toolbar-title></v-toolbar>
             <v-card-text>
                 <v-row>
@@ -13,7 +13,7 @@
             </v-card-text>
 
         </v-sheet>
-        <v-sheet :elevation="10"  :width="800" style="margin-top: 0.5em;">
+        <v-sheet :elevation="10"  :width="700" style="margin-top: 0.5em;">
             <v-toolbar color="primary" height="30"><v-toolbar-title>Magasin</v-toolbar-title></v-toolbar>
             <!-- <h5>Magasin</h5> -->
             <v-card-text>
@@ -29,7 +29,7 @@
             </v-card-text>
 
         </v-sheet>
-        <v-sheet :elevation="10"  :width="800" style="margin-top: 0.5em;">
+        <v-sheet :elevation="10"  :width="700" style="margin-top: 0.5em;">
             <v-toolbar color="primary" height="30"><v-toolbar-title>Client</v-toolbar-title></v-toolbar>
             <!-- <h5>Client</h5> -->
 
@@ -149,7 +149,7 @@
                 </v-tabs-window>
             </v-card-text>
         </v-sheet>
-        <v-sheet :elevation="10"  :width="800" style="margin-top: 0.5em;">
+        <v-sheet :elevation="10"  :width="700" style="margin-top: 0.5em;">
             <v-toolbar color="primary" height="30"><v-toolbar-title>Articles</v-toolbar-title></v-toolbar>
             <DialogReceptionFripe></DialogReceptionFripe>
             <v-table>
