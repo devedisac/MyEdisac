@@ -142,7 +142,6 @@
                     multiple
                     :items="itemsAccessoires"
                     v-model="accessoires"
-                    :rules="rules(accessoires,'Accessoires')"
                   ></v-combobox>
                 
                 </v-col>
@@ -222,6 +221,8 @@
               <small class="text-caption text-medium-emphasis">*les colonnes rouges sont obligatoires</small>
             </v-card-text>
   
+           
+            
             <v-divider></v-divider>
   
             <v-card-actions>
@@ -257,14 +258,14 @@
   <script setup>
   import { ref,computed, } from 'vue';
   import store from './store';
+
+    let photo=false
    let disabled=ref()
    let nbre=ref(1)
    let itemsMarques=computed(()=>{return store.state.marques})
    let itemsThemes=ref(['FRP-Fripe','PTC-Particulier','LUX-Luxe'])
    let itemsComposition=ref(['03-Cuir','06-Synthétique'])
-   let itemsSousFamille=computed(()=>{
-    let arr=store.state.familles.map(el=>el=el.split('|')[2])
-    return arr.filter((x, i) => arr.indexOf(x) === i)})
+   let itemsSousFamille=['F1 - SAC FEMME','F2 - PETITE MAROQUINERIE','F3 - ACCESSOIRES']
    let itemsCouleur=ref(['black','red','green'])
    let itemsGrade=ref(['A','B','C'])
    let itemsAccessoires=ref(['Bandoulière', 'Bijoux de sac' , 'Tote bag','Autres'])
@@ -300,8 +301,8 @@
    let article=computed(()=> {
       return {
         pole:'SecondLife',
-        refFourn:  `${prixPVC.value}-${composition.value?composition.value.split('-')[0]=='03'?'C':'S':''}-${sousFamille.value?sousFamille.value.split('-')[0]:''}`,
-        nomProduit: `${prixPVC.value}-${composition.value?composition.value.split('-')[0]=='03'?'C':'S':''}-${sousFamille.value?sousFamille.value.split('-')[0]:''}`,
+        refFourn:  `${prixPVC.value}-${composition.value?composition.value.split('-')[0]=='03'?'C':'S':''}-${sousFamille.value?sousFamille.value.split('-')[0].trim():''}`,
+        nomProduit: `${prixPVC.value}-${composition.value?composition.value.split('-')[0]=='03'?'C':'S':''}-${sousFamille.value?sousFamille.value.split('-')[0].trim():''}`,
         marque:  marque.value,
         theme:  composition.value,
         grade:  grade.value,
@@ -311,6 +312,7 @@
         libCouleur:  couleur.value,
         prixAchatHT:  prixAchat.value,
         qteCommande:  qteCommande.value,
+        accessoires:  accessoires.value,
         poidnet:  poid.value,
         dimensions:  dimensions.value,
         litrage:  litrage.value,
