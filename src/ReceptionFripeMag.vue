@@ -58,29 +58,23 @@
                                     <v-col cols="12" md="3">
                                         <v-text-field v-model="ville" label="Ville"></v-text-field>
                                     </v-col>
-                                    <v-col cols="12" md="3" style="margin:auto">
-                                    <v-btn
-                                        :loading="loading"
-                                        @click="loading = true;affichageClient=true"
-                                        block type="submit"
-                                        
-                                        >
-                                        Rechercher
-
-                                        <!-- <template v-slot:loader> -->
-                                            <v-progress-linear indeterminate ></v-progress-linear>
-                                        <!-- </template> -->
-                                    </v-btn>
-                                    </v-col>
+                                    <!-- <v-col cols="12" md="3" style="margin:auto"> -->
+                                    
+                                    <!-- </v-col> -->
                                 </v-row>
-                                <v-row>
-                                    <!-- <v-sheet :elevation="10" > -->
-                                        <v-card style="border-bottom: 1em;" v-if="affichageClient">
-                                            <v-list-item link v-for="item in store.state.clients" :width="900" @click="choixClient(item);affichageClient=false">
-                                                {{ `${item.T_LIBELLE} - ${item.T_PRENOM} - ${item.T_TELEPHONE} - ${item.T_VILLE} - ${item.T_PAYS} - ${item.T_TIERS}` }}
-                                            </v-list-item>
-                                        </v-card>
-                                    <!-- </v-sheet> -->
+                                <v-btn style="margin-bottom: 2em;"
+                                    :loading="loading" block color="primary"
+                                    @click="loading = true;affichageClient=true"
+                                        type="submit">
+                                    Rechercher
+                                        <v-progress-linear indeterminate ></v-progress-linear>
+                                </v-btn>
+                                <v-row >
+                                    <v-card style="margin-top: 2em;" v-if="affichageClient">
+                                        <v-list-item link v-for="item in store.state.clients" :width="900" @click="choixClient(item);affichageClient=false">
+                                            {{ `${item.T_LIBELLE} - ${item.T_PRENOM} - ${item.T_TELEPHONE} - ${item.T_VILLE} - ${item.T_PAYS} - ${item.T_TIERS}` }}
+                                        </v-list-item>
+                                    </v-card>
                                 </v-row>
                             </v-card> 
                         </form>
@@ -112,7 +106,7 @@
                                     <v-col cols="12"  md="3">
                                         <v-text-field v-model="telephone" label="Téléphone"></v-text-field>
                                     </v-col> 
-                                    <v-col cols="12" md="3">
+                                    <v-col cols="12" md="4">
                                         <v-text-field v-model="email" label="E-mail" ></v-text-field>
                                     </v-col> 
                                 </v-row>
@@ -133,18 +127,17 @@
                                 <v-col cols="12"  md="5">
                                     <v-text-field v-model="adresse" label="Adresse"></v-text-field>
                                 </v-col> 
-                                <v-col cols="12"  md="3">
-                                    <v-btn
+
+                            </v-row>
+                            <v-btn block color="primary" 
                                         :loading="loading"
                                         @click="loading = true;addClient()">
                                         {{libelleAjout}}
-                                        <!-- <template v-slot:loader> -->
                                             <v-progress-linear indeterminate ></v-progress-linear>
-                                        <!-- </template> -->
-                                    </v-btn>
-                                </v-col> 
-                            </v-row>
+                            </v-btn>
+                            
                         </v-card> 
+                       
                     </v-tabs-window-item>
                 </v-tabs-window>
             </v-card-text>
@@ -198,10 +191,10 @@
                         <td><h6>€ {{sum(store.state.articlesFripe,"totalBrut")}}</h6></td>
                     </tr>
                     <tr>
-                        <v-btn @click="validerArticles()"  block  color="primary">
+                        <!-- <v-btn @click="validerArticles()"  block  color="primary">
                             Valider
                             <v-progress-linear indeterminate ></v-progress-linear>
-                        </v-btn>
+                        </v-btn> -->
                     </tr>
                 </tbody>
             </v-table>
@@ -215,6 +208,8 @@
             <v-card v-if="store.state.photoLinks.exist" >
                     <img  v-for=" el in store.state.photoLinks.link" :src="el"></img>
             </v-card>
+        </v-sheet>
+        <v-sheet :elevation="10"  :width="700" style="margin-top: 0.5em;">
             <v-btn @click="signature=!signature"  block  color="primary"  style="margin-top: 0.5em;" v-if="!store.state.signature.exist">Signature</v-btn>
             <v-card v-if="signature"  style="margin-top: 0.5em;" >
                 <p style="margin: 0.5em;"> Je soussigné(e) {{firstname}} {{lastname}}certifie transférer mon article dans l'état déclarer et accepte les Conditions Générales d'Utilisation liées au service de seconde main d'Edisac disponibles sur le site edisac.com.</p>
@@ -226,7 +221,12 @@
                 <img :src="store.state.signature.link" class="fit-picture"></img>
                 </v-card>
             </v-card>
-            
+
+        </v-sheet>
+        <v-sheet :elevation="10"  :width="700" style="margin-top: 0.5em;">
+            <v-btn @click="validerArticles()"  block  color="primary">
+                Valider <v-progress-linear indeterminate ></v-progress-linear>
+            </v-btn>
         </v-sheet>
     </v-container>
   </v-form>
