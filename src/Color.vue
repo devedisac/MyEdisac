@@ -54,11 +54,18 @@
         <span v-if="!repart">{{ codebarre.STOCK[el]?codebarre.STOCK[el]:'' }}</span>
         <span v-else><input type="text" :value="codebarre.REPART[el]&&codebarre.REPART[el]!=0?codebarre.REPART[el]:''" size="1" @change.prevent="updateRepart(el,$event.target.value)"/></span>
     </td>
+    <td>
+        <v-btn  v-if="isChanged"
+          @click="validerArticles()">
+          <v-icon color="success" icon="mdi-check-circle"></v-icon>
+      </v-btn>
+    </td>
     
 </template>
 <script setup>
     import { ref, watch, computed} from 'vue'
     import store from './store'
+    import axios from 'axios'
     const props= defineProps({
         article :   Object,
         col     :   Object,
@@ -66,8 +73,9 @@
         repart  :   Boolean,
         visiblefunction: Boolean
     })
+    let isChanged=ref(false)
     let visible= defineModel()
-    // const emit = defineEmits(['update:visible'])
+    const emit = defineEmits(['isChangedCol'])
     let codebarre=computed(()=>{
         return props.article
     })
@@ -88,6 +96,7 @@
     let collections=ref(['E23','E24','E25','H23','H24','H25','R23','R24','R25'])
 
     const updateCollection=(value)=>{
+        isChanged.value=true
         let newcol=value
         let oldcol=value
         let referenceCol=codebarre.value
@@ -130,6 +139,7 @@
         collectionColor.value=value
     }
     const updatePrix=(value)=>{
+        isChanged.value=true
         let referenceCol=codebarre.value
         let oldPrix=value
         let newPrix=value
@@ -138,6 +148,7 @@
         remise=codebarre.value.TYPE_PROMO&&codebarre.value.VTE_EURO!=0?`${100*(1-(codebarre.value.PRIX_PROMO/codebarre.value.VTE_EURO)).toFixed(1)}%`:''
     }
     const addPromo=(value)=>{
+        emit('isChangedCol',true)
         let referenceCol=codebarre.value
         let oldPrix=value
         let newPrix=value
@@ -146,18 +157,52 @@
         
     }
     const addTypePromo=(value)=>{
+        emit('isChangedCol',true)
         let referenceCol=codebarre.value
         let oldType=value
         let newType=value
-        store.commit('addTypePromo',{'referenceCol':referenceCol,'key':referenceCol.CODEBARRE,'prix':{oldType,newType}})
-        remise=value==''?'':remise.value
+        let articlesTab=store.state.articles[codebarre.value.CODE_MARQUE][codebarre.value.CODE_THEME][codebarre.value.REFERENCE_Y2]
+        for(let key in articlesTab){
+                store.commit('addTypePromo',{'referenceCol':referenceCol,'key':key,'prix':{oldType,newType}})
+                // store.commit('updateCollectionColor',{'referenceCol':referenceCol,'key':key,'collection':{newcol,oldcol}})
+        }  
+         remise=value==''?'':remise.value
         
     }
     const updateRepart=(mag,newRepart)=>{
+        isChanged.value=true
         let referenceCol=codebarre.value
         store.commit('updateRepart',{'referenceCol':referenceCol,'key':referenceCol.CODEBARRE,'repart':{mag,newRepart}})
     }
 
+    const validerArticles=()=>{
+    isChanged.value=false
+    let referenceCol=codebarre.value
+    let data = {[referenceCol.CODEBARRE]:store.state.articles[referenceCol.CODE_MARQUE][referenceCol.CODE_THEME][referenceCol.REFERENCE_Y2][referenceCol.CODEBARRE]}
+    console.log(data);
+    
+    let config = {
+    method: 'post',
+    maxBodyLength: Infinity,
+    url: 'http://192.0.1.138:8090/api/articles',
+    headers: { 
+        'Content-Type': 'application/json'
+    },
+    data : data
+    }
+    return axios.request(config)
+    .then((response) => { 
+        console.log(response);
+        
+    })
+    .catch((error) => {
+    console.log(error);
+    });
+
+
+
+ }
+    
 
 </script>
 <style>

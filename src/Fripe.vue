@@ -2,6 +2,7 @@
     <v-card
       title="Formulaire"
       flat
+      
     >
 
       <DialogCodeArticle></DialogCodeArticle>
@@ -10,7 +11,7 @@
         :items="store.state.articlesFripe"
         :search="search"
       ></v-data-table> -->
-      <v-table>
+      <v-table height="600">
     <thead>
         <tr >
             <th>Action</th>
@@ -43,7 +44,15 @@
         <td>{{ item.composition }}</td>
         <td>€<input type="text" :value="item.prixPublicTTC" style="text-align: center;" size="2" @change="modifier($event.target.value,item.id,'prixPublicTTC')"> </td>
         <td>{{ item.sousFamille }}</td>
-        <td>{{ item.libCouleur }}</td>
+        <td>
+          <select> 
+              <option > {{ item.libCouleur }}
+              </option>
+              <option v-for="el in itemsColor">{{ el }}
+
+              </option>
+          </select>
+        </td>
         <td>€<input type="text" :value="item.prixAchatHT" style="text-align: center;" size="2" @change="modifier($event.target.value,item.id,'prixAchatHT')"> </td>
         <td><input type="text" :value="item.qteCommande" style="text-align: center;" size="2" @change="modifier($event.target.value,item.id,'qteCommande')"> </td>
         <td>{{ item.poidnet }}</td>
@@ -78,6 +87,7 @@ import Supprimer from './Supprimer.vue'
 import { ref, watch,onMounted , computed} from 'vue'
 import EditRows from './EditRows.vue'
 let itemtoDelete=ref()
+let itemsColor=store.state.itemColors
 let itemtoEdit=ref()
 const supprimer=(item)=>{
     itemtoDelete=item
@@ -134,6 +144,11 @@ let editDialog=ref()
     const modifier=(value,id,champs)=>{
         store.commit('editRowArticle',{'value':value,'id':id,'champs':champs})
     }
+    
+
+
+
+
     
     onMounted(() => {
 

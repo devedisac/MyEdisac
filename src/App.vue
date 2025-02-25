@@ -102,6 +102,29 @@ const getArticles=()=>{
     const waiting=()=>{
       store.commit('updateWaiting') 
     }
+
+    const sendGlobalID=()=>{
+    let data = {countId:store.state.countId}
+    console.log(data);
+    
+    let config = {
+    method: 'post',
+    maxBodyLength: Infinity,
+    url: 'http://192.0.1.138:8090/api/getID',
+    headers: { 
+        'Content-Type': 'application/json'
+    },
+    data : data
+    }
+    return axios.request(config)
+    .then((response) => { 
+        console.log(response);
+        
+    })
+    .catch((error) => {
+    console.log(error);
+    });
+  }
     
 
   onBeforeMount(()=>{
@@ -110,6 +133,7 @@ const getArticles=()=>{
   onMounted(() => {
     // store.commit('updateWaiting') 
     // waiting()
+    // sendGlobalID()
     getRecherche()
     getClassification()
     getArticles()

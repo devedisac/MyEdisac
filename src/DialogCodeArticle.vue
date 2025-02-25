@@ -227,7 +227,7 @@
               color="primary"
               text="Valider"
               variant="plain"
-              :disabled="prixPVC<=0||composition||theme||marque||sousFamille||couleur||nbre<0?disabled:''"
+              
               @click="dialog = false;addArticles(nbre)"
               type="submit" 
             ></v-btn>
@@ -246,7 +246,8 @@
 <script setup>
 import { ref,computed, onUnmounted, onMounted } from 'vue';
 import store from './store';
- 
+import axios from 'axios'
+ let disabled=ref()
  let nbre=ref()
  let itemsMarques=computed(()=>{return store.state.marques})
  let itemsThemes=ref(['FRP-Fripe','PTC-Particulier','LUX-Luxe'])
@@ -254,7 +255,7 @@ import store from './store';
  let itemsSousFamille=computed(()=>{
   let arr=store.state.familles.map(el=>el=el.split('|')[2])
   return arr.filter((x, i) => arr.indexOf(x) === i)})
- let itemsCouleur=ref(['black','red','green'])
+ let itemsCouleur=store.state.itemColors
  let couleur=ref()
  let sousFamille=ref()
  let marque=ref()
@@ -306,17 +307,62 @@ import store from './store';
  }
         
           
- const addArticles=(nbre)=>{
-  console.log(composition.value);
-  console.log(article.value);
+ async function addArticles(nbre){
+  
+  await getID()
+  
   for(let i=0 ;i<nbre;i++){
-    store.commit('addRowArticle',{...article.value,id:'FRI-'+(store.state.countId++).toString().padStart(8,"0")})
-    console.log(store.state.articlesFripe);
+    store.commit('addRowArticle',{...article.value,id:'FRI-'+(store.state.countId++).toString().padStart(6,"0")+couleur.value.split('-')[0]})
+    // console.log(store.state.articlesFripe);
+    store.commit('updateglobalID',store.state.countId)
     
   }
+  sendGlobalID()
  
   
  }
+ function getID(){  
+    let url=    `http://192.0.1.138:8090/api/getID`
+    // console.log(url)
+    let config = {
+    method: 'get',
+    url: url
+    };
+    return   axios.request(config)
+    .then((response) => {
+        store.commit('updateglobalID',response.data)
+    })
+    .catch((error) => {
+    console.log(error);
+    });
+
+  }
+  const sendGlobalID=()=>{
+    
+    let data = {countId:store.state.countId}
+    
+    let config = {
+    method: 'post',
+    maxBodyLength: Infinity,
+    url: 'http://192.0.1.138:8090/api/getID',
+    headers: { 
+        'Content-Type': 'application/json'
+    },
+    data : data
+    }
+    return axios.request(config)
+    .then((response) => { 
+        console.log(response);
+        
+    })
+    .catch((error) => {
+    console.log(error);
+    });
+  }
+
+
+
+
   const dialog=ref(false)
   const ordered=(referenced) =>{
     return referenced.sort().reduce(

@@ -239,7 +239,7 @@
                 color="primary"
                 text="Valider"
                 variant="plain"
-                :disabledd="prixPVC<=0||!composition||!theme||!marque||!sousFamille||!couleur||nbre<0?disabled:''"
+                
                 @click="dialog = false;addArticles(nbre)"
                 type="submit" 
               ></v-btn>
@@ -258,7 +258,8 @@
   <script setup>
   import { ref,computed, } from 'vue';
   import store from './store';
-
+  import axios from 'axios'
+// :disabledd="prixPVC<=0||!composition||!theme||!marque||!sousFamille||!couleur||nbre<0?'disabled':''"
     let photo=false
    let disabled=ref()
    let nbre=ref(1)
@@ -266,7 +267,7 @@
    let itemsThemes=ref(['FRP-Fripe','PTC-Particulier','LUX-Luxe'])
    let itemsComposition=ref(['03-Cuir','06-Synthétique'])
    let itemsSousFamille=['F1 - SAC FEMME','F2 - PETITE MAROQUINERIE','F3 - ACCESSOIRES']
-   let itemsCouleur=ref(['black','red','green'])
+   let itemsCouleur=store.state.itemColors
    let itemsGrade=ref(['A','B','C'])
    let itemsAccessoires=ref(['Bandoulière', 'Bijoux de sac' , 'Tote bag','Autres'])
    let accessoires=ref()
@@ -280,9 +281,9 @@
    let prixAchat=computed(()=>{
     let prix=0
     switch (grade.value){
-        case "A":  prix= prixPVC.value?Number(prixPVC.value*0.45).toFixed(1):0
+        case "A":  prix= prixPVC.value?Number(prixPVC.value*0.35).toFixed(1):0
         break
-        case "B":  prix= prixPVC.value?Number(prixPVC.value*0.35).toFixed(1):0
+        case "B":  prix= prixPVC.value?Number(prixPVC.value*0.30).toFixed(1):0
         break
         case "C": prix= prixPVC.value?Number(prixPVC.value*0.25).toFixed(1):0
         break
@@ -336,23 +337,62 @@
    }
           
             
-   const addArticles=(nbre)=>{
-    console.log(composition.value);
-    console.log(article.value);
-    for(let i=0 ;i<nbre;i++){
-      store.commit('addRowArticle',{...article.value,id:'FRI-'+(store.state.countId++).toString().padStart(8,"0")})
-      console.log(store.state.articlesFripe);
-      
-    }
-   
+    async function addArticles(nbre){
+  
+    await getID()
     
-   }
+    for(let i=0 ;i<nbre;i++){
+      store.commit('addRowArticle',{...article.value,id:'FRI-'+(store.state.countId++).toString().padStart(6,"0")+couleur.value.split('-')[0]})
+      // console.log(store.state.articlesFripe);
+      store.commit('updateglobalID',store.state.countId)
+    }
+    sendGlobalID()
+    }
     const dialog=ref(false)
     const ordered=(referenced) =>{
       return referenced.sort().reduce(
           (a,b)=>a>b?1:-1
         );
     }
+
+    function getID(){  
+    let url=    `http://192.0.1.138:8090/api/getID`
+    // console.log(url)
+    let config = {
+    method: 'get',
+    url: url
+    };
+    return   axios.request(config)
+    .then((response) => {
+        store.commit('updateglobalID',response.data)
+    })
+    .catch((error) => {
+    console.log(error);
+    });
+
+  }
+  const sendGlobalID=()=>{
+    let data = {countId:store.state.countId}
+    let config = {
+    method: 'post',
+    maxBodyLength: Infinity,
+    url: 'http://192.0.1.138:8090/api/getID',
+    headers: { 
+        'Content-Type': 'application/json'
+    },
+    data : data
+    }
+    return axios.request(config)
+    .then((response) => { 
+        console.log(response);
+        
+    })
+    .catch((error) => {
+    console.log(error);
+    });
+  }
+
+
   
   
   </script>

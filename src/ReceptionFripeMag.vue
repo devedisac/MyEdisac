@@ -2,19 +2,19 @@
 <v-form v-model="valid">
     <v-container>
         <v-sheet :elevation="10"  :width="800" >
-            <v-toolbar color="primary"><v-toolbar-title>Bon n°{{ numeroBon }} du {{ date }}</v-toolbar-title></v-toolbar>
+            <v-toolbar color="primary" height="30"><v-toolbar-title>Bon n°{{ numeroBon }} du {{ date }}</v-toolbar-title></v-toolbar>
             <v-card-text>
                 <v-row>
 
                     <v-col cols="12" md="6">
-                        <v-text-field v-model="informations" label="Remarque"></v-text-field>
+                        <v-text-field v-model="informations" label="Informations"></v-text-field>
                     </v-col>
                 </v-row>
             </v-card-text>
 
         </v-sheet>
         <v-sheet :elevation="10"  :width="800" style="margin-top: 0.5em;">
-            <v-toolbar color="primary"><v-toolbar-title>Magasin</v-toolbar-title></v-toolbar>
+            <v-toolbar color="primary" height="30"><v-toolbar-title>Magasin</v-toolbar-title></v-toolbar>
             <!-- <h5>Magasin</h5> -->
             <v-card-text>
                 <v-row>
@@ -30,10 +30,10 @@
 
         </v-sheet>
         <v-sheet :elevation="10"  :width="800" style="margin-top: 0.5em;">
-            <v-toolbar color="primary"><v-toolbar-title>Client</v-toolbar-title></v-toolbar>
+            <v-toolbar color="primary" height="30"><v-toolbar-title>Client</v-toolbar-title></v-toolbar>
             <!-- <h5>Client</h5> -->
 
-            <v-tabs v-model="tab" bg-color="grey">
+            <v-tabs v-model="tab" bg-color="grey" height="30">
             <v-tab value="one">Recherche Client</v-tab>
             <v-tab value="two">Créer Client</v-tab>
             </v-tabs>               
@@ -150,10 +150,10 @@
             </v-card-text>
         </v-sheet>
         <v-sheet :elevation="10"  :width="800" style="margin-top: 0.5em;">
-            <v-toolbar color="primary"><v-toolbar-title>Articles</v-toolbar-title></v-toolbar>
+            <v-toolbar color="primary" height="30"><v-toolbar-title>Articles</v-toolbar-title></v-toolbar>
             <DialogReceptionFripe></DialogReceptionFripe>
             <v-table>
-                <thead>
+                <thead >
                         <tr >
                             <th>Action</th>
                             <th v-for="item in headers"
@@ -214,10 +214,14 @@
                 </tbody>
             </v-table>
             <Supprimer v-model="deleteDialog" :itemtoDelete></Supprimer>
-            <v-divider></v-divider>
-            <v-btn @click="photo=!photo"  block  color="primary">Photo</v-btn>
-            <v-card v-if="photo">
+            <v-divider></v-divider  style="margin-top: 0.5em;">
+            <v-btn @click="photo=!photo"  block  color="primary"  style="margin-top: 0.5em;">Photo</v-btn>
+            <v-card v-if="photo"  style="margin-top: 0.5em;">
               <Camera v-if="photo"></Camera>
+            </v-card>
+            <v-btn @click="signature=!signature"  block  color="primary"  style="margin-top: 0.5em;">Signature</v-btn>
+            <v-card v-if="signature"  style="margin-top: 0.5em;">
+              <Signature v-if="signature" ></Signature>
             </v-card>
         </v-sheet>
     </v-container>
@@ -230,11 +234,13 @@ import DialogReceptionFripe from './DialogReceptionFripe.vue'
 import Supprimer from './Supprimer.vue'
 import axios from 'axios'
 import Camera from './Camera.vue'
+import Signature from './Signature.vue'
 
 
 
 const date = new Date(Date.now()).toLocaleString().split(' ')[0];
 let photo=ref(false)
+let signature=ref(false)
 let affichageClient=ref(true)
 let informations=ref()
 let valid=ref()
@@ -251,7 +257,7 @@ let email=ref()
 let birdhDay=ref()
 let adresse=ref()
 let codePostal=ref()
-let itemMagasin=ref(['MN01','HB21'])
+let itemMagasin=ref(['MN01','DK03','EN11','FT04','LI02','RO06','AR09','CO18','HB21'])
 let magasin=ref()
 let libelleAjout=ref('Ajouter')
 let clients=ref([{

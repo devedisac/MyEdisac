@@ -17,22 +17,14 @@ import {createStore}  from 'vuex'
            themes:[],
            scanBarCode:'',
            countId:0,
-           articlesFripe:[{id:'FRI-00000001',refFourn:'30-C-F1', nomProduit:'30-C-F1',
-              marque:  'GUESS',  theme:  'FRIPE', composition:  'CUIR',  prixPublicTTC:  '30',  sousFamille:  'SAC BANDOULIERE', libCouleur:  'BLACK', prixAchatHT:  '7', qteCommande:  '1',  poidnet:  '', dimensions:  '', litrage:  '',  codeFournisseur:  '',  remarque:  '',  totalBrut:  '7',  coefBrut:  '4.28',  totalPVpublic:  '30'   
-            },
-            {id:'FRI-00000002',refFourn:'30-C-F1', nomProduit:'30-S-F2',
-              marque:  'OTHER',  theme:  'FRIPE',  composition:  'SYNTHETIQUE',  prixPublicTTC:  '10',  sousFamille:  'SAC PORTE EPAULE',  libCouleur:  'GREEN',  prixAchatHT:  '7',  qteCommande:  '1',  poidnet:  '',  dimensions:  '',  litrage:  '',  codeFournisseur:  '',  remarque:  '',  totalBrut:  '7',  coefBrut:  '1.42', totalPVpublic:  '10'
-              }],
-              clients:[{
-                'T_TIERS':'WEB00000001557495',	'T_LIBELLE':'LAUWERS',	'T_PRENOM':'Pascale',	'T_ETABLISSEMENT':'WEDI',	'T_EMAIL':'PASCALE.LAUWERS@VMBUILDINGSOLUTIONS.CO',	'T_TELEPHONE':'076940',	'T_TELEX':'07694062',   'T_ADRESSE1':'Kapitteldreef',	'T_CODEPOSTAL':'9830',	'T_VILLE':'SINT MARTENS LATEM',	'T_PAYS':'BEL'
-                },
-                {
-                'T_TIERS':'WEB0000000155230',	'T_LIBELLE':'LAUdbWERS',	'T_PRENOM':'Passscale',	'T_ETABLISSEMENT':'MN01',	'T_EMAIL':'PASCALE.LAUWERS@VMBUILDINGSOLUTIONS.CO',	'T_TELEPHONE':'076940',	'T_TELEX':'07694062',   'T_ADRESSE1':'Kapitteldreef',	'T_CODEPOSTAL':'9830',	'T_VILLE':'SINT MARTENS LATEM',	'T_PAYS':'BEL'
-            }
-            ]
-            }
+           articlesFripe:[],
+           itemColors:['AA-BLACK',	'AB-BLUE',	'AC-GREY',	'AD-MULTICOLOR',	'AE-WHITE',	'AF-BEIGE',	'AG-TAUPE',	'AH-CAMEL',	'AI-BROWN',	'AJ-RED',	'AK-ORANGE',	'AL-PINK',	'AM-PURPLE']
+        }
     },
     mutations: {
+        updateglobalID(state,payload){
+          state.countId=payload
+        },
         updateBarCode(state,payload){
           state.scanBarCode=payload
         },
@@ -103,14 +95,14 @@ import {createStore}  from 'vuex'
         },
         addRowArticle(state,payload){
           state.articlesFripe.push(payload)
-          console.log(state.articlesFripe);
+
           
         },
         deleteRowArticle(state,payload){
           console.log(payload.id);
           
           state.articlesFripe=state.articlesFripe.filter(el=>el.id!=payload.id)
-          console.log('supprimé',state.articlesFripe);
+
           
         },
         editRowArticle(state,payload){

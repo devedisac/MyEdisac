@@ -80,7 +80,15 @@
                   <th class="etabclass"  v-if="etabReflexCol"   v-for="el in etabReflex.etabliss " :key="el"> {{ el }}</th>
                 </tr>
                 <tr  class="codebarre" v-for="article in ordered(references)" style="margin-right: 0.5em;">
-                  <Color  :article :col :cab :repart v-model="visible" :visiblefunction></Color>
+                  <Color  
+                    :article 
+                    :col 
+                    :cab 
+                    :repart 
+                    v-model="visible" 
+                    :visiblefunction 
+                    @isChangedCol="()=>{isChanged=true}">
+                  </Color>
                 </tr>
                 <tr>
                   
@@ -90,6 +98,11 @@
           </td>
         </tr>
       </tbody>
+      <v-btn  block color="primary" v-if="isChanged"
+          @click="validerArticles();loading=true">
+          Valider
+          <v-progress-linear indeterminate ></v-progress-linear>
+      </v-btn>
       
     </v-card>
     <v-divider class="border-opacity-25"></v-divider>
@@ -102,7 +115,8 @@
   import Color from './Color.vue';
   import DialogFicheArticle from './DialogFicheArticle.vue';
   import store from './store'
-  
+  import axios from 'axios'
+  let isChanged=ref(false)
   const cab=ref(false)
   const repart=ref(false)
   const props= defineProps({
@@ -128,15 +142,7 @@
     return sum
   }
   let visible=defineModel(false)
-  // =computed(()=>{
-  //   let cond=false
-  //   for(let key in props.references)
-  //   { if(props.references[key].TYPE_PROMO!=''){
-  //     return cond=true
-  //     }
-  //   }
-  //   return cond
-  // })
+
   let visiblefunction=computed(()=>{
       let cond=false
       for(let key in props.references)
@@ -147,13 +153,12 @@
       
       return cond
   })
-  let referenceGen=ref(props.references[Object.keys(props.references)[0]])
   const etabDEPO=ref({'filliale':'DEPOT', 'etabliss':['DEPO','DWEB']})
   const etabAD=ref({'filliale':'AD', 'etabliss':['DEFEC','DEPAD','LITIG','NEGO','PHOTO','RECEP','TRANS']})
   const etabReflex=ref({'filliale':'Reflex', 'etabliss':['WEDI','WEBE','WENL','WETR','WOOM','WCAM','WAMZ']})
   const etabEtrier= ref({'filliale':'Etrier', 'etabliss':['CA24','VX05','PR25']})
   const etabEdiBE=ref({'filliale':'Edisac Belgique', 'etabliss':['BR08','NP10','GE22','OO10']})
-  const etabEdiFrNord=ref({'filliale':'Edisac Nord', 'etabliss':['DK03','MN01','EN11','FT04','LI02','RO06']})
+  const etabEdiFrNord=ref({'filliale':'Edisac Nord', 'etabliss':['DK03','MN01','EN11','FT04','LI02','RO06',]})
   const etabEdiPDC=ref({'filliale':'Edisac PDC', 'etabliss':['AR09','CO18','HB21']})
   const etabLc=ref({'filliale':'Lonchamp', 'etabliss':['LO07']})
   const edisacFranceCol=ref(false)
@@ -161,8 +166,8 @@
   const etabLcCol=ref(false)
   const etabReflexCol=ref(false)
   const etabEtrierCol=ref(false)
+  let loading=ref(false)
   const collectionRef=ref(props.references[Object.keys(props.references)[0]].COLLECTION)
-  const prixRef=ref(props.references[Object.keys(props.references)[0]].VTE_EURO)
   let col=ref({
     'edisacFranceCol':edisacFranceCol,
     'edisacBelgiqueCol':edisacBelgiqueCol,
@@ -196,16 +201,13 @@
     return false
     
   }
-  // let referenceCol=ref({})
-  // const updateCollection=(reference)=>{
-  //   referenceCol=reference
 
-  // }
 
   let collections=ref([`${collectionRef}`,'E23','E24','E25','H23','H24','H25','R23','R24','R25'].filter(el=>el!=collectionRef))
 
   
   watch(collectionRef,(newcol,oldcol)=>{
+      isChanged.value=true
       let referenceCol=props.references[Object.keys(props.references)[0]]
       let articlesTab=store.state.articles[referenceCol.CODE_MARQUE][referenceCol.CODE_THEME][referenceCol.REFERENCE_Y2]
       for(let key in articlesTab){
@@ -214,6 +216,32 @@
         }
       } 
   })
+  const validerArticles=()=>{
+    isChanged.value=false
+    let referenceCol=props.references[Object.keys(props.references)[0]]
+    let data = store.state.articles[referenceCol.CODE_MARQUE][referenceCol.CODE_THEME][referenceCol.REFERENCE_Y2]
+    let config = {
+    method: 'post',
+    maxBodyLength: Infinity,
+    url: 'http://192.0.1.138:8090/api/articles',
+    headers: { 
+        'Content-Type': 'application/json'
+    },
+    data : data
+    }
+    loading.value=false
+    return axios.request(config)
+    .then((response) => { 
+        console.log(response);
+        
+    })
+    .catch((error) => {
+    console.log(error);
+    });
+
+
+
+ }
 
 
 
@@ -232,6 +260,7 @@
   // }
   const updatePrix=(value)=>{
     // console.log(value);
+    isChanged.value=true
     let referenceCol=props.references[Object.keys(props.references)[0]]
     let oldPrix=value
     let newPrix=value
@@ -241,6 +270,7 @@
     }  
   }
   const updateReference=(champs,value)=>{
+    isChanged.value=true
     let referenceCol=props.references[Object.keys(props.references)[0]]
     let articlesTab=store.state.articles[referenceCol.CODE_MARQUE][referenceCol.CODE_THEME][referenceCol.REFERENCE_Y2]
     for(let key in articlesTab){
