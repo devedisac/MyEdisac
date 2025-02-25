@@ -76,7 +76,7 @@
                                 <v-row>
                                     <!-- <v-sheet :elevation="10" > -->
                                         <v-card style="border-bottom: 1em;" v-if="affichageClient">
-                                            <v-list-item link v-for="item in store.state.clients" :width="800" @click="choixClient(item);affichageClient=false">
+                                            <v-list-item link v-for="item in store.state.clients" :width="900" @click="choixClient(item);affichageClient=false">
                                                 {{ `${item.T_LIBELLE} - ${item.T_PRENOM} - ${item.T_TELEPHONE} - ${item.T_VILLE} - ${item.T_PAYS} - ${item.T_TIERS}` }}
                                             </v-list-item>
                                         </v-card>
