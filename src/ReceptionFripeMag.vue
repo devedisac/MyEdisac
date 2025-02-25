@@ -198,17 +198,9 @@
                         <td><h6>€ {{sum(store.state.articlesFripe,"totalBrut")}}</h6></td>
                     </tr>
                     <tr>
-                        <v-btn
-
-                            @click="validerArticles()"
-                            block
-                            color="primary"
-                            >
+                        <v-btn @click="validerArticles()"  block  color="primary">
                             Valider
-
-                            <!-- <template v-slot:loader> -->
-                                <v-progress-linear indeterminate ></v-progress-linear>
-                            <!-- </template> -->
+                            <v-progress-linear indeterminate ></v-progress-linear>
                         </v-btn>
                     </tr>
                 </tbody>
@@ -217,12 +209,24 @@
             <v-divider></v-divider  style="margin-top: 0.5em;">
             <v-btn @click="photo=!photo"  block  color="primary"  style="margin-top: 0.5em;">Photo</v-btn>
             <v-card v-if="photo"  style="margin-top: 0.5em;">
-              <Camera v-if="photo"></Camera>
+                <Camera v-if="photo"></Camera>
+                
             </v-card>
-            <v-btn @click="signature=!signature"  block  color="primary"  style="margin-top: 0.5em;">Signature</v-btn>
-            <v-card v-if="signature"  style="margin-top: 0.5em;">
-              <Signature v-if="signature" ></Signature>
+            <v-card v-if="store.state.photoLinks.exist">
+                    <img  v-for=" el in store.state.photoLinks.link" :src="el"></img>
             </v-card>
+            <v-btn @click="signature=!signature"  block  color="primary"  style="margin-top: 0.5em;" v-if="!store.state.signature.exist">Signature</v-btn>
+            <v-card v-if="signature"  style="margin-top: 0.5em;" >
+                <p style="margin: 0.5em;"> Je soussigné(e) {{firstname}} {{lastname}}certifie transférer mon article dans l'état déclarer et accepte les Conditions Générales d'Utilisation liées au service de seconde main d'Edisac disponibles sur le site edisac.com.</p>
+                <p style="margin: 0.5em;">J'atteste également céder la propriété de mon article à Edisac pour expertise et mise en vente, sous réserve d'une expertise favorable.</p>
+                <h6 style="margin: 0.5em;color:red">Signature:</h6>
+
+                <Signature v-if="signature&&!store.state.signature.exist" ></Signature>
+                <v-card v-if="store.state.signature.exist">
+                <img :src="store.state.signature.link"></img>
+                </v-card>
+            </v-card>
+            
         </v-sheet>
     </v-container>
   </v-form>
@@ -260,13 +264,7 @@ let codePostal=ref()
 let itemMagasin=ref(['MN01','DK03','EN11','FT04','LI02','RO06','AR09','CO18','HB21'])
 let magasin=ref()
 let libelleAjout=ref('Ajouter')
-let clients=ref([{
-    'T_TIERS':'WEB00000001557495',	'T_LIBELLE':'LAUWERS',	'T_PRENOM':'Pascale',	'T_ETABLISSEMENT':'WEDI',	'T_EMAIL':'PASCALE.LAUWERS@VMBUILDINGSOLUTIONS.CO',	'T_TELEPHONE':'076940',	'T_TELEX':'07694062',   'T_ADRESSE1':'Kapitteldreef',	'T_CODEPOSTAL':'9830',	'T_VILLE':'SINT MARTENS LATEM',	'T_PAYS':'BEL'
-    },
-    {
-    'T_TIERS':'WEB0000000155230',	'T_LIBELLE':'LAUdbWERS',	'T_PRENOM':'Passscale',	'T_ETABLISSEMENT':'MN01',	'T_EMAIL':'PASCALE.LAUWERS@VMBUILDINGSOLUTIONS.CO',	'T_TELEPHONE':'076940',	'T_TELEX':'07694062',   'T_ADRESSE1':'Kapitteldreef',	'T_CODEPOSTAL':'9830',	'T_VILLE':'SINT MARTENS LATEM',	'T_PAYS':'BEL'
-}
-])
+
 let itemsPays=ref(['France','Belgique','Pays Bas','Luxembourg','Espagne','Suisse'])
 let pays=ref()
 
@@ -277,7 +275,7 @@ let headers=ref([
     { key: 'refFourn', title: 'REF_FOURN' },
     { key: 'composition', title: 'COMPOSITION' },
     { key: 'prixPublicTTC', title: 'PRIX_TTC' },
-    { key: 'sousFamille', title: 'FAMILLE' },
+    { key: 'sousFamille', title: 'SOUS_FAMILLE' },
     { key: 'libCouleur', title: 'COULEUR' },
     { key: 'prixAchatHT', title: 'PRIX_ACHAT_HT' },
     { key: 'qteCommande', title: 'QTE' },

@@ -17,11 +17,20 @@ import {createStore}  from 'vuex'
            themes:[],
            scanBarCode:'',
            countId:0,
+           signature:{exist:false,link:''},
+           photoLinks:{exist:false,link:[]},
            articlesFripe:[],
            itemColors:['AA-BLACK',	'AB-BLUE',	'AC-GREY',	'AD-MULTICOLOR',	'AE-WHITE',	'AF-BEIGE',	'AG-TAUPE',	'AH-CAMEL',	'AI-BROWN',	'AJ-RED',	'AK-ORANGE',	'AL-PINK',	'AM-PURPLE']
         }
     },
     mutations: {
+        addPhotos(state,payload){
+          state.photoLinks.exist=payload.exist
+          state.photoLinks.link.push(payload.links)
+        },
+        addSignature(state,payload){
+          state.signature=payload
+        },
         updateglobalID(state,payload){
           state.countId=payload
         },

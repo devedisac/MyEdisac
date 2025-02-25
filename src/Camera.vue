@@ -11,6 +11,7 @@
 </template>
 <script setup >
 import { ref, onMounted } from 'vue';
+import store from './store';
 
 const canvas=ref(null)
 const video=ref(null)
@@ -42,8 +43,13 @@ function Draw(){
 }
 function takePicture(){
     var link =document.createElement('a')
-    link.download=`vue-cam-${new Date().toISOString}.png`
+    // link.download=`vue-cam-${new Date().toISOString}.png`
     link.href=canvas.value.toDataURL()
     link.click()
+    store.commit('addPhotos',{exist:true,links:link.href})
+    console.log(store.state.photoLinks.link.href);
+    
+    // console.log(link.href);
+    
 }
 </script>

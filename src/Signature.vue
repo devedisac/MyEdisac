@@ -7,10 +7,10 @@
     
     <v-row >
         <v-col cols="12" md="4">
-            
+            <v-btn @click="handleDisabled()" block  color="success">Valider</v-btn> 
         </v-col>
         <v-col cols="12" md="3">
-            <v-btn @click="save('image/jpeg')" block  color="success">Valider</v-btn>
+            <v-btn @click="save('./image.jpeg')" block  color="success">Terminer</v-btn>
         </v-col>
         <v-col cols="12" md="3">
             <!-- <v-btn @click="clear()" block  color="warning">Annuler</v-btn> -->
@@ -18,16 +18,16 @@
     </v-row>
     
     
-    <!-- <v-btn @click="undo()">Undo</v-btn>
-    <v-btn @click="addWaterMark()">addWaterMark</v-btn>
-    <v-btn @click="fromDataURL()">fromDataURL</v-btn>
-    <v-btn @click="handleDisabled()">disabled</v-btn> -->
+     <!-- <v-btn @click="undo()">Undo</v-btn> -->
+    <!-- <v-btn @click="addWaterMark()">addWaterMark</v-btn> -->
+    <!--<v-btn @click="fromDataURL()">fromDataURL</v-btn>-->
+    <v-btn @click="handleDisabled()">Terminer</v-btn> 
   
   </template>
   
   <script setup>
   import {reactive, ref} from 'vue'
-  
+  import store from './store'
   const state = reactive({
     count: 0,
     option: {
@@ -40,8 +40,9 @@
   const signature1 = ref(null)
   
   const save = (t) => {
-    signature1.value.save(t)
+    // signature1.value.save(t)
     // console.log(signature1.value.save(t))
+    store.commit('addSignature',{exist:true,link:signature1.value.save(t)})
   }
   
   const clear = () => {
