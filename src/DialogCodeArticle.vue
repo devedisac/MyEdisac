@@ -320,7 +320,7 @@ import axios from 'axios'
   
  }
  function getID(){  
-    let url=    `http://192.0.1.138:8090/api/getID`
+    let url=    `http://192.0.1.138:8080/apimyedisac/getID`
     // console.log(url)
     let config = {
     method: 'get',
@@ -342,7 +342,7 @@ import axios from 'axios'
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
-    url: 'http://192.0.1.138:8090/api/getID',
+    url: 'http://192.0.1.138:8080/apimyedisac/getID',
     headers: { 
         'Content-Type': 'application/json'
     },

@@ -373,7 +373,7 @@ let sum=(object,value)=>{
         let chcodepostal=codePostal.value?'&codepostal='+codePostal.value:''
         let chville=ville.value?'&ville='+ville.value:''
         let chpays='&pays='
-        let url=    `http://192.0.1.138:8090/api/clients`+`?${tiers.value?'tiers='+tiers.value:''}`+`${chlibelle.replace('libelle=,','libelle=').trim()}`+`${chprenom.replace('prenom=,','prenom=').trim()}`+`${chetablissement.replace('etablissement=,','etablissement=').trim()}`+`${chemail.replace('email=,','email=').trim()}`+`${chtelephone.replace('telephone=,','telephone=').trim()}`+`${chcodepostal.replace('codepostal=,','codepostal=').trim()}`+`${chville.replace('ville=,','ville=').trim()}` +`${chpays.replace('pays=,','pays=').trim()}`
+        let url=    `http://192.0.1.138:8080/apimyedisac/clients`+`?${tiers.value?'tiers='+tiers.value:''}`+`${chlibelle.replace('libelle=,','libelle=').trim()}`+`${chprenom.replace('prenom=,','prenom=').trim()}`+`${chetablissement.replace('etablissement=,','etablissement=').trim()}`+`${chemail.replace('email=,','email=').trim()}`+`${chtelephone.replace('telephone=,','telephone=').trim()}`+`${chcodepostal.replace('codepostal=,','codepostal=').trim()}`+`${chville.replace('ville=,','ville=').trim()}` +`${chpays.replace('pays=,','pays=').trim()}`
         console.log(url);
         
         let config = {
@@ -442,7 +442,7 @@ const exportToPdf=()=>{
     // })
 }
 function getNumBon(){  
-    let url=    `http://192.0.1.138:8090/api/numbon`
+    let url=    `http://192.0.1.138:8080/apimyedisac/numbon`
     // console.log(url)
     let config = {
     method: 'get',
@@ -465,7 +465,7 @@ const sendNumBon=()=>{
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
-    url: 'http://192.0.1.138:8090/api/numbon',
+    url: 'http://192.0.1.138:8080/apimyedisac/numbon',
     headers: { 
         'Content-Type': 'application/json'
     },
