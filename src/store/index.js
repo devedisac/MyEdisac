@@ -9,14 +9,17 @@ import {createStore}  from 'vuex'
            count:1,
            articles: {},
            stockArticles:{},
+           clients:[],
            waiting:false,
            marques:[],
            rayons:[],
            familles:[],
            sousFamilles:[],
            themes:[],
+           dialogPrixReprise:false,
            scanBarCode:'',
            countId:0,
+           numeroBon:1,
            signature:{exist:false,link:''},
            photoLinks:{exist:false,link:[]},
            articlesFripe:[],
@@ -126,7 +129,18 @@ import {createStore}  from 'vuex'
         },
         addClient(state,payload){
           state.clients=payload
+        },
+        addNumBon(state,payload){
+          state.numeroBon=payload
+        },
+        updateDialogPrixReprise(state,payload){
+          state.dialogPrixReprise=payload
+        },
+        updatephoto(state,payload){
+          state.photoLinks.exist=payload
         }
+
+        
       },
     getters:{},
     actions :{}

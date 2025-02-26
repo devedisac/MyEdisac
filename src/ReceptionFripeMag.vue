@@ -1,8 +1,8 @@
 <template>
-<v-form v-model="valid">
+<v-form v-model="valid" >
     <v-container>
         <v-sheet :elevation="10"  :width="700" >
-            <v-toolbar color="primary" height="30"><v-toolbar-title>Bon n°{{ numeroBon }} du {{ date }}</v-toolbar-title></v-toolbar>
+            <v-toolbar color="primary" height="30"><v-toolbar-title>Bon n°{{ store.state.numeroBon }} du {{ date }}</v-toolbar-title></v-toolbar>
             <v-card-text>
                 <v-row>
 
@@ -80,7 +80,7 @@
                         </form>
                     </v-tabs-window-item>
 
-                    <v-tabs-window-item value="two">
+                    <v-tabs-window-item value="two" id="element-to-convert2">
                         <v-card>
                             <v-row>
                                 <v-checkbox label="Mme." v-model="mme" @change="mr=false"></v-checkbox><v-checkbox label="M." v-model="mr" @change="mme=false"></v-checkbox> 
@@ -130,10 +130,10 @@
 
                             </v-row>
                             <v-btn block color="primary" 
-                                        :loading="loading"
-                                        @click="loading = true;addClient()">
+                                        
+                                        @click="validerClient();libelleAjout=libelleAjout=='Modifier'?'Modifié':'Ajouté'">
                                         {{libelleAjout}}
-                                            <v-progress-linear indeterminate ></v-progress-linear>
+                                            <!-- <v-progress-linear loading = true; indeterminate ></v-progress-linear> -->
                             </v-btn>
                             
                         </v-card> 
@@ -142,7 +142,7 @@
                 </v-tabs-window>
             </v-card-text>
         </v-sheet>
-        <v-sheet :elevation="10"  :width="700" style="margin-top: 0.5em;">
+        <v-sheet :elevation="10"  :width="700" style="margin-top: 0.5em;" >
             <v-toolbar color="primary" height="30"><v-toolbar-title>Articles</v-toolbar-title></v-toolbar>
             <DialogReceptionFripe></DialogReceptionFripe>
             <v-table>
@@ -200,9 +200,9 @@
             </v-table>
             <Supprimer v-model="deleteDialog" :itemtoDelete></Supprimer>
             <v-divider></v-divider  style="margin-top: 0.5em;">
-            <v-btn @click="photo=!photo"  block  color="primary"  style="margin-top: 0.5em;">Photo</v-btn>
-            <v-card v-if="photo"  style="margin-top: 0.5em;">
-                <Camera v-if="photo"></Camera>
+            <v-btn @click="store.commit('updatephoto',false);photo=true"  block  color="primary"  style="margin-top: 0.5em;">Photo</v-btn>
+            <v-card v-if="photo&&!store.state.photoLinks.exist"  style="margin-top: 0.5em;">
+                <Camera v-if="photo&&!store.state.photoLinks.exist"></Camera>
                 
             </v-card>
             <v-card v-if="store.state.photoLinks.exist" >
@@ -212,7 +212,7 @@
         <v-sheet :elevation="10"  :width="700" style="margin-top: 0.5em;">
             <v-btn @click="signature=!signature"  block  color="primary"  style="margin-top: 0.5em;" v-if="!store.state.signature.exist">Signature</v-btn>
             <v-card v-if="signature"  style="margin-top: 0.5em;" >
-                <p style="margin: 0.5em;"> Je soussigné(e) {{firstname}} {{lastname}}certifie transférer mon article dans l'état déclarer et accepte les Conditions Générales d'Utilisation liées au service de seconde main d'Edisac disponibles sur le site edisac.com.</p>
+                <p style="margin: 0.5em;"> Je soussigné(e) {{firstname}} {{lastname}} certifie transférer mon article dans l'état déclarer et accepte les Conditions Générales d'Utilisation liées au service de seconde main d'Edisac disponibles sur le site edisac.com.</p>
                 <p style="margin: 0.5em;">J'atteste également céder la propriété de mon article à Edisac pour expertise et mise en vente, sous réserve d'une expertise favorable.</p>
                 <h6 style="margin: 0.5em;color:red">Signature:</h6>
 
@@ -224,25 +224,35 @@
 
         </v-sheet>
         <v-sheet :elevation="10"  :width="700" style="margin-top: 0.5em;">
-            <v-btn @click="validerArticles()"  block  color="primary">
+            <v-btn @click="validerArticles();addClient();test1=true"  block  color="primary" :disabled="test1">
                 Valider <v-progress-linear indeterminate ></v-progress-linear>
             </v-btn>
         </v-sheet>
+        
+        
+        <v-btn @click="exportToPdf();test=true" block :disabled="test">
+            Export pdf
+        </v-btn>
+        <!-- <Pdf id="element-to-convert" :vendeur :magasin v-if="recap"></Pdf> -->
     </v-container>
   </v-form>
 </template>
 <script setup>
-import { onMounted, ref,watch} from 'vue'
+import { onMounted, ref} from 'vue'
 import store from './store'
 import DialogReceptionFripe from './DialogReceptionFripe.vue'
 import Supprimer from './Supprimer.vue'
 import axios from 'axios'
 import Camera from './Camera.vue'
 import Signature from './Signature.vue'
+import Pdf from './components/pdf.vue'
+import { html2pdf } from 'html2pdf.js'
 
-
-
+let test1=ref(false)
+let test=ref(false)
 const date = new Date(Date.now()).toLocaleString().split(' ')[0];
+let recap=ref(false)
+let pdf=ref(false)
 let photo=ref(false)
 let signature=ref(false)
 let affichageClient=ref(true)
@@ -267,7 +277,9 @@ let libelleAjout=ref('Ajouter')
 
 let itemsPays=ref(['France','Belgique','Pays Bas','Luxembourg','Espagne','Suisse'])
 let pays=ref()
-
+const validerClient=()=>{
+    store.state.clients=store.state.clients
+}
 let headers=ref([
     {key: 'marque',title: 'MARQUE'},
     { key: 'theme', title: 'THEME' },
@@ -277,7 +289,7 @@ let headers=ref([
     { key: 'prixPublicTTC', title: 'PRIX_TTC' },
     { key: 'sousFamille', title: 'SOUS_FAMILLE' },
     { key: 'libCouleur', title: 'COULEUR' },
-    { key: 'prixAchatHT', title: 'PRIX_ACHAT_HT' },
+    { key: 'prixAchatHT', title: 'PRIX_REPRISE' },
     { key: 'qteCommande', title: 'QTE' },
     { key: 'accessoires', title: 'ACCESSOIRES' },
     { key: 'poidnet', title: 'POIDNET_Kg' },
@@ -353,7 +365,6 @@ let sum=(object,value)=>{
 
  function getClients(){   
         // store.commit('updateWaiting')
-        let chtiers=tiers.value?'&tiers=':'tiers='
         let chlibelle=firstname.value?'&libelle='+firstname.value:''
         let chprenom=lastname.value?'&prenom='+lastname.value:''
         let chetablissement='&etablissement='
@@ -422,8 +433,55 @@ const addClient=()=>{
 }
 
 
+const exportToPdf=()=>{
+    console.log(store.state.clients);
+    
+    // html2pdf(document.getElementById('test'),{
+    //     margin:1,
+    //     filename: 'i-was-html',
+    // })
+}
+function getNumBon(){  
+    let url=    `http://192.0.1.138:8090/api/numbon`
+    // console.log(url)
+    let config = {
+    method: 'get',
+    url: url
+    };
+    return   axios.request(config)
+    .then((response) => {
+        store.commit('addNumBon',response.data)
+        sendNumBon()
+    })
+    .catch((error) => {
+    console.log(error);
+    });
+}
+
+const sendNumBon=()=>{
+    
+    let data = {numbon:store.state.numeroBon+1}
+    
+    let config = {
+    method: 'post',
+    maxBodyLength: Infinity,
+    url: 'http://192.0.1.138:8090/api/numbon',
+    headers: { 
+        'Content-Type': 'application/json'
+    },
+    data : data
+    }
+    return axios.request(config)
+    .then((response) => { 
+        console.log(response);
+        
+    })
+    .catch((error) => {
+    console.log(error);
+    });
+  }
 onMounted   (()=>{
-    // getClients()
+    getNumBon()
 })
 
 </script>

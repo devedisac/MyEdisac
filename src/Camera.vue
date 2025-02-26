@@ -38,8 +38,11 @@ function SetStream(stream){
     requestAnimationFrame(Draw)
 }
 function Draw(){
-    ctx.value.drawImage(video.value,0,0,canvas.value.width,canvas.value.height)
-    requestAnimationFrame(Draw);
+    if(!store.state.photoLinks.exist){
+        ctx.value.drawImage(video.value,0,0,canvas.value.width,canvas.value.height)
+        requestAnimationFrame(Draw);
+    }
+    
 }
 function takePicture(){
     var link =document.createElement('a')
