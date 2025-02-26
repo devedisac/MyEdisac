@@ -12,7 +12,7 @@ const routes=[
   {path:'/edisac' ,name: 'home', component : Produits},
   {path:'/fripe' , name: 'fripe',component : Fripe},
   {path:'/reception' , name: 'receptionFripeMag',component : ReceptionFripeMag},
-  {path:'/' , name: 'notFound',component : NotFound},
+  {path:'/' , name: 'reception',component : ReceptionFripeMag},
   {path:'/test' , name: 'test',component : NotFound},
   ]
 
