@@ -83,7 +83,7 @@
                     <v-tabs-window-item value="two" id="element-to-convert2">
                         <v-card>
                             <v-row>
-                                <v-checkbox label="Mme." v-model="mme" @change="mr=false"></v-checkbox><v-checkbox label="M." v-model="mr" @change="mme=false"></v-checkbox> 
+                                <v-checkbox label="Mme." v-model="mme" @change="mr=false" style="margin-left: 1em;"></v-checkbox><v-checkbox label="M." v-model="mr" @change="mme=false"></v-checkbox> 
                             </v-row>
                             <v-row>
                                 <v-col  cols="12" md="3">
@@ -215,7 +215,12 @@
                 <p style="margin: 0.5em;"> Je soussigné(e) {{firstname}} {{lastname}} certifie transférer mon article dans l'état déclarer et accepte les Conditions Générales d'Utilisation liées au service de seconde main d'Edisac disponibles sur le site edisac.com.</p>
                 <p style="margin: 0.5em;">J'atteste également céder la propriété de mon article à Edisac pour expertise et mise en vente, sous réserve d'une expertise favorable.</p>
                 <h6 style="margin: 0.5em;color:red">Signature:</h6>
-
+                <v-row>
+                    <v-checkbox label="Reprendre l'article en magasin" v-model="choixReprise1" @change="choixReprise2=false" style="margin-left: 1em;"></v-checkbox>
+                </v-row>
+                <v-row>
+                    <v-checkbox label="Donner à une association" v-model="choixReprise2" @change="choixReprise1=false" style="margin-left: 1em;"></v-checkbox> 
+                </v-row>
                 <Signature v-if="signature&&!store.state.signature.exist" ></Signature>
                 <v-card v-if="store.state.signature.exist"  >
                 <img :src="store.state.signature.link" class="fit-picture"></img>
@@ -254,12 +259,13 @@
                     </v-card>
                 </v-dialog>
                 </div>
+                <v-btn @click="NouvelleReception()" block  color="warning" style="margin-bottom: 5em;">
+                    Nouvelle Reception
+                </v-btn>
         </v-sheet>
         
         
-        <!-- <v-btn @click="exportToPdf();test=true" block :disabled="test">
-            Export pdf
-        </v-btn> -->
+        
         <!-- <Pdf id="element-to-convert" :vendeur :magasin v-if="recap"></Pdf> -->
     </v-container>
   </v-form>
@@ -275,37 +281,40 @@ import Signature from './Signature.vue'
 import Pdf from './components/pdf.vue'
 import { html2pdf } from 'html2pdf.js'
 
-let creationClient='Nouveau client'
-let test1=ref(false)
-let test=ref(false)
+
 let dialogFinale=ref(false)
 const date = new Date(Date.now()).toLocaleString().split(' ')[0];
-let recap=ref(false)
 let terminer=ref(false)
 let photo=ref(false)
 let signature=ref(false)
 let affichageClient=ref(true)
+let creationClient='Nouveau client'
 let informations=ref()
 let valid=ref()
 let vendeur=ref()
-let numeroBon=ref(10)
 let tab=ref(null)
+let choixReprise1=ref(null)
+let choixReprise2=ref(null)
 let firstname=ref()
 let lastname=ref()
 let telephone=ref()
 let ville=ref()
 let tiers=ref()
-let loading=ref(false)
+let libelleAjout=ref('Ajouter')
 let email=ref()
 let birdhDay=ref()
 let adresse=ref()
 let codePostal=ref()
-let itemMagasin=ref(['MN01','DK03','EN11','FT04','LI02','RO06','AR09','CO18','HB21'])
+let pays=ref()
 let magasin=ref()
-let libelleAjout=ref('Ajouter')
+let mme=ref(false)
+ let mr=ref(false)
+
+ let deleteDialog=ref()
+let loading=ref(false)
+let itemMagasin=ref(['MN01','DK03','EN11','FT04','LI02','RO06','AR09','CO18','HB21'])
 
 let itemsPays=ref(['France','Belgique','Pays Bas','Luxembourg','Espagne','Suisse'])
-let pays=ref()
 const validerClient=()=>{
     store.state.clients=store.state.clients
 }
@@ -327,7 +336,40 @@ let headers=ref([
     { key: 'totalBrut', title: 'TOTAL_BRUT' } 
     ]) 
 
+const NouvelleReception=()=>{
+terminer.value=false
 
+tab.value="one"
+photo.value=false
+signature.value=false
+affichageClient.value=true
+creationClient='Nouveau client'
+informations.value=''
+valid.value=''
+vendeur.value=''
+tab.value=null
+firstname.value=''
+lastname.value=''
+telephone.value=''
+ville.value=''
+tiers.value=''
+libelleAjout.value='Ajouter'
+email.value=''
+birdhDay.value=''
+adresse.value=''
+codePostal.value=''
+pays.value=''
+magasin.value=''
+choixReprise2=false
+choixReprise1=false
+mme.value=false
+mr.value=false
+store.commit('addClient',[]) 
+store.commit('updatephoto',true)
+store.commit('deleteArticles')
+}
+
+    
 const choixClient=(item)=>{
     libelleAjout.value='Modifier'
     tab.value="two"
@@ -360,9 +402,7 @@ let sum=(object,value)=>{
   } 
   return sum
  }
- let mme=ref(false)
- let mr=ref(false)
- let deleteDialog=ref()
+ 
  const validerArticles=()=>{
     // store.state.articlesFripe
     let data = {
@@ -446,7 +486,9 @@ const addClient=()=>{
     "T_ADRESSE1": adresse.value,
     "T_CODEPOSTAL": codePostal.value,
     "T_VILLE": ville.value,
-    "T_PAYS": pays.value
+    "T_PAYS": pays.value,
+    "T_sexe": mm||mr?mm?'MMme':'MR':'',
+    "T_choixReprise": choixReprise1?'reprendre':'association'
     });
 
 
@@ -522,7 +564,7 @@ const sendNumBon=()=>{
     });
   }
 onMounted   (()=>{
-    getNumBon()
+    // getNumBon()
 })
 
 </script>

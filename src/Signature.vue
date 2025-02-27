@@ -21,7 +21,7 @@
      <!-- <v-btn @click="undo()">Undo</v-btn> -->
     <!-- <v-btn @click="addWaterMark()">addWaterMark</v-btn> -->
     <!--<v-btn @click="fromDataURL()">fromDataURL</v-btn>-->
-    <v-btn @click="handleDisabled()">Terminer</v-btn> 
+    <!-- <v-btn @click="handleDisabled()">Terminer</v-btn>  -->
   
   </template>
   

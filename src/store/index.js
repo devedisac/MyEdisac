@@ -107,8 +107,10 @@ import {createStore}  from 'vuex'
         },
         addRowArticle(state,payload){
           state.articlesFripe.push(payload)
+        },
+        deleteArticles(state){
+          state.articlesFripe=[]
 
-          
         },
         deleteRowArticle(state,payload){
           console.log(payload.id);
