@@ -232,7 +232,7 @@
             
 
             <div class="text-center pa-4">
-                <v-btn @click="validerArticles();addClient();getNumBon();terminer=true;dialogFinale=true"  block  color="primary" :disabled="terminer" >
+                <v-btn @click="validerArticles();addClient();getNumBon();terminer=true;dialogFinale=true"  block  color="success" :disabled="terminer" >
                 Valider 
                 </v-btn>
                 <!-- <v-btn @click="dialog = true">
@@ -418,7 +418,7 @@ let sum=(object,value)=>{
                 "T_CODEPOSTAL": codePostal.value,
                 "T_VILLE": ville.value,
                 "T_PAYS": pays.value,
-                "T_sexe": mm||mr?mm?'MMme':'MR':'',
+                "T_sexe": mme||mr?mme?'MMme':'MR':'',
                 "T_choixReprise": choixReprise1?'reprendre':'association'})}
 
 
@@ -489,8 +489,8 @@ const addClient=()=>{
     "T_CODEPOSTAL": codePostal.value,
     "T_VILLE": ville.value,
     "T_PAYS": pays.value,
-    "T_sexe": mm||mr?mm?'MMme':'MR':'',
-    "T_choixReprise": choixReprise1?'reprendre':'association'
+    "T_sexe": mme.value||mr.value?mme.value?'Mme':'MR':'',
+    "T_choixReprise": choixReprise1.value?'reprendre':'association'
     });
 
 
