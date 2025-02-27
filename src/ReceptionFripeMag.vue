@@ -417,7 +417,9 @@ let sum=(object,value)=>{
                 "T_ADRESSE1": adresse.value,
                 "T_CODEPOSTAL": codePostal.value,
                 "T_VILLE": ville.value,
-                "T_PAYS": pays.value})}
+                "T_PAYS": pays.value,
+                "T_sexe": mm||mr?mm?'MMme':'MR':'',
+                "T_choixReprise": choixReprise1?'reprendre':'association'})}
 
 
 
