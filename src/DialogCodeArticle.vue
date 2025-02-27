@@ -136,8 +136,8 @@
                 sm="6"
               >
               <v-text-field
-                  label="Poid"
-                  v-model="poid"
+                  label="Poids"
+                  v-model="poids"
               ></v-text-field>
               
               </v-col>
@@ -227,7 +227,7 @@
               color="primary"
               text="Valider"
               variant="plain"
-              
+              :disabled="prixPVC<=0||prixAchat<=0||!composition||!theme||!marque||!sousFamille||!couleur||nbre<0?true:false"
               @click="dialog = false;addArticles(nbre)"
               type="submit" 
             ></v-btn>
@@ -265,7 +265,7 @@ import axios from 'axios'
  let codeFournisseur=ref()
  let litrage=ref()
  let dimensions=ref()
- let poid=ref()
+ let poids=ref()
  let qteCommande=ref()
 //  console.log(composition.value);
  
@@ -282,7 +282,7 @@ import axios from 'axios'
       libCouleur:  couleur.value,
       prixAchatHT:  prixAchat.value,
       qteCommande:  qteCommande.value,
-      poidnet:  poid.value,
+      poidnet:  poids.value,
       dimensions:  dimensions.value,
       litrage:  litrage.value,
       codeFournisseur:  codeFournisseur.value,

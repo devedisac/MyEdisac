@@ -23,6 +23,64 @@ import {createStore}  from 'vuex'
            signature:{exist:false,link:''},
            photoLinks:{exist:false,link:[]},
            articlesFripe:[],
+           listeReceptions:[
+            { title: 'MN01-1',
+              reception:{etablissement:'MN01',numeroBon:1, etat:'encours'},
+              client:
+                { "tiers":"test001",
+                  "firstname":"Marwen",
+                  "lastname":"Ben hamada",
+                  "email":"marwenbh17@gmail.com",
+                  "telephone":"0769406241",
+                  "telex":"0769406241",
+                  "adesse":"30 Rue Nicolas Joseph Ruyssen",
+                  "codePostal":"59190",
+                  "ville":"HAZEBROUCK",
+                  "pays":"FRA",
+                  "sexe":"Mr",
+                  "choixReprise":"reprendre"
+                },
+                articles:[{"pole":"SecondLife","refFourn":"130-C-F1E","nomProduit":"130-C-F1E","marque":"8 - KESSLORDdddd","theme":"03-Cuir","grade":"A-Excellent état","composition":"PTC-Reprise","prixPublicTTC":"130","sousFamille":"F1E-sac à dos","libCouleur":"AA-BLACK","prixAchatHT":"45.5","qteCommande":1,"accessoires":["Bandoulière","Bijoux de sac"],"remarque":"A vérifier ","totalBrut":45.5,"coefBrut":"2.86","totalPVpublic":130,"id":"FRI-000001AA"}]
+              
+            },
+            { title: "HB21-2",
+              reception:{etablissement:'HB21',numeroBon:2, etat:'encours'},
+              client:
+                { "tiers":"test001",
+                  "firstname":"Marwen",
+                  "lastname":"Ben hamada",
+                  "email":"marwenbh17@gmail.com",
+                  "telephone":"0769406241",
+                  "telex":"0769406241",
+                  "adesse":"30 Rue Nicolas Joseph Ruyssen",
+                  "codePostal":"59190",
+                  "ville":"HAZEBROUCK",
+                  "pays":"FRA",
+                  "sexe":"Mr",
+                  "choixReprise":"reprendre"
+                },
+                articles:[{"pole":"SecondLife","refFourn":"130-C-F1E","nomProduit":"130-C-F1E","marque":"8 - KESSLORDdddd","theme":"03-Cuir","grade":"A-Excellent état","composition":"PTC-Reprise","prixPublicTTC":"130","sousFamille":"F1E-sac à dos","libCouleur":"AA-BLACK","prixAchatHT":"45.5","qteCommande":1,"accessoires":["Bandoulière","Bijoux de sac"],"remarque":"A vérifier ","totalBrut":45.5,"coefBrut":"2.86","totalPVpublic":130,"id":"FRI-000001AA"}]
+
+            },
+            { title: "DK03-3",
+              reception:{etablissement:'DK03',numeroBon:3, etat:'Validé'},
+              client:
+                { "tiers":"test003",
+                  "firstname":"Marwen",
+                  "lastname":"Ben hamada",
+                  "email":"marwenbh17@gmail.com",
+                  "telephone":"0769406241",
+                  "telex":"0769406241",
+                  "adesse":"30 Rue Nicolas Joseph Ruyssen",
+                  "codePostal":"59190",
+                  "ville":"HAZEBROUCK",
+                  "pays":"FRA",
+                  "sexe":"Mr",
+                  "choixReprise":"reprendre"
+                },
+                articles:[{"pole":"SecondLife","refFourn":"130-C-F1E","nomProduit":"130-C-F1E","marque":"8 - KESSLORDdddd","theme":"03-Cuir","grade":"A-Excellent état","composition":"PTC-Reprise","prixPublicTTC":"130","sousFamille":"F1E-sac à dos","libCouleur":"AA-BLACK","prixAchatHT":"45.5","qteCommande":1,"accessoires":["Bandoulière","Bijoux de sac"],"remarque":"A vérifier ","totalBrut":45.5,"coefBrut":"2.86","totalPVpublic":130,"id":"FRI-000001AA"}]
+
+            }],
            itemColors:['AA-BLACK',	'AB-BLUE',	'AC-GREY',	'AD-MULTICOLOR',	'AE-WHITE',	'AF-BEIGE',	'AG-TAUPE',	'AH-CAMEL',	'AI-BROWN',	'AJ-RED',	'AK-ORANGE',	'AL-PINK',	'AM-PURPLE']
         }
     },
