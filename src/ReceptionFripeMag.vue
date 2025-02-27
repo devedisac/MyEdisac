@@ -216,10 +216,10 @@
                 <p style="margin: 0.5em;">J'atteste également céder la propriété de mon article à Edisac pour expertise et mise en vente, sous réserve d'une expertise favorable.</p>
                 <h6 style="margin: 0.5em;color:red">Signature:</h6>
                 <v-row>
-                    <v-checkbox label="Reprendre l'article en magasin" v-model="choixReprise1" @change="choixReprise2=false" style="margin-left: 1em;"></v-checkbox>
+                    <v-checkbox label="Retour de l'article en magasin pour le récupérer" v-model="choixReprise1" @change="choixReprise2=false" style="margin-left: 1em;"></v-checkbox>
                 </v-row>
                 <v-row>
-                    <v-checkbox label="Donner à une association" v-model="choixReprise2" @change="choixReprise1=false" style="margin-left: 1em;"></v-checkbox> 
+                    <v-checkbox label="Don à une association" v-model="choixReprise2" @change="choixReprise1=false" style="margin-left: 1em;"></v-checkbox> 
                 </v-row>
                 <Signature v-if="signature&&!store.state.signature.exist" ></Signature>
                 <v-card v-if="store.state.signature.exist"  >

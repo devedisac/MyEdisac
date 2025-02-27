@@ -274,7 +274,7 @@
    let itemsComposition=ref(['03-Cuir','06-Synthétique'])
    let itemsSousFamille=['F1A-sac bandoulière',	'F1B-sac porté épaule',	'F1C-sac porté main',	'F1D-sac banane',	'F1E-sac à dos',	'F1F-sac de cérémomie',	'F1G-sac de soirée',	'F2A-porte-monnaie',	'F2B-portefeuille',	'F2C-porte-chéquier',	'F2D-tout-en-un',	'F2E-porte-clefs',	'F2F-porte-cartes',	'F2G-porte-papiers',	'F2H-étui lunettes',	'F2I-étui cigarettes',	'F2K-étui téléphone',	'F2L-trousse',	'F2M-agenda',	'F2N-étui passeport',	'F3A-gants',	'F3B-parapluie',	'F3C-ceinture',	'F3D-foulard',	'F3E-écharpe',	'F3F-chapeau',	'F3G-porte sac',	'F3H-organiseur de sac',	'F3I-coffret bijoux',	'F3J-coffret cadeau',	'F3K-sac provision à roulettes',	'F3L-sac provision',	'F3M-bijoux',	'F3N-bijoux de sac',	'F3O-bandoulière de sac',	'F3P-bonnet',	'F3Q-étole',	'F3R-masque lavable',	'F3S-Coque téléphone',	'F3T-Casquette',	'F3U-Chaine coque téléphone',	'F3V-Bandoulière coque téléphone',	'F3W-Patch',	'F3X-Adaptateur de telephone']
    let itemsCouleur=store.state.itemColors
-   let itemsGrade=ref(['A','B','C'])
+   let itemsGrade=ref(['A-Excellent état','B-très bon état','C-Bon état'])
    let itemsAccessoires=ref(['Bandoulière', 'Bijoux de sac' , 'Tote bag','Autres'])
    let accessoires=ref()
    let grade=ref()
@@ -286,7 +286,7 @@
    let prixPVC=ref()
    let prixAchat=computed(()=>{
     let prix=0
-    switch (grade.value){
+    switch (grade.value.split('-')[0].trim()){
         case "A":  prix= prixPVC.value?Number(prixPVC.value*0.35).toFixed(1):0
         break
         case "B":  prix= prixPVC.value?Number(prixPVC.value*0.30).toFixed(1):0
