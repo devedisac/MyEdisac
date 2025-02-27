@@ -7,7 +7,7 @@
       >
         <template v-slot:activator="{ props: activatorProps }">
             <!-- <v-icon class="iconplus" icon="mdi-plus" v-bind="activatorProps" ></v-icon> -->
-            <v-btn prepend-icon="mdi-plus" v-bind="activatorProps" >
+            <v-btn prepend-icon="mdi-plus" v-bind="activatorProps" :disabled="terminer">
               Ajouter
           </v-btn>
         </template>
@@ -43,6 +43,7 @@
                         v-model="theme"
                         variant="outlined"
                         :rules="rules(theme,'thème')"
+                        :disabled="true"
                     ></v-combobox>
                 </v-col>
   
@@ -128,6 +129,7 @@
                     label="QTE"
                     v-model="qteCommande"
                     :rules="rules(qteCommande,'QTE')"
+                    :disabled="true"
                 ></v-text-field>
                 
                 </v-col>
@@ -200,6 +202,7 @@
                     v-model="nbre"
                     required
                     :rules="rules(nbre,'Nombre')"
+                    :disabled="true"
                 ></v-text-field>
                 
                 </v-col>
@@ -259,6 +262,9 @@
   import { ref,computed, } from 'vue';
   import store from './store';
   import axios from 'axios'
+  const props=defineProps({
+    terminer:Boolean
+  })
 // :disabledd="prixPVC<=0||!composition||!theme||!marque||!sousFamille||!couleur||nbre<0?'disabled':''"
     let photo=false
    let disabled=ref()
@@ -296,7 +302,7 @@
    let litrage=ref()
    let dimensions=ref()
    let poid=ref()
-   let qteCommande=ref()
+   let qteCommande=ref(1)
   //  console.log(composition.value);
    
    let article=computed(()=> {

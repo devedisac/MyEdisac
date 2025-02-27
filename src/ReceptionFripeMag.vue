@@ -1,28 +1,28 @@
 <template>
-<v-form v-model="valid" >
+<v-form v-model="valid" :disabled="terminer">
     <v-container>
-        <v-sheet :elevation="10"  :width="700" >
-            <v-toolbar color="primary" height="30"><v-toolbar-title>Bon n°{{ store.state.numeroBon }} du {{ date }}</v-toolbar-title></v-toolbar>
+        <v-sheet :elevation="10"  :width="700" :disabled="terminer">
+            <v-toolbar color="primary" height="30"><v-toolbar-title>Bon du {{ date }}</v-toolbar-title></v-toolbar>
             <v-card-text>
                 <v-row>
 
                     <v-col cols="12" md="6">
-                        <v-text-field v-model="informations" label="Informations"></v-text-field>
+                        <v-text-field v-model="informations" label="Informations" ></v-text-field>
                     </v-col>
                 </v-row>
             </v-card-text>
 
         </v-sheet>
-        <v-sheet :elevation="10"  :width="700" style="margin-top: 0.5em;">
+        <v-sheet :elevation="10"  :width="700" style="margin-top: 0.5em;" :disabled="terminer">
             <v-toolbar color="primary" height="30"><v-toolbar-title>Magasin</v-toolbar-title></v-toolbar>
             <!-- <h5>Magasin</h5> -->
             <v-card-text>
                 <v-row>
                     <v-col cols="12" md="3">
-                    <v-combobox clearable label="Magasin" :items="itemMagasin" v-model="magasin"></v-combobox>
+                    <v-combobox clearable label="Magasin" :items="itemMagasin" v-model="magasin" ></v-combobox>
                     </v-col>
                     <v-col cols="12" md="3">
-                        <v-text-field v-model="vendeur" label="Vendeuse/Vendeur"></v-text-field>
+                        <v-text-field v-model="vendeur" label="Vendeuse/Vendeur" :disabled="terminer"></v-text-field>
                     </v-col>
                     
                 </v-row>
@@ -34,8 +34,8 @@
             <!-- <h5>Client</h5> -->
 
             <v-tabs v-model="tab" bg-color="grey" height="30">
-            <v-tab value="one">Recherche Client</v-tab>
-            <v-tab value="two">Créer Client</v-tab>
+            <v-tab value="one" :disabled="terminer">Recherche Client</v-tab>
+            <v-tab value="two" :disabled="terminer"> {{ creationClient }}</v-tab>
             </v-tabs>               
             <v-card-text>
                 <v-tabs-window v-model="tab">
@@ -62,7 +62,7 @@
                                     
                                     <!-- </v-col> -->
                                 </v-row>
-                                <v-btn style="margin-bottom: 2em;"
+                                <v-btn style="margin-bottom: 2em;" :disabled="terminer"
                                     :loading="loading" block color="primary"
                                     @click="loading = true;affichageClient=true"
                                         type="submit">
@@ -71,7 +71,7 @@
                                 </v-btn>
                                 <v-row >
                                     <v-card style="margin-top: 2em;" v-if="affichageClient">
-                                        <v-list-item link v-for="item in store.state.clients" :width="900" @click="choixClient(item);affichageClient=false">
+                                        <v-list-item link v-for="item in store.state.clients" :width="900" @click="choixClient(item);affichageClient=false;creationClient='Modifier client'">
                                             {{ `${item.T_LIBELLE} - ${item.T_PRENOM} - ${item.T_TELEPHONE} - ${item.T_VILLE} - ${item.T_PAYS} - ${item.T_TIERS}` }}
                                         </v-list-item>
                                     </v-card>
@@ -129,7 +129,7 @@
                                 </v-col> 
 
                             </v-row>
-                            <v-btn block color="primary" 
+                            <v-btn block color="primary"  :disabled="terminer"
                                         
                                         @click="validerClient();libelleAjout=libelleAjout=='Modifier'?'Modifié':'Ajouté'">
                                         {{libelleAjout}}
@@ -144,7 +144,7 @@
         </v-sheet>
         <v-sheet :elevation="10"  :width="700" style="margin-top: 0.5em;" >
             <v-toolbar color="primary" height="30"><v-toolbar-title>Articles</v-toolbar-title></v-toolbar>
-            <DialogReceptionFripe></DialogReceptionFripe>
+            <DialogReceptionFripe :terminer></DialogReceptionFripe>
             <v-table>
                 <thead >
                         <tr >
@@ -163,7 +163,7 @@
                             <v-btn-group
                             color="#b2d7ef"
                             density="comfortable">
-                            <v-icon style="margin-top: 1em;" icon="$error"  color="error" @click="deleteDialog=true;supprimer(item)"></v-icon><span> </span>
+                            <v-icon style="margin-top: 1em;" icon="$error"  color="error" @click="deleteDialog=true;supprimer(item)" :disabled="terminer"></v-icon><span> </span>
                             </v-btn-group>
                         
                         </td>
@@ -176,7 +176,7 @@
                         <td>{{ item.famille }}</td>
                         <td>{{ item.libCouleur }}</td>
                         <td>€{{ item.prixAchatHT }}</td>
-                        <td><input type="text" :value="item.qteCommande" style="text-align: center;" size="2" @change="modifier($event.target.value,item.id,'qteCommande')"> </td>
+                        <td><input type="text" :disabled="terminer" :value="item.qteCommande" style="text-align: center;" size="2" @change="modifier($event.target.value,item.id,'qteCommande')"> </td>
                         <td><ul ><li v-for="el in item.accessoires">{{ el }}</li></ul></td>
                         <td>{{ item.poidnet }}</td>
                         <td>{{ item.dimensions }}</td>
@@ -200,7 +200,7 @@
             </v-table>
             <Supprimer v-model="deleteDialog" :itemtoDelete></Supprimer>
             <v-divider></v-divider  style="margin-top: 0.5em;">
-            <v-btn @click="store.commit('updatephoto',false);photo=true"  block  color="primary"  style="margin-top: 0.5em;">Photo</v-btn>
+            <v-btn @click="store.commit('updatephoto',false);photo=true"  block  color="primary"  style="margin-top: 0.5em;" :disabled="terminer">Photo</v-btn>
             <v-card v-if="photo&&!store.state.photoLinks.exist"  style="margin-top: 0.5em;">
                 <Camera v-if="photo&&!store.state.photoLinks.exist"></Camera>
                 
@@ -224,15 +224,42 @@
 
         </v-sheet>
         <v-sheet :elevation="10"  :width="700" style="margin-top: 0.5em;">
-            <v-btn @click="validerArticles();addClient();test1=true"  block  color="primary" :disabled="test1">
-                Valider <v-progress-linear indeterminate ></v-progress-linear>
-            </v-btn>
+            
+
+            <div class="text-center pa-4">
+                <v-btn @click="validerArticles();addClient();getNumBon();terminer=true;dialogFinale=true"  block  color="primary" :disabled="terminer" >
+                Valider 
+                </v-btn>
+                <!-- <v-btn @click="dialog = true">
+                    Open Dialog
+                </v-btn> -->
+            
+                <v-dialog
+                    v-model="dialogFinale"
+                    width="auto"
+                >
+                    <v-card
+                    max-width="400"
+                    prepend-icon="mdi-update"
+                    :text="`La reception numéro: ${store.state.numeroBon} a été créé correctement. Elle est encours de traitement auprès de notre service d'expertise`"
+                    title="Vérification en cours"
+                    >
+                    <template v-slot:actions>
+                        <v-btn
+                        class="ms-auto"
+                        text="Ok"
+                        @click="dialogFinale = false"
+                        ></v-btn>
+                    </template>
+                    </v-card>
+                </v-dialog>
+                </div>
         </v-sheet>
         
         
-        <v-btn @click="exportToPdf();test=true" block :disabled="test">
+        <!-- <v-btn @click="exportToPdf();test=true" block :disabled="test">
             Export pdf
-        </v-btn>
+        </v-btn> -->
         <!-- <Pdf id="element-to-convert" :vendeur :magasin v-if="recap"></Pdf> -->
     </v-container>
   </v-form>
@@ -248,11 +275,13 @@ import Signature from './Signature.vue'
 import Pdf from './components/pdf.vue'
 import { html2pdf } from 'html2pdf.js'
 
+let creationClient='Nouveau client'
 let test1=ref(false)
 let test=ref(false)
+let dialogFinale=ref(false)
 const date = new Date(Date.now()).toLocaleString().split(' ')[0];
 let recap=ref(false)
-let pdf=ref(false)
+let terminer=ref(false)
 let photo=ref(false)
 let signature=ref(false)
 let affichageClient=ref(true)
@@ -335,8 +364,20 @@ let sum=(object,value)=>{
  let mr=ref(false)
  let deleteDialog=ref()
  const validerArticles=()=>{
-    store.state.articlesFripe
-    let data = store.state.articlesFripe
+    // store.state.articlesFripe
+    let data = {
+        'article':store.state.articlesFripe,
+        'client':JSON.stringify({
+                "T_TIERS": '',
+                "T_LIBELLE": lastname.value,
+                "T_ETABLISSEMENT": magasin.value,
+                "T_EMAIL": email.value,
+                "T_TELEPHONE": telephone.value,
+                "T_TELEX": telephone.value,
+                "T_ADRESSE1": adresse.value,
+                "T_CODEPOSTAL": codePostal.value,
+                "T_VILLE": ville.value,
+                "T_PAYS": pays.value})}
 
 
 
