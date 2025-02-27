@@ -359,9 +359,9 @@ birdhDay.value=''
 adresse.value=''
 codePostal.value=''
 pays.value=''
-magasin.value=''
-choixReprise2=false
-choixReprise1=false
+magasin=''
+choixReprise2.value=false
+choixReprise1.value=false
 mme.value=false
 mr.value=false
 store.commit('addClient',[]) 

@@ -286,13 +286,15 @@
    let prixPVC=ref()
    let prixAchat=computed(()=>{
     let prix=0
-    switch (grade.value.split('-')[0].trim()){
+    if(grade.value){
+      switch (grade.value.split('-')[0].trim()){
         case "A":  prix= prixPVC.value?Number(prixPVC.value*0.35).toFixed(1):0
         break
         case "B":  prix= prixPVC.value?Number(prixPVC.value*0.30).toFixed(1):0
         break
         case "C": prix= prixPVC.value?Number(prixPVC.value*0.25).toFixed(1):0
         break
+      }
     }
     return prix
    })
