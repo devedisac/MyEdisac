@@ -1,5 +1,5 @@
 <template>
-    <form action="" @submit.prevent="addArticles()">
+    <form action="" @submit.prevent="addArticles(nbre)">
       <div class="pa-4 text-center">
       <v-dialog
         v-model="dialog"
@@ -243,7 +243,7 @@
                 text="Valider"
                 variant="plain"
                  :disabled="prixPVC<=0||!composition||!theme||!marque||!sousFamille||!couleur||nbre<0?true:false"
-                @click="dialog = false;addArticles(nbre);store.commit('updateDialogPrixReprise',true)"
+                @click="dialog = false;addArticles(nbre);store.commit('updateDialogPrixReprise',true);console.log('added')"
                 type="submit" 
               ></v-btn>
               <!-- <v-btn 
@@ -348,11 +348,14 @@
     async function addArticles(nbre){
   
     await getID()
-    
+    console.log('add',article.value);
     for(let i=0 ;i<nbre;i++){
       store.commit('addRowArticle',{...article.value,id:'FRI-'+(store.state.countId++).toString().padStart(6,"0")+couleur.value.split('-')[0]})
       store.commit('updateglobalID',store.state.countId)
     }
+    console.log('add',article.value);
+    console.log('addARTICLE',store.state.articlesFripe);
+    
     sendGlobalID()
     }
     const dialog=ref(false)

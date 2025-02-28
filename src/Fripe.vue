@@ -75,6 +75,9 @@
       </tr>
     </tbody>
     </v-table>
+    <v-btn @click="validerArticles()" color="success" style="margin-bottom: 5em;">
+      Valider 
+      </v-btn>
     </v-card>
     <Supprimer v-model="deleteDialog" :itemtoDelete></Supprimer>
      <EditRows v-model="editDialog" :itemtoEdit></EditRows> 
@@ -83,6 +86,7 @@
 import store from './store'
 import DialogCodeArticle from './DialogCodeArticle.vue'
 import Supprimer from './Supprimer.vue'
+import axios from 'axios'
 
 import { ref, watch,onMounted , computed} from 'vue'
 import EditRows from './EditRows.vue'
@@ -129,15 +133,6 @@ let editDialog=ref()
     { key: 'totalPVpublic', title: 'TOTAL_PVPUBLIC' },  
     ]) 
 
-    let articlesss=ref([{
-            marque:  'GUESS',  theme:  'FRIPE', composition:  'CUIR',  prixPublicTTC:  '30',  sousFamille:  'SAC BANDOULIERE', libCouleur:  'BLACK', prixAchatHT:  '7', qteCommande:  '1',  poidnet:  '', dimensions:  '', litrage:  '',  codeFournisseur:  '',  remarque:  '',  totalBrut:  '7',  coefBrut:  '4.28',  totalPVpublic:  '30'   
-            },
-            {
-                marque:  'OTHER',                theme:  'FRIPE',                composition:  'SYNTHETIQUE',                prixPublicTTC:  '10',                sousFamille:  'SAC PORTE EPAULE',               libCouleur:  'GREEN',                prixAchatHT:  '7',                qteCommande:  '1',                poidnet:  '',                dimensions:  '',
-                litrage:  '',                codeFournisseur:  '',                remarque:  '',                totalBrut:  '7',               coefBrut:  '1.42',
-                totalPVpublic:  '10',        
-            }])
-    
     const duppliquer=(item)=>{
         store.commit('addRowArticle',{...item,id:'FRI-'+(store.state.countId++).toString().padStart(8,"0")})
     }
@@ -145,20 +140,78 @@ let editDialog=ref()
         store.commit('editRowArticle',{'value':value,'id':id,'champs':champs})
     }
     
+  async  function validerArticles(){
+    await getNumBon()
+    // store.state.articlesFripe
+    // console.log(store.state.numeroBon);
+    
+    let data ={numbon:store.state.numeroBon, articles:store.state.articlesFripe}
+    console.log(data);
+    
+    let config = {
+    method: 'post',
+    maxBodyLength: Infinity,
+    url: 'http://192.0.1.138:8090/api/articles',
+    headers: { 
+        'Content-Type': 'application/json'
+    },
+    data : data
+    }
+    sendNumBon()
+    return axios.request(config)
+    .then((response) => { 
+        console.log(response);
+        
+    })
+    .catch((error) => {
+    console.log(error);
+    });
+ }
+ function getNumBon(){  
+    let url=    `http://192.0.1.138:8080/apimyedisac/numbon`
+    // console.log(url)
+    let config = {
+    method: 'get',
+    url: url
+    };
+    return   axios.request(config)
+    .then((response) => {
+        store.commit('addNumBon',response.data)
+        sendNumBon()
+    })
+    .catch((error) => {
+    console.log(error);
+    });
+}
 
-
+const sendNumBon=()=>{
+    
+    let data = {numbon:store.state.numeroBon+1}
+    
+    let config = {
+    method: 'post',
+    maxBodyLength: Infinity,
+    url: 'http://192.0.1.138:8080/apimyedisac/numbon',
+    headers: { 
+        'Content-Type': 'application/json'
+    },
+    data : data
+    }
+    return axios.request(config)
+    .then((response) => { 
+        console.log(response);
+        
+    })
+    .catch((error) => {
+    console.log(error);
+    });
+  }
 
 
     
     onMounted(() => {
 
-    // console.log(store.state.articlesFripe);
-    
   
     })
-    // watch(articlesFripe,()=>{
-    //     console.log(articlesFripe);
-        
-    //     console.log(articlesFripe.value);
-    // })
+
 </script>

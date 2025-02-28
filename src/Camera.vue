@@ -46,13 +46,10 @@ function Draw(){
 }
 function takePicture(){
     var link =document.createElement('a')
-    // link.download=`vue-cam-${new Date().toISOString}.png`
+    link.download=`vue-cam-${store.state.articlesFripe[0].id}${Math.round(new Date().getTime() / 1000)}.png`
     link.href=canvas.value.toDataURL()
     link.click()
-    store.commit('addPhotos',{exist:true,links:link.href})
+    store.commit('addPhotos',{exist:true,links:link.href,id:`vue-cam-${store.state.articlesFripe[0].id}${Math.round(new Date().getTime() / 1000)}.png`})
     console.log(store.state.photoLinks.link.href);
-    
-    // console.log(link.href);
-    
 }
 </script>

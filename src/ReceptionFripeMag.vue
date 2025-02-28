@@ -200,7 +200,7 @@
             </v-table>
             <Supprimer v-model="deleteDialog" :itemtoDelete></Supprimer>
             <v-divider></v-divider  style="margin-top: 0.5em;">
-            <v-btn @click="store.commit('updatephoto',false);photo=true"  block  color="primary"  style="margin-top: 0.5em;" :disabled="terminer">Photo</v-btn>
+            <v-btn @click="store.commit('updatephoto',false);photo=true"  block  color="primary"  style="margin-top: 0.5em;" :disabled="terminer" v-if="store.state.articlesFripe[0]">Photo</v-btn>
             <v-card v-if="photo&&!store.state.photoLinks.exist"  style="margin-top: 0.5em;">
                 <Camera v-if="photo&&!store.state.photoLinks.exist"></Camera>
                 
@@ -232,7 +232,7 @@
             
 
             <div class="text-center pa-4">
-                <v-btn @click="validerArticles();addClient();getNumBon();terminer=true;dialogFinale=true"  block  color="success" :disabled="terminer" >
+                <v-btn @click="validerArticles();addClient();dialogFinale=true"  block  color="success" :disabled="terminer" >
                 Valider 
                 </v-btn>
                 <!-- <v-btn @click="dialog = true">
@@ -278,8 +278,6 @@ import Supprimer from './Supprimer.vue'
 import axios from 'axios'
 import Camera from './Camera.vue'
 import Signature from './Signature.vue'
-import Pdf from './components/pdf.vue'
-import { html2pdf } from 'html2pdf.js'
 
 
 let dialogFinale=ref(false)
@@ -359,7 +357,7 @@ birdhDay.value=''
 adresse.value=''
 codePostal.value=''
 pays.value=''
-magasin=''
+magasin.value=''
 choixReprise2.value=false
 choixReprise1.value=false
 mme.value=false
@@ -383,7 +381,7 @@ const choixClient=(item)=>{
     adresse.value=item.T_ADRESSE1
     codePostal.value=item.T_CODEPOSTAL
     pays.value=item.T_PAYS
-    magasin=item.T_ETABLISSEMENT
+    magasin.value=item.T_ETABLISSEMENT
 }
 const modifier=(value,id,champs)=>{
     store.commit('editRowArticle',{'value':value,'id':id,'champs':champs})
@@ -403,30 +401,38 @@ let sum=(object,value)=>{
   return sum
  }
  
- const validerArticles=()=>{
-    // store.state.articlesFripe
-    let data = {
-        'article':store.state.articlesFripe,
-        'client':JSON.stringify({
-                "T_TIERS": '',
-                "T_LIBELLE": lastname.value,
-                "T_ETABLISSEMENT": magasin.value,
-                "T_EMAIL": email.value,
-                "T_TELEPHONE": telephone.value,
-                "T_TELEX": telephone.value,
-                "T_ADRESSE1": adresse.value,
-                "T_CODEPOSTAL": codePostal.value,
-                "T_VILLE": ville.value,
-                "T_PAYS": pays.value,
-                "T_sexe": mme||mr?mme?'MMme':'MR':'',
-                "T_choixReprise": choixReprise1?'reprendre':'association'})}
-
-
-
+async  function validerArticles(){
+    await getNumBon()
+    console.log('geted');
+    
+    let data = { 
+        title:magasin.value+'-'+store.state.numeroBon,
+        reception:{etablissement:magasin.value,vendeur:vendeur.value,numeroBon:store.state.numeroBon,etat:'encours',informations:informations.value,vendeur:vendeur.value},
+        articles:store.state.articlesFripe,
+        client:{
+            "tiers":"test001",
+            "firstname":lastname.value,
+            "lastname":lastname.value,
+            "email":email.value,
+            "telephone":telephone.value,
+            "telex":telephone.value,
+            "adesse":adresse.value,
+            "codePostal":codePostal.value,
+            "ville":ville.value,
+            "pays":pays.value,
+            "sexe":mme||mr?mme?'MMme':'MR':'',
+            "choixReprise":choixReprise1?'reprendre':'association'
+        },
+        photos:{
+            signature:store.state.signature.link,
+            photos:store.state.photoLinks.id}
+    }
+        console.log(data);
+        
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
-    url: 'http://192.0.1.138:8090/api/article',
+    url: 'http://192.0.1.138:8080/apimyedisac/receptions',
     headers: { 
         'Content-Type': 'application/json'
     },
@@ -447,7 +453,6 @@ let sum=(object,value)=>{
  }
 
  function getClients(){   
-        // store.commit('updateWaiting')
         let chlibelle=firstname.value?'&libelle='+firstname.value:''
         let chprenom=lastname.value?'&prenom='+lastname.value:''
         let chetablissement='&etablissement='
@@ -479,18 +484,18 @@ let sum=(object,value)=>{
     }
 const addClient=()=>{
     let data = JSON.stringify({
-    "T_TIERS": '',
-    "T_LIBELLE": lastname.value,
-    "T_ETABLISSEMENT": magasin.value,
-    "T_EMAIL": email.value,
-    "T_TELEPHONE": telephone.value,
-    "T_TELEX": telephone.value,
-    "T_ADRESSE1": adresse.value,
-    "T_CODEPOSTAL": codePostal.value,
-    "T_VILLE": ville.value,
-    "T_PAYS": pays.value,
-    "T_sexe": mme.value||mr.value?mme.value?'Mme':'MR':'',
-    "T_choixReprise": choixReprise1.value?'reprendre':'association'
+        tiers:"test001",
+        firstname:lastname.value,
+        lastname:lastname.value,
+        email:email.value,
+        telephone:telephone.value,
+        telex:telephone.value,
+        adesse:adresse.value,
+        codePostal:codePostal.value,
+        ville:ville.value,
+        pays:pays.value,
+        sexe:mme||mr?mme?'MMme':'MR':'',
+        choixReprise:choixReprise1?'reprendre':'association'
     });
 
 
@@ -543,6 +548,8 @@ function getNumBon(){
     });
 }
 
+
+
 const sendNumBon=()=>{
     
     let data = {numbon:store.state.numeroBon+1}
@@ -567,11 +574,12 @@ const sendNumBon=()=>{
   }
 onMounted   (()=>{
     // getNumBon()
+    // getReceptions()
 })
 
 </script>
 <style>
 .fit-picture {
-  width: 1000px;
+  width: 500px;
 }
 </style>
