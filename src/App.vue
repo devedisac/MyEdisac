@@ -2,11 +2,24 @@
   <div >
     <v-layout class="rounded rounded-md" >
         <v-navigation-drawer v-if="navBar" >
+
           
           <Recherche></Recherche>
       </v-navigation-drawer>
       <v-app-bar >
         <v-btn icon="$vuetify" @click="navBar=!navBar">
+        </v-btn>
+        <v-btn>
+          <router-link to="/edisac">Home</router-link>
+        </v-btn>
+        <v-btn>
+          <router-link to="/fripe">Fripe</router-link>
+        </v-btn>
+        <v-btn>
+          <router-link to="/reception">Reception</router-link>
+        </v-btn>
+        <v-btn>
+          <router-link to="/validation">Validation</router-link>
         </v-btn>
       </v-app-bar>
 

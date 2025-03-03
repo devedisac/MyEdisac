@@ -87,6 +87,7 @@ import store from './store'
 import DialogCodeArticle from './DialogCodeArticle.vue'
 import Supprimer from './Supprimer.vue'
 import axios from 'axios'
+import vstore from './vstore.js'
 
 import { ref, watch,onMounted , computed} from 'vue'
 import EditRows from './EditRows.vue'
@@ -141,17 +142,41 @@ let editDialog=ref()
     }
     
   async  function validerArticles(){
+    console.log('test');
+    console.log(vstore);
+    vstore.num=4
+    console.log(vstore);
     await getNumBon()
-    // store.state.articlesFripe
-    // console.log(store.state.numeroBon);
-    
-    let data ={numbon:store.state.numeroBon, articles:store.state.articlesFripe}
-    console.log(data);
+    console.log('test2');
+    let data ={ 
+      title:'DEPO-'+store.state.numeroBon,
+      reception:{etablissement:'DEPO',vendeur:'',numeroBon:store.state.numeroBon,etat:'encours',informations:''},
+      client:{
+              "tiers":"DEPO",
+              "firstname":'',
+              "lastname":'',
+              "email":'',
+              "telephone":'',
+              "telex":'',
+              "adesse":'',
+              "codePostal":'',
+              "ville":'',
+              "pays":'',
+              "sexe":'',
+              "choixReprise":''
+          },
+      articles:store.state.articlesFripe,
+      photos:{
+        signature:'',
+        photos:''
+      }
+    }
+    // console.log(data);
     
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
-    url: 'http://192.0.1.138:8090/api/articles',
+    url: 'http://192.0.1.138:8080/apimyedisac/receptions',
     headers: { 
         'Content-Type': 'application/json'
     },
@@ -160,7 +185,7 @@ let editDialog=ref()
     sendNumBon()
     return axios.request(config)
     .then((response) => { 
-        console.log(response);
+        // console.log(response);
         
     })
     .catch((error) => {
@@ -199,7 +224,7 @@ const sendNumBon=()=>{
     }
     return axios.request(config)
     .then((response) => { 
-        console.log(response);
+        // console.log(response);
         
     })
     .catch((error) => {

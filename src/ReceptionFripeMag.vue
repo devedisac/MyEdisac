@@ -403,7 +403,7 @@ let sum=(object,value)=>{
  
 async  function validerArticles(){
     await getNumBon()
-    console.log('geted');
+    // console.log('geted');
     
     let data = { 
         title:magasin.value+'-'+store.state.numeroBon,
@@ -427,7 +427,7 @@ async  function validerArticles(){
             signature:store.state.signature.link,
             photos:store.state.photoLinks.id}
     }
-        console.log(data);
+        // console.log(data);
         
     let config = {
     method: 'post',
@@ -441,7 +441,7 @@ async  function validerArticles(){
     loading.value=false
     return axios.request(config)
     .then((response) => { 
-        console.log(response);
+        // console.log(response);
         
     })
     .catch((error) => {
@@ -462,7 +462,7 @@ async  function validerArticles(){
         let chville=ville.value?'&ville='+ville.value:''
         let chpays='&pays='
         let url=    `http://192.0.1.138:8080/apimyedisac/clients`+`?${tiers.value?'tiers='+tiers.value:''}`+`${chlibelle.replace('libelle=,','libelle=').trim()}`+`${chprenom.replace('prenom=,','prenom=').trim()}`+`${chetablissement.replace('etablissement=,','etablissement=').trim()}`+`${chemail.replace('email=,','email=').trim()}`+`${chtelephone.replace('telephone=,','telephone=').trim()}`+`${chcodepostal.replace('codepostal=,','codepostal=').trim()}`+`${chville.replace('ville=,','ville=').trim()}` +`${chpays.replace('pays=,','pays=').trim()}`
-        console.log(url);
+        // console.log(url);
         
         let config = {
         method: 'get',
@@ -473,7 +473,7 @@ async  function validerArticles(){
             store.commit('addClient',response.data) 
             // store.commit('updateWaiting')    
             loading.value=false  
-            console.log(store.state.clients);
+            // console.log(store.state.clients);
             // loading.value=false
             
         })
@@ -512,7 +512,7 @@ const addClient=()=>{
     loading.value=false
     return axios.request(config)
     .then((response) => { 
-        console.log(response);
+        // console.log(response);
         
         // loading.value=false
         
@@ -524,7 +524,7 @@ const addClient=()=>{
 
 
 const exportToPdf=()=>{
-    console.log(store.state.clients);
+    // console.log(store.state.clients);
     
     // html2pdf(document.getElementById('test'),{
     //     margin:1,
@@ -565,7 +565,7 @@ const sendNumBon=()=>{
     }
     return axios.request(config)
     .then((response) => { 
-        console.log(response);
+        // console.log(response);
         
     })
     .catch((error) => {

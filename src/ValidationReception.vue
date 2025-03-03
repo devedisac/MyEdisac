@@ -1,9 +1,9 @@
 <template>
     <v-layout class="rounded rounded-md" >
         <v-container>
-            <v-col cols="12" md="3">
+            <v-col cols="12" md="6">
                 <v-navigation-drawer>
-                    <v-card class="mx-auto" max-width="300">
+                    <v-card >
                         
                         <v-list>
                             <v-list-subheader>Liste de réceptions</v-list-subheader>
@@ -201,7 +201,7 @@ let articles=ref()
 let itemsStatus=ref(['En cours','Refusé','Validé'])
 let bonReception=ref()
 let etablissement=computed(()=>{
-    console.log('etab',reception.etablissement);
+    // console.log('etab',reception.etablissement);
     
     return reception?reception.etablissement:''
 }) 
@@ -241,14 +241,14 @@ const sum=(object,value)=>{
     return sum
     } 
 const getReception=(item,i)=>{
-    console.log(item,i);
+    // console.log(item,i);
     
     
     bonReception=item
     articles.value=bonReception.articles
     reception.value=bonReception.reception
     photos.value=bonReception.photos
-    console.log(reception.value);
+    // console.log(reception.value);
     
     // console.log(bonBeception.client);
 }
@@ -263,7 +263,7 @@ function getReceptions(){
     .then((response) => {
         store.commit('addListeReceptions',response.data)
         // sendNumBon()
-        console.log(store.state.listeReceptions);
+        // console.log(store.state.listeReceptions);
     })
     .catch((error) => {
     console.log(error);

@@ -1,5 +1,7 @@
 import { reactive } from 'vue'
 
-export const store = reactive({
-  articles: {}
+const store = reactive({
+  num:'1' 
 })
+
+export default store

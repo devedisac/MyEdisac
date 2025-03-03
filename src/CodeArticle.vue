@@ -2,21 +2,18 @@
   <div class="container">
     <div class="row">
       <div class="col-2">
-        <v-switch :label="cab?'CAB principale':'CAB secondaire'" v-model="cab" ></v-switch>
+        <v-switch :label="cab?'CAB':'EAN13'" v-model="cab" ></v-switch>
       </div>
-
       <div class="col-4">
         <v-switch :label="repart?'Répartition':'Stock'" v-model="repart" ></v-switch>
       </div>
-    </div>
-    
-    
+    </div> 
   </div> 
   <table>
     <v-card>
       <tbody>
         <tr>
-          <th   width="100"  > Image</th>
+          <th width="100"  > Image</th>
           <th>Nom Appel</th>
           <th>Réf fourn</th>
           <th>Désignation</th>

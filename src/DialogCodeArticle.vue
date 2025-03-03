@@ -244,7 +244,7 @@
   
 </template>
 <script setup>
-import { ref,computed, onUnmounted, onMounted } from 'vue';
+import { ref,computed } from 'vue';
 import store from './store';
 import axios from 'axios'
  let disabled=ref()
@@ -267,8 +267,19 @@ import axios from 'axios'
  let dimensions=ref()
  let poids=ref()
  let qteCommande=ref()
+ let cab=ref()
 //  console.log(composition.value);
  
+  function gererateEAN13(){
+    console.log('test',store.state.cab);
+    let ean=Number(store.state.cab)+10
+    let ean13=ean.toString().substring(0,12)
+    let c=Number(ean13[0])+Number(ean13[2])+Number(ean13[4])+Number(ean13[6])+Number(ean13[8])+Number(ean13[10])
+    let b= 3*(Number(ean13[1])+Number(ean13[3])+Number(ean13[5])+Number(ean13[7])+Number(ean13[9])+Number(ean13[11]))
+    let cle=(10-(b+c)%10)%10
+    return ean13+cle.toString()
+  }
+
  let article=computed(()=> {
     return {
       pole:'SecondLife',
@@ -308,15 +319,24 @@ import axios from 'axios'
  async function addArticles(nbre){
   
   await getID()
-  
+  await getCAB()
+
   for(let i=0 ;i<nbre;i++){
-    store.commit('addRowArticle',{...article.value,id:'FRI-'+(store.state.countId++).toString().padStart(6,"0")+couleur.value.split('-')[0]})
+    store.commit('addRowArticle',{...article.value,id:'FRI-'+(store.state.countId++).toString().padStart(6,"0")+couleur.value.split('-')[0],
+    cab:gererateEAN13()
+    })
     // console.log(store.state.articlesFripe);
-    store.commit('updateglobalID',store.state.countId)
+    // console.log('gen',gererateEAN13());
+    
+    store.commit('updateglobalID',store.state.countId++)
+    store.commit('updateCAB',gererateEAN13())
+    console.log('updateCAB',store.state.cab);
+    console.log('updateglobalID',store.state.countId);
+    
     
   }
   sendGlobalID()
- 
+  sendCAB()
   
  }
  function getID(){  
@@ -328,6 +348,7 @@ import axios from 'axios'
     };
     return   axios.request(config)
     .then((response) => {
+        cab.value=response.data
         store.commit('updateglobalID',response.data)
     })
     .catch((error) => {
@@ -350,7 +371,7 @@ import axios from 'axios'
     }
     return axios.request(config)
     .then((response) => { 
-        console.log(response);
+        // console.log(response);
         
     })
     .catch((error) => {
@@ -358,6 +379,46 @@ import axios from 'axios'
     });
   }
 
+  function getCAB(){  
+    let url=    `http://192.0.1.138:8080/apimyedisac/cab`
+    // console.log(url)
+    let config = {
+    method: 'get',
+    url: url
+    };
+    return   axios.request(config)
+    .then((response) => {
+        store.commit('updateCAB',response.data)
+    })
+    .catch((error) => {
+    console.log(error);
+    });
+  }
+  const sendCAB=()=>{
+    
+    let data = {cab:store.state.cab}
+    console.log('send',data);
+    
+    let config = {
+    method: 'post',
+    maxBodyLength: Infinity,
+    url: 'http://192.0.1.138:8080/apimyedisac/cab',
+    headers: { 
+        'Content-Type': 'application/json'
+    },
+    data : data
+    }
+    return axios.request(config)
+    .then((response) => { 
+        // console.log(response);
+        
+    })
+    .catch((error) => {
+    console.log(error);
+    });
+  }
+
+  
 
 
 

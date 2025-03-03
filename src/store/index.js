@@ -19,6 +19,7 @@ import {createStore}  from 'vuex'
            dialogPrixReprise:false,
            scanBarCode:'',
            countId:0,
+           cab:0,
            numeroBon:1,
            signature:{exist:false,link:''},
            photoLinks:{exist:false,link:[],id:[]},
@@ -28,6 +29,9 @@ import {createStore}  from 'vuex'
         }
     },
     mutations: {
+        updateCAB(state,payload){
+          state.cab=payload
+        },
         addPhotos(state,payload){
           state.photoLinks.exist=payload.exist
           state.photoLinks.link.push(payload.links)
