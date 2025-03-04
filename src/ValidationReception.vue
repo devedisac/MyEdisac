@@ -1,24 +1,29 @@
 <template>
     <v-layout class="rounded rounded-md" >
         <v-container>
-            <v-col cols="12" md="6">
-                <v-navigation-drawer>
-                    <v-card >
-                        
-                        <v-list>
-                            <v-list-subheader>Liste de réceptions</v-list-subheader>
-                            <v-list-item
-                                v-for="(item, i) in store.state.listeReceptions"
-                                :key="i"
-                                :value="item"
-                                color="primary"
-                                variant="plain"
-                                @click="getReception(item,i);selected=true"
-                            >{{ item.title }}</v-list-item>
-                        </v-list>
-                    </v-card> 
-                </v-navigation-drawer>
-            </v-col>
+            <v-row>
+                <v-col cols="12" md="2">
+                    <v-navigation-drawer>
+                        <v-card >
+                            
+                            <v-list>
+                                <v-list-item title="Liste de réceptions" subtitle="Vuetify"></v-list-item>
+                                <v-divider></v-divider>
+                                <!-- <v-list-item v-for="(item, i) in store.state.listeReceptions" link :title="item.title" @click="getReception(item,i);selected=true"></v-list-item> -->
+                                <v-list-item
+                                    v-for="(item, i) in store.state.listeReceptions"
+                                    :key="i"
+                                    :value="item"
+                                    color="primary"
+                                    variant="plain"
+                                    @click="getReception(item,i);selected=true"
+                                >{{ item.title }}</v-list-item>
+                            </v-list>
+                        </v-card> 
+                    </v-navigation-drawer>
+                </v-col>
+            
+            
             <v-col cols="12" md="9">
                 <v-main  >
                      <div >
@@ -175,6 +180,7 @@
                     </div>
                     </v-main>
             </v-col>
+        </v-row>
         </v-container>
     </v-layout>
 </template>
@@ -201,7 +207,6 @@ let articles=ref()
 let itemsStatus=ref(['En cours','Refusé','Validé'])
 let bonReception=ref()
 let etablissement=computed(()=>{
-    // console.log('etab',reception.etablissement);
     
     return reception?reception.etablissement:''
 }) 

@@ -28,7 +28,8 @@
                       :items="itemsMarques"
                       v-model="marque"
                       variant="outlined"
-                      :rules="rules(marque,'Marques')"
+                      :rules="rules(marque,'Marques','')"
+                      :style="[marque?{'color':'green'}:{'color':'red'}]"
                   ></v-combobox>
               </v-col>
               <v-col
@@ -42,7 +43,8 @@
                       :items="itemsThemes"
                       v-model="theme"
                       variant="outlined"
-                      :rules="rules(theme,'thème')"
+                      :rules="rules(theme,'thème','')"
+                      :style="[theme?{'color':'green'}:{'color':'red'}]"
                   ></v-combobox>
               </v-col>
 
@@ -57,7 +59,8 @@
                       :items="itemsComposition"
                       v-model="composition"
                       variant="outlined"
-                      :rules="rules(composition,'Composition')"
+                      :rules="rules(composition,'Composition','')"
+                      :style="[composition?{'color':'green'}:{'color':'red'}]"
                   ></v-combobox>
               </v-col>
 
@@ -71,7 +74,8 @@
                   v-model="prixPVC"
 
                   prefix="€"
-                  :rules="rules(prixPVC,'Prix PVC')"
+                  :rules="rules(prixPVC,'Prix PVC','^[0-9]*$')"
+                  :style="[prixPVC?{'color':'green'}:{'color':'red'}]"
                 ></v-text-field>
               </v-col>
 
@@ -86,7 +90,8 @@
                       :items="itemsSousFamille.filter(el=>el.split('')[0]=='F').sort()"
                       v-model="sousFamille"
                       variant="outlined"
-                      :rules="rules(sousFamille,'SousFamille')"
+                      :rules="rules(sousFamille,'SousFamille','')"
+                      :style="[sousFamille?{'color':'green'}:{'color':'red'}]"
                   ></v-combobox>
               </v-col>
 
@@ -101,7 +106,8 @@
                       :items="itemsCouleur"
                       v-model="couleur"
                       variant="outlined"
-                      :rules="rules(couleur,'Lib Couleur')"
+                      :rules="rules(couleur,'Lib Couleur','')"
+                      :style="[couleur?{'color':'green'}:{'color':'red'}]"
                   ></v-combobox>
               </v-col>
 
@@ -114,7 +120,8 @@
                   label="Prix Achat"
                   v-model="prixAchat"
                   prefix="€"
-                  :rules="rules(prixAchat,'Prix Achat')"
+                  :rules="rules(prixAchat,'Prix Achat','^[0-9]*[.,]?[0-9]*$')"
+                  :style="[prixAchat?{'color':'green'}:{'color':'red'}]"
                 ></v-text-field>
               </v-col>
 
@@ -126,7 +133,9 @@
               <v-text-field
                   label="QTE"
                   v-model="qteCommande"
-                  :rules="rules(prixAchat,'QTE')"
+                  :rules="rules(qteCommande,'QTE','^[0-9]*$')"
+                  :style="[qteCommande?{'color':'green'}:{'color':'red'}]"
+                  
               ></v-text-field>
               
               </v-col>
@@ -138,6 +147,8 @@
               <v-text-field
                   label="Poids"
                   v-model="poids"
+                  prefix="kg"
+                  :rules="rules2(poids,'Poids','^[0-9]*[.,]?[0-9]*$')"
               ></v-text-field>
               
               </v-col>
@@ -148,7 +159,9 @@
               >
               <v-text-field
                   label="Dimensions"
-                  v-model="dimensions"
+                  v-model="dimensions" 
+                  placeholder="L*H*P"
+                  :rules="rules2(dimensions,'Dimensions','^[0-9]*[*]*[0-9]*[*]*[0-9]$')"
               ></v-text-field>
               
               </v-col>
@@ -158,8 +171,10 @@
                 sm="6"
               >
               <v-text-field
-                  label="Litrage"
+                  label="Volume"
                   v-model="litrage"
+                  prefix="L"
+                  :rules="rules2(litrage,'Volume','^[0-9]*[.,]?[0-9]*$')"
               ></v-text-field>
               
               </v-col>
@@ -171,6 +186,7 @@
               <v-text-field
                   label="Fournisseur"
                   v-model="codeFournisseur"
+                  :rules="rules(codeFournisseur,'Fournisseur','^[0-9]*$')"
               ></v-text-field>
               
               </v-col>
@@ -201,14 +217,14 @@
                   label="Nombre"
                   v-model="nbre"
                   required
-                  :rules="rules(prixAchat,'Nombre')"
-              color="red"
+                  :rules="rules(nbre,'Nombre','^[0-9]*$')"
+                  :style="[nbre?{'color':'green'}:{'color':'red'}]"
               ></v-text-field>
               
               </v-col>
             </v-row>
 
-            <small class="text-caption text-medium-emphasis">*les colonnes rouges sont obligatoires</small>
+            <small class="text-caption text-medium-emphasis"> <span style="color:red">*les colonnes rouges sont obligatoires</span></small>
           </v-card-text>
 
           <v-divider></v-divider>
@@ -227,7 +243,7 @@
               color="primary"
               text="Valider"
               variant="plain"
-              :disabled="prixPVC<=0||prixAchat<=0||!composition||!theme||!marque||!sousFamille||!couleur||nbre<0?true:false"
+              :disabled="prixPVC<=0||prixAchat<=0||!composition||!theme||!marque||!sousFamille||!couleur||nbre<0||!valid?true:false"
               @click="dialog = false;addArticles(nbre)"
               type="submit" 
             ></v-btn>
@@ -266,7 +282,7 @@ import axios from 'axios'
  let litrage=ref()
  let dimensions=ref()
  let poids=ref()
- let qteCommande=ref()
+ let qteCommande=ref(1)
  let cab=ref()
 //  console.log(composition.value);
  
@@ -283,11 +299,11 @@ import axios from 'axios'
  let article=computed(()=> {
     return {
       pole:'SecondLife',
-      refFourn:  `${prixPVC.value}-${composition.value?composition.value.split('-')[0]=='03'?'C':'S':''}-${sousFamille.value?sousFamille.value.split('-')[0]:''}`,
-      nomProduit: `${prixPVC.value}-${composition.value?composition.value.split('-')[0]=='03'?'C':'S':''}-${sousFamille.value?sousFamille.value.split('-')[0]:''}`,
+      refFourn:  `${prixPVC.value}-${composition.value?composition.value.split('-')[0]=='03'?'C':'S':''}-${sousFamille.value?sousFamille.value.split('-')[0].substring(0,2):''}`,
+      nomProduit: `${prixPVC.value}-${composition.value?composition.value.split('-')[0]=='03'?'C':'S':''}-${sousFamille.value?sousFamille.value.split('-')[0].substring(0,2):''}`,
       marque:  marque.value,
-      theme:  composition.value,
-      composition:  theme.value,
+      theme:  theme.value,
+      composition:  composition.value,
       prixPublicTTC:  prixPVC.value,
       sousFamille:  sousFamille.value,
       libCouleur:  couleur.value,
@@ -304,16 +320,39 @@ import axios from 'axios'
       
     }
  })
- let sum=(object,value)=>{
-  let sum=0
-  for(key in object){
-    sum=sum+key
+
+ let valid=ref(true)
+  let rules=(value,libelle,reg)=>{
+    let regex = new RegExp(reg)
+    // console.log(regex);
+    
+    if (value){
+      if(value.toString().match(regex)){
+        valid.value=true
+        return [true]
+      } else{
+        valid.value=false
+        return [`Le ${libelle} n'est pas en bon format`]
+      }
+    }
+    else{
+      valid.value=false
+      return [`Vous devez renseigner le ${libelle}`]
+    }
+      
   }
- }
- let rules=(value,libelle)=>{
-  if (value) return [true]
-    return [`Vous devez renseigner le ${libelle}`]
- }
+  let rules2=(value,libelle,reg)=>{
+    let regex = new RegExp(reg)
+    if (value){
+      if(value.toString().match(regex)){
+        valid.value=true
+        return [true]
+      } else{
+        valid.value=false
+        return [`Le ${libelle} n'est pas en bon format`]
+      }
+    }
+  }
         
           
  async function addArticles(nbre){

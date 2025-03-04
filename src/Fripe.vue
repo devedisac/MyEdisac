@@ -45,7 +45,7 @@
         <td>€<input type="text" :value="item.prixPublicTTC" style="text-align: center;" size="2" @change="modifier($event.target.value,item.id,'prixPublicTTC')"> </td>
         <td>{{ item.sousFamille }}</td>
         <td>
-          <select> 
+          <select @change="modifier($event.target.value,item.id,'libCouleur')"> 
               <option > {{ item.libCouleur }}
               </option>
               <option v-for="el in itemsColor">{{ el }}
@@ -75,12 +75,40 @@
       </tr>
     </tbody>
     </v-table>
-    <v-btn @click="validerArticles()" color="success" style="margin-bottom: 5em;">
+    <!-- <v-btn @click="validerArticles()" color="success" style="margin-bottom: 5em;">
+      Valider 
+    </v-btn> -->
+    <div class="text-center pa-4">
+      <v-btn @click="validerArticles();dialogFinale=true" color="success" :disabled="terminer" >
       Valider 
       </v-btn>
+
+      <v-dialog
+          v-model="dialogFinale"
+          width="auto"
+      >
+          <v-card
+          max-width="400"
+          prepend-icon="mdi-update"
+          :text="`La reception numéro: ${store.state.numeroBon} a été créé correctement. Elle est encours de traitement auprès de notre service d'expertise`"
+          title="Vérification en cours"
+          >
+          <template v-slot:actions>
+              <v-btn
+              class="ms-auto"
+              text="Ok"
+              @click="dialogFinale = false"
+              ></v-btn>
+          </template>
+          </v-card>
+      </v-dialog>
+    </div>
+    <v-btn @click="NouvelleReception()"  color="warning" style="display:block;margin: auto;">
+        Nouvelle Reception
+    </v-btn>
     </v-card>
     <Supprimer v-model="deleteDialog" :itemtoDelete></Supprimer>
-     <EditRows v-model="editDialog" :itemtoEdit></EditRows> 
+    <EditRows v-model="editDialog" :itemtoEdit></EditRows> 
   </template>
 <script setup>
 import store from './store'
@@ -91,6 +119,8 @@ import vstore from './vstore.js'
 
 import { ref, watch,onMounted , computed} from 'vue'
 import EditRows from './EditRows.vue'
+
+let dialogFinale=ref(false)
 let itemtoDelete=ref()
 let itemsColor=store.state.itemColors
 let itemtoEdit=ref()
@@ -102,15 +132,14 @@ const modifierPopUp=(item)=>{
 }
 let sum=(object,value)=>{
   let sum=0
-//   console.log(object,value);
-  
   for(let key in object){
     sum=sum+(object[key][value]?Number(object[key][value]):0)
   } 
   return sum
  }
-let deleteDialog=ref()
-let editDialog=ref()
+let deleteDialog=ref(false)
+let terminer=ref(false)
+let editDialog=ref(false)
     let headers=ref([
     { key: 'pole', title: 'PÔLE' },
     { key: 'acheteur', title: 'ACHETEUR' },
@@ -140,6 +169,13 @@ let editDialog=ref()
     const modifier=(value,id,champs)=>{
         store.commit('editRowArticle',{'value':value,'id':id,'champs':champs})
     }
+  const NouvelleReception=()=>{
+    terminer.value=false
+
+
+    store.commit('addClient',[]) 
+    store.commit('deleteArticles')
+  }
     
   async  function validerArticles(){
     console.log('test');

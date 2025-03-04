@@ -17,10 +17,10 @@
                     text="Annuler"
                     @click="deleteDialog = false"
                     variant="plain"
-                    color="red"
+                    color="green"
                 ></v-btn>
                 <v-btn
-                    color="primary"
+                    color="red"
                     text="Supprimer"
                     @click="supprimer();deleteDialog = false"
                     variant="plain"
