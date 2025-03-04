@@ -5,7 +5,7 @@
       
     >
 
-      <DialogCodeArticle></DialogCodeArticle>
+      <DialogCodeArticle  :terminer></DialogCodeArticle>
       <!-- <v-data-table
         :headers="headers"
         :items="store.state.articlesFripe"
@@ -26,7 +26,7 @@
                 :key="item"
       >
         <td>
-            <v-btn-group
+            <v-btn-group :disabled="terminer"
             color="#b2d7ef"
             density="comfortable">
             <v-icon icon="$error" size="small" color="error" @click="deleteDialog=true;supprimer(item)"></v-icon><span> </span>
@@ -42,27 +42,26 @@
         <td>{{ item.refFourn }}</td>
         <td>{{ item.nomProduit }}</td>
         <td>{{ item.composition }}</td>
-        <td>€<input type="text" :value="item.prixPublicTTC" style="text-align: center;" size="2" @change="modifier($event.target.value,item.id,'prixPublicTTC')"> </td>
+        <td>€<input type="text" :value="item.prixPublicTTC" size="2" @change="modifier($event.target.value,item.id,'prixPublicTTC')"> </td>
         <td>{{ item.sousFamille }}</td>
         <td>
           <select @change="modifier($event.target.value,item.id,'libCouleur')"> 
               <option > {{ item.libCouleur }}
               </option>
-              <option v-for="el in itemsColor">{{ el }}
-
+              <option v-for="el in itemsColor" :style="getColor(el)">{{ el }}
               </option>
           </select>
         </td>
-        <td>€<input type="text" :value="item.prixAchatHT" style="text-align: center;" size="2" @change="modifier($event.target.value,item.id,'prixAchatHT')"> </td>
-        <td><input type="text" :value="item.qteCommande" style="text-align: center;" size="2" @change="modifier($event.target.value,item.id,'qteCommande')"> </td>
+        <td>€<input type="text" :value="item.prixAchatHT" size="4" @change="modifier($event.target.value,item.id,'prixAchatHT')"> </td>
+        <td><input type="text" :value="item.qteCommande" size="4" @change="modifier($event.target.value,item.id,'qteCommande')"> </td>
         <td>{{ item.poidnet }}</td>
         <td>{{ item.dimensions }}</td>
         <td>{{ item.litrage }}</td>
         <td>{{ item.codeFournisseur }}</td>
         <td>{{ item.remarque }}</td>
-        <td style="text-align: center;" size="2">€ {{ item.totalBrut }}</td>
-        <td style="text-align: center;" size="2">{{ item.coefBrut }}</td>
-        <td style="text-align: center;" size="2">€ {{ item.totalPVpublic }}</td>
+        <td  size="2">€ {{ item.totalBrut }}</td>
+        <td  size="2">{{ item.coefBrut }}</td>
+        <td  size="2">€ {{ item.totalPVpublic }}</td>
       </tr>
       <tr>
         <td><h6>Total</h6> </td>
@@ -79,7 +78,7 @@
       Valider 
     </v-btn> -->
     <div class="text-center pa-4">
-      <v-btn @click="validerArticles();dialogFinale=true" color="success" :disabled="terminer" >
+      <v-btn @click="validerArticles();terminer=true;dialogFinale=true" color="success" :disabled="terminer" >
       Valider 
       </v-btn>
 
@@ -103,7 +102,7 @@
           </v-card>
       </v-dialog>
     </div>
-    <v-btn @click="NouvelleReception()"  color="warning" style="display:block;margin: auto;">
+    <v-btn @click="NouvelleReception();"  color="warning" style="display:block;margin: auto;">
         Nouvelle Reception
     </v-btn>
     </v-card>
@@ -137,6 +136,39 @@ let sum=(object,value)=>{
   } 
   return sum
  }
+const getColor=(item)=>{
+  switch(item.substring(0,2)){
+    case 'AA': return { 'color':'white', 'background-color':'black'}
+      break
+      case 'AB': return { 'color':'white','background-color':'blue'}
+      break
+      case 'AC': return {'background-color':'grey'}
+      break
+      case 'AD': return {}
+      break
+      case 'AE': return {'background-color':'white'}
+      break
+      case 'AF': return {'background-color':'beige'}
+      break
+      case 'AG': return {'background-color':'#483C32'}
+      break
+      case 'AH': return {'background-color':'#C19A6B'}
+      break
+      case 'AI': return {'background-color':'brown'}
+      break
+      case 'AJ': return {'color':'white','background-color':'red'}
+      break
+      case 'AK': return {'background-color':'orange'}
+      break
+      case 'AL': return {'background-color':'pink'}
+      break
+      case 'AM': return {'color':'white','background-color':'purple'}
+      break
+
+  }
+  'AA-BLACK',	'AB-BLUE',	'AC-GREY',	'AD-MULTICOLOR',	'AE-WHITE',	'AF-BEIGE',	'AG-TAUPE',	'AH-CAMEL',	'AI-BROWN',	'AJ-RED',	'AK-ORANGE',	'AL-PINK',	'AM-PURPLE'
+}
+
 let deleteDialog=ref(false)
 let terminer=ref(false)
 let editDialog=ref(false)

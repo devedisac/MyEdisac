@@ -7,7 +7,7 @@
     >
       <template v-slot:activator="{ props: activatorProps }">
           <!-- <v-icon class="iconplus" icon="mdi-plus" v-bind="activatorProps" ></v-icon> -->
-          <v-btn prepend-icon="mdi-plus" v-bind="activatorProps" >
+          <v-btn prepend-icon="mdi-plus" v-bind="activatorProps" color="primary" :disabled="terminer">
             Ajouter
         </v-btn>
       </template>
@@ -108,7 +108,9 @@
                       variant="outlined"
                       :rules="rules(couleur,'Lib Couleur','')"
                       :style="[couleur?{'color':'green'}:{'color':'red'}]"
-                  ></v-combobox>
+                      
+                  >
+                </v-combobox>
               </v-col>
 
               <v-col
@@ -263,6 +265,9 @@
 import { ref,computed } from 'vue';
 import store from './store';
 import axios from 'axios'
+const props=defineProps({
+  terminer:Boolean
+})
  let disabled=ref()
  let nbre=ref()
  let itemsMarques=computed(()=>{return store.state.marques})
@@ -287,7 +292,7 @@ import axios from 'axios'
 //  console.log(composition.value);
  
   function gererateEAN13(){
-    console.log('test',store.state.cab);
+    // console.log('test',store.state.cab);
     let ean=Number(store.state.cab)+10
     let ean13=ean.toString().substring(0,12)
     let c=Number(ean13[0])+Number(ean13[2])+Number(ean13[4])+Number(ean13[6])+Number(ean13[8])+Number(ean13[10])
@@ -369,8 +374,8 @@ import axios from 'axios'
     
     store.commit('updateglobalID',store.state.countId++)
     store.commit('updateCAB',gererateEAN13())
-    console.log('updateCAB',store.state.cab);
-    console.log('updateglobalID',store.state.countId);
+    // console.log('updateCAB',store.state.cab);
+    // console.log('updateglobalID',store.state.countId);
     
     
   }
@@ -436,7 +441,7 @@ import axios from 'axios'
   const sendCAB=()=>{
     
     let data = {cab:store.state.cab}
-    console.log('send',data);
+    // console.log('send',data);
     
     let config = {
     method: 'post',
@@ -470,3 +475,9 @@ import axios from 'axios'
 
 
 </script>
+<style scoped>
+.txt-color {
+  color: green; /*changes the text color*/
+  background-color: blue; /*changes the text background color*/
+}
+</style>

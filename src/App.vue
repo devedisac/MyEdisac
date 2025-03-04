@@ -7,22 +7,16 @@
           <Recherche></Recherche>
       </v-navigation-drawer>
       <v-app-bar >
-        <v-btn icon="$vuetify" @click="navBar=!navBar">
-        </v-btn>
-        <v-btn>
-          <router-link to="/edisac">Home</router-link>
-        </v-btn>
-        <v-btn>
-          <router-link to="/fripe">Fripe</router-link>
-        </v-btn>
-        <v-btn>
-          <router-link to="/reception">Reception</router-link>
-        </v-btn>
-        <v-btn>
-          <router-link to="/validation">Validation</router-link>
-        </v-btn>
-      </v-app-bar>
+        <v-btn icon="$vuetify" @click="navBar=!navBar"></v-btn>
+        <v-tabs
+          >
+            <v-tab text="Fripe" value="Fripe" @click="goTo('/fripe')"></v-tab>
 
+            <v-tab text="Reception" value="Reception" @click="goTo('/reception')"></v-tab>
+
+            <v-tab text="Validation" value="Validation" @click="goTo('/validation')"></v-tab>
+          </v-tabs>
+      </v-app-bar>
       <v-main class="d-flex align-center justify-center" style="min-height: 300px;">
         <RouterView/>
       </v-main>
@@ -34,9 +28,13 @@ import Recherche from './Recherche.vue';
 import axios from 'axios'
 import {onBeforeMount, onMounted, ref} from 'vue'
 import store from './store'
+import router from './router'
 
 let navBar=ref(false)
 
+const goTo=(link)=>{
+  router.replace({ path: link })
+}
 const getArticles=()=>{     
   // store.commit('updateWaiting')  
     let config = {
