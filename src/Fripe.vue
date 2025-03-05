@@ -114,7 +114,7 @@ import store from './store'
 import DialogCodeArticle from './DialogCodeArticle.vue'
 import Supprimer from './Supprimer.vue'
 import axios from 'axios'
-import vstore from './vstore.js'
+// import vstore from './vstore.js'
 
 import { ref, watch,onMounted , computed} from 'vue'
 import EditRows from './EditRows.vue'
@@ -211,9 +211,9 @@ let editDialog=ref(false)
     
   async  function validerArticles(){
     console.log('test');
-    console.log(vstore);
-    vstore.num=4
-    console.log(vstore);
+    // console.log(vstore);
+    // vstore.num=4
+    // console.log(vstore);
     await getNumBon()
     console.log('test2');
     let data ={ 

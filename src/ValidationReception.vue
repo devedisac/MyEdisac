@@ -1,187 +1,176 @@
 <template>
-    <v-layout class="rounded rounded-md" >
-        <v-container>
-            <v-row>
-                <v-col cols="12" md="2">
-                    <v-navigation-drawer>
-                        <v-card >
-                            
-                            <v-list>
-                                <v-list-item title="Liste de réceptions" subtitle="Vuetify"></v-list-item>
-                                <v-divider></v-divider>
-                                <!-- <v-list-item v-for="(item, i) in store.state.listeReceptions" link :title="item.title" @click="getReception(item,i);selected=true"></v-list-item> -->
-                                <v-list-item
-                                    v-for="(item, i) in store.state.listeReceptions"
-                                    :key="i"
-                                    :value="item"
-                                    color="primary"
-                                    variant="plain"
-                                    @click="getReception(item,i);selected=true"
-                                >{{ item.title }}</v-list-item>
-                            </v-list>
-                        </v-card> 
-                    </v-navigation-drawer>
-                </v-col>
-            
-            
-            <v-col cols="12" md="9">
-                <v-main  >
-                     <div >
-                        <v-expansion-panels
-                        v-model="panel"
-                        :disabled="disabled"
-                        multiple
-                        :width="700"
-                        >
-                            <v-expansion-panel >
-                                <v-expansion-panel-title color="primary">Réception</v-expansion-panel-title>
-                                <v-expansion-panel-text v-if="selected">
-                                    <div v-if="selected">
-                                        <v-row >
-                                            <v-col cols="12"  md="3">
-                                                <v-text-field  v-model="reception.etablissement" label="Magasin" disabled></v-text-field> 
-                                                </v-col> 
-                                            <v-col cols="12"  md="3">
-                                                <v-text-field v-model="reception.numeroBon" label="Numéro" disabled></v-text-field>
-                                            </v-col> 
-                                            <v-col cols="12" md="3">
-                                                <v-combobox  v-model="reception.vendeur" label="Vendeuse/Vendeur" :items="itemsStatus"></v-combobox>
-                                            </v-col> 
-                                            <v-col cols="12" md="3">
-                                                <v-combobox  v-model="reception.etat" label="Status" :items="itemsStatus"></v-combobox>
-                                            </v-col> 
-                                            <v-col cols="12"  md="3">
-                                                <v-text-field v-model="reception.informations" label="Numéro" disabled></v-text-field>
-                                            </v-col> 
-                                            <v-card v-if="photos.signature" >
-                                                <img  :src="photos.signature" class="fit-picture"></img>
-                                            </v-card>
-                                        </v-row>
-                                    </div>
-                                    
-                                </v-expansion-panel-text>
-                            </v-expansion-panel>
+    <v-layout >
 
-                            <v-expansion-panel>
-                                <v-expansion-panel-title color="primary">Articles</v-expansion-panel-title>
-                                <v-expansion-panel-text v-if="selected">
-                                    <v-table v-if="selected">
-                                        <thead >
-                                                <tr >
-                                                    <th>Action</th>
-                                                    <th v-for="item in headers"
-                                                        :key="item.name">{{ item.title }}
-                                                    </th>
-                                                </tr>
-                                        </thead>
-                                        <tbody v-if="selected">
-                                            <tr
-                                                v-for="item in articles"
-                                                        :key="item"
-                                            >
-                                                <td>
-                                                    <v-btn-group
-                                                    color="#b2d7ef"
-                                                    density="comfortable">
-                                                    <v-icon style="margin-top: 1em;" icon="$error"  color="error" @click="deleteDialog=true;supprimer(item)" ></v-icon><span> </span>
-                                                    </v-btn-group>
-                                                
-                                                </td>
-                                                <td>{{ item.marque }}</td> 
-                                                <td>{{ item.theme }}</td>
-                                                <td>{{ item.grade }}</td>
-                                                <td>{{ item.refFourn }}</td>
-                                                <td>{{ item.composition }}</td>
-                                                <td>€{{item.prixPublicTTC}} </td>
-                                                <td>{{ item.famille }}</td>
-                                                <td>{{ item.libCouleur }}</td>
-                                                <td>€{{ item.prixAchatHT }}</td>
-                                                <td><input type="text"  :value="item.qteCommande" style="text-align: center;" size="2" @change="modifier($event.target.value,item.id,'qteCommande')"> </td>
-                                                <td><ul ><li v-for="el in item.accessoires">{{ el }}</li></ul></td>
-                                                <td>{{ item.poidnet }}</td>
-                                                <td>{{ item.dimensions }}</td>
-                                                <td>{{ item.remarque }}</td>
-                                                <td style="text-align: center;" size="2">€ {{ item.totalBrut }}</td>
-                                            </tr>
-                                            <tr>
-                                                <td><h6>Total</h6> </td>
-                                                <td v-for="i in 14"
-                                                    :key="i">
-                                                </td>
-                                                <td><h6>€ {{sum(articles,"totalBrut")}}</h6></td>
-                                            </tr>
-                                            <tr>
-                                            </tr>
-                                        </tbody>
-                                    </v-table>
-                                    <v-card v-if="photos.photos" >
-                                        <ul>
-                                            <li v-for=" el in photos.photos" >
-                                            {{ el }}
-                                            </li>
-                                        </ul>
-                                            <!-- <img  v-for=" el in photos.photos" :src="el"></img> -->
+        <v-navigation-drawer>
+            <v-card>
+                
+                <v-list>
+                    <v-list-item title="Liste de réceptions" subtitle="Vuetify"></v-list-item>
+                    <v-divider></v-divider>
+                    <v-list-item
+                        v-for="(item, i) in store.state.listeReceptions"
+                        :key="i"
+                        :value="item"
+                        color="primary"
+                        variant="plain"
+                        @click="getReception(item,i);selected=true"
+                    >{{ item.title }}</v-list-item>
+                </v-list>
+            </v-card> 
+        </v-navigation-drawer>
+        <v-main  >
+                <div >
+                <v-expansion-panels
+                v-model="panel"
+                :disabled="disabled"
+                multiple
+                :width="700"
+                >
+                    <v-expansion-panel >
+                        <v-expansion-panel-title color="primary">Réception</v-expansion-panel-title>
+                        <v-expansion-panel-text v-if="selected">
+                            <div v-if="selected">
+                                <v-row >
+                                    <v-col cols="12"  md="3">
+                                        <v-text-field  v-model="reception.etablissement" label="Magasin" disabled></v-text-field> 
+                                        </v-col> 
+                                    <v-col cols="12"  md="3">
+                                        <v-text-field v-model="reception.numeroBon" label="Numéro" disabled></v-text-field>
+                                    </v-col> 
+                                    <v-col cols="12" md="3">
+                                        <v-combobox  v-model="reception.vendeur" label="Vendeuse/Vendeur" :items="itemsStatus"></v-combobox>
+                                    </v-col> 
+                                    <v-col cols="12" md="3">
+                                        <v-combobox  v-model="reception.etat" label="Status" :items="itemsStatus"></v-combobox>
+                                    </v-col> 
+                                    <v-col cols="12"  md="3">
+                                        <v-text-field v-model="reception.informations" label="Numéro" disabled></v-text-field>
+                                    </v-col> 
+                                    <v-card v-if="photos.signature" >
+                                        <img  :src="photos.signature" class="fit-picture"></img>
                                     </v-card>
-                                    <Supprimer v-model="deleteDialog" :itemtoDelete></Supprimer>
-                                </v-expansion-panel-text>
-                            </v-expansion-panel>
+                                </v-row>
+                            </div>
+                            
+                        </v-expansion-panel-text>
+                    </v-expansion-panel>
 
-                            <v-expansion-panel>
-                                <v-expansion-panel-title color="primary">Client</v-expansion-panel-title>
-                                <v-expansion-panel-text v-if="selected">
-                                        <v-row>
-                                            <v-checkbox :label="bonReception.client.sexe" v-model="checked" style="margin-left: 1em;" disabled></v-checkbox>
-                                        </v-row>
-                                        <v-row>
-                                            <v-col  cols="12" md="3">
-                                                <v-text-field  v-model="bonReception.client.firstname" label="Nom" disabled></v-text-field>
-                                            </v-col>
+                    <v-expansion-panel>
+                        <v-expansion-panel-title color="primary">Articles</v-expansion-panel-title>
+                        <v-expansion-panel-text v-if="selected">
+                            <v-table v-if="selected">
+                                <thead >
+                                        <tr >
+                                            <th>Action</th>
+                                            <th v-for="item in headers"
+                                                :key="item.name">{{ item.title }}
+                                            </th>
+                                        </tr>
+                                </thead>
+                                <tbody v-if="selected">
+                                    <tr
+                                        v-for="item in articles"
+                                                :key="item"
+                                    >
+                                        <td>
+                                            <v-btn-group
+                                            color="#b2d7ef"
+                                            density="comfortable">
+                                            <v-icon style="margin-top: 1em;" icon="$error"  color="error" @click="deleteDialog=true;supprimer(item)" ></v-icon><span> </span>
+                                            </v-btn-group>
+                                        
+                                        </td>
+                                        <td>{{ item.marque }}</td> 
+                                        <td>{{ item.theme }}</td>
+                                        <td>{{ item.grade }}</td>
+                                        <td>{{ item.refFourn }}</td>
+                                        <td>{{ item.composition }}</td>
+                                        <td>€{{item.prixPublicTTC}} </td>
+                                        <td>{{ item.famille }}</td>
+                                        <td>{{ item.libCouleur }}</td>
+                                        <td>€{{ item.prixAchatHT }}</td>
+                                        <td><input type="text"  :value="item.qteCommande" style="text-align: center;" size="2" @change="modifier($event.target.value,item.id,'qteCommande')"> </td>
+                                        <td><ul ><li v-for="el in item.accessoires">{{ el }}</li></ul></td>
+                                        <td>{{ item.poidnet }}</td>
+                                        <td>{{ item.dimensions }}</td>
+                                        <td>{{ item.remarque }}</td>
+                                        <td style="text-align: center;" size="2">€ {{ item.totalBrut }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td><h6>Total</h6> </td>
+                                        <td v-for="i in 14"
+                                            :key="i">
+                                        </td>
+                                        <td><h6>€ {{sum(articles,"totalBrut")}}</h6></td>
+                                    </tr>
+                                    <tr>
+                                    </tr>
+                                </tbody>
+                            </v-table>
+                            <v-card v-if="photos.photos" >
+                                <ul>
+                                    <li v-for=" el in photos.photos" >
+                                    {{ el }}
+                                    </li>
+                                </ul>
+                            </v-card>
+                            <Supprimer v-model="deleteDialog" :itemtoDelete></Supprimer>
+                        </v-expansion-panel-text>
+                    </v-expansion-panel>
 
-                                            <v-col cols="12" md="3" >
-                                                <v-text-field v-model="bonReception.client.lastname" label="Prénom" disabled></v-text-field>
-                                            </v-col>
+                    <v-expansion-panel>
+                        <v-expansion-panel-title color="primary">Client</v-expansion-panel-title>
+                        <v-expansion-panel-text v-if="selected">
+                                <v-row>
+                                    <v-checkbox :label="bonReception.client.sexe" v-model="checked" style="margin-left: 1em;" disabled></v-checkbox>
+                                </v-row>
+                                <v-row>
+                                    <v-col  cols="12" md="3">
+                                        <v-text-field  v-model="bonReception.client.firstname" label="Nom" disabled></v-text-field>
+                                    </v-col>
 
-                                            <v-col cols="12" md="3">
-                                                <v-text-field v-model="bonReception.client.birdhDay"
-                                                        label="Date de naissance" disabled
-                                                ></v-text-field>
-                                            </v-col>
-                                                <v-col cols="12" md="3">
-                                                </v-col>
-                                            <v-row>
-                                                <v-col cols="12"  md="3">
-                                                    <v-text-field v-model="bonReception.client.telephone" label="Téléphone" disabled></v-text-field>
-                                                </v-col> 
-                                                <v-col cols="12" md="4">
-                                                    <v-text-field v-model="bonReception.client.email" label="E-mail" disabled></v-text-field>
-                                                </v-col> 
-                                            </v-row>
-                                        </v-row>
-                                        <v-row>
-                                            <v-col cols="12"  md="3">
-                                                <v-text-field v-model="bonReception.client.pays" label="Pays" disabled></v-text-field>
-                                            </v-col> 
-                                            <v-col cols="12"  md="3">
-                                                <v-text-field v-model="bonReception.client.codePostal" label="Code Postal" disabled></v-text-field>
-                                            </v-col> 
-                                            <v-col cols="12" md="3">
-                                                <v-text-field v-model="bonReception.client.ville" label="Ville" disabled></v-text-field>
-                                            </v-col> 
-                                        </v-row>
-                                        <v-row>
-                                            <v-col cols="12"  md="5">
-                                                <v-text-field v-model="bonReception.client.adresse" label="Adresse" disabled></v-text-field>
-                                            </v-col> 
+                                    <v-col cols="12" md="3" >
+                                        <v-text-field v-model="bonReception.client.lastname" label="Prénom" disabled></v-text-field>
+                                    </v-col>
 
-                                        </v-row>
-                                </v-expansion-panel-text>
-                            </v-expansion-panel>
-                        </v-expansion-panels>
-                    </div>
-                    </v-main>
-            </v-col>
-        </v-row>
-        </v-container>
+                                    <v-col cols="12" md="3">
+                                        <v-text-field v-model="bonReception.client.birdhDay"
+                                                label="Date de naissance" disabled
+                                        ></v-text-field>
+                                    </v-col>
+                                        <v-col cols="12" md="3">
+                                        </v-col>
+                                    <v-row>
+                                        <v-col cols="12"  md="3">
+                                            <v-text-field v-model="bonReception.client.telephone" label="Téléphone" disabled></v-text-field>
+                                        </v-col> 
+                                        <v-col cols="12" md="4">
+                                            <v-text-field v-model="bonReception.client.email" label="E-mail" disabled></v-text-field>
+                                        </v-col> 
+                                    </v-row>
+                                </v-row>
+                                <v-row>
+                                    <v-col cols="12"  md="3">
+                                        <v-text-field v-model="bonReception.client.pays" label="Pays" disabled></v-text-field>
+                                    </v-col> 
+                                    <v-col cols="12"  md="3">
+                                        <v-text-field v-model="bonReception.client.codePostal" label="Code Postal" disabled></v-text-field>
+                                    </v-col> 
+                                    <v-col cols="12" md="3">
+                                        <v-text-field v-model="bonReception.client.ville" label="Ville" disabled></v-text-field>
+                                    </v-col> 
+                                </v-row>
+                                <v-row>
+                                    <v-col cols="12"  md="5">
+                                        <v-text-field v-model="bonReception.client.adresse" label="Adresse" disabled></v-text-field>
+                                    </v-col> 
+
+                                </v-row>
+                        </v-expansion-panel-text>
+                    </v-expansion-panel>
+                </v-expansion-panels>
+            </div>
+        </v-main>
     </v-layout>
 </template>
 <script setup>

@@ -9,13 +9,12 @@ import Produits from "@/Produits.vue";
 import { createRouter, createWebHistory } from "vue-router";
 import ValidationReception from "@/ValidationReception.vue";
 const routes=[
-
-  {path:'/edisac' ,name: 'home', component : Produits},
+  {path:'/' , name: 'reception',component : ReceptionFripeMag},
+  {path:'/edisac' ,name: 'produits', component : Produits},
   {path:'/fripe' , name: 'fripe',component : Fripe},
   {path:'/reception' , name: 'receptionFripeMag',component : ReceptionFripeMag},
   {path:'/validation' ,name: 'validationReception', component : ValidationReception},
-  {path:'/' , name: 'reception',component : ReceptionFripeMag},
-  {path:'/test' , name: 'test',component : NotFound},
+  {path: '/:pathMatch(.*)*', name: 'NotFound', component: NotFound}
   ]
 
 

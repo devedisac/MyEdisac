@@ -6,7 +6,6 @@
       max-width="600"
     >
       <template v-slot:activator="{ props: activatorProps }">
-          <!-- <v-icon class="iconplus" icon="mdi-plus" v-bind="activatorProps" ></v-icon> -->
           <v-btn prepend-icon="mdi-plus" v-bind="activatorProps" color="primary" :disabled="terminer">
             Ajouter
         </v-btn>

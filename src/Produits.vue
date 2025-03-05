@@ -8,7 +8,6 @@
         <div v-for="marque in store.state.articles">
           <div v-for="theme in marque">
             <h4 style="color:grey"> {{ theme[Object.keys(theme)[0]][Object.keys(theme[Object.keys(theme)[0]])[0]].MARQUE }} | {{ theme[Object.keys(theme)[0]][Object.keys(theme[Object.keys(theme)[0]])[0]].THEME }} </h4> 
-
             <Theme :theme="theme"></Theme>
             <br>
             <br>
@@ -46,7 +45,7 @@ const getArticles=()=>{
 }
 onMounted(() => {
 
-    getArticles()
+    // getArticles()
   })
 
 

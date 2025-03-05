@@ -147,6 +147,6 @@ const getArticles=()=>{
     // sendGlobalID()
     getRecherche()
     getClassification()
-    getArticles()
+    // getArticles()
   })
 </script>

@@ -86,8 +86,9 @@
     import axios from 'axios'
     import store from './store'
     import barcodeScanner from './barcodeScanner.vue';
+    import router from './router'
 
-    let checkedMarques=ref('192 - LONGCHAMP')
+    let checkedMarques=ref()
     let enStock=ref(true)
     let monStock=ref(false)
     let checkedThemes=ref()
@@ -130,6 +131,7 @@
     })
     
     function getArticles(){   
+        router.replace({ path: '/edisac' })
         store.commit('updateWaiting')
         let chStock=enStock.value?(article.value?'&stock=true':'&stock=true'):''
         let chMonStock=monStock.value?(article.value?`&monStock=${checkedEtab.value}`:''):''
