@@ -28,7 +28,8 @@
                         :items="itemsMarques"
                         v-model="marque"
                         variant="outlined"
-                        :rules="rules(marque,'Marques')"
+                        :rules="rules(marque,'Marques','')"
+                        :style="[marque?{'color':'green'}:{'color':'red'}]"
                     ></v-combobox>
                 </v-col>
                 <v-col
@@ -42,7 +43,8 @@
                         :items="itemsThemes"
                         v-model="theme"
                         variant="outlined"
-                        :rules="rules(theme,'thème')"
+                        :rules="rules(theme,'thème','')"
+                        :style="[theme?{'color':'green'}:{'color':'red'}]"
                         :disabled="true"
                     ></v-combobox>
                 </v-col>
@@ -58,7 +60,8 @@
                         :items="itemsComposition"
                         v-model="composition"
                         variant="outlined"
-                        :rules="rules(composition,'Composition')"
+                        :rules="rules(composition,'Composition','')"
+                        :style="[composition?{'color':'green'}:{'color':'red'}]"
                     ></v-combobox>
                 </v-col>
   
@@ -72,7 +75,8 @@
                     v-model="prixPVC"
   
                     prefix="€"
-                    :rules="rules(prixPVC,'Prix PVC')"
+                    :rules="rules(prixPVC,'Prix PVC','^[0-9]*$')"
+                    :style="[prixPVC?{'color':'green'}:{'color':'red'}]"
                   ></v-text-field>
                 </v-col>
   
@@ -87,7 +91,8 @@
                         :items="itemsSousFamille.filter(el=>el.split('')[0]=='F').sort()"
                         v-model="sousFamille"
                         variant="outlined"
-                        :rules="rules(sousFamille,'Famille')"
+                        :rules="rules(sousFamille,'SousFamille','')"
+                        :style="[sousFamille?{'color':'green'}:{'color':'red'}]"
                     ></v-combobox>
                 </v-col>
   
@@ -102,7 +107,8 @@
                         :items="itemsCouleur"
                         v-model="couleur"
                         variant="outlined"
-                        :rules="rules(couleur,'Lib Couleur')"
+                        :rules="rules(couleur,'Lib Couleur','')"
+                        :style="[couleur?{'color':'green'}:{'color':'red'}]"
                     ></v-combobox>
                 </v-col>
   
@@ -116,7 +122,8 @@
                     label="Grade"
                     :items="itemsGrade"
                     v-model="grade"
-                    :rules="rules(grade,'Grade')"
+                    :rules="rules(grade,'Grade','')"
+                    :style="[grade?{'color':'green'}:{'color':'red'}]"
                   ></v-combobox>
                 </v-col>
   
@@ -128,7 +135,8 @@
                 <v-text-field
                     label="QTE"
                     v-model="qteCommande"
-                    :rules="rules(qteCommande,'QTE')"
+                    :rules="rules(qteCommande,'QTE','^[0-9]*$')"
+                    :style="[qteCommande?{'color':'green'}:{'color':'red'}]"
                     :disabled="true"
                 ></v-text-field>
                 
@@ -155,6 +163,7 @@
                 <v-text-field
                     label="Poids"
                     v-model="poid"
+                    :rules="rules2(poid,'Poids','^[0-9]*[.,]?[0-9]*$')"
                 ></v-text-field>
                 
                 </v-col>
@@ -166,6 +175,8 @@
                 <v-text-field
                     label="Dimensions"
                     v-model="dimensions"
+                    placeholder="L*H*P"
+                    :rules="rules2(dimensions,'Dimensions','^[0-9]*[*]*[0-9]*[*]*[0-9]*$')"
                 ></v-text-field>
                 
                 </v-col>
@@ -177,6 +188,7 @@
                 <v-text-field
                     label="Volume"
                     v-model="litrage"
+                    :rules="rules2(litrage,'Volume','^[0-9]*[.,]?[0-9]*$')"
                 ></v-text-field>
                 
                 </v-col>
@@ -201,7 +213,8 @@
                     label="Nombre"
                     v-model="nbre"
                     required
-                    :rules="rules(nbre,'Nombre')"
+                    :rules="rules(nbre,'Nombre','^[0-9]*$')"
+                    :style="[nbre?{'color':'green'}:{'color':'red'}]"
                     :disabled="true"
                 ></v-text-field>
                 
@@ -242,7 +255,7 @@
                 color="primary"
                 text="Valider"
                 variant="plain"
-                 :disabled="prixPVC<=0||!composition||!theme||!marque||!sousFamille||!couleur||nbre<0?true:false"
+                 :disabled="prixPVC<=0||!composition||!theme||!marque||!sousFamille||!couleur||nbre<0||!valid?true:false"
                 @click="dialog = false;addArticles(nbre);store.commit('updateDialogPrixReprise',true)"
                 type="submit" 
               ></v-btn>
@@ -348,10 +361,38 @@
       sum=sum+key
     }
    }
-   let rules=(value,libelle)=>{
-    if (value) return [true]
+   let valid=ref(true)
+   let rules=(value,libelle,reg)=>{
+    let regex = new RegExp(reg)
+    // console.log(regex);
+    
+    if (value){
+      if(value.toString().match(regex)){
+        valid.value=true
+        return [true]
+      } else{
+        valid.value=false
+        return [`Le ${libelle} n'est pas en bon format`]
+      }
+    }
+    else{
+      valid.value=false
       return [`Vous devez renseigner le ${libelle}`]
-   }
+    }
+      
+  }
+  let rules2=(value,libelle,reg)=>{
+    let regex = new RegExp(reg)
+    if (value){
+      if(value.toString().match(regex)){
+        valid.value=true
+        return [true]
+      } else{
+        valid.value=false
+        return [`Le ${libelle} n'est pas en bon format`]
+      }
+    }
+  }
           
             
     async function addArticles(nbre){

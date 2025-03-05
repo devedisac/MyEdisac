@@ -16,10 +16,7 @@
         
           <v-card-text>
             <v-row dense>
-              <v-col
-                cols="12"
-                md="4"
-                sm="6"
+              <v-col  cols="12" md="4" sm="6"
               >
               <v-combobox
                       clearable
@@ -31,10 +28,7 @@
                       :style="[marque?{'color':'green'}:{'color':'red'}]"
                   ></v-combobox>
               </v-col>
-              <v-col
-                cols="12"
-                md="4"
-                sm="6"
+              <v-col  cols="12" md="4" sm="6"
               >
               <v-combobox
                       clearable
@@ -47,10 +41,7 @@
                   ></v-combobox>
               </v-col>
 
-              <v-col
-                cols="12"
-                md="4"
-                sm="6"
+              <v-col  cols="12" md="4" sm="6"
               >
               <v-combobox
                       clearable
@@ -63,10 +54,7 @@
                   ></v-combobox>
               </v-col>
 
-              <v-col
-                cols="12"
-                md="4"
-                sm="6"
+              <v-col  cols="12" md="4" sm="6"
               >
                 <v-text-field
                   label="Prix Public TTC"
@@ -78,10 +66,7 @@
                 ></v-text-field>
               </v-col>
 
-              <v-col
-                cols="12"
-                md="4"
-                sm="6"
+              <v-col  cols="12" md="4" sm="6"
               >
               <v-combobox
                       clearable
@@ -94,10 +79,7 @@
                   ></v-combobox>
               </v-col>
 
-              <v-col
-                cols="12"
-                md="4"
-                sm="6"
+              <v-col cols="12" md="4" sm="6"
               >
               <v-combobox
                       clearable
@@ -112,10 +94,7 @@
                 </v-combobox>
               </v-col>
 
-              <v-col
-                cols="12"
-                md="4"
-                sm="6"
+              <v-col cols="12" md="4" sm="6"
               >
               <v-text-field
                   label="Prix Achat"
@@ -126,10 +105,7 @@
                 ></v-text-field>
               </v-col>
 
-              <v-col
-                cols="12"
-                md="4"
-                sm="6"
+              <v-col cols="12" md="4" sm="6"
               >
               <v-text-field
                   label="QTE"
@@ -140,10 +116,7 @@
               ></v-text-field>
               
               </v-col>
-              <v-col
-                cols="12"
-                md="4"
-                sm="6"
+              <v-col  cols="12" md="4" sm="6"
               >
               <v-text-field
                   label="Poids"
@@ -153,10 +126,7 @@
               ></v-text-field>
               
               </v-col>
-              <v-col
-                cols="12"
-                md="4"
-                sm="6"
+              <v-col  cols="12" md="4" sm="6"
               >
               <v-text-field
                   label="Dimensions"
@@ -166,10 +136,7 @@
               ></v-text-field>
               
               </v-col>
-              <v-col
-                cols="12"
-                md="4"
-                sm="6"
+              <v-col  cols="12"  md="4"  sm="6"
               >
               <v-text-field
                   label="Volume"
@@ -179,10 +146,7 @@
               ></v-text-field>
               
               </v-col>
-              <v-col
-                cols="12"
-                md="4"
-                sm="6"
+              <v-col  cols="12" md="4"  sm="6"
               >
               <v-text-field
                   label="Fournisseur"
@@ -191,10 +155,7 @@
               ></v-text-field>
               
               </v-col>
-              <v-col
-                cols="11"
-                md="4"
-                sm="6"
+              <v-col  cols="11" md="4" sm="6"
               >
               <v-text-field
                   label="Remarque"
@@ -202,17 +163,11 @@
               ></v-text-field>
               
               </v-col>
-              <v-col
-                cols="12"
-                md="4"
-                sm="6"
+              <v-col  cols="12"  md="4"  sm="6"
               >
               
               </v-col>
-              <v-col
-                cols="12"
-                md="4"
-                sm="6"
+              <v-col cols="12"  md="4"  sm="6"
               >
               <v-text-field
                   label="Nombre"
@@ -248,8 +203,6 @@
               @click="dialog = false;addArticles(nbre)"
               type="submit" 
             ></v-btn>
-            <!-- <v-btn 
-            class="mt-2" type="submit" @click="addArticles()" block>Submit</v-btn> -->
           </v-card-actions>  
         </v-card>
         
