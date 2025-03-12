@@ -1,13 +1,14 @@
 <template>
 <v-form v-model="valid" :disabled="terminer">
     <v-container>
+        <v-progress-linear  v-if="store.state.waiting"  color="antiquewhite" indeterminate></v-progress-linear>
         <v-sheet :elevation="10"  :width="700" :disabled="terminer">
             <v-toolbar color="primary" height="30"><v-toolbar-title>Bon du {{ date }}</v-toolbar-title></v-toolbar>
             <v-card-text>
                 <v-row>
 
                     <v-col cols="12" md="6">
-                        <v-text-field v-model="informations" label="Informations" ></v-text-field>
+                        <v-text-field v-model="informations" label="Réf de Suivi" ></v-text-field>
                     </v-col>
                 </v-row>
             </v-card-text>
@@ -232,7 +233,7 @@
             
 
             <div class="text-center pa-4">
-                <v-btn @click="validerArticles();addClient();dialogFinale=true"  block  color="success" :disabled="terminer" >
+                <v-btn @click="validerArticles();sendImages();addClient();dialogFinale=true"  block  color="success" :disabled="terminer" >
                 Valider 
                 </v-btn>
                 <!-- <v-btn @click="dialog = true">
@@ -278,7 +279,7 @@ import Supprimer from './Supprimer.vue'
 import axios from 'axios'
 import Camera from './Camera.vue'
 import Signature from './Signature.vue'
-
+import FormData from 'form-data'
 
 let dialogFinale=ref(false)
 const date = new Date(Date.now()).toLocaleString().split(' ')[0];
@@ -402,9 +403,10 @@ let sum=(object,value)=>{
  }
  
 async  function validerArticles(){
+    
     await getNumBon()
     // console.log('geted');
-    
+    sendImgaes()
     let data = { 
         title:magasin.value+'-'+store.state.numeroBon,
         reception:{etablissement:magasin.value,vendeur:vendeur.value,numeroBon:store.state.numeroBon,etat:'encours',informations:informations.value,vendeur:vendeur.value},
@@ -424,15 +426,18 @@ async  function validerArticles(){
             "choixReprise":choixReprise1?'reprendre':'association'
         },
         photos:{
-            signature:store.state.signature.link,
-            photos:store.state.photoLinks.id}
+            // signature:store.state.signature.link,
+            photos:store.state.photoLinks.id
+            // signature:'',
+            // photos:''
+        }
     }
         // console.log(data);
         
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
-    url: 'http://192.0.1.138:8080/apimyedisac/receptions',
+    url: 'http://192.0.1.201:8080/apimyedisac/receptions',
     headers: { 
         'Content-Type': 'application/json'
     },
@@ -452,7 +457,7 @@ async  function validerArticles(){
 
  }
 
- function getClients(){   
+    function getClients(){   
         let chlibelle=firstname.value?'&libelle='+firstname.value:''
         let chprenom=lastname.value?'&prenom='+lastname.value:''
         let chetablissement='&etablissement='
@@ -471,17 +476,43 @@ async  function validerArticles(){
         return   axios.request(config)
         .then((response) => {
             store.commit('addClient',response.data) 
-            // store.commit('updateWaiting')    
-            loading.value=false  
-            // console.log(store.state.clients);
-            // loading.value=false
+            loading.value=false   
+        })
+        .catch((error) => {
+        console.log(error);
+        });
+
+    }
+    const sendImages=()=>{
+        // console.log({image:photo});
+        
+        let data = {
+            reception:magasin.value+'-'+store.state.numeroBon,
+            signature:store.state.signature.link,
+            photos:store.state.photoLinks}
+        console.log(data);
+        let config = {
+        method: 'post',
+        maxBodyLength: Infinity,
+        url: 'http://192.0.1.201:8080/apimyedisac/upload',
+        headers: { 
+            'Content-Type': 'application/json'
+        },
+        data : data
+        }
+        return axios.request(config)
+        .then((response) => { 
+            // console.log(response);
             
         })
         .catch((error) => {
         console.log(error);
         });
-        
     }
+
+
+
+
 const addClient=()=>{
     let data = JSON.stringify({
         tiers:"test001",
@@ -512,28 +543,15 @@ const addClient=()=>{
     loading.value=false
     return axios.request(config)
     .then((response) => { 
-        // console.log(response);
-        
-        // loading.value=false
-        
+
     })
     .catch((error) => {
     console.log(error);
     });
 }
 
-
-const exportToPdf=()=>{
-    // console.log(store.state.clients);
-    
-    // html2pdf(document.getElementById('test'),{
-    //     margin:1,
-    //     filename: 'i-was-html',
-    // })
-}
 function getNumBon(){  
-    let url=    `http://192.0.1.138:8080/apimyedisac/numbon`
-    // console.log(url)
+    let url=    `http://192.0.1.201:8080/apimyedisac/numbon`
     let config = {
     method: 'get',
     url: url
@@ -557,7 +575,7 @@ const sendNumBon=()=>{
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
-    url: 'http://192.0.1.138:8080/apimyedisac/numbon',
+    url: 'http://192.0.1.201:8080/apimyedisac/numbon',
     headers: { 
         'Content-Type': 'application/json'
     },

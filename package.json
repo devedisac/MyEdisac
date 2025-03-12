@@ -16,6 +16,7 @@
     "@vue-reactivity/fs": "^0.1.1",
     "axios": "^1.7.9",
     "bootstrap": "^5.3.3",
+    "form-data": "^4.0.2",
     "fs": "^0.0.1-security",
     "fs-web": "^1.0.1",
     "html2pdf.js": "^0.10.2",
@@ -24,6 +25,7 @@
     "vue-barcode-reader": "^1.0.3",
     "vue-email": "^0.8.11",
     "vue-router": "^4.5.0",
+    "vue3-excel-editor": "^1.0.59",
     "vue3-signature": "^0.2.4",
     "vuetify": "^3.7.6",
     "vuex": "^4.0.2"

@@ -1,5 +1,5 @@
 <template>
-    <form action="" @submit.prevent="addArticles(nbre)">
+    <form action="" @submit.prevent="sendArticle(nbre)">
       <div class="pa-4 text-center">
       <v-dialog
         v-model="dialog"
@@ -256,7 +256,7 @@
                 text="Valider"
                 variant="plain"
                  :disabled="prixPVC<=0||!composition||!theme||!marque||!sousFamille||!couleur||nbre<0||!valid?true:false"
-                @click="dialog = false;addArticles(nbre);store.commit('updateDialogPrixReprise',true)"
+                @click="dialog = false;sendArticle(nbre);store.commit('updateDialogPrixReprise',true)"
                 type="submit" 
               ></v-btn>
               <!-- <v-btn 
@@ -351,8 +351,8 @@
         remarque:  remarque.value,
         totalBrut:  qteCommande.value&&prixAchat.value?qteCommande.value*prixAchat.value:0,
         coefBrut:  prixAchat.value&&prixPVC.value?Number(prixPVC.value/prixAchat.value).toFixed(2):0,
-        totalPVpublic:  qteCommande.value&&prixPVC.value?qteCommande.value*prixPVC.value:0
-        
+        totalPVpublic:  qteCommande.value&&prixPVC.value?qteCommande.value*prixPVC.value:0,
+        nbre: nbre.value
       }
    })
    let sum=(object,value)=>{
@@ -455,6 +455,34 @@
     console.log(error);
     });
   }
+  const sendArticle=()=>{
+    
+    let data = {article:article.value}
+    
+    let config = {
+    method: 'post',
+    maxBodyLength: Infinity,
+    url: 'http://192.0.1.201:8080/apimyedisac/getArticle',
+    headers: { 
+        'Content-Type': 'application/json'
+    },
+    data : data
+    }
+    return axios.request(config)
+    .then((response) => { 
+        console.log(response);
+        for(let i=0;i<response.data.length;i++){
+          store.commit('addRowArticle',response.data[i])
+        }
+        
+        
+    })
+    .catch((error) => {
+    console.log(error);
+    });
+  }
+
+
 
   function getCAB(){  
     let url=    `http://192.0.1.138:8080/apimyedisac/cab`

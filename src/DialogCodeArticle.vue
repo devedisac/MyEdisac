@@ -1,5 +1,5 @@
 <template>
-  <form action="" @submit.prevent="addArticles()">
+  <form action="" @submit.prevent="sendArticle()">
     <div class="pa-4 text-center">
     <v-dialog
       v-model="dialog"
@@ -200,7 +200,7 @@
               text="Valider"
               variant="plain"
               :disabled="prixPVC<=0||prixAchat<=0||!composition||!theme||!marque||!sousFamille||!couleur||nbre<0||!valid?true:false"
-              @click="dialog = false;addArticles(nbre)"
+              @click="dialog = false;sendArticle()"
               type="submit" 
             ></v-btn>
           </v-card-actions>  
@@ -214,19 +214,19 @@
   
 </template>
 <script setup>
-import { ref,computed } from 'vue';
+import { ref,computed, onMounted } from 'vue';
 import store from './store';
 import axios from 'axios'
 const props=defineProps({
   terminer:Boolean
 })
  let disabled=ref()
- let nbre=ref()
  let itemsMarques=computed(()=>{return store.state.marques})
  let itemsThemes=ref(['FRP-Fripe','PTC-Particulier','LUX-Luxe'])
  let itemsComposition=ref(['03-Cuir','06-Synthétique'])
  let itemsSousFamille=ref(['F1A-sac bandoulière',	'F1B-sac porté épaule',	'F1C-sac porté main',	'F1D-sac banane',	'F1E-sac à dos',	'F1F-sac de cérémomie',	'F1G-sac de soirée',	'F2A-porte-monnaie',	'F2B-portefeuille',	'F2C-porte-chéquier',	'F2D-tout-en-un',	'F2E-porte-clefs',	'F2F-porte-cartes',	'F2G-porte-papiers',	'F2H-étui lunettes',	'F2I-étui cigarettes',	'F2K-étui téléphone',	'F2L-trousse',	'F2M-agenda',	'F2N-étui passeport',	'F3A-gants',	'F3B-parapluie',	'F3C-ceinture',	'F3D-foulard',	'F3E-écharpe',	'F3F-chapeau',	'F3G-porte sac',	'F3H-organiseur de sac',	'F3I-coffret bijoux',	'F3J-coffret cadeau',	'F3K-sac provision à roulettes',	'F3L-sac provision',	'F3M-bijoux',	'F3N-bijoux de sac',	'F3O-bandoulière de sac',	'F3P-bonnet',	'F3Q-étole',	'F3R-masque lavable',	'F3S-Coque téléphone',	'F3T-Casquette',	'F3U-Chaine coque téléphone',	'F3V-Bandoulière coque téléphone',	'F3W-Patch',	'F3X-Adaptateur de telephone'])
  let itemsCouleur=store.state.itemColors
+ let nbre=ref()
  let couleur=ref()
  let sousFamille=ref()
  let marque=ref()
@@ -273,7 +273,8 @@ const props=defineProps({
       remarque:  remarque.value,
       totalBrut:  qteCommande.value&&prixAchat.value?qteCommande.value*prixAchat.value:0,
       coefBrut:  prixAchat.value&&prixPVC.value?Number(prixPVC.value/prixAchat.value).toFixed(2):0,
-      totalPVpublic:  qteCommande.value&&prixPVC.value?qteCommande.value*prixPVC.value:0
+      totalPVpublic:  qteCommande.value&&prixPVC.value?qteCommande.value*prixPVC.value:0,
+      nbre: nbre.value
       
     }
  })
@@ -333,7 +334,21 @@ const props=defineProps({
   }
   sendGlobalID()
   sendCAB()
-  
+  // nbre=''
+  // couleur=''
+  // sousFamille=''
+  // marque=''
+  // theme=''
+  // composition=''
+  // prixPVC=''
+  // prixAchat=''
+  // remarque=''
+  // codeFournisseur=''
+  // litrage=''
+  // dimensions=''
+  // poids=''
+  // qteCommande='1'
+  // cab=''
  }
  function getID(){  
     let url=    `http://192.0.1.138:8080/apimyedisac/getID`
@@ -374,6 +389,32 @@ const props=defineProps({
     console.log(error);
     });
   }
+  const sendArticle=()=>{
+    
+    let data = {article:article.value}
+    
+    let config = {
+    method: 'post',
+    maxBodyLength: Infinity,
+    url: 'http://192.0.1.201:8080/apimyedisac/getArticle',
+    headers: { 
+        'Content-Type': 'application/json'
+    },
+    data : data
+    }
+    return axios.request(config)
+    .then((response) => { 
+        console.log(response);
+        for(let i=0;i<response.data.length;i++){
+          store.commit('addRowArticle',response.data[i])
+        }
+        
+        
+    })
+    .catch((error) => {
+    console.log(error);
+    });
+  }
 
   function getCAB(){  
     let url=    `http://192.0.1.138:8080/apimyedisac/cab`
@@ -406,7 +447,7 @@ const props=defineProps({
     }
     return axios.request(config)
     .then((response) => { 
-        // console.log(response);
+        console.log(response);
         
     })
     .catch((error) => {
@@ -424,7 +465,7 @@ const props=defineProps({
         (a,b)=>a>b?1:-1
       );
   }
-
+  
 
 </script>
 <style scoped>

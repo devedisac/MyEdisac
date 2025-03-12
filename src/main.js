@@ -12,6 +12,7 @@ import 'material-design-icons-iconfont/dist/material-design-icons.css'
 import '@mdi/font/css/materialdesignicons.css'
 import store from './store/index'
 import Vue3Signature from "vue3-signature"
+import VueExcelEditor from 'vue3-excel-editor'
 
 import App from './App.vue'
 import router  from './router/index'
@@ -30,4 +31,5 @@ app.use(vuetify)
 app.use(store)
 app.use(router)
 app.use(Vue3Signature)
+app.use(VueExcelEditor)
 app.mount('#app')

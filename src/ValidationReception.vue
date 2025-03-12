@@ -1,20 +1,26 @@
 <template>
     <v-layout >
-
+        
         <v-navigation-drawer>
+            
             <v-card>
                 
+                <v-list-item title="Liste de réceptions" subtitle="Vuetify"></v-list-item>
+                <v-text-field
+                    v-model="rechercher"
+                    label="Rechercher"
+                ></v-text-field>
+                
                 <v-list>
-                    <v-list-item title="Liste de réceptions" subtitle="Vuetify"></v-list-item>
                     <v-divider></v-divider>
                     <v-list-item
-                        v-for="(item, i) in store.state.listeReceptions"
+                        v-for="(item, i) in listeReceptions"
                         :key="i"
                         :value="item"
                         color="primary"
                         variant="plain"
                         @click="getReception(item,i);selected=true"
-                    >{{ item.title }}</v-list-item>
+                    >{{ `${item.title}${item.reception.informations?'-'+item.reception.informations:''}`}}</v-list-item>
                 </v-list>
             </v-card> 
         </v-navigation-drawer>
@@ -31,20 +37,20 @@
                         <v-expansion-panel-text v-if="selected">
                             <div v-if="selected">
                                 <v-row >
-                                    <v-col cols="12"  md="3">
+                                    <v-col cols="12"  md="2">
                                         <v-text-field  v-model="reception.etablissement" label="Magasin" disabled></v-text-field> 
                                         </v-col> 
-                                    <v-col cols="12"  md="3">
+                                    <v-col cols="12"  md="2">
                                         <v-text-field v-model="reception.numeroBon" label="Numéro" disabled></v-text-field>
                                     </v-col> 
-                                    <v-col cols="12" md="3">
-                                        <v-combobox  v-model="reception.vendeur" label="Vendeuse/Vendeur" :items="itemsStatus"></v-combobox>
+                                    <v-col cols="12" md="2">
+                                        <v-text-field  v-model="reception.vendeur" label="Vendeuse/Vendeur" :items="itemsStatus"></v-text-field>
                                     </v-col> 
-                                    <v-col cols="12" md="3">
+                                    <v-col cols="12" md="2">
                                         <v-combobox  v-model="reception.etat" label="Status" :items="itemsStatus"></v-combobox>
                                     </v-col> 
                                     <v-col cols="12"  md="3">
-                                        <v-text-field v-model="reception.informations" label="Numéro" disabled></v-text-field>
+                                        <v-text-field v-model="reception.informations" label="Réf de Suivi" disabled></v-text-field>
                                     </v-col> 
                                     <v-card v-if="photos.signature" >
                                         <img  :src="photos.signature" class="fit-picture"></img>
@@ -125,38 +131,34 @@
                                     <v-checkbox :label="bonReception.client.sexe" v-model="checked" style="margin-left: 1em;" disabled></v-checkbox>
                                 </v-row>
                                 <v-row>
-                                    <v-col  cols="12" md="3">
+                                    <v-col  cols="12" md="2">
                                         <v-text-field  v-model="bonReception.client.firstname" label="Nom" disabled></v-text-field>
                                     </v-col>
 
-                                    <v-col cols="12" md="3" >
+                                    <v-col cols="12" md="2" >
                                         <v-text-field v-model="bonReception.client.lastname" label="Prénom" disabled></v-text-field>
                                     </v-col>
 
-                                    <v-col cols="12" md="3">
-                                        <v-text-field v-model="bonReception.client.birdhDay"
-                                                label="Date de naissance" disabled
+                                    <v-col cols="12" md="2">
+                                        <v-text-field v-model="bonReception.client.birdhDay" label="Date de naissance" disabled
                                         ></v-text-field>
                                     </v-col>
-                                        <v-col cols="12" md="3">
-                                        </v-col>
-                                    <v-row>
-                                        <v-col cols="12"  md="3">
-                                            <v-text-field v-model="bonReception.client.telephone" label="Téléphone" disabled></v-text-field>
-                                        </v-col> 
-                                        <v-col cols="12" md="4">
-                                            <v-text-field v-model="bonReception.client.email" label="E-mail" disabled></v-text-field>
-                                        </v-col> 
-                                    </v-row>
-                                </v-row>
-                                <v-row>
-                                    <v-col cols="12"  md="3">
-                                        <v-text-field v-model="bonReception.client.pays" label="Pays" disabled></v-text-field>
-                                    </v-col> 
-                                    <v-col cols="12"  md="3">
-                                        <v-text-field v-model="bonReception.client.codePostal" label="Code Postal" disabled></v-text-field>
+
+                                    <v-col cols="12"  md="2">
+                                        <v-text-field v-model="bonReception.client.telephone" label="Téléphone" disabled></v-text-field>
                                     </v-col> 
                                     <v-col cols="12" md="3">
+                                        <v-text-field v-model="bonReception.client.email" label="E-mail" disabled></v-text-field>
+                                    </v-col> 
+                                </v-row>
+                                <v-row>
+                                    <v-col cols="12"  md="2">
+                                        <v-text-field v-model="bonReception.client.pays" label="Pays" disabled></v-text-field>
+                                    </v-col> 
+                                    <v-col cols="12"  md="2">
+                                        <v-text-field v-model="bonReception.client.codePostal" label="Code Postal" disabled></v-text-field>
+                                    </v-col> 
+                                    <v-col cols="12" md="2">
                                         <v-text-field v-model="bonReception.client.ville" label="Ville" disabled></v-text-field>
                                     </v-col> 
                                 </v-row>
@@ -164,7 +166,6 @@
                                     <v-col cols="12"  md="5">
                                         <v-text-field v-model="bonReception.client.adresse" label="Adresse" disabled></v-text-field>
                                     </v-col> 
-
                                 </v-row>
                         </v-expansion-panel-text>
                     </v-expansion-panel>
@@ -174,16 +175,19 @@
     </v-layout>
 </template>
 <script setup>
-import ListeReceptions from './ListeReceptions.vue';
 import Supprimer from './Supprimer.vue'
-import { ref } from 'vue';
+import { ref,watch } from 'vue';
 import store from './store';
 import { computed } from 'vue';
 import { onMounted } from 'vue';
 import axios from 'axios';
 
-
-let items=store.state.listeReceptions
+let rechercher=ref()
+let listeReceptions=ref(store.state.listeReceptions)
+watch(rechercher,()=>{
+    let regex = new RegExp(rechercher.value, "i")
+     listeReceptions.value=store.state.listeReceptions.filter(el=>(`${el.title}${el.reception.informations?'-'+el.reception.informations:''}`).match(regex))
+})
 let panel=ref( [0, 1])
 let disabled=ref(  false)
 let reception=ref()

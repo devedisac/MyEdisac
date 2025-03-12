@@ -13,14 +13,14 @@
             <v-btn @click="save('./image.jpeg')" block  color="success">Terminer</v-btn>
         </v-col>
         <v-col cols="12" md="3">
-            <!-- <v-btn @click="clear()" block  color="warning">Annuler</v-btn> -->
+            <v-btn @click="undo()" block  color="warning">Annuler</v-btn>
         </v-col>
     </v-row>
     
     
      <!-- <v-btn @click="undo()">Undo</v-btn> -->
     <!-- <v-btn @click="addWaterMark()">addWaterMark</v-btn> -->
-    <!--<v-btn @click="fromDataURL()">fromDataURL</v-btn>-->
+    <!-- <v-btn @click="fromDataURL()">fromDataURL</v-btn> -->
     <!-- <v-btn @click="handleDisabled()">Terminer</v-btn>  -->
   
   </template>

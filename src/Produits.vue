@@ -23,6 +23,8 @@
   import axios from 'axios'
   import {onMounted, ref } from 'vue'
   import store from './store'
+
+  
 // const waiting=ref(false)
 const articles =ref(store.state.articles)
 const getArticles=()=>{  

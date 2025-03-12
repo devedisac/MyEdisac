@@ -178,24 +178,39 @@
   let typesPromo=ref(['PBG','OUTLET','BF','D1','D2','D3'])
   const edisacBelgique=()=>{
     edisacBelgiqueCol.value=!edisacBelgiqueCol.value
+    edisacFranceCol.value=false
+    etabLcCol.value=false
+    etabEtrierCol.value=false
+    etabReflexCol.value=false
   }
   const edisacFrance=()=>{
     edisacFranceCol.value=!edisacFranceCol.value
-    return false
+    etabLcCol.value=false
+    etabEtrierCol.value=false
+    etabReflexCol.value=false
+    edisacBelgiqueCol.value=false
   }
   const edisacLongchamp=()=>{
     etabLcCol.value=!etabLcCol.value
-    return false
-    
+    etabEtrierCol.value=false
+    etabReflexCol.value=false
+    edisacBelgiqueCol.value=false
+    edisacFranceCol.value=false 
   }
   const edisacEtrier=()=>{
     etabEtrierCol.value=!etabEtrierCol.value
-    return false
+    etabReflexCol.value=false
+    edisacBelgiqueCol.value=false
+    edisacFranceCol.value=false 
+    etabLcCol.value=false
     
   }
   const edisacReflex=()=>{
     etabReflexCol.value=!etabReflexCol.value
-    return false
+    edisacBelgiqueCol.value=false
+    edisacFranceCol.value=false 
+    etabLcCol.value=false
+    etabEtrierCol.value=false
     
   }
 

@@ -1,9 +1,11 @@
 <template>
+  
     <v-card
       title="Formulaire"
       flat
       
-    >
+    > 
+    <v-progress-linear  v-if="store.state.waiting"  color="antiquewhite" indeterminate></v-progress-linear>
 
       <DialogCodeArticle  :terminer></DialogCodeArticle>
       <!-- <v-data-table
