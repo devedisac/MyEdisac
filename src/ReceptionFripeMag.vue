@@ -281,8 +281,7 @@ import Supprimer from './Supprimer.vue'
 import axios from 'axios'
 import Camera from './Camera.vue'
 import Signature from './Signature.vue'
-import FormData from 'form-data'
-import Email from '@/assets/smtp/smtp.js'
+
 
 let dialogFinale=ref(false)
 const date = new Date(Date.now()).toLocaleString().split(' ')[0];
