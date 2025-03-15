@@ -31,7 +31,7 @@ const getArticles=()=>{
   store.commit('updateWaiting')   
     let config = {
     method: 'get',
-    url: 'http://192.0.1.138:8090/api/theme'
+    url: 'https://192.0.1.éà&:8080/api/theme'
     };
     return   axios.request(config)
     .then((response) => {

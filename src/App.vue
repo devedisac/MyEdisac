@@ -39,7 +39,7 @@ const getArticles=()=>{
   // store.commit('updateWaiting')  
     let config = {
     method: 'get',
-    url: 'http://192.0.1.138:8090/api/theme'
+    url: 'https://192.0.1.201:8080/apimyedisac/theme'
     };
     return   axios.request(config)
     .then((response) => {
@@ -57,7 +57,7 @@ const getArticles=()=>{
         // store.commit('updateWaiting')
         let config = {
         method: 'get',
-        url: 'http://192.0.1.138:8090/api/recherche'
+        url: 'https://192.0.1.201:8080/apimyedisac/recherche'
         };
         return   axios.request(config)
         .then((response) => {
@@ -85,7 +85,7 @@ const getArticles=()=>{
       let sousFamilles=[]
         let config = {
         method: 'get',
-        url: 'http://192.0.1.138:8090/api/classification'
+        url: 'https://192.0.1.201:8080/apimyedisac/classification'
         };
         return   axios.request(config)
         .then((response) => {
@@ -121,7 +121,7 @@ const getArticles=()=>{
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
-    url: 'http://192.0.1.138:8090/api/getID',
+    url: 'https://192.0.1.201:8080/apimyedisac/getID',
     headers: { 
         'Content-Type': 'application/json'
     },

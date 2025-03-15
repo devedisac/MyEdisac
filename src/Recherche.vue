@@ -171,7 +171,7 @@
                 chSoufamilles=chSoufamilles+','+checkedSousFamilles.value[i].split('|')[3].trim()
             }
         }
-        let url=    `http://192.0.1.138:8090/api/articles`+`?${article.value?'reference='+article.value:''}`+`${chMarques.replace('marques=,','marques=').trim()}`+`${chThemes.replace('themes=,','themes=').trim()}`+`${chRayons.replace('rayons=,','rayons=').trim()}`+`${chFamilles.replace('familles=,','familles=').trim()}`+`${chSoufamilles.replace('sousfamilles=,','sousfamilles=').trim()}`+`${chCollections.replace('collections=,','collections=').trim()}`+`${chStock.replace('stock=,','stock=').trim()}` +`${chMonStock.replace('monStock=,','monStock=').trim()}`
+        let url=    `https://192.0.1.201:8080/apimyedisac/articles`+`?${article.value?'reference='+article.value:''}`+`${chMarques.replace('marques=,','marques=').trim()}`+`${chThemes.replace('themes=,','themes=').trim()}`+`${chRayons.replace('rayons=,','rayons=').trim()}`+`${chFamilles.replace('familles=,','familles=').trim()}`+`${chSoufamilles.replace('sousfamilles=,','sousfamilles=').trim()}`+`${chCollections.replace('collections=,','collections=').trim()}`+`${chStock.replace('stock=,','stock=').trim()}` +`${chMonStock.replace('monStock=,','monStock=').trim()}`
         console.log(url);
         
         let config = {

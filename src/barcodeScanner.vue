@@ -51,7 +51,7 @@ watch(decodedText,()=>{
 
 function getArticles(article){   
         store.commit('updateWaiting')
-        let url=    `http://192.0.1.138:8090/api/articles?reference=${article}`
+        let url=    `https://192.0.1.201:8080/apimyedisac/articles?reference=${article}`
         console.log(url);
         
         let config = {

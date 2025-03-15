@@ -423,7 +423,7 @@
     }
 
     function getID(){  
-    let url=    `http://192.0.1.138:8080/apimyedisac/getID`
+    let url=    `https://192.0.1.201:8080/apimyedisac/getID`
     // console.log(url)
     let config = {
     method: 'get',
@@ -443,7 +443,7 @@
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
-    url: 'http://192.0.1.138:8080/apimyedisac/getID',
+    url: 'https://192.0.1.201:8080/apimyedisac/getID',
     headers: { 
         'Content-Type': 'application/json'
     },
@@ -488,7 +488,7 @@
 
 
   function getCAB(){  
-    let url=    `http://192.0.1.138:8080/apimyedisac/cab`
+    let url=    `https://192.0.1.201:8080/apimyedisac/cab`
     // console.log(url)
     let config = {
     method: 'get',
@@ -509,7 +509,7 @@
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
-    url: 'http://192.0.1.138:8080/apimyedisac/cab',
+    url: 'https://192.0.1.201:8080/apimyedisac/cab',
     headers: { 
         'Content-Type': 'application/json'
     },
