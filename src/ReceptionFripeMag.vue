@@ -550,7 +550,7 @@ const addClient=()=>{
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
-    url: 'https://192.0.1.138:8090/api/donne',
+    url: 'https://192.0.1.201:8080/apimyedisac/donne',
     headers: { 
         'Content-Type': 'application/json'
     },
