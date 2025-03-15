@@ -1,3 +1,4 @@
+// import prixAchatHT from '@/prixAchatHT.vue'
 import {createStore}  from 'vuex'
 
 
@@ -16,7 +17,7 @@ import {createStore}  from 'vuex'
            familles:[],
            sousFamilles:[],
            themes:[],
-           dialogPrixReprise:false,
+           dialogprixAchatHT:false,
            scanBarCode:'',
            countId:0,
            cab:0,
@@ -143,14 +144,37 @@ import {createStore}  from 'vuex'
           }
           
         },
+        editRowArticleReception(state,payload){
+          console.log(payload);
+          
+          for(let reception in state.listeReceptions){
+            if(state.listeReceptions[reception].title==payload.title){
+              for(let article in state.listeReceptions[reception].articles){
+                if(state.listeReceptions[reception].articles[article].id==payload.id){
+                  switch (payload.value){
+                    case "A":  state.listeReceptions[reception].articles[article].prixAchatHT= Number(state.listeReceptions[reception].articles[article].prixAchatOrigine*0.35).toFixed(1)
+                    break
+                    case "B":  state.listeReceptions[reception].articles[article].prixAchatHT= Number(state.listeReceptions[reception].articles[article].prixAchatOrigine*0.30).toFixed(1)
+                    break
+                    case "C": state.listeReceptions[reception].articles[article].prixAchatHT= Number(state.listeReceptions[reception].articles[article].prixAchatOrigine*0.25).toFixed(1)
+                    break
+                    
+                  }
+                  state.listeReceptions[reception].articles[article].totalBrut=state.listeReceptions[reception].articles[article].prixAchatHT*state.listeReceptions[reception].articles[article].qteCommande
+                }
+              }
+            }
+          }
+        }
+        ,
         addClient(state,payload){
           state.clients=payload
         },
         addNumBon(state,payload){
           state.numeroBon=payload
         },
-        updateDialogPrixReprise(state,payload){
-          state.dialogPrixReprise=payload
+        updateDialogprixAchatHT(state,payload){
+          state.dialogprixAchatHT=payload
         },
         updatephoto(state,payload){
           state.photoLinks.exist=payload

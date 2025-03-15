@@ -177,6 +177,7 @@
                         <td>{{ item.famille }}</td>
                         <td>{{ item.libCouleur }}</td>
                         <td>€{{ item.prixAchatHT }}</td>
+                        <td>€{{ item.prixAchatOrigine }}</td>
                         <td><input type="text" :disabled="terminer" :value="item.qteCommande" style="text-align: center;" size="2" @change="modifier($event.target.value,item.id,'qteCommande')"> </td>
                         <td><ul ><li v-for="el in item.accessoires">{{ el }}</li></ul></td>
                         <td>{{ item.poidnet }}</td>
@@ -233,12 +234,10 @@
             
 
             <div class="text-center pa-4">
-                <v-btn @click="validerArticles();sendImages();addClient();dialogFinale=true"  block  color="success" :disabled="terminer" >
+                <v-btn @click="validerArticles();addClient();dialogFinale=true"  block  color="success" :disabled="terminer" >
                 Valider 
                 </v-btn>
-                <!-- <v-btn @click="dialog = true">
-                    Open Dialog
-                </v-btn> -->
+                
             
                 <v-dialog
                     v-model="dialogFinale"
@@ -263,6 +262,9 @@
                 <v-btn @click="NouvelleReception()" block  color="warning" style="margin-bottom: 5em;">
                     Nouvelle Reception
                 </v-btn>
+                <!-- <v-btn @click="sendEmail()">
+                    sendEmail
+                </v-btn> -->
         </v-sheet>
         
         
@@ -280,6 +282,7 @@ import axios from 'axios'
 import Camera from './Camera.vue'
 import Signature from './Signature.vue'
 import FormData from 'form-data'
+import Email from '@/assets/smtp/smtp.js'
 
 let dialogFinale=ref(false)
 const date = new Date(Date.now()).toLocaleString().split(' ')[0];
@@ -323,10 +326,11 @@ let headers=ref([
     { key: 'grade', title: 'GRADE' },
     { key: 'refFourn', title: 'REF_FOURN' },
     { key: 'composition', title: 'COMPOSITION' },
-    { key: 'prixPublicTTC', title: 'PRIX_TTC' },
+    { key: 'prixPublicTTC', title: 'PRIX_PUBLIC_TTC' },
     { key: 'sousFamille', title: 'SOUS_FAMILLE' },
     { key: 'libCouleur', title: 'COULEUR' },
     { key: 'prixAchatHT', title: 'PRIX_REPRISE' },
+    { key: 'prixAchatOrigine', title: 'PRIX_ORIGINE' },
     { key: 'qteCommande', title: 'QTE' },
     { key: 'accessoires', title: 'ACCESSOIRES' },
     { key: 'poidnet', title: 'POIDNET_Kg' },
@@ -368,7 +372,19 @@ store.commit('updatephoto',true)
 store.commit('deleteArticles')
 }
 
-    
+const sendEmail=()=>{
+    Email.send({
+        Host : "ssl0.ovh.net",
+        Username : "etl_monitoring@edisac",
+        Password : "25oioi8/!",
+        To : 'm.benhamada@edisac.com',
+        From : "etl_monitoring@edisac.fr",
+        Subject : "This is the subject",
+        Body : "And this is the body"
+    }).then(
+    message => alert(message)
+    );
+}
 const choixClient=(item)=>{
     libelleAjout.value='Modifier'
     tab.value="two"
@@ -405,8 +421,9 @@ let sum=(object,value)=>{
 async  function validerArticles(){
     
     await getNumBon()
-    // console.log('geted');
-    sendImgaes()
+    console.log('getnum bon');
+    sendImages()
+    console.log('images send');
     let data = { 
         title:magasin.value+'-'+store.state.numeroBon,
         reception:{etablissement:magasin.value,vendeur:vendeur.value,numeroBon:store.state.numeroBon,etat:'encours',informations:informations.value,vendeur:vendeur.value},
@@ -432,17 +449,17 @@ async  function validerArticles(){
             // photos:''
         }
     }
-        // console.log(data);
         
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
-    url: 'http://192.0.1.201:8080/apimyedisac/receptions',
+    url: 'https://192.0.1.201:8080/apimyedisac/receptions',
     headers: { 
         'Content-Type': 'application/json'
     },
     data : data
     }
+    console.log('data send');
     loading.value=false
     return axios.request(config)
     .then((response) => { 
@@ -494,7 +511,7 @@ async  function validerArticles(){
         let config = {
         method: 'post',
         maxBodyLength: Infinity,
-        url: 'http://192.0.1.201:8080/apimyedisac/upload',
+        url: 'https://192.0.1.201:8080/apimyedisac/upload',
         headers: { 
             'Content-Type': 'application/json'
         },
@@ -551,7 +568,7 @@ const addClient=()=>{
 }
 
 function getNumBon(){  
-    let url=    `http://192.0.1.201:8080/apimyedisac/numbon`
+    let url=    `https://192.0.1.201:8080/apimyedisac/numbon`
     let config = {
     method: 'get',
     url: url
@@ -575,7 +592,7 @@ const sendNumBon=()=>{
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
-    url: 'http://192.0.1.201:8080/apimyedisac/numbon',
+    url: 'https://192.0.1.201:8080/apimyedisac/numbon',
     headers: { 
         'Content-Type': 'application/json'
     },

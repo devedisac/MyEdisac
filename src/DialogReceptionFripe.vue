@@ -72,11 +72,11 @@
                 >
                   <v-text-field
                     label="Prix Origine d'Achat "
-                    v-model="prixPVC"
+                    v-model="prixAchatOrigine"
   
                     prefix="€"
-                    :rules="rules(prixPVC,'Prix PVC','^[0-9]*$')"
-                    :style="[prixPVC?{'color':'green'}:{'color':'red'}]"
+                    :rules="rules(prixAchatOrigine,'Prix PVC','^[0-9]*[.,]?[0-9]*$')"
+                    :style="[prixAchatOrigine?{'color':'green'}:{'color':'red'}]"
                   ></v-text-field>
                 </v-col>
   
@@ -256,7 +256,7 @@
                 text="Valider"
                 variant="plain"
                  :disabled="prixPVC<=0||!composition||!theme||!marque||!sousFamille||!couleur||nbre<0||!valid?true:false"
-                @click="dialog = false;sendArticle(nbre);store.commit('updateDialogPrixReprise',true)"
+                @click="dialog = false;sendArticle(nbre)"
                 type="submit" 
               ></v-btn>
               <!-- <v-btn 
@@ -296,16 +296,19 @@
    let marque=ref()
    let theme=ref('PTC-Reprise')
    let composition=ref()
-   let prixPVC=ref()
+   let prixPVC=computed(()=>{
+    return prixAchat.value?prixAchat.value*1.6:0
+   })
+   let prixAchatOrigine=ref()
    let prixAchat=computed(()=>{
     let prix=0
     if(grade.value){
       switch (grade.value.split('-')[0].trim()){
-        case "A":  prix= prixPVC.value?Number(prixPVC.value*0.35).toFixed(1):0
+        case "A":  prix= prixAchatOrigine.value?Number(prixAchatOrigine.value*0.35).toFixed(1):0
         break
-        case "B":  prix= prixPVC.value?Number(prixPVC.value*0.30).toFixed(1):0
+        case "B":  prix= prixAchatOrigine.value?Number(prixAchatOrigine.value*0.30).toFixed(1):0
         break
-        case "C": prix= prixPVC.value?Number(prixPVC.value*0.25).toFixed(1):0
+        case "C": prix= prixAchatOrigine.value?Number(prixAchatOrigine.value*0.25).toFixed(1):0
         break
       }
     }
@@ -335,9 +338,9 @@
         refFourn:  `${prixPVC.value}-${composition.value?composition.value.split('-')[0]=='03'?'C':'S':''}-${sousFamille.value?sousFamille.value.split('-')[0].trim():''}`,
         nomProduit: `${prixPVC.value}-${composition.value?composition.value.split('-')[0]=='03'?'C':'S':''}-${sousFamille.value?sousFamille.value.split('-')[0].trim():''}`,
         marque:  marque.value,
-        theme:  composition.value,
+        theme:  theme.value,
         grade:  grade.value,
-        composition:  theme.value,
+        composition:  composition.value,
         prixPublicTTC:  prixPVC.value,
         sousFamille:  sousFamille.value,
         libCouleur:  couleur.value,
@@ -347,6 +350,7 @@
         poidnet:  poid.value,
         dimensions:  dimensions.value,
         litrage:  litrage.value,
+        prixAchatOrigine  :prixAchatOrigine.value,
         codeFournisseur:  codeFournisseur.value,
         remarque:  remarque.value,
         totalBrut:  qteCommande.value&&prixAchat.value?qteCommande.value*prixAchat.value:0,
@@ -355,12 +359,12 @@
         nbre: nbre.value
       }
    })
-   let sum=(object,value)=>{
-    let sum=0
-    for(key in object){
-      sum=sum+key
-    }
-   }
+  //  let sum=(object,value)=>{
+  //   let sum=0
+  //   for(key in object){
+  //     sum=sum+key
+  //   }
+  //  }
    let valid=ref(true)
    let rules=(value,libelle,reg)=>{
     let regex = new RegExp(reg)
@@ -406,11 +410,10 @@
       store.commit('updateglobalID',store.state.countId)
       store.commit('updateCAB',gererateEAN13())
     }
-    // console.log('add',article.value);
-    // console.log('addARTICLE',store.state.articlesFripe);
-    
+
     sendGlobalID()
     sendCAB()
+    
     }
     const dialog=ref(false)
     const ordered=(referenced) =>{
@@ -462,7 +465,7 @@
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
-    url: 'http://192.0.1.201:8080/apimyedisac/getArticle',
+    url: 'http://192.0.1.164:8080/apimyedisac/getArticle',
     headers: { 
         'Content-Type': 'application/json'
     },
