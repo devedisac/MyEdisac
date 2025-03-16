@@ -461,11 +461,12 @@
   const sendArticle=()=>{
     
     let data = {article:article.value}
+    console.log(data);
     
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
-    url: 'https://192.0.1.201:8080/apimyedisac/getArticle',
+    url: 'http://192.0.1.138:8080/apimyedisac/getArticle',
     headers: { 
         'Content-Type': 'application/json'
     },
