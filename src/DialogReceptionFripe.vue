@@ -7,7 +7,7 @@
       >
         <template v-slot:activator="{ props: activatorProps }">
             <!-- <v-icon class="iconplus" icon="mdi-plus" v-bind="activatorProps" ></v-icon> -->
-            <v-btn prepend-icon="mdi-plus" v-bind="activatorProps" :disabled="terminer" color="success">
+            <v-btn prepend-icon="mdi-plus" v-bind="activatorProps" :disabled="terminer || store.state.articlesFripe.length>0" color="success">
               Ajouter
           </v-btn>
         </template>

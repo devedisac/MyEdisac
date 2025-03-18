@@ -248,7 +248,7 @@
             
 
             <div class="text-center pa-4">
-                <v-btn @click="validerArticles();dialogFinale=true"  block  color="success" :disabled="terminer" >
+                <v-btn @click="validerArticles();dialogFinale=true;terminer=true"  block  color="success" :disabled="terminer" >
                 Valider 
                 </v-btn>
                 
