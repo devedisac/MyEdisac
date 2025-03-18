@@ -77,6 +77,7 @@
                     prefix="€"
                     :rules="rules(prixAchatOrigine,'Prix PVC','^[0-9]*[.,]?[0-9]*$')"
                     :style="[prixAchatOrigine?{'color':'green'}:{'color':'red'}]"
+                    @change="calculPrixAchat()"
                   ></v-text-field>
                 </v-col>
   
@@ -124,6 +125,7 @@
                     v-model="grade"
                     :rules="rules(grade,'Grade','')"
                     :style="[grade?{'color':'green'}:{'color':'red'}]"
+                    @change="calculPrixAchat()"
                   ></v-combobox>
                 </v-col>
   
@@ -221,15 +223,10 @@
                 </v-col>
                 <v-col
                   cols="12"
-                  md="4"
+                  md="6"
                   sm="6"
                 >
-                <v-text-field
-                    label="Prix Achat Ht"
-                    :value="prixAchat"
-                    required
-                    :disabled="true"
-                ></v-text-field>
+                <h4 style="color:green"> Prix Reprise : €{{ calculPrixAchat() }}</h4>
                 
                 </v-col>
               </v-row>
@@ -304,11 +301,11 @@
     let prix=0
     if(grade.value){
       switch (grade.value.split('-')[0].trim()){
-        case "A":  prix= prixAchatOrigine.value?Number(prixAchatOrigine.value*0.35).toFixed(1):0
+        case "A":  prix= prixAchatOrigine.value?Number(Number(prixAchatOrigine.value.toString().replace(',','.'))*0.35).toFixed(1):0
         break
-        case "B":  prix= prixAchatOrigine.value?Number(prixAchatOrigine.value*0.30).toFixed(1):0
+        case "B":  prix= prixAchatOrigine.value?Number(Number(prixAchatOrigine.value.toString().replace(',','.'))*0.30).toFixed(1):0
         break
-        case "C": prix= prixAchatOrigine.value?Number(prixAchatOrigine.value*0.25).toFixed(1):0
+        case "C": prix= prixAchatOrigine.value?Number(Number(prixAchatOrigine.value.toString().replace(',','.'))*0.25).toFixed(1):0
         break
       }
     }
@@ -332,6 +329,8 @@
       let cle=(10-(b+c)%10)%10
       return ean13+cle.toString()
     }
+
+
    let article=computed(()=> {
       return {
         pole:'SecondLife',
@@ -350,7 +349,7 @@
         poidnet:  poid.value,
         dimensions:  dimensions.value,
         litrage:  litrage.value,
-        prixAchatOrigine  :prixAchatOrigine.value,
+        prixAchatOrigine  :Number(prixAchatOrigine.value.toString().replace(',','.')),
         codeFournisseur:  codeFournisseur.value,
         remarque:  remarque.value,
         totalBrut:  qteCommande.value&&prixAchat.value?qteCommande.value*prixAchat.value:0,
@@ -397,7 +396,12 @@
       }
     }
   }
-          
+  let prixRepriseHt=ref()
+    const calculPrixAchat=()=>{
+      return prixAchat.value
+      // console.log(prixRepriseHt.value);
+      
+     }     
             
     async function addArticles(nbre){
   
@@ -423,7 +427,7 @@
     }
 
     function getID(){  
-    let url=    `https://192.0.1.201:8080/apimyedisac/getID`
+    let url=    `http://192.0.1.201:8080/apimyedisac/getID`
     // console.log(url)
     let config = {
     method: 'get',
@@ -443,7 +447,7 @@
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
-    url: 'https://192.0.1.201:8080/apimyedisac/getID',
+    url: 'http://192.0.1.201:8080/apimyedisac/getID',
     headers: { 
         'Content-Type': 'application/json'
     },
@@ -460,13 +464,14 @@
   }
   const sendArticle=()=>{
     
-    let data = {article:article.value}
+    let data ={article:article.value}
+    // let data ={test:'test',test2:'TEST2'}
     console.log(data);
     
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
-    url: 'http://192.0.1.138:8080/apimyedisac/getArticle',
+    url: 'http://192.0.1.201:8080/apimyedisac/getArticle',
     headers: { 
         'Content-Type': 'application/json'
     },
@@ -489,7 +494,7 @@
 
 
   function getCAB(){  
-    let url=    `https://192.0.1.201:8080/apimyedisac/cab`
+    let url=    `http://192.0.1.201:8080/apimyedisac/cab`
     // console.log(url)
     let config = {
     method: 'get',
@@ -510,7 +515,7 @@
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
-    url: 'https://192.0.1.201:8080/apimyedisac/cab',
+    url: 'http://192.0.1.201:8080/apimyedisac/cab',
     headers: { 
         'Content-Type': 'application/json'
     },

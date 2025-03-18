@@ -177,7 +177,7 @@ let editDialog=ref(false)
     let headers=ref([
     { key: 'pole', title: 'PÔLE' },
     { key: 'acheteur', title: 'ACHETEUR' },
-    {key: 'marque',title: 'MARQUE'},
+    { key: 'marque',title: 'MARQUE'},
     { key: 'theme', title: 'THEME' },
     { key: 'refFourn', title: 'REF_FOURN' },
     { key: 'nomProduit', title: 'NOM_PRODUIT' },
@@ -246,7 +246,7 @@ let editDialog=ref(false)
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
-    url: 'https://192.0.1.201:8080/apimyedisac/receptions',
+    url: 'http://192.0.1.201:8080/apimyedisac/receptions',
     headers: { 
         'Content-Type': 'application/json'
     },
@@ -263,7 +263,7 @@ let editDialog=ref(false)
     });
  }
  function getNumBon(){  
-    let url=    `https://192.0.1.201:8080/apimyedisac/numbon`
+    let url=    `http://192.0.1.201:8080/apimyedisac/numbon`
     // console.log(url)
     let config = {
     method: 'get',
@@ -286,7 +286,7 @@ const sendNumBon=()=>{
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
-    url: 'https://192.0.1.201:8080/apimyedisac/numbon',
+    url: 'http://192.0.1.201:8080/apimyedisac/numbon',
     headers: { 
         'Content-Type': 'application/json'
     },

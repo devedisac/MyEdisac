@@ -2,8 +2,90 @@
 <v-form v-model="valid" :disabled="terminer">
     <v-container>
         <v-progress-linear  v-if="store.state.waiting"  color="antiquewhite" indeterminate></v-progress-linear>
-        <v-sheet :elevation="10"  :width="700" :disabled="terminer">
-            <v-toolbar color="primary" height="30"><v-toolbar-title>Bon du {{ date }}</v-toolbar-title></v-toolbar>
+        <v-sheet :elevation="10"  :width="700" style="margin-top: 0.5em;" >
+            <v-toolbar color="#008080" height="30"><v-toolbar-title>Articles</v-toolbar-title></v-toolbar>
+            <DialogReceptionFripe :terminer></DialogReceptionFripe>
+            <v-table>
+                <thead >
+                        <tr >
+                            <th>Action</th>
+                            <th v-for="item in headers"
+                                :key="item.name">{{ item.title }}
+                            </th>
+                        </tr>
+                </thead>
+                <tbody>
+                    <tr
+                        v-for="item in store.state.articlesFripe.sort((a, b) => a.marque - b.marque)"
+                                :key="item"
+                    >
+                        <td>
+                            <v-btn-group
+                            color="#b2d7ef"
+                            density="comfortable">
+                            <v-icon style="margin-top: 1em;" icon="$error"  color="error" @click="deleteDialog=true;supprimer(item)" :disabled="terminer"></v-icon>
+                            </v-btn-group>
+                        </td>
+                        <td>{{ item.marque }}</td> 
+                        <td>{{ item.grade }}</td>
+                        <td>{{ item.composition }}</td>
+                        <td>{{ item.sousFamille }}</td>
+                        <td>{{ item.libCouleur }}</td>
+                        <td>€{{ item.prixAchatHT }}</td>
+                        <td>€{{ item.prixAchatOrigine }}</td>
+                        <td><input type="text" :disabled="terminer" :value="item.qteCommande" style="text-align: center;" size="2" @change="modifier($event.target.value,item.id,'qteCommande')"> </td>
+                        <td><ul ><li v-for="el in item.accessoires">{{ el }}</li></ul></td>
+                        <td style="text-align: center;" size="2">€ {{ item.totalBrut }}</td>
+                    </tr>
+                    <tr>
+                        <td><h6>Total</h6> </td>
+                        <td v-for="i in 9"
+                            :key="i">
+                        </td>
+                        <td><h6>€ {{sum(store.state.articlesFripe,"totalBrut")}}</h6></td>
+                    </tr>
+                    <tr>
+                        <!-- <v-btn @click="validerArticles()"  block  color="#008080">
+                            Valider
+                            <v-progress-linear indeterminate ></v-progress-linear>
+                        </v-btn> -->
+                    </tr>
+                </tbody>
+            </v-table>
+            <Supprimer v-model="deleteDialog" :itemtoDelete></Supprimer>
+            <!-- <v-divider></v-divider  style="margin-top: 0.5em;"> -->
+            <!-- <v-btn @click="store.commit('updatephoto',false);photo=true"  block  color="#008080"  style="margin-top: 0.5em;" :disabled="terminer" v-if="store.state.articlesFripe[0]">Photo</v-btn>
+            <v-card v-if="photo&&!store.state.photoLinks.exist"  style="margin-top: 0.5em;">
+                <Camera v-if="photo&&!store.state.photoLinks.exist"></Camera>
+                
+            </v-card> -->
+        </v-sheet>
+        <v-sheet :elevation="10" :disabled="terminer">
+            <v-card >
+                <div class="text-center pa-4">
+                    <v-file-input
+                        :rules="rulesPhotos"
+                        accept="image/png, image/jpeg, image/bmp"
+                        label="Photos"
+                        variant="outlined"
+                        multiple
+                        placeholder="importer les photos"
+                        prepend-icon="mdi-camera"
+                        @change="selectFile($event.target.files)"
+                    ></v-file-input>
+                    <!-- <input type="file" ref="files" multiple @change="selectFile($event)"> -->
+                    <!-- <v-btn @click="addImages()" block color="success">upload </v-btn> -->
+                    <!-- <img   :src="new URL(`C:/Users/m.benhamada/OneDrive - AD INTERNATIONAL/Bureau/${files.name}`, import.meta.url).href"></img> -->
+                     
+                </div>
+                
+            </v-card>
+            <v-card v-if="store.state.photoLinks.exist" >
+                    <img  v-for=" el in store.state.photoLinks.link" :src="el"></img>
+            </v-card>
+        </v-sheet>
+        <v-sheet :elevation="10"  :width="700" :disabled="terminer" style="margin-top: 0.5em;">
+            <v-toolbar color="#008080" height="30"><v-toolbar-title>Bon du {{ date }}</v-toolbar-title></v-toolbar>
             <v-card-text>
                 <v-row>
 
@@ -15,7 +97,7 @@
 
         </v-sheet>
         <v-sheet :elevation="10"  :width="700" style="margin-top: 0.5em;" :disabled="terminer">
-            <v-toolbar color="primary" height="30"><v-toolbar-title>Magasin</v-toolbar-title></v-toolbar>
+            <v-toolbar color="#008080" height="30"><v-toolbar-title>Magasin</v-toolbar-title></v-toolbar>
             <!-- <h5>Magasin</h5> -->
             <v-card-text>
                 <v-row>
@@ -31,7 +113,7 @@
 
         </v-sheet>
         <v-sheet :elevation="10"  :width="700" style="margin-top: 0.5em;">
-            <v-toolbar color="primary" height="30"><v-toolbar-title>Client</v-toolbar-title></v-toolbar>
+            <v-toolbar color="#008080" height="30"><v-toolbar-title>Client</v-toolbar-title></v-toolbar>
             <!-- <h5>Client</h5> -->
 
             <v-tabs v-model="tab" bg-color="grey" height="30">
@@ -64,7 +146,7 @@
                                     <!-- </v-col> -->
                                 </v-row>
                                 <v-btn style="margin-bottom: 2em;" :disabled="terminer"
-                                    :loading="loading" block color="primary"
+                                    :loading="loading" block color="#008080"
                                     @click="loading = true;affichageClient=true"
                                         type="submit">
                                     Rechercher
@@ -130,7 +212,7 @@
                                 </v-col> 
 
                             </v-row>
-                            <v-btn block color="primary"  :disabled="terminer"
+                            <v-btn block color="#008080"  :disabled="terminer"
                                         
                                         @click="validerClient();libelleAjout=libelleAjout=='Modifier'?'Modifié':'Ajouté'">
                                         {{libelleAjout}}
@@ -143,76 +225,8 @@
                 </v-tabs-window>
             </v-card-text>
         </v-sheet>
-        <v-sheet :elevation="10"  :width="700" style="margin-top: 0.5em;" >
-            <v-toolbar color="primary" height="30"><v-toolbar-title>Articles</v-toolbar-title></v-toolbar>
-            <DialogReceptionFripe :terminer></DialogReceptionFripe>
-            <v-table>
-                <thead >
-                        <tr >
-                            <th>Action</th>
-                            <th v-for="item in headers"
-                                :key="item.name">{{ item.title }}
-                            </th>
-                        </tr>
-                </thead>
-                <tbody>
-                    <tr
-                        v-for="item in store.state.articlesFripe.sort((a, b) => a.marque - b.marque)"
-                                :key="item"
-                    >
-                        <td>
-                            <v-btn-group
-                            color="#b2d7ef"
-                            density="comfortable">
-                            <v-icon style="margin-top: 1em;" icon="$error"  color="error" @click="deleteDialog=true;supprimer(item)" :disabled="terminer"></v-icon><span> </span>
-                            </v-btn-group>
-                        
-                        </td>
-                        <td>{{ item.marque }}</td> 
-                        <td>{{ item.theme }}</td>
-                        <td>{{ item.grade }}</td>
-                        <td>{{ item.refFourn }}</td>
-                        <td>{{ item.composition }}</td>
-                        <td>€{{item.prixPublicTTC}} </td>
-                        <td>{{ item.famille }}</td>
-                        <td>{{ item.libCouleur }}</td>
-                        <td>€{{ item.prixAchatHT }}</td>
-                        <td>€{{ item.prixAchatOrigine }}</td>
-                        <td><input type="text" :disabled="terminer" :value="item.qteCommande" style="text-align: center;" size="2" @change="modifier($event.target.value,item.id,'qteCommande')"> </td>
-                        <td><ul ><li v-for="el in item.accessoires">{{ el }}</li></ul></td>
-                        <td>{{ item.poidnet }}</td>
-                        <td>{{ item.dimensions }}</td>
-                        <td>{{ item.remarque }}</td>
-                        <td style="text-align: center;" size="2">€ {{ item.totalBrut }}</td>
-                    </tr>
-                    <tr>
-                        <td><h6>Total</h6> </td>
-                        <td v-for="i in 14"
-                            :key="i">
-                        </td>
-                        <td><h6>€ {{sum(store.state.articlesFripe,"totalBrut")}}</h6></td>
-                    </tr>
-                    <tr>
-                        <!-- <v-btn @click="validerArticles()"  block  color="primary">
-                            Valider
-                            <v-progress-linear indeterminate ></v-progress-linear>
-                        </v-btn> -->
-                    </tr>
-                </tbody>
-            </v-table>
-            <Supprimer v-model="deleteDialog" :itemtoDelete></Supprimer>
-            <v-divider></v-divider  style="margin-top: 0.5em;">
-            <v-btn @click="store.commit('updatephoto',false);photo=true"  block  color="primary"  style="margin-top: 0.5em;" :disabled="terminer" v-if="store.state.articlesFripe[0]">Photo</v-btn>
-            <v-card v-if="photo&&!store.state.photoLinks.exist"  style="margin-top: 0.5em;">
-                <Camera v-if="photo&&!store.state.photoLinks.exist"></Camera>
-                
-            </v-card>
-            <v-card v-if="store.state.photoLinks.exist" >
-                    <img  v-for=" el in store.state.photoLinks.link" :src="el"></img>
-            </v-card>
-        </v-sheet>
         <v-sheet :elevation="10"  :width="700" style="margin-top: 0.5em;">
-            <v-btn @click="signature=!signature"  block  color="primary"  style="margin-top: 0.5em;" v-if="!store.state.signature.exist">Signature</v-btn>
+            <v-btn @click="signature=!signature"  block  color="#008080"  style="margin-top: 0.5em;" v-if="!store.state.signature.exist">Signature</v-btn>
             <v-card v-if="signature"  style="margin-top: 0.5em;" >
                 <p style="margin: 0.5em;"> Je soussigné(e) {{firstname}} {{lastname}} certifie transférer mon article dans l'état déclarer et accepte les Conditions Générales d'Utilisation liées au service de seconde main d'Edisac disponibles sur le site edisac.com.</p>
                 <p style="margin: 0.5em;">J'atteste également céder la propriété de mon article à Edisac pour expertise et mise en vente, sous réserve d'une expertise favorable.</p>
@@ -234,7 +248,7 @@
             
 
             <div class="text-center pa-4">
-                <v-btn @click="validerArticles();addClient();dialogFinale=true"  block  color="success" :disabled="terminer" >
+                <v-btn @click="validerArticles();dialogFinale=true"  block  color="success" :disabled="terminer" >
                 Valider 
                 </v-btn>
                 
@@ -274,14 +288,20 @@
   </v-form>
 </template>
 <script setup>
-import { onMounted, ref} from 'vue'
+import { onMounted, ref, watch} from 'vue'
 import store from './store'
 import DialogReceptionFripe from './DialogReceptionFripe.vue'
 import Supprimer from './Supprimer.vue'
 import axios from 'axios'
 import Camera from './Camera.vue'
 import Signature from './Signature.vue'
+// import FileUpload from 'primevue/fileupload';
+// import { useToast } from 'primevue/usetoast';
+// const toast = useToast();
 
+// const onUpload = () => {
+//     toast.add({ severity: 'info', summary: 'Success', detail: 'File Uploaded', life: 3000 });
+// };
 
 let dialogFinale=ref(false)
 const date = new Date(Date.now()).toLocaleString().split(' ')[0];
@@ -319,71 +339,84 @@ let itemsPays=ref(['France','Belgique','Pays Bas','Luxembourg','Espagne','Suisse
 const validerClient=()=>{
     store.state.clients=store.state.clients
 }
+let files=ref([])
+// watch(files,()=>{
+//     console.log(files.value);
+    
+// })
+const selectFile=(event)=>{
+    // console.log();
+    
+    // console.log(event);
+    for (let i=0;i<event.length; i++){
+        files.value.push(event[i])
+        addImages(event[i])
+    }    
+    // for (let i=0;i<event.length; i++){
+    //     store.commit('addPhotos',{exist:true,link:event[i],id:`vue-cam-${store.state.articlesFripe[0].id}${Math.round(new Date().getTime() / 1000)}.png`})
+    // }
+    // addImages()
+
+}
+
+let rulesPhotos=ref([
+    value => {
+      return !value || !value.length || value[0].size < 2000000 || 'Avatar size should be less than 2 MB!'
+    },
+  ])
 let headers=ref([
-    {key: 'marque',title: 'MARQUE'},
-    { key: 'theme', title: 'THEME' },
+    { key: 'marque',title: 'MARQUE'},
     { key: 'grade', title: 'GRADE' },
-    { key: 'refFourn', title: 'REF_FOURN' },
     { key: 'composition', title: 'COMPOSITION' },
-    { key: 'prixPublicTTC', title: 'PRIX_PUBLIC_TTC' },
     { key: 'sousFamille', title: 'SOUS_FAMILLE' },
     { key: 'libCouleur', title: 'COULEUR' },
     { key: 'prixAchatHT', title: 'PRIX_REPRISE' },
     { key: 'prixAchatOrigine', title: 'PRIX_ORIGINE' },
     { key: 'qteCommande', title: 'QTE' },
     { key: 'accessoires', title: 'ACCESSOIRES' },
-    { key: 'poidnet', title: 'POIDNET_Kg' },
-    { key: 'dimensions', title: 'DIMENSIONS_L*H*P' },
-    { key: 'remarque', title: 'REMARQUE_ACHETEUR' },
     { key: 'totalBrut', title: 'TOTAL_BRUT' } 
     ]) 
-
+    // const filen = document.getElementById("fileItem").files[0];
 const NouvelleReception=()=>{
-terminer.value=false
+    terminer.value=false
 
-tab.value="one"
-photo.value=false
-signature.value=false
-affichageClient.value=true
-creationClient='Nouveau client'
-informations.value=''
-valid.value=''
-vendeur.value=''
-tab.value=null
-firstname.value=''
-lastname.value=''
-telephone.value=''
-ville.value=''
-tiers.value=''
-libelleAjout.value='Ajouter'
-email.value=''
-birdhDay.value=''
-adresse.value=''
-codePostal.value=''
-pays.value=''
-magasin.value=''
-choixReprise2.value=false
-choixReprise1.value=false
-mme.value=false
-mr.value=false
-store.commit('addClient',[]) 
-store.commit('updatephoto',true)
-store.commit('deleteArticles')
+    tab.value="one"
+    photo.value=false
+    signature.value=false
+    affichageClient.value=true
+    creationClient='Nouveau client'
+    informations.value=''
+    valid.value=''
+    vendeur.value=''
+    tab.value=null
+    firstname.value=''
+    lastname.value=''
+    telephone.value=''
+    ville.value=''
+    tiers.value=''
+    libelleAjout.value='Ajouter'
+    email.value=''
+    birdhDay.value=''
+    adresse.value=''
+    codePostal.value=''
+    pays.value=''
+    magasin.value=''
+    choixReprise2.value=false
+    choixReprise1.value=false
+    mme.value=false
+    mr.value=false
+    store.commit('addClient',[]) 
+    store.commit('updatephoto',true)
+    store.commit('deleteArticles')
+}
+let file=ref()
+const handleFileUpload=( event )=>{
+  file.value = event.target.files[0];
+//   console.log(file.value);
+  
 }
 
-const sendEmail=()=>{
-    Email.send({
-        Host : "ssl0.ovh.net",
-        Username : "etl_monitoring@edisac",
-        Password : "25oioi8/!",
-        To : 'm.benhamada@edisac.com',
-        From : "etl_monitoring@edisac.fr",
-        Subject : "This is the subject",
-        Body : "And this is the body"
-    }).then(
-    message => alert(message)
-    );
-}
+
 const choixClient=(item)=>{
     libelleAjout.value='Modifier'
     tab.value="two"
@@ -397,7 +430,7 @@ const choixClient=(item)=>{
     adresse.value=item.T_ADRESSE1
     codePostal.value=item.T_CODEPOSTAL
     pays.value=item.T_PAYS
-    magasin.value=item.T_ETABLISSEMENT
+    // magasin.value=item.T_ETABLISSEMENT
 }
 const modifier=(value,id,champs)=>{
     store.commit('editRowArticle',{'value':value,'id':id,'champs':champs})
@@ -421,11 +454,12 @@ async  function validerArticles(){
     
     await getNumBon()
     console.log('getnum bon');
-    sendImages()
+    // sendImages()
+    // addImages()
     console.log('images send');
     let data = { 
         title:magasin.value+'-'+store.state.numeroBon,
-        reception:{etablissement:magasin.value,vendeur:vendeur.value,numeroBon:store.state.numeroBon,etat:'encours',informations:informations.value,vendeur:vendeur.value},
+        reception:{etablissement:magasin.value,vendeur:vendeur.value,numeroBon:store.state.numeroBon,etat:'encours',informations:informations.value,vendeur:vendeur.value,choixReprise:(choixReprise1?'reprendre':'association')},
         articles:store.state.articlesFripe,
         client:{
             "tiers":"test001",
@@ -439,26 +473,29 @@ async  function validerArticles(){
             "ville":ville.value,
             "pays":pays.value,
             "sexe":mme||mr?mme?'MMme':'MR':'',
-            "choixReprise":choixReprise1?'reprendre':'association'
+            "choixReprise":choixReprise1?'reprendre':'association',
+            "magasin": magasin.value
         },
         photos:{
             // signature:store.state.signature.link,
             photos:store.state.photoLinks.id
             // signature:'',
             // photos:''
-        }
+        },
+        termine:false
+        
     }
         
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
-    url: 'https://192.0.1.201:8080/apimyedisac/receptions',
+    url: 'http://192.0.1.201:8080/apimyedisac/receptions',
     headers: { 
         'Content-Type': 'application/json'
     },
     data : data
     }
-    console.log('data send');
+    // console.log('data send');
     loading.value=false
     return axios.request(config)
     .then((response) => { 
@@ -482,7 +519,7 @@ async  function validerArticles(){
         let chcodepostal=codePostal.value?'&codepostal='+codePostal.value:''
         let chville=ville.value?'&ville='+ville.value:''
         let chpays='&pays='
-        let url=    `https://192.0.1.201:8080/apimyedisac/clients`+`?${tiers.value?'tiers='+tiers.value:''}`+`${chlibelle.replace('libelle=,','libelle=').trim()}`+`${chprenom.replace('prenom=,','prenom=').trim()}`+`${chetablissement.replace('etablissement=,','etablissement=').trim()}`+`${chemail.replace('email=,','email=').trim()}`+`${chtelephone.replace('telephone=,','telephone=').trim()}`+`${chcodepostal.replace('codepostal=,','codepostal=').trim()}`+`${chville.replace('ville=,','ville=').trim()}` +`${chpays.replace('pays=,','pays=').trim()}`
+        let url=    `http://192.0.1.138:8080/apimyedisac/clients`+`?${tiers.value?'tiers='+tiers.value:''}`+`${chlibelle.replace('libelle=,','libelle=').trim()}`+`${chprenom.replace('prenom=,','prenom=').trim()}`+`${chetablissement.replace('etablissement=,','etablissement=').trim()}`+`${chemail.replace('email=,','email=').trim()}`+`${chtelephone.replace('telephone=,','telephone=').trim()}`+`${chcodepostal.replace('codepostal=,','codepostal=').trim()}`+`${chville.replace('ville=,','ville=').trim()}` +`${chpays.replace('pays=,','pays=').trim()}`
         // console.log(url);
         
         let config = {
@@ -506,11 +543,11 @@ async  function validerArticles(){
             reception:magasin.value+'-'+store.state.numeroBon,
             signature:store.state.signature.link,
             photos:store.state.photoLinks}
-        console.log(data);
+        // console.log(data);
         let config = {
         method: 'post',
         maxBodyLength: Infinity,
-        url: 'https://192.0.1.201:8080/apimyedisac/upload',
+        url: 'http://192.0.1.201:8080/apimyedisac/upload',
         headers: { 
             'Content-Type': 'application/json'
         },
@@ -519,6 +556,28 @@ async  function validerArticles(){
         return axios.request(config)
         .then((response) => { 
             // console.log(response);
+            
+        })
+        .catch((error) => {
+        console.log(error);
+        });
+    }
+    const addImages=(event)=>{
+        const formData = new FormData();
+        formData.append('file', event);
+        let config = {
+        method: 'post',
+        maxBodyLength: Infinity,
+        url: 'http://192.0.1.201:8080/apimyedisac/uploadphotos',
+        headers: { 
+            'Content-Type': 'multipart/form-data'
+        },
+        data:formData 
+        }
+        return axios.request(config)
+        .then((response) => { 
+            // console.log(response);
+            store.commit('addPhotos',{exist:true,link:response.data.file,id:response.data.file})
             
         })
         .catch((error) => {
@@ -550,7 +609,7 @@ const addClient=()=>{
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
-    url: 'https://192.0.1.201:8080/apimyedisac/donne',
+    url: 'http://192.0.1.201:8080/apimyedisac/donne',
     headers: { 
         'Content-Type': 'application/json'
     },
@@ -567,7 +626,7 @@ const addClient=()=>{
 }
 
 function getNumBon(){  
-    let url=    `https://192.0.1.201:8080/apimyedisac/numbon`
+    let url=    `http://192.0.1.201:8080/apimyedisac/numbon`
     let config = {
     method: 'get',
     url: url
@@ -575,7 +634,7 @@ function getNumBon(){
     return   axios.request(config)
     .then((response) => {
         store.commit('addNumBon',response.data)
-        sendNumBon()
+        // sendNumBon()
     })
     .catch((error) => {
     console.log(error);
@@ -584,28 +643,28 @@ function getNumBon(){
 
 
 
-const sendNumBon=()=>{
+// const sendNumBon=()=>{
     
-    let data = {numbon:store.state.numeroBon+1}
+//     let data = {numbon:store.state.numeroBon+1}
     
-    let config = {
-    method: 'post',
-    maxBodyLength: Infinity,
-    url: 'https://192.0.1.201:8080/apimyedisac/numbon',
-    headers: { 
-        'Content-Type': 'application/json'
-    },
-    data : data
-    }
-    return axios.request(config)
-    .then((response) => { 
-        // console.log(response);
+//     let config = {
+//     method: 'post',
+//     maxBodyLength: Infinity,
+//     url: 'http://192.0.1.201:8080/apimyedisac/numbon',
+//     headers: { 
+//         'Content-Type': 'application/json'
+//     },
+//     data : data
+//     }
+//     return axios.request(config)
+//     .then((response) => { 
+//         // console.log(response);
         
-    })
-    .catch((error) => {
-    console.log(error);
-    });
-  }
+//     })
+//     .catch((error) => {
+//     console.log(error);
+//     });
+//   }
 onMounted   (()=>{
     // getNumBon()
     // getReceptions()

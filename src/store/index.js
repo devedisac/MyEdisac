@@ -145,7 +145,7 @@ import {createStore}  from 'vuex'
           
         },
         editRowArticleReception(state,payload){
-          console.log(payload);
+          // console.log(payload);
           
           for(let reception in state.listeReceptions){
             if(state.listeReceptions[reception].title==payload.title){
@@ -157,13 +157,18 @@ import {createStore}  from 'vuex'
                     case "B":  state.listeReceptions[reception].articles[article].prixAchatHT= Number(state.listeReceptions[reception].articles[article].prixAchatOrigine*0.30).toFixed(1)
                     break
                     case "C": state.listeReceptions[reception].articles[article].prixAchatHT= Number(state.listeReceptions[reception].articles[article].prixAchatOrigine*0.25).toFixed(1)
-                    break
-                    
+                    break 
                   }
                   state.listeReceptions[reception].articles[article].totalBrut=state.listeReceptions[reception].articles[article].prixAchatHT*state.listeReceptions[reception].articles[article].qteCommande
                 }
               }
             }
+          }
+        },
+        terminerReception(state,payload){
+          for(let reception in state.listeReceptions){
+            if(state.listeReceptions[reception].title==payload.title){}
+            state.listeReceptions[reception]={...state.listeReceptions[reception],termine:true}
           }
         }
         ,

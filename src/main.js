@@ -13,6 +13,11 @@ import '@mdi/font/css/materialdesignicons.css'
 import store from './store/index'
 import Vue3Signature from "vue3-signature"
 import VueExcelEditor from 'vue3-excel-editor'
+import { VFileUpload } from 'vuetify/labs/VFileUpload'
+// import PrimeVue from 'primevue/config';
+// import Toast from 'primevue/toast';
+// import ToastService from 'primevue/toastservice';
+
 
 import App from './App.vue'
 import router  from './router/index'
@@ -32,4 +37,7 @@ app.use(store)
 app.use(router)
 app.use(Vue3Signature)
 app.use(VueExcelEditor)
+// app.use(PrimeVue);
+// app.use(ToastService);
+// app.use(Toast);
 app.mount('#app')

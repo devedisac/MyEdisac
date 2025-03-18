@@ -2,7 +2,7 @@
 
 // export const sendEmail=async (emailData)=>{
 //     try{
-//         const endpoint='http://localhost:3001/send';
+//         const endpoint='http://192.0.1.201:3001/send';
 //         const response= axait axios.post(endpoint,emailData);
 //         return response
 //     }catch{

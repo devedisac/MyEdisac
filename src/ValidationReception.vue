@@ -28,7 +28,7 @@
                             </v-card> 
                         </v-navigation-drawer>
                     </td>
-                    <td width="1000">
+                    <td width="1000" >
                         <v-main  >
                             <div >
                             <v-expansion-panels
@@ -42,20 +42,22 @@
                                     <v-expansion-panel-text v-if="selected">
                                         <div v-if="selected">
                                             <v-row >
-                                                <v-col cols="12"  md="2">
+                                                <v-col cols="12"  md="1">
                                                     <v-text-field  v-model="reception.etablissement" label="Magasin" disabled></v-text-field> 
                                                     </v-col> 
-                                                <v-col cols="12"  md="2">
+                                                <v-col cols="12"  md="1">
                                                     <v-text-field v-model="reception.numeroBon" label="Numéro" disabled></v-text-field>
                                                 </v-col> 
                                                 <v-col cols="12" md="2">
-                                                    <v-text-field  v-model="reception.vendeur" label="Vendeuse/Vendeur" :items="itemsStatus"></v-text-field>
+                                                    <v-text-field  v-model="reception.vendeur" label="Vendeuse/Vendeur" disabled></v-text-field>
                                                 </v-col> 
                                                 <v-col cols="12" md="2">
-                                                    <v-combobox  v-model="reception.etat" label="Status" :items="itemsStatus"></v-combobox>
+                                                    <v-combobox  v-model="reception.etat" label="Status" :items="itemsStatus" :disabled="reception&&reception.termine"></v-combobox>
                                                 </v-col> 
                                                 <v-col cols="12"  md="3">
-                                                    <v-text-field v-model="reception.informations" label="Réf de Suivi" disabled></v-text-field>
+                                                    <v-text-field v-model="reception.informations" label="Motif" :disabled="reception&&reception.termine||!reception.etat.match(/refus/gmi)"
+                                                    
+                                                    ></v-text-field>
                                                 </v-col> 
                                                 <v-card v-if="photos.signature" >
                                                     <img  :src="photos.signature" class="fit-picture"></img>
@@ -184,11 +186,12 @@
                             </v-expansion-panels>
                             <v-dialog max-width="500">
                                 <template v-slot:activator="{ props: activatorProps }">
-                                    <v-btn
+                                    <v-btn v-if="reception&&!reception.etat.match(/cours/gmi)"
                                     v-bind="activatorProps"
                                     color="success"
                                     text="Valider"
                                     variant="flat"
+                                    :disabled="reception&&(reception.etat.match(/refus/gmi)&&!reception.informations||reception.etat.match(/refus/gmi)&&reception.informations=='')"
                                     block
                                     ></v-btn>
                                 </template>
@@ -201,7 +204,8 @@
 
                                     <v-card-actions>
                                         <v-spacer></v-spacer>
-
+                                        <input :rules="rules(mdpSaisie)" :style="[mdpSaisie==mdp?{'color':'green'}:{'background-color':'pink','color':'red'}]"
+                                        type="text" class="form-control" placeholder="mot de passe" aria-label="mot de passe" aria-describedby="basic-addon2" v-model="mdpSaisie">
                                         <v-btn
                                         text="Annuler"
                                         @click="isActive.value = false"
@@ -209,7 +213,8 @@
                                         ></v-btn>
                                         <v-btn
                                         text="Terminer"
-                                        @click="isActive.value = false"
+                                        @click="isActive.value = false;validerReception()"
+                                        :disabled="mdpSaisie===mdp?false:true"
                                         color="success"
                                         ></v-btn>
                                     </v-card-actions>
@@ -257,6 +262,7 @@ let articles=ref()
 let itemsStatus=ref(['En cours','Refusé','Validé'])
 let bonReception=ref()
 let title=ref()
+let mdpSaisie=ref()
 let etablissement=computed(()=>{
     
     return reception?reception.etablissement:''
@@ -289,6 +295,8 @@ let photos=ref()
 const supprimer=(item)=>{
     itemtoDelete=item
 }
+let termine=ref(false)
+const mdp=ref('fripe')
 
 const sum=(object,value)=>{
     let sum=0
@@ -297,15 +305,24 @@ const sum=(object,value)=>{
     } 
     return sum
     } 
+let rules=(value)=>{
+    if (value===mdp.value){
+        return [true]
+      } else{
+        return [`Mot de passe n'est pas correcte`]
+      }
+  }
 const getReception=(item,i)=>{
-    bonReception=item
-    articles.value=bonReception.articles
-    reception.value=bonReception.reception
-    photos.value=bonReception.photos
-    title.value=bonReception.title
+    console.log(item);
+    
+    bonReception.value=item
+    articles.value=bonReception.value.articles
+    reception.value=bonReception.value.reception
+    photos.value=bonReception.value.photos
+    title.value=bonReception.value.title
 }
 function getReceptions(){  
-    let url=    `https://192.0.1.201:8080/apimyedisac/receptions`
+    let url=    `http://192.0.1.201:8080/apimyedisac/receptions`
     // console.log(url)
     let config = {
     method: 'get',
@@ -314,16 +331,51 @@ function getReceptions(){
     return   axios.request(config)
     .then((response) => {
         store.commit('addListeReceptions',response.data)
-        // sendNumBon()
-        // console.log(store.state.listeReceptions);
+
     })
     .catch((error) => {
     console.log(error);
     });
 }
+
+
+async  function validerReception(){
+    console.log(bonReception.value);
+    termine.value=true
+    let data = {...bonReception.value,termine:termine.value}
+    store.commit('terminerReception',data)
+    console.log(data);
+        
+    let config = {
+    method: 'post',
+    maxBodyLength: Infinity,
+    url: 'http://192.0.1.201:8080/apimyedisac/receptions',
+    headers: { 
+        'Content-Type': 'application/json'
+    },
+    data : data
+    }
+    console.log('data send');
+
+    return axios.request(config)
+    .then((response) => { 
+        // console.log(response);
+        
+    })
+    .catch((error) => {
+    console.log(error);
+    });
+
+
+
+ }
+
+
+
 onMounted(()=>{
     getReceptions()
 })
+
 
 </script>
 <style>

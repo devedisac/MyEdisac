@@ -184,7 +184,7 @@
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
-    url: 'http://192.0.1.138:8090/api/articles',
+    url: 'http://192.0.1.201:8080/apimyedisac/articles',
     headers: { 
         'Content-Type': 'application/json'
     },
