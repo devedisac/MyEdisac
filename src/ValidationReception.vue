@@ -52,10 +52,10 @@
                                                     <v-text-field  v-model="reception.vendeur" label="Vendeuse/Vendeur" disabled></v-text-field>
                                                 </v-col> 
                                                 <v-col cols="12" md="2">
-                                                    <v-combobox  v-model="reception.etat" label="Status" :items="itemsStatus" :disabled="reception&&reception.termine"></v-combobox>
+                                                    <v-combobox  v-model="reception.etat" label="Status" :items="itemsStatus" :disabled="reception&&termine=='true'"></v-combobox>
                                                 </v-col> 
                                                 <v-col cols="12"  md="3">
-                                                    <v-text-field v-model="reception.informations" label="Motif" :disabled="reception&&reception.termine||!reception.etat.match(/refus/gmi)"
+                                                    <v-text-field v-model="reception.informations" label="Motif" :disabled="reception&&termine=='true'||!reception.etat.match(/refus/gmi)"
                                                     
                                                     ></v-text-field>
                                                 </v-col> 
@@ -192,7 +192,7 @@
                                     color="success"
                                     text="Valider"
                                     variant="flat"
-                                    :disabled="reception&&(termine||reception.etat.match(/refus/gmi)&&!reception.informations||reception.etat.match(/refus/gmi)&&reception.informations=='')"
+                                    :disabled="reception&&(termine=='true'||reception.etat.match(/refus/gmi)&&!reception.informations||reception.etat.match(/refus/gmi)&&reception.informations=='')"
                                     block
                                     ></v-btn>
                                 </template>
@@ -354,7 +354,8 @@ const getPhotos=(el)=>{
 
 async  function validerReception(){
     console.log(bonReception.value);
-    termine.value=true
+    termine.value='true'
+    // bonReception.value.termine='true'
     let data = {...bonReception.value,termine:termine.value}
     store.commit('terminerReception',data)
     console.log(data);
