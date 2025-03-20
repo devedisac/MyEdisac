@@ -28,7 +28,7 @@
                             </v-card> 
                         </v-navigation-drawer>
                     </td>
-                    <td width="1000" >
+                    <td width="700" >
                         <v-main  >
                             <div >
                             <v-expansion-panels
@@ -129,10 +129,11 @@
                                         </v-table>
                                         <v-card v-if="photos.photos" >
                                             <ul>
-                                                <li v-for=" el in photos.photos" >
+                                                <li class="photo" v-for="el in photos.photos" @click="getPhotos(el)">
                                                 {{ el }}
                                                 </li>
                                             </ul>
+                                            <img  :src="photo" class="fit-picture"></img>
                                         </v-card>
                                         <Supprimer v-model="deleteDialog" :itemtoDelete></Supprimer>
                                     </v-expansion-panel-text>
@@ -222,15 +223,12 @@
                                 </template>
                             </v-dialog>
                         </div>
-                    </v-main>
+                        </v-main>
 
                     </td>
                 </tr>
             </tbody>
         </v-table>
-        
-        
-        
     </v-layout>
 </template>
 <script setup>
@@ -295,6 +293,7 @@ let photos=ref()
 const supprimer=(item)=>{
     itemtoDelete=item
 }
+let photo=ref()
 let termine=ref(false)
 const mdp=ref('fripe')
 
@@ -319,6 +318,7 @@ const getReception=(item,i)=>{
     articles.value=bonReception.value.articles
     reception.value=bonReception.value.reception
     photos.value=bonReception.value.photos
+    photos.value.photos.shift()
     title.value=bonReception.value.title
 }
 function getReceptions(){  
@@ -338,6 +338,27 @@ function getReceptions(){
     });
 }
 
+const getPhotos=(el)=>{
+
+    let config = {
+    method: 'get',
+    maxBodyLength: Infinity,
+    url: 'http://192.0.1.201:8080/apimyedisac/getphoto',
+    headers: { 
+        'Content-Type': 'application/json'
+    },
+    params : {photo:el}
+    }
+
+    return axios.request(config)
+    .then((response) => { 
+        photo.value=response.data
+        
+    })
+    .catch((error) => {
+    console.log(error);
+    });
+}
 
 async  function validerReception(){
     console.log(bonReception.value);
@@ -381,5 +402,12 @@ onMounted(()=>{
 <style>
 .fit-picture {
   width: 500px;
+}
+.photo {
+    color:blue;
+    cursor: pointer;
+}
+.photo:hover{
+    background-color: lightgrey
 }
 </style>
