@@ -2,17 +2,17 @@
 <v-form v-model="valid" :disabled="terminer">
     <v-container>
         <v-progress-linear  v-if="store.state.waiting"  color="antiquewhite" indeterminate></v-progress-linear>
-        <v-sheet :elevation="10"  :width="700" style="margin-top: 0.5em;" >
+        <v-sheet :elevation="10"   style="margin-top: 0.5em;" >
             <v-toolbar color="#008080" height="30"><v-toolbar-title>Articles</v-toolbar-title></v-toolbar>
             <DialogReceptionFripe :terminer></DialogReceptionFripe>
             <v-table>
                 <thead >
-                        <tr >
-                            <th>Action</th>
-                            <th v-for="item in headers"
-                                :key="item.name">{{ item.title }}
-                            </th>
-                        </tr>
+                    <tr >
+                        <th>Action</th>
+                        <th v-for="item in headers"
+                            :key="item.name">{{ item.title }}
+                        </th>
+                    </tr>
                 </thead>
                 <tbody>
                     <tr
@@ -84,7 +84,7 @@
                     <img  v-for=" el in store.state.photoLinks.link" :src="el"></img>
             </v-card>
         </v-sheet>
-        <v-sheet :elevation="10"  :width="700" :disabled="terminer" style="margin-top: 0.5em;">
+        <v-sheet :elevation="10"   :disabled="terminer" style="margin-top: 0.5em;">
             <v-toolbar color="#008080" height="30"><v-toolbar-title>Bon du {{ date }}</v-toolbar-title></v-toolbar>
             <v-card-text>
                 <v-row>
@@ -96,7 +96,7 @@
             </v-card-text>
 
         </v-sheet>
-        <v-sheet :elevation="10"  :width="700" style="margin-top: 0.5em;" :disabled="terminer">
+        <v-sheet :elevation="10"   style="margin-top: 0.5em;" :disabled="terminer">
             <v-toolbar color="#008080" height="30"><v-toolbar-title>Magasin</v-toolbar-title></v-toolbar>
             <!-- <h5>Magasin</h5> -->
             <v-card-text>
@@ -112,7 +112,7 @@
             </v-card-text>
 
         </v-sheet>
-        <v-sheet :elevation="10"  :width="700" style="margin-top: 0.5em;">
+        <v-sheet :elevation="10"   style="margin-top: 0.5em;">
             <v-toolbar color="#008080" height="30"><v-toolbar-title>Client</v-toolbar-title></v-toolbar>
             <!-- <h5>Client</h5> -->
 
@@ -225,7 +225,7 @@
                 </v-tabs-window>
             </v-card-text>
         </v-sheet>
-        <v-sheet :elevation="10"  :width="700" style="margin-top: 0.5em;">
+        <v-sheet :elevation="10"   style="margin-top: 0.5em;">
             <v-btn @click="signature=!signature"  block  color="#008080"  style="margin-top: 0.5em;" v-if="!store.state.signature.exist">Signature</v-btn>
             <v-card v-if="signature"  style="margin-top: 0.5em;" >
                 <p style="margin: 0.5em;"> Je soussigné(e) {{firstname}} {{lastname}} certifie transférer mon article dans l'état déclarer et accepte les Conditions Générales d'Utilisation liées au service de seconde main d'Edisac disponibles sur le site edisac.com.</p>
@@ -244,7 +244,7 @@
             </v-card>
 
         </v-sheet>
-        <v-sheet :elevation="10"  :width="700" style="margin-top: 0.5em;">
+        <v-sheet :elevation="10"   style="margin-top: 0.5em;">
             
 
             <div class="text-center pa-4">

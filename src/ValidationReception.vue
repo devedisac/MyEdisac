@@ -28,14 +28,14 @@
                             </v-card> 
                         </v-navigation-drawer>
                     </td>
-                    <td width="500" >
+                    <td  >
                         <v-main  >
                             <div >
                             <v-expansion-panels
                             v-model="panel"
                             :disabled="disabled"
                             multiple
-                            :width="500"
+                            
                             >
                                 <v-expansion-panel >
                                     <v-expansion-panel-title color="primary">Réception</v-expansion-panel-title>
@@ -185,7 +185,7 @@
                                     </v-expansion-panel-text>
                                 </v-expansion-panel>
                             </v-expansion-panels>
-                            <v-dialog max-width="500">
+                            <v-dialog max->
                                 <template v-slot:activator="{ props: activatorProps }">
                                     <v-btn v-if="reception&&!reception.etat.match(/cours/gmi)"
                                     v-bind="activatorProps"
