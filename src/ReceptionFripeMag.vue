@@ -360,9 +360,9 @@ const selectFile=(event)=>{
 }
 
 let rulesPhotos=ref([
-    value => {
-      return !value || !value.length || value[0].size < '20mb' || 'Avatar size should be less than 2 MB!'
-    },
+    // value => {
+    //   return !value || !value.length || value[0].size < '20mb' || 'Avatar size should be less than 2 MB!'
+    // },
   ])
 let headers=ref([
     { key: 'marque',title: 'MARQUE'},
