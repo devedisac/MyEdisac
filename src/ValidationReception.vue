@@ -353,9 +353,8 @@ const getPhotos=(el)=>{
 }
 
 async  function validerReception(){
-    // console.log(bonReception.value);
+
     termine.value='true'
-    // bonReception.value.termine='true'
     let data = {...bonReception.value,termine:termine.value}
     store.commit('terminerReception',data)
     console.log(data);
