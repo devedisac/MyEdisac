@@ -28,14 +28,14 @@
                             </v-card> 
                         </v-navigation-drawer>
                     </td>
-                    <td width="700" >
+                    <td width="500" >
                         <v-main  >
                             <div >
                             <v-expansion-panels
                             v-model="panel"
                             :disabled="disabled"
                             multiple
-                            :width="700"
+                            :width="500"
                             >
                                 <v-expansion-panel >
                                     <v-expansion-panel-title color="primary">Réception</v-expansion-panel-title>
@@ -192,7 +192,7 @@
                                     color="success"
                                     text="Valider"
                                     variant="flat"
-                                    :disabled="reception&&(reception.etat.match(/refus/gmi)&&!reception.informations||reception.etat.match(/refus/gmi)&&reception.informations=='')"
+                                    :disabled="reception&&(termine||reception.etat.match(/refus/gmi)&&!reception.informations||reception.etat.match(/refus/gmi)&&reception.informations=='')"
                                     block
                                     ></v-btn>
                                 </template>
@@ -261,16 +261,7 @@ let itemsStatus=ref(['En cours','Refusé','Validé'])
 let bonReception=ref()
 let title=ref()
 let mdpSaisie=ref()
-let etablissement=computed(()=>{
-    
-    return reception?reception.etablissement:''
-}) 
-let numeroBon=computed(()=>{
-    return reception?reception.numeroBon:''
-}) 
-let etat=computed(()=>{
-    return reception?reception.etat:''
-}) 
+
 let headers=ref([
     {key: 'marque',title: 'MARQUE'},
     { key: 'theme', title: 'THEME' },
@@ -294,7 +285,7 @@ const supprimer=(item)=>{
     itemtoDelete=item
 }
 let photo=ref()
-let termine=ref(false)
+let termine=ref()
 const mdp=ref('fripe')
 
 const sum=(object,value)=>{
@@ -319,6 +310,7 @@ const getReception=(item,i)=>{
     reception.value=bonReception.value.reception
     photos.value=bonReception.value.photos
     photos.value.photos.shift()
+    termine.value=bonReception.value.termine
     title.value=bonReception.value.title
 }
 function getReceptions(){  
