@@ -212,11 +212,11 @@
                                 </v-col> 
 
                             </v-row>
-                            <v-btn block color="#008080"  :disabled="terminer"
+                            <v-btn block color="#008080"  :disabled="terminer||libelleAjout=='Modifié'||libelleAjout=='Ajouté'"
                                         
-                                        @click="validerClient();libelleAjout=libelleAjout=='Modifier'?'Modifié':'Ajouté'">
+                                        @click="(libelleAjout=='Modifier'?validerClient():addClient());(libelleAjout=libelleAjout=='Modifier'?'Modifié':'Ajouté')">
                                         {{libelleAjout}}
-                                            <!-- <v-progress-linear loading = true; indeterminate ></v-progress-linear> -->
+                                            <!-- <v-progress-linear loading = true; indeterminate ></v-progress-linear ||libelleAjout=='Modifié'||libelleAjout=='Ajouté'> -->
                             </v-btn>
                             
                         </v-card> 
@@ -462,7 +462,7 @@ async  function validerArticles(){
         reception:{etablissement:magasin.value,vendeur:vendeur.value,numeroBon:store.state.numeroBon,etat:'encours',informations:informations.value,vendeur:vendeur.value,choixReprise:(choixReprise1?'reprendre':'association')},
         articles:store.state.articlesFripe,
         client:{
-            "tiers":"test001",
+            "tiers":tiers.value,
             "firstname":lastname.value,
             "lastname":lastname.value,
             "email":email.value,
@@ -590,7 +590,6 @@ async  function validerArticles(){
 
 const addClient=()=>{
     let data = JSON.stringify({
-        tiers:"test001",
         firstname:lastname.value,
         lastname:lastname.value,
         email:email.value,
@@ -601,6 +600,7 @@ const addClient=()=>{
         ville:ville.value,
         pays:pays.value,
         sexe:mme||mr?mme?'MMme':'MR':'',
+        magasin:magasin.value,
         choixReprise:choixReprise1?'reprendre':'association'
     });
 
@@ -609,15 +609,16 @@ const addClient=()=>{
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
-    url: 'http://192.0.1.201:8080/apimyedisac/donne',
+    url: 'http://localhost:8080/apimyedisac/clients',
     headers: { 
         'Content-Type': 'application/json'
     },
     data : data
     }
-    loading.value=false
+    // loading.value=false
     return axios.request(config)
     .then((response) => { 
+        tiers.value=response.data
 
     })
     .catch((error) => {
