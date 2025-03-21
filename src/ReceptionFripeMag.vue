@@ -609,7 +609,7 @@ const addClient=()=>{
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
-    url: 'http://localhost:8080/apimyedisac/clients',
+    url: 'http://192.0.1.201:8080/apimyedisac/clients',
     headers: { 
         'Content-Type': 'application/json'
     },
