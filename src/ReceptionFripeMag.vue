@@ -145,7 +145,8 @@
                                     
                                     <!-- </v-col> -->
                                 </v-row>
-                                <v-btn style="margin-bottom: 2em;" :disabled="terminer"
+                                <v-btn v-if="telephone||lastname||firstname" 
+                                    style="margin-bottom: 2em;" :disabled="terminer"
                                     :loading="loading" block color="#008080"
                                     @click="loading = true;affichageClient=true"
                                         type="submit">
@@ -340,22 +341,14 @@ const validerClient=()=>{
     store.state.clients=store.state.clients
 }
 let files=ref([])
-// watch(files,()=>{
-//     console.log(files.value);
-    
-// })
+
 const selectFile=(event)=>{
-    // console.log();
-    
-    // console.log(event);
+
     for (let i=0;i<event.length; i++){
         files.value.push(event[i])
         addImages(event[i])
     }    
-    // for (let i=0;i<event.length; i++){
-    //     store.commit('addPhotos',{exist:true,link:event[i],id:`vue-cam-${store.state.articlesFripe[0].id}${Math.round(new Date().getTime() / 1000)}.png`})
-    // }
-    // addImages()
+
 
 }
 
@@ -408,6 +401,7 @@ const NouvelleReception=()=>{
     store.commit('addClient',[]) 
     store.commit('updatephoto',true)
     store.commit('deleteArticles')
+    store.commit('addSignature',{exist:false,link:''})
 }
 let file=ref()
 const handleFileUpload=( event )=>{
