@@ -78,11 +78,20 @@
                     <!-- <img   :src="new URL(`C:/Users/m.benhamada/OneDrive - AD INTERNATIONAL/Bureau/${files.name}`, import.meta.url).href"></img> -->
                      
                 </div>
-                
+                <v-card v-if="store.state.photoLinks.exist" >
+                    <ul>
+                        <div  v-for="el in store.state.photoLinks.id" >
+                            <v-icon  icon="$error"  color="error" @click="supprimerPhoto(el)"></v-icon>
+                            <span class="photo" @click="getPhotos(el)">{{ el }}</span>
+                        </div>
+                        
+                    </ul>
+                    <img  v-if="store.state.photoLinks.exist&&store.state.photoLinks.id.length>0" :src="photo" class="fit-picture"></img>
+                </v-card>
             </v-card>
-            <v-card v-if="store.state.photoLinks.exist" >
-                    <img  v-for=" el in store.state.photoLinks.link" :src="el"></img>
-            </v-card>
+            <!-- <v-card v-if="store.state.photoLinks.exist" >
+                    <img  v-for=" el in store.state.photoLinks.link" :src="el" class="fit-picture"></img>
+            </v-card> -->
         </v-sheet>
         <v-sheet :elevation="10"  width="600" :disabled="terminer" style="margin-top: 0.5em;">
             <v-toolbar color="#008080" height="30"><v-toolbar-title>Bon du {{ date }}</v-toolbar-title></v-toolbar>
@@ -636,6 +645,30 @@ function getNumBon(){
     console.log(error);
     });
 }
+const supprimerPhoto=(el)=>{
+    store.commit('deletePhoto',el)
+}
+const getPhotos=(el)=>{
+
+    let config = {
+    method: 'get',
+    maxBodyLength: Infinity,
+    url: 'http://my.edisac.com:8282/apimyedisac/getphoto',
+    headers: { 
+        'Content-Type': 'application/json'
+    },
+    params : {photo:el}
+    }
+
+    return axios.request(config)
+    .then((response) => { 
+        photo.value=response.data
+        
+    })
+    .catch((error) => {
+    console.log(error);
+    });
+}
 
 
 
@@ -669,6 +702,13 @@ onMounted   (()=>{
 </script>
 <style>
 .fit-picture {
-  width: 500px;
+  width: 200px;
+}
+.photo {
+    color:blue;
+    cursor: pointer;
+}
+.photo:hover{
+    background-color: lightgrey
 }
 </style>

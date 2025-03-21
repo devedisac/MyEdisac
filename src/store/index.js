@@ -186,6 +186,12 @@ import {createStore}  from 'vuex'
         },
         addListeReceptions(state,payload){
           state.listeReceptions=payload
+        },
+        deletePhoto(state,payload){
+          console.log(state.photoLinks.id)
+          console.log(payload);
+          
+          state.photoLinks.id=state.photoLinks.id.filter(el=>el!=payload)
         }
 
         
