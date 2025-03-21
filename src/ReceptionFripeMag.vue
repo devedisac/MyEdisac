@@ -233,10 +233,10 @@
                 <p style="margin: 0.5em;">J'atteste également céder la propriété de mon article à Edisac pour expertise et mise en vente, sous réserve d'une expertise favorable.</p>
                 <h6 style="margin: 0.5em;color:red">Signature:</h6>
                 <v-row>
-                    <v-checkbox label="Retour de l'article en magasin pour le récupérer" v-model="choixReprise1" @change="choixReprise2=false" style="margin-left: 1em;"></v-checkbox>
+                    <v-checkbox label="Retour de l'article en magasin pour le récupérer" v-model="choixReprise1" @change="choixReprise2=false;choixReprise='reprendre'" style="margin-left: 1em;"></v-checkbox>
                 </v-row>
                 <v-row>
-                    <v-checkbox label="Don à une association" v-model="choixReprise2" @change="choixReprise1=false" style="margin-left: 1em;"></v-checkbox> 
+                    <v-checkbox label="Don à une association" v-model="choixReprise2" @change="choixReprise1=false;choixReprise='association'" style="margin-left: 1em;"></v-checkbox> 
                 </v-row>
                 <Signature v-if="signature&&!store.state.signature.exist" ></Signature>
                 <v-card v-if="store.state.signature.exist"  >
@@ -331,6 +331,7 @@ let pays=ref()
 let magasin=ref()
 let mme=ref(false)
  let mr=ref(false)
+let choixReprise=ref()
 
  let deleteDialog=ref()
 let loading=ref(false)
@@ -453,7 +454,7 @@ async  function validerArticles(){
     console.log('images send');
     let data = { 
         title:magasin.value+'-'+store.state.numeroBon,
-        reception:{etablissement:magasin.value,vendeur:vendeur.value,numeroBon:store.state.numeroBon,etat:'encours',informations:informations.value,vendeur:vendeur.value,choixReprise:(choixReprise1?'reprendre':'association')},
+        reception:{etablissement:magasin.value,vendeur:vendeur.value,numeroBon:store.state.numeroBon,etat:'encours',informations:informations.value,vendeur:vendeur.value,choixReprise:choixReprise.value},
         articles:store.state.articlesFripe,
         client:{
             "tiers":tiers.value,
@@ -467,7 +468,7 @@ async  function validerArticles(){
             "ville":ville.value,
             "pays":pays.value,
             "sexe":mme||mr?mme?'MMme':'MR':'',
-            "choixReprise":choixReprise1?'reprendre':'association',
+            "choixReprise":choixReprise.value,
             "magasin": magasin.value
         },
         photos:{
