@@ -314,7 +314,7 @@ const getReception=(item,i)=>{
     title.value=bonReception.value.title
 }
 function getReceptions(){  
-    let url=    `http://192.0.1.201:8080/apimyedisac/receptions`
+    let url=    `http://my.edisac.com:8282/apimyedisac/receptions`
     // console.log(url)
     let config = {
     method: 'get',
@@ -335,7 +335,7 @@ const getPhotos=(el)=>{
     let config = {
     method: 'get',
     maxBodyLength: Infinity,
-    url: 'http://192.0.1.201:8080/apimyedisac/getphoto',
+    url: 'http://my.edisac.com:8282/apimyedisac/getphoto',
     headers: { 
         'Content-Type': 'application/json'
     },
@@ -362,7 +362,7 @@ async  function validerReception(){
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
-    url: 'http://192.0.1.201:8080/apimyedisac/receptions',
+    url: 'http://my.edisac.com:8282/apimyedisac/receptions',
     headers: { 
         'Content-Type': 'application/json'
     },

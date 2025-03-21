@@ -246,7 +246,7 @@ let editDialog=ref(false)
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
-    url: 'http://192.0.1.201:8080/apimyedisac/receptions',
+    url: 'http://my.edisac.com:8282/apimyedisac/receptions',
     headers: { 
         'Content-Type': 'application/json'
     },
@@ -263,7 +263,7 @@ let editDialog=ref(false)
     });
  }
  function getNumBon(){  
-    let url=    `http://192.0.1.201:8080/apimyedisac/numbon`
+    let url=    `http://my.edisac.com:8282/apimyedisac/numbon`
     // console.log(url)
     let config = {
     method: 'get',
@@ -286,7 +286,7 @@ const sendNumBon=()=>{
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
-    url: 'http://192.0.1.201:8080/apimyedisac/numbon',
+    url: 'http://my.edisac.com:8282/apimyedisac/numbon',
     headers: { 
         'Content-Type': 'application/json'
     },

@@ -484,7 +484,7 @@ async  function validerArticles(){
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
-    url: 'http://192.0.1.201:8080/apimyedisac/receptions',
+    url: 'http://my.edisac.com:8282/apimyedisac/receptions',
     headers: { 
         'Content-Type': 'application/json'
     },
@@ -542,7 +542,7 @@ async  function validerArticles(){
         let config = {
         method: 'post',
         maxBodyLength: Infinity,
-        url: 'http://192.0.1.201:8080/apimyedisac/upload',
+        url: 'http://my.edisac.com:8282/apimyedisac/upload',
         headers: { 
             'Content-Type': 'application/json'
         },
@@ -563,7 +563,7 @@ async  function validerArticles(){
         let config = {
         method: 'post',
         maxBodyLength: Infinity,
-        url: 'http://192.0.1.201:8080/apimyedisac/uploadphotos',
+        url: 'http://my.edisac.com:8282/apimyedisac/uploadphotos',
         headers: { 
             'Content-Type': 'multipart/form-data'
         },
@@ -604,7 +604,7 @@ const addClient=()=>{
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
-    url: 'http://192.0.1.201:8080/apimyedisac/clients',
+    url: 'http://my.edisac.com:8282/apimyedisac/clients',
     headers: { 
         'Content-Type': 'application/json'
     },
@@ -622,7 +622,7 @@ const addClient=()=>{
 }
 
 function getNumBon(){  
-    let url=    `http://192.0.1.201:8080/apimyedisac/numbon`
+    let url=    `http://my.edisac.com:8282/apimyedisac/numbon`
     let config = {
     method: 'get',
     url: url
@@ -646,7 +646,7 @@ function getNumBon(){
 //     let config = {
 //     method: 'post',
 //     maxBodyLength: Infinity,
-//     url: 'http://192.0.1.201:8080/apimyedisac/numbon',
+//     url: 'http://my.edisac.com:8282/apimyedisac/numbon',
 //     headers: { 
 //         'Content-Type': 'application/json'
 //     },

@@ -14,7 +14,7 @@
 
             <v-tab text="Reception" value="Reception" @click="goTo('/reception')"></v-tab>
 
-            <!-- <v-tab text="Validation" value="Validation" @click="goTo('/validation')"></v-tab> -->
+            <v-tab text="Validation" value="Validation" @click="goTo('/validation')"></v-tab>
           </v-tabs>
       </v-app-bar>
       <v-main class="d-flex align-center justify-center" style="min-height: 300px;">
@@ -39,7 +39,7 @@ const getArticles=()=>{
   // store.commit('updateWaiting')  
     let config = {
     method: 'get',
-    url: 'http://192.0.1.201:8080/apimyedisac/theme'
+    url: 'http://my.edisac.com:8282/apimyedisac/theme'
     };
     return   axios.request(config)
     .then((response) => {
@@ -57,7 +57,7 @@ const getArticles=()=>{
         // store.commit('updateWaiting')
         let config = {
         method: 'get',
-        url: 'http://192.0.1.201:8080/apimyedisac/recherche'
+        url: 'http://my.edisac.com:8282/apimyedisac/recherche'
         };
         return   axios.request(config)
         .then((response) => {
@@ -85,7 +85,7 @@ const getArticles=()=>{
       let sousFamilles=[]
         let config = {
         method: 'get',
-        url: 'http://192.0.1.201:8080/apimyedisac/classification'
+        url: 'http://my.edisac.com:8282/apimyedisac/classification'
         };
         return   axios.request(config)
         .then((response) => {
@@ -121,7 +121,7 @@ const getArticles=()=>{
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
-    url: 'http://192.0.1.201:8080/apimyedisac/getID',
+    url: 'http://my.edisac.com:8282/apimyedisac/getID',
     headers: { 
         'Content-Type': 'application/json'
     },
