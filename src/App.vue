@@ -14,7 +14,7 @@
 
             <v-tab text="Reception" value="Reception" @click="goTo('/reception')"></v-tab>
 
-            <v-tab text="Validation" value="Validation" @click="goTo('/validation')"></v-tab>
+            <!-- <v-tab text="Validation" value="Validation" @click="goTo('/validation')"></v-tab> -->
           </v-tabs>
       </v-app-bar>
       <v-main class="d-flex align-center justify-center" style="min-height: 300px;">
