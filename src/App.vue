@@ -1,20 +1,22 @@
 <template>
   <div >
     <v-layout class="rounded rounded-md" >
-        <v-navigation-drawer v-if="navBar" >
+        <v-navigation-drawer v-if="navBar&&store.state.user.token" >
 
           
           <Recherche></Recherche>
       </v-navigation-drawer>
-      <v-app-bar >
+      <v-app-bar v-if="store.state.user.token">
         <v-btn icon="$vuetify" @click="navBar=!navBar"></v-btn>
         <v-tabs
           >
-            <v-tab text="Fripe" value="Fripe" @click="goTo('/fripe')"></v-tab>
+            <v-tab v-if="['A'].find(el=>el==store.state.user.groupe)" text="Fripe" value="Fripe" @click="goTo('/fripe')"></v-tab>
 
-            <v-tab text="Reception" value="Reception" @click="goTo('/reception')"></v-tab>
+            <v-tab v-if="['A','B','C'].find(el=>el==store.state.user.groupe)" text="Reception" value="Reception" @click="goTo('/reception')"></v-tab>
 
-            <v-tab text="Validation" value="Validation" @click="goTo('/validation')"></v-tab>
+            <v-tab v-if="['A','B'].find(el=>el==store.state.user.groupe)" text="Validation" value="Validation" @click="goTo('/validation')"></v-tab>
+
+            <!-- <v-tab  text="Login" value="Login" @click="goTo('/login')"></v-tab> -->
           </v-tabs>
       </v-app-bar>
       <v-main class="d-flex align-center justify-center" style="min-height: 300px;">
@@ -26,11 +28,12 @@
 <script setup>
 import Recherche from './Recherche.vue';
 import axios from 'axios'
-import {onBeforeMount, onMounted, ref} from 'vue'
+import {onBeforeMount, onMounted, onUpdated, ref} from 'vue'
 import store from './store'
 import router from './router'
 
 let navBar=ref(false)
+// let groupe=ref(['A','',''])
 
 const goTo=(link)=>{
   router.replace({ path: link })
@@ -149,4 +152,8 @@ const getArticles=()=>{
     getClassification()
     // getArticles()
   })
+  // onUpdated(() => {
+  //   console.log('test');
+    
+  // })
 </script>

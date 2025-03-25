@@ -3,13 +3,15 @@ import ReceptionFripeMag from "@/ReceptionFripeMag.vue";
 import Fripe from "@/Fripe.vue";
 import NotFound from "@/NotFound.vue";
 import Produits from "@/Produits.vue";
-
+import Login from "@/Login.vue";
 
 
 import { createRouter, createWebHistory } from "vue-router";
 import ValidationReception from "@/ValidationReception.vue";
 const routes=[
-  {path:'/' , name: 'reception',component : ReceptionFripeMag},
+  // {path:'/' , name: 'reception',component : ReceptionFripeMag},
+  {path:'/' , name: 'login',component : Login},
+  {path:'/login' , name: 'login1',component : Login},
   {path:'/edisac' ,name: 'produits', component : Produits},
   {path:'/fripe' , name: 'fripe',component : Fripe},
   {path:'/reception' , name: 'receptionFripeMag',component : ReceptionFripeMag},

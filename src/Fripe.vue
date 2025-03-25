@@ -3,7 +3,7 @@
     <v-card
       title="Formulaire"
       flat
-      
+      v-if="store.state.user.token&&groupe.find(g=>g==store.state.user.groupe)"
     > 
     <v-progress-linear  v-if="store.state.waiting"  color="antiquewhite" indeterminate></v-progress-linear>
 
@@ -121,6 +121,7 @@ import axios from 'axios'
 import { ref, watch,onMounted , computed} from 'vue'
 import EditRows from './EditRows.vue'
 
+let groupe=ref(['A','B'])
 let dialogFinale=ref(false)
 let itemtoDelete=ref()
 let itemsColor=store.state.itemColors

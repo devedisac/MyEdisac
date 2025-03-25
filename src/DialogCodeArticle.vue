@@ -408,8 +408,20 @@ const props=defineProps({
         for(let i=0;i<response.data.length;i++){
           store.commit('addRowArticle',response.data[i])
         }
-        
-        
+        nbre=ref()
+        couleur=ref()
+        sousFamille=ref()
+        marque=ref()
+        theme=ref()
+        composition=ref()
+        prixPVC=ref()
+        prixAchat=ref()
+        remarque=ref()
+        codeFournisseur=ref()
+        litrage=ref()
+        dimensions=ref()
+        poids=ref()
+        qteCommande=ref(1)
     })
     .catch((error) => {
     console.log(error);

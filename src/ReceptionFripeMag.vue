@@ -1,6 +1,6 @@
 <template>
 <v-form v-model="valid" :disabled="terminer">
-    <v-container>
+    <v-container v-if="store.state.user.token&&groupe.find(g=>g==store.state.user.groupe)">
         <v-progress-linear  v-if="store.state.waiting"  color="antiquewhite" indeterminate></v-progress-linear>
         <v-sheet :elevation="10"  width="600" style="margin-top: 0.5em;" >
             <v-toolbar color="#008080" height="30"><v-toolbar-title>Articles</v-toolbar-title></v-toolbar>
@@ -73,9 +73,7 @@
                         prepend-icon="mdi-camera"
                         @change="selectFile($event.target.files)"
                     ></v-file-input>
-                    <!-- <input type="file" ref="files" multiple @change="selectFile($event)"> -->
-                    <!-- <v-btn @click="addImages()" block color="success">upload </v-btn> -->
-                    <!-- <img   :src="new URL(`C:/Users/m.benhamada/OneDrive - AD INTERNATIONAL/Bureau/${files.name}`, import.meta.url).href"></img> -->
+                    
                      
                 </div>
                 <v-card v-if="store.state.photoLinks.exist" >
@@ -298,7 +296,7 @@
   </v-form>
 </template>
 <script setup>
-import { onMounted, ref, watch} from 'vue'
+import { onMounted, ref} from 'vue'
 import store from './store'
 import DialogReceptionFripe from './DialogReceptionFripe.vue'
 import Supprimer from './Supprimer.vue'
@@ -337,14 +335,15 @@ let birdhDay=ref()
 let adresse=ref()
 let codePostal=ref()
 let pays=ref()
-let magasin=ref()
+let magasin=ref(store.state.user.etablissement)
 let mme=ref(false)
- let mr=ref(false)
+let mr=ref(false)
 let choixReprise=ref()
+let groupe=ref(['A','B','C'])
 
  let deleteDialog=ref()
 let loading=ref(false)
-let itemMagasin=ref(['MN01','DK03','EN11','FT04','LI02','RO06','AR09','CO18','HB21'])
+let itemMagasin=ref([``,'MN01','DK03','EN11','FT04','LI02','RO06','AR09','CO18','HB21'])
 
 let itemsPays=ref(['France','Belgique','Pays Bas','Luxembourg','Espagne','Suisse'])
 const validerClient=()=>{
@@ -458,8 +457,7 @@ async  function validerArticles(){
     
     await getNumBon()
     console.log('getnum bon');
-    // sendImages()
-    // addImages()
+
     console.log('images send');
     let data = { 
         title:magasin.value+'-'+store.state.numeroBon,
@@ -670,33 +668,8 @@ const getPhotos=(el)=>{
     });
 }
 
-
-
-// const sendNumBon=()=>{
-    
-//     let data = {numbon:store.state.numeroBon+1}
-    
-//     let config = {
-//     method: 'post',
-//     maxBodyLength: Infinity,
-//     url: 'http://my.edisac.com:8282/apimyedisac/numbon',
-//     headers: { 
-//         'Content-Type': 'application/json'
-//     },
-//     data : data
-//     }
-//     return axios.request(config)
-//     .then((response) => { 
-//         // console.log(response);
-        
-//     })
-//     .catch((error) => {
-//     console.log(error);
-//     });
-//   }
 onMounted   (()=>{
-    // getNumBon()
-    // getReceptions()
+
 })
 
 </script>

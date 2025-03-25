@@ -1,5 +1,5 @@
 <template>
-    <v-layout >
+    <v-layout v-if="store.state.user.token&&groupe.find(g=>g==store.state.user.groupe)">
         <v-table>
             <tbody>
                 <tr>
@@ -248,6 +248,7 @@ watch(rechercher,()=>{
 const modifier=(value,title,id,champs)=>{
         store.commit('editRowArticleReception',{'value':value,'title':title,'id':id,'champs':champs})
 }
+let groupe=ref(['A','B'])
 let panel=ref( [0, 1])
 let disabled=ref(  false)
 let reception=ref()

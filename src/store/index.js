@@ -26,6 +26,7 @@ import {createStore}  from 'vuex'
            photoLinks:{exist:false,link:[],id:[]},
            articlesFripe:[],
            listeReceptions:[],
+           user:{},
            itemColors:['AA-BLACK',	'AB-BLUE',	'AC-GREY',	'AD-MULTICOLOR',	'AE-WHITE',	'AF-BEIGE',	'AG-TAUPE',	'AH-CAMEL',	'AI-BROWN',	'AJ-RED',	'AK-ORANGE',	'AL-PINK',	'AM-PURPLE',	'AN-GREEN',	'AO-YELLOW']
             // itemColors:[{title:'AA-BLACK',color:'black'},	{title:'AB-BLUE',color:'blue'},{title:'AC-GREY',color:'grey'}]
         }
@@ -118,17 +119,11 @@ import {createStore}  from 'vuex'
         },
         deleteArticles(state){
           state.articlesFripe=[]
-
         },
         deleteRowArticle(state,payload){
-          console.log(payload.id);
-          
           state.articlesFripe=state.articlesFripe.filter(el=>el.id!=payload.id)
-
-          
         },
         editRowArticle(state,payload){
-          // console.log(payload);
           
           for(let item in state.articlesFripe){
             if(state.articlesFripe[item].id==payload.id){
@@ -145,8 +140,6 @@ import {createStore}  from 'vuex'
           
         },
         editRowArticleReception(state,payload){
-          // console.log(payload);
-          
           for(let reception in state.listeReceptions){
             if(state.listeReceptions[reception].title==payload.title){
               for(let article in state.listeReceptions[reception].articles){
@@ -188,13 +181,11 @@ import {createStore}  from 'vuex'
           state.listeReceptions=payload
         },
         deletePhoto(state,payload){
-          console.log(state.photoLinks.id)
-          console.log(payload);
-          
           state.photoLinks.id=state.photoLinks.id.filter(el=>el!=payload)
+        },
+        addUser(state,payload){
+          state.user=payload
         }
-
-        
       },
     getters:{},
     actions :{}
