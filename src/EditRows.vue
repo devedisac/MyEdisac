@@ -218,7 +218,7 @@ const modifier=()=>{
     }
 let itemsMarques=computed(()=>{return store.state.marques})
 let itemsThemes=ref(['FRP-Fripe','PTC-Particulier','LUX-Luxe'])
-let itemsComposition=ref(['03-Cuir','06-Synthétique'])
+let itemsComposition=ref(['03-Cuir','06-Synthétique','44-Textile'])
 
 let itemsSousFamille=computed(()=>{
   let arr=store.state.familles.map(el=>el=el.split('|')[2])

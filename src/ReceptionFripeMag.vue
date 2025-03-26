@@ -457,7 +457,7 @@ async  function validerArticles(){
     
     await getNumBon()
     console.log('getnum bon');
-
+    sendImages()
     console.log('images send');
     let data = { 
         title:magasin.value+'-'+store.state.numeroBon,
