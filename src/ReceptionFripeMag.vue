@@ -45,20 +45,12 @@
                         <td><h6>€ {{sum(store.state.articlesFripe,"totalBrut")}}</h6></td>
                     </tr>
                     <tr>
-                        <!-- <v-btn @click="validerArticles()"  block  color="#008080">
-                            Valider
-                            <v-progress-linear indeterminate ></v-progress-linear>
-                        </v-btn> -->
+
                     </tr>
                 </tbody>
             </v-table>
             <Supprimer v-model="deleteDialog" :itemtoDelete></Supprimer>
-            <!-- <v-divider></v-divider  style="margin-top: 0.5em;"> -->
-            <!-- <v-btn @click="store.commit('updatephoto',false);photo=true"  block  color="#008080"  style="margin-top: 0.5em;" :disabled="terminer" v-if="store.state.articlesFripe[0]">Photo</v-btn>
-            <v-card v-if="photo&&!store.state.photoLinks.exist"  style="margin-top: 0.5em;">
-                <Camera v-if="photo&&!store.state.photoLinks.exist"></Camera>
-                
-            </v-card> -->
+            
         </v-sheet>
         <v-sheet :elevation="10" :disabled="terminer">
             <v-card >
@@ -87,9 +79,6 @@
                     <img  v-if="store.state.photoLinks.exist&&store.state.photoLinks.id.length>0" :src="photo" class="fit-picture"></img>
                 </v-card>
             </v-card>
-            <!-- <v-card v-if="store.state.photoLinks.exist" >
-                    <img  v-for=" el in store.state.photoLinks.link" :src="el" class="fit-picture"></img>
-            </v-card> -->
         </v-sheet>
         <v-sheet :elevation="10"  width="600" :disabled="terminer" style="margin-top: 0.5em;">
             <v-toolbar color="#008080" height="30"><v-toolbar-title>Bon du {{ date }}</v-toolbar-title></v-toolbar>
@@ -105,7 +94,6 @@
         </v-sheet>
         <v-sheet :elevation="10"  width="600" style="margin-top: 0.5em;" :disabled="terminer">
             <v-toolbar color="#008080" height="30"><v-toolbar-title>Magasin</v-toolbar-title></v-toolbar>
-            <!-- <h5>Magasin</h5> -->
             <v-card-text>
                 <v-row>
                     <v-col cols="12" md="3">
