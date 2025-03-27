@@ -133,7 +133,7 @@
                                                 {{ el }}
                                                 </li>
                                             </ul>
-                                            <img  :src="photo" class="fit-picture"></img>
+                                            <img v-if="photo" :src="photo" class="fit-picture"></img>
                                         </v-card>
                                         <Supprimer v-model="deleteDialog" :itemtoDelete></Supprimer>
                                     </v-expansion-panel-text>
@@ -250,7 +250,7 @@ const modifier=(value,title,id,champs)=>{
 }
 let groupe=ref(['A','B'])
 let panel=ref( [0, 1])
-let disabled=ref(  false)
+let disabled=ref(false)
 let reception=ref()
 let checked=ref(true)
 let deleteDialog=ref(false)
@@ -304,8 +304,8 @@ let rules=(value)=>{
       }
   }
 const getReception=(item,i)=>{
-    console.log(item);
-    
+    // console.log(item);
+    photo.value=''
     bonReception.value=item
     articles.value=bonReception.value.articles
     reception.value=bonReception.value.reception
