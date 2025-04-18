@@ -44,9 +44,12 @@
                                             <v-row >
                                                 <v-col cols="12"  md="1">
                                                     <v-text-field  v-model="reception.etablissement" label="Magasin" disabled></v-text-field> 
-                                                    </v-col> 
+                                                </v-col> 
                                                 <v-col cols="12"  md="1">
                                                     <v-text-field v-model="reception.numeroBon" label="Numéro" disabled></v-text-field>
+                                                </v-col> 
+                                                <v-col cols="12"  md="1">
+                                                    <v-text-field  v-model="reception.date" label="Date" disabled></v-text-field> 
                                                 </v-col> 
                                                 <v-col cols="12" md="2">
                                                     <v-text-field  v-model="reception.vendeur" label="Vendeuse/Vendeur" disabled></v-text-field>
@@ -58,6 +61,9 @@
                                                     <v-text-field v-model="reception.informations" label="Motif" :disabled="reception&&termine=='true'||!reception.etat.match(/refus/gmi)"
                                                     
                                                     ></v-text-field>
+                                                </v-col>
+                                                <v-col cols="12" md="2">
+                                                    <v-text-field  v-model="reception.bonAchat" label="Bon Achat" disabled></v-text-field>
                                                 </v-col> 
                                                 <v-card v-if="photos.signature" >
                                                     <img  :src="photos.signature" class="fit-picture"></img>
@@ -163,7 +169,7 @@
                                                     <v-text-field v-model="bonReception.client.telephone" label="Téléphone" disabled></v-text-field>
                                                 </v-col> 
                                                 <v-col cols="12" md="3">
-                                                    <v-text-field v-model="bonReception.client.email" label="E-mail" disabled></v-text-field>
+                                                    <v-text-field v-model="bonReception.client.email" label="E-mail"></v-text-field>
                                                 </v-col> 
                                             </v-row>
                                             <v-row>
@@ -184,6 +190,21 @@
                                             </v-row>
                                     </v-expansion-panel-text>
                                 </v-expansion-panel>
+
+                                <v-expansion-panel>
+                                    <v-expansion-panel-title color="primary">Emailing</v-expansion-panel-title>
+                                    <v-expansion-panel-text v-if="selected">
+                                            <v-row>
+                                                <v-col cols="12" md="3">
+                                                    <v-text-field v-model="bonReception.client.email" label="E-mail"></v-text-field>
+                                                </v-col> 
+                                                <v-col cols="12" md="2">
+                                                    <v-btn text="E-mail" color="success" @click="reSendEmail()"></v-btn>
+                                                </v-col> 
+                                            </v-row>
+                                    </v-expansion-panel-text>
+                                </v-expansion-panel>
+
                             </v-expansion-panels>
                             <v-dialog max->
                                 <template v-slot:activator="{ props: activatorProps }">
@@ -264,7 +285,7 @@ let title=ref()
 let mdpSaisie=ref()
 
 let headers=ref([
-    {key: 'marque',title: 'MARQUE'},
+    { key: 'marque',title: 'MARQUE'},
     { key: 'theme', title: 'THEME' },
     { key: 'grade', title: 'GRADE' },
     { key: 'refFourn', title: 'REF_FOURN' },
@@ -315,7 +336,7 @@ const getReception=(item,i)=>{
     title.value=bonReception.value.title
 }
 function getReceptions(){  
-    let url=    `http://my.edisac.com:8282/apimyedisac/receptions`
+    let url=    `http://localhost:8282/apimyedisac/receptions`
     // console.log(url)
     let config = {
     method: 'get',
@@ -379,10 +400,30 @@ async  function validerReception(){
     .catch((error) => {
     console.log(error);
     });
-
-
-
  }
+ async function reSendEmail(){
+
+    termine.value='true'
+    let data = {...bonReception.value}
+        
+    let config = {
+    method: 'post',
+    maxBodyLength: Infinity,
+    url: 'http://localhost:8282/apimyedisac/resendemail',
+    headers: { 
+        'Content-Type': 'application/json'
+    },
+    data : data
+    }
+
+    return axios.request(config)
+    .then((response) => { 
+
+    })
+    .catch((error) => {
+    console.log(error);
+    });
+}
 
 
 
