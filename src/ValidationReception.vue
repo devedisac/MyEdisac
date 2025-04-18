@@ -336,7 +336,7 @@ const getReception=(item,i)=>{
     title.value=bonReception.value.title
 }
 function getReceptions(){  
-    let url=    `http://localhost:8282/apimyedisac/receptions`
+    let url=    `http://my.edisac.com:8282/apimyedisac/receptions`
     // console.log(url)
     let config = {
     method: 'get',
@@ -409,7 +409,7 @@ async  function validerReception(){
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
-    url: 'http://localhost:8282/apimyedisac/resendemail',
+    url: 'http://my.edisac.com:8282/apimyedisac/resendemail',
     headers: { 
         'Content-Type': 'application/json'
     },
