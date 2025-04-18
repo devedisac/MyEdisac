@@ -5,10 +5,11 @@
                 <tr>
                     <td>
                         <v-navigation-drawer>
-            
                             <v-card>
-                                
                                 <v-list-item title="Liste de réceptions" subtitle="Vuetify"></v-list-item>
+                                <v-row>
+                                <v-checkbox label="encours" v-model="inProgress" @change="getReceptions()" style="margin-left: 1em;"></v-checkbox><v-checkbox label="Terminé" v-model="finished" @change="getReceptions()"></v-checkbox> 
+                                </v-row>
                                 <v-text-field
                                     v-model="rechercher"
                                     label="Rechercher"
@@ -35,7 +36,6 @@
                             v-model="panel"
                             :disabled="disabled"
                             multiple
-                            
                             >
                                 <v-expansion-panel >
                                     <v-expansion-panel-title color="primary">Réception</v-expansion-panel-title>
@@ -48,7 +48,7 @@
                                                 <v-col cols="12"  md="1">
                                                     <v-text-field v-model="reception.numeroBon" label="Numéro" disabled></v-text-field>
                                                 </v-col> 
-                                                <v-col cols="12"  md="1">
+                                                <v-col cols="12"  md="2">
                                                     <v-text-field  v-model="reception.date" label="Date" disabled></v-text-field> 
                                                 </v-col> 
                                                 <v-col cols="12" md="2">
@@ -261,10 +261,10 @@ import { onMounted } from 'vue';
 import axios from 'axios';
 
 let rechercher=ref()
-let listeReceptions=ref(store.state.listeReceptions)
+let listeReceptions=ref(store.state.listeReceptions.sort((a,b)=>{return b.reception.numeroBon-a.reception.numeroBon}))
 watch(rechercher,()=>{
     let regex = new RegExp(rechercher.value, "i")
-     listeReceptions.value=store.state.listeReceptions.filter(el=>(`${el.title}${el.reception.informations?'-'+el.reception.informations:''}`).match(regex))
+     listeReceptions.value=store.state.listeReceptions.filter(el=>(`${el.title}${el.reception.informations?'-'+el.reception.informations:''}`).match(regex)).sort((a,b)=>{return b.reception.numeroBon-a.reception.numeroBon})
 })
 const modifier=(value,title,id,champs)=>{
         store.commit('editRowArticleReception',{'value':value,'title':title,'id':id,'champs':champs})
@@ -306,6 +306,8 @@ let photos=ref()
 const supprimer=(item)=>{
     itemtoDelete=item
 }
+let inProgress=ref(false)
+let finished=ref(false)
 let photo=ref()
 let termine=ref()
 const mdp=ref('fripe')
@@ -336,15 +338,17 @@ const getReception=(item,i)=>{
     title.value=bonReception.value.title
 }
 function getReceptions(){  
-    let url=    `http://my.edisac.com:8282/apimyedisac/receptions`
+    let url=    `http://localhost:8282/apimyedisac/receptions`
     // console.log(url)
     let config = {
     method: 'get',
-    url: url
+    url: url,
+    params:{finished:finished.value,inProgress:inProgress.value}
     };
     return   axios.request(config)
     .then((response) => {
         store.commit('addListeReceptions',response.data)
+        listeReceptions.value=store.state.listeReceptions.sort((a,b)=>{return b.reception.numeroBon-a.reception.numeroBon})
 
     })
     .catch((error) => {
@@ -379,7 +383,7 @@ async  function validerReception(){
     termine.value='true'
     let data = {...bonReception.value,termine:termine.value}
     store.commit('terminerReception',data)
-    console.log(data);
+    // console.log(data);
         
     let config = {
     method: 'post',
@@ -390,7 +394,7 @@ async  function validerReception(){
     },
     data : data
     }
-    console.log('data send');
+    // console.log('data send');
 
     return axios.request(config)
     .then((response) => { 
