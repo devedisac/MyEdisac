@@ -161,7 +161,7 @@ import {createStore}  from 'vuex'
         terminerReception(state,payload){
           for(let reception in state.listeReceptions){
             if(state.listeReceptions[reception].title==payload.title){}
-            state.listeReceptions[reception]={...state.listeReceptions[reception],termine:true}
+            state.listeReceptions[reception]={...state.listeReceptions[reception],termine:'true'}
           }
         }
         ,

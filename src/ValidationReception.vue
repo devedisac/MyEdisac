@@ -17,7 +17,7 @@
                                 
                                 <v-list>
                                     <v-divider></v-divider>
-                                    <v-list-item
+                                    <v-list-item 
                                         v-for="(item, i) in listeReceptions"
                                         :key="i"
                                         :value="item"
@@ -65,6 +65,9 @@
                                                 <v-col cols="12" md="2">
                                                     <v-text-field  v-model="reception.bonAchat" label="Bon Achat" disabled></v-text-field>
                                                 </v-col> 
+                                                <v-col cols="12" md="2">
+                                                    <v-text-field  v-model="reception.choixReprise" label="Choix Reprise" disabled></v-text-field>
+                                                </v-col>
                                                 <v-card v-if="photos.signature" >
                                                     <img  :src="photos.signature" class="fit-picture"></img>
                                                 </v-card>
@@ -153,11 +156,11 @@
                                             </v-row>
                                             <v-row>
                                                 <v-col  cols="12" md="2">
-                                                    <v-text-field  v-model="bonReception.client.firstname" label="Nom" disabled></v-text-field>
+                                                    <v-text-field  v-model="bonReception.client.firstname" label="Prénom" disabled></v-text-field>
                                                 </v-col>
 
                                                 <v-col cols="12" md="2" >
-                                                    <v-text-field v-model="bonReception.client.lastname" label="Prénom" disabled></v-text-field>
+                                                    <v-text-field v-model="bonReception.client.lastname" label="Nom" disabled></v-text-field>
                                                 </v-col>
 
                                                 <v-col cols="12" md="2">
@@ -343,7 +346,7 @@ function getReceptions(){
     let config = {
     method: 'get',
     url: url,
-    params:{finished:finished.value,inProgress:inProgress.value}
+    params:{finished:finished.value,inprogress:inProgress.value}
     };
     return   axios.request(config)
     .then((response) => {

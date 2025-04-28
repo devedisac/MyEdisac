@@ -88,9 +88,35 @@
                     <v-col cols="12" md="6">
                         <v-text-field v-model="informations" label="Réf de Suivi" ></v-text-field>
                     </v-col>
+                    <!-- <v-col cols="12" md="6"> -->
+                        <div class="text-center pa-4">
+                            <v-btn @click="getReceptions()"  color="#008080">
+                                Réceptions 
+                            </v-btn>
+                            <v-dialog
+                                v-model="dialogReceptions"
+                                width="auto"
+                            >
+                                <v-card
+                                max-width="300"
+                                prepend-icon="mdi-update"
+                                title="Réceptions en cours"
+                                >
+                                <v-list :items="receptions"></v-list>
+                                <template v-slot:actions>
+                                    <v-btn
+                                    class="ms-auto"
+                                    text="Ok"
+                                    color="#008080"
+                                    @click="dialogReceptions = false"
+                                    ></v-btn>
+                                </template>
+                                </v-card>
+                            </v-dialog>
+                        </div>
+                    <!-- </v-col> -->
                 </v-row>
             </v-card-text>
-
         </v-sheet>
         <v-sheet :elevation="10"  width="600" style="margin-top: 0.5em;" :disabled="terminer">
             <v-toolbar color="#008080" height="30"><v-toolbar-title>Magasin</v-toolbar-title></v-toolbar>
@@ -122,13 +148,10 @@
                             <v-card >
                                 <v-row>
                                     <v-col cols="12" md="3">
-                                        <v-text-field v-model="firstname" label="Nom"></v-text-field>
+                                        <v-text-field v-model="lastname" label="Nom"></v-text-field>
                                     </v-col>
                                     <v-col cols="12" md="3">
-                                        <v-text-field
-                                            v-model="lastname"
-                                            label="Prénom">
-                                        </v-text-field>
+                                        <v-text-field v-model="firstname" label="Prénom"></v-text-field>
                                     </v-col>
                                     <v-col cols="12" md="3">
                                         <v-text-field v-model="telephone" label="Téléphone"></v-text-field>
@@ -136,9 +159,6 @@
                                     <v-col cols="12" md="3">
                                         <v-text-field v-model="ville" label="Ville"></v-text-field>
                                     </v-col>
-                                    <!-- <v-col cols="12" md="3" style="margin:auto"> -->
-                                    
-                                    <!-- </v-col> -->
                                 </v-row>
                                 <v-btn v-if="telephone||lastname||firstname" 
                                     style="margin-bottom: 2em;" :disabled="terminer"
@@ -166,11 +186,11 @@
                             </v-row>
                             <v-row>
                                 <v-col  cols="12" md="3">
-                                    <v-text-field  v-model="firstname" label="Nom"></v-text-field>
+                                    <v-text-field  v-model="firstname" label="Prénom"></v-text-field>
                                 </v-col>
 
                                 <v-col cols="12" md="3" >
-                                    <v-text-field v-model="lastname" label="Prénom"></v-text-field>
+                                    <v-text-field v-model="lastname" label="Nom"></v-text-field>
                                 </v-col>
 
                                 <v-col cols="12" md="3">
@@ -241,7 +261,9 @@
 
         </v-sheet>
         <v-sheet :elevation="10"  width="600" style="margin-top: 0.5em;">
-            
+            <v-col cols="12" md="300">
+                <v-text-field v-model="email" label="E-mail"></v-text-field>
+            </v-col> 
 
             <div class="text-center pa-4">
                 <v-btn @click="validerArticles();dialogFinale=true;terminer=true"  block  color="success" :disabled="terminer||store.state.articlesFripe.length==0||!email||!store.state.signature.exist" >
@@ -268,7 +290,7 @@
                     </template>
                     </v-card>
                 </v-dialog>
-                </div>
+            </div>
                 <v-btn @click="NouvelleReception()" block  color="warning" style="margin-bottom: 5em;">
                     Nouvelle Reception
                 </v-btn>
@@ -300,6 +322,8 @@ import Signature from './Signature.vue'
 // };
 
 let dialogFinale=ref(false)
+let dialogReceptions=ref(false)
+let receptions=ref()
 const date = new Date(Date.now()).toLocaleString().split(' ')[0];
 let terminer=ref(false)
 let photo=ref(false)
@@ -354,6 +378,17 @@ let rulesPhotos=ref([
     //   return !value || !value.length || value[0].size < '20mb' || 'Avatar size should be less than 2 MB!'
     // },
   ])
+let rules1=()=>{
+
+    if(email.value.toString().match(/^[a-z.-]+@[a-z.-]+\.[a-z]+$/i)){
+        // valid.value=true
+        return [true]
+    } else{
+        // valid.value=false
+        return [`L'email n'est pas en bon format`]
+    }
+}
+// let valid=ref(false)
 let headers=ref([
     { key: 'marque',title: 'MARQUE'},
     { key: 'grade', title: 'GRADE' },
@@ -412,8 +447,8 @@ const choixClient=(item)=>{
     libelleAjout.value='Modifier'
     tab.value="two"
     store.state.clients=item
-    firstname.value=item.T_LIBELLE
-    lastname.value=item.T_PRENOM
+    firstname.value=item.T_PRENOM
+    lastname.value=item.T_LIBELLE
     telephone.value=item.T_TELEPHONE
     ville.value=item.T_VILLE
     tiers.value=item.T_TIERS
@@ -453,7 +488,7 @@ async  function validerArticles(){
         articles:store.state.articlesFripe,
         client:{
             "tiers":tiers.value,
-            "firstname":lastname.value,
+            "firstname":firstname.value,
             "lastname":lastname.value,
             "email":email.value,
             "telephone":telephone.value,
@@ -501,8 +536,8 @@ async  function validerArticles(){
  }
 
     function getClients(){   
-        let chlibelle=firstname.value?'&libelle='+firstname.value:''
-        let chprenom=lastname.value?'&prenom='+lastname.value:''
+        let chlibelle=lastname.value?'&libelle='+lastname.value:''
+        let chprenom=firstname.value?'&prenom='+firstname.value:''
         let chetablissement='&etablissement='
         let chemail=email.value?'&email='+email.value:''
         let chtelephone=telephone.value?'&telephone='+telephone.value:''
@@ -518,6 +553,8 @@ async  function validerArticles(){
         };
         return   axios.request(config)
         .then((response) => {
+            // console.log(response.data);
+            
             store.commit('addClient',response.data) 
             loading.value=false   
         })
@@ -575,12 +612,32 @@ async  function validerArticles(){
         });
     }
 
+    function getReceptions(){  
+    let url=    `http://my.edisac.com:8282/apimyedisac/receptions`
+    console.log(magasin.value)
+    let config = {
+    method: 'get',
+    url: url,
+    params:{finished:'false',inprogress:'true',magasin:magasin.value}
+    };
+    return   axios.request(config)
+    .then((response) => {
+        // store.commit('addListeReceptions',response.data)
+        receptions.value=response.data.sort((a,b)=>{return b.reception.numeroBon-a.reception.numeroBon})
+        dialogReceptions.value=true
+        // console.log(receptions.value);
+        
 
+    })
+    .catch((error) => {
+    console.log(error);
+    });
+}
 
 
 const addClient=()=>{
     let data = JSON.stringify({
-        firstname:lastname.value,
+        firstname:firstname.value,
         lastname:lastname.value,
         email:email.value,
         telephone:telephone.value,
