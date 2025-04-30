@@ -391,8 +391,31 @@ const props=defineProps({
   }
   const sendArticle=()=>{
     
-    let data = {article:article.value}
-    
+    // let data = {article:article.value}
+    // console.log(data);
+    let data ={article:{
+      pole:'SecondLife',
+      refFourn:  `${prixPVC.value}-${composition.value?composition.value.split('-')[1].substring(0, 1):''}-${sousFamille.value?sousFamille.value.split('-')[0].substring(0,2):''}`,
+      nomProduit: `${prixPVC.value}-${composition.value?composition.value.split('-')[1].substring(0, 1):''}-${sousFamille.value?sousFamille.value.split('-')[0].substring(0,2):''}`,
+      marque:  marque.value,
+      theme:  theme.value,
+      composition:  composition.value,
+      prixPublicTTC:  prixPVC.value,
+      sousFamille:  sousFamille.value,
+      libCouleur:  couleur.value,
+      prixAchatHT:  prixAchat.value,
+      qteCommande:  qteCommande.value,
+      poidnet:  poids.value,
+      dimensions:  dimensions.value,
+      litrage:  litrage.value,
+      codeFournisseur:  codeFournisseur.value,
+      remarque:  remarque.value,
+      totalBrut:  qteCommande.value&&prixAchat.value?qteCommande.value*prixAchat.value:0,
+      coefBrut:  prixAchat.value&&prixPVC.value?Number(prixPVC.value/prixAchat.value).toFixed(2):0,
+      totalPVpublic:  qteCommande.value&&prixPVC.value?qteCommande.value*prixPVC.value:0,
+      nbre: nbre.value 
+    }}
+    console.log(data);
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
