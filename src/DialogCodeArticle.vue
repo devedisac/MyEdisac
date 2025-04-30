@@ -415,7 +415,7 @@ const props=defineProps({
       totalPVpublic:  qteCommande.value&&prixPVC.value?qteCommande.value*prixPVC.value:0,
       nbre: nbre.value 
     }}
-    console.log(data);
+    // console.log(data);
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
