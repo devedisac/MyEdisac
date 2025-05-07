@@ -313,7 +313,7 @@
    })
 
    let remarque=ref()
-   let codeFournisseur=ref()
+   let codeFournisseur=ref('951573')
    let litrage=ref()
    let dimensions=ref()
    let poid=ref()

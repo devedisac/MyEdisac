@@ -16,7 +16,7 @@ const routes=[
   {path:'/fripe' , name: 'fripe',component : Fripe},
   {path:'/reception' , name: 'receptionFripeMag',component : ReceptionFripeMag},
   {path:'/validation' ,name: 'validationReception', component : ValidationReception},
-  {path: '/:pathMatch(.*)*', name: 'NotFound', component: NotFound}
+  {path: '/:pathMatch(.*)*', name: 'NotFound', component: Login}
   ]
 
 

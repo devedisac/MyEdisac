@@ -139,6 +139,13 @@ import {createStore}  from 'vuex'
           }
           
         },
+        editRowArticleFripe(state,payload){
+          for(let item in state.articlesFripe){
+            if(state.articlesFripe[item].id==payload.oldId){
+              state.articlesFripe[item]=payload
+            }
+          }
+        },
         editRowArticleReception(state,payload){
           for(let reception in state.listeReceptions){
             if(state.listeReceptions[reception].title==payload.title){
@@ -185,6 +192,9 @@ import {createStore}  from 'vuex'
         },
         addUser(state,payload){
           state.user=payload
+        },
+        addReception(state,payload){
+          state.articlesFripe=payload
         }
       },
     getters:{},

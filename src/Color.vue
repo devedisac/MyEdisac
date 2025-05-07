@@ -131,7 +131,7 @@
     const sumStock = (obj) => {
         let sum=0
         for(let keys=0;keys<obj.length;keys++){
-            sum=sum+(codebarre.value.STOCK[obj[keys]]?codebarre.value.STOCK[obj[keys]]:0)
+            sum=sum+(codebarre.value.STOCK[obj[keys]]?Number(codebarre.value.STOCK[obj[keys]]):0)
         }
         return sum
     }

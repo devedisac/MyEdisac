@@ -5,85 +5,88 @@
       flat
       v-if="store.state.user.token&&groupe.find(g=>g==store.state.user.groupe)"
     > 
+    
     <v-progress-linear  v-if="store.state.waiting"  color="antiquewhite" indeterminate></v-progress-linear>
-
+    <v-divider></v-divider>
+        <v-row >
+              <v-col cols="1"><v-text-field  label="Num Fripe" variant="outlined" v-model="singleRec"></v-text-field></v-col>
+              <v-col cols="1"><v-btn v-if="singleRec&&singleRec!=''" color="warning" @click="getSingleReception()">Importer</v-btn></v-col>
+              <v-col cols="1"><v-btn v-if="singleRec&&singleRec!=''"  color="primary" @click="exportDialog=true">Exporter</v-btn></v-col>
+              <v-col cols="2"><JsonToExcel v-if="singleRec&&singleRec!=''"  ></JsonToExcel></v-col>
+        </v-row>
+        <v-divider></v-divider>
       <DialogCodeArticle  :terminer></DialogCodeArticle>
-      <!-- <v-data-table
-        :headers="headers"
-        :items="store.state.articlesFripe"
-        :search="search"
-      ></v-data-table> -->
       <v-table height="600">
-    <thead>
-        <tr >
-            <th>Action</th>
-            <th v-for="item in headers"
-            :key="item.name">{{ item.title }}
-            </th>
-        </tr>
-     </thead>
-     <tbody>
-      <tr
-        v-for="item in store.state.articlesFripe.sort((a, b) => a.marque - b.marque)"
-                :key="item"
-      >
-        <td>
-            <v-btn-group :disabled="terminer"
-            color="#b2d7ef"
-            density="comfortable">
-            <v-icon icon="$error" size="small" color="error" @click="deleteDialog=true;supprimer(item)"></v-icon><span> </span>
-            <v-icon icon="$info" size="small" color="warning" @click="editDialog=true;modifierPopUp(item)"></v-icon>
-            <v-icon icon="$success" size="small" color="success" @click="duppliquer(item)"></v-icon>
-            </v-btn-group>
-        
-        </td>
-        <td>SecondLife</td>
-        <td>Coralie</td>
-        <td>{{ item.marque }}</td> 
-        <td>{{ item.theme }}</td>
-        <td>{{ item.refFourn }}</td>
-        <td>{{ item.nomProduit }}</td>
-        <td>{{ item.composition }}</td>
-        <td>€<input type="text" :value="item.prixPublicTTC" size="2" @change="modifier($event.target.value,item.id,'prixPublicTTC')"> </td>
-        <td>{{ item.sousFamille }}</td>
-        <td>
-          <select @change="modifier($event.target.value,item.id,'libCouleur')"> 
-              <option > {{ item.libCouleur }}
-              </option>
-              <option v-for="el in itemsColor" :style="getColor(el)">{{ el }}
-              </option>
-          </select>
-        </td>
-        <td>€<input type="text" :value="item.prixAchatHT" size="4" @change="modifier($event.target.value,item.id,'prixAchatHT')"> </td>
-        <td><input type="text" :value="item.qteCommande" size="4" @change="modifier($event.target.value,item.id,'qteCommande')"> </td>
-        <td>{{ item.poidnet }}</td>
-        <td>{{ item.dimensions }}</td>
-        <td>{{ item.litrage }}</td>
-        <td>{{ item.codeFournisseur }}</td>
-        <td>{{ item.remarque }}</td>
-        <td  size="2">€ {{ item.totalBrut }}</td>
-        <td  size="2">{{ item.coefBrut }}</td>
-        <td  size="2">€ {{ item.totalPVpublic }}</td>
-      </tr>
-      <tr>
-        <td><h6>Total</h6> </td>
-        <td v-for="i in 17"
-            :key="i">
-        </td>
-        <td><h6>€ {{sum(store.state.articlesFripe,"totalBrut")}}</h6></td>
-        <td><h6>{{sum(store.state.articlesFripe,"totalBrut")!=0?(sum(store.state.articlesFripe,"totalPVpublic")/sum(store.state.articlesFripe,"totalBrut")).toFixed(2):0}}</h6></td>
-        <td><h6>€ {{sum(store.state.articlesFripe,"totalPVpublic")}}</h6></td>
-      </tr>
-    </tbody>
-    </v-table>
-    <!-- <v-btn @click="validerArticles()" color="success" style="margin-bottom: 5em;">
-      Valider 
-    </v-btn> -->
+        <thead>
+            <tr >
+                <th>Action</th>
+                <th v-for="item in headers"
+                :key="item.name">{{ item.title }}
+                </th>
+            </tr>
+        </thead>
+        <tbody>
+          <tr
+            v-for="item in store.state.articlesFripe.sort((a, b) => a.marque - b.marque)"
+                    :key="item"
+          >
+            <td>
+                <v-btn-group :disabled="terminer"
+                color="#b2d7ef"
+                density="comfortable">
+                <v-icon icon="$error" size="small" color="error" @click="deleteDialog=true;supprimer(item)"></v-icon><span> </span>
+                <v-icon icon="$info" size="small" color="warning" @click="editDialog=true;modifierPopUp(item)"></v-icon>
+                <v-icon icon="$success" size="small" color="success" @click="duppliquer(item)"></v-icon>
+                </v-btn-group>
+            
+            </td>
+            <td>SecondLife</td>
+            <td>Coralie</td>
+            <td>{{ item.marque }}</td> 
+            <td>{{ item.theme }}</td>
+            <td>{{ item.refFourn }}</td>
+            <td>{{ item.nomProduit }}</td>
+            <td>{{ item.composition }}</td>
+            <td>€<input type="text" :value="item.prixPublicTTC" size="2" @change="modifier($event.target.value,item.id,'prixPublicTTC')"> </td>
+            <td>{{ item.sousFamille }}</td>
+            <td>{{ item.libCouleur }}
+              <!-- <select @change="modifier($event.target.value,item.id,'libCouleur')"> 
+                  <option > {{ item.libCouleur }}
+                  </option>
+                  <option v-for="el in itemsColor" :style="getColor(el)">{{ el }}
+                  </option>
+              </select> -->
+            </td>
+            <td>€<input type="text" :value="item.prixAchatHT" size="4" @change="modifier($event.target.value,item.id,'prixAchatHT')"> </td>
+            <td><input type="text" :value="item.qteCommande" size="4" @change="modifier($event.target.value,item.id,'qteCommande')"> </td>
+            <td>{{ item.poidnet }}</td>
+            <td>{{ item.dimensions }}</td>
+            <td>{{ item.litrage }}</td>
+            <td>{{ item.codeFournisseur }}</td>
+            <td>{{ item.remarque }}</td>
+            <td  size="2">€ {{ Number(item.totalBrut).toFixed(2) }}</td>
+            <td  size="2">{{ Number(item.coefBrut).toFixed(2) }}</td>
+            <td  size="2">€ {{ Number(item.totalPVpublic).toFixed(2) }}</td>
+          </tr>
+          <tr>
+            <td><h6>Total</h6> </td>
+            <td v-for="i in 11"
+                :key="i">
+            </td>
+            <td><h6>{{sum(store.state.articlesFripe,"qteCommande")}}</h6></td>
+            <td v-for="i in 5"
+                :key="i">
+            </td>
+            <td><h6>€ {{sum(store.state.articlesFripe,"totalBrut").toFixed(2)}}</h6></td>
+            <td><h6>{{sum(store.state.articlesFripe,"totalBrut")!=0?(sum(store.state.articlesFripe,"totalPVpublic")/sum(store.state.articlesFripe,"totalBrut")).toFixed(2):0}}</h6></td>
+            <td><h6>€ {{sum(store.state.articlesFripe,"totalPVpublic").toFixed(2)}}</h6></td>
+          </tr>
+        </tbody>
+      </v-table>
     <div class="text-center pa-4">
       <v-btn @click="validerArticles();terminer=true;dialogFinale=true" color="success" :disabled="terminer" >
       Valider 
       </v-btn>
-
       <v-dialog
           v-model="dialogFinale"
           width="auto"
@@ -104,23 +107,73 @@
           </v-card>
       </v-dialog>
     </div>
-    <v-btn @click="NouvelleReception();"  color="warning" style="display:block;margin: auto;">
+    <v-btn @click="NouvelleReception()"  color="warning" style="display:block;margin: auto;">
         Nouvelle Reception
     </v-btn>
     </v-card>
     <Supprimer v-model="deleteDialog" :itemtoDelete></Supprimer>
-    <EditRows v-model="editDialog" :itemtoEdit></EditRows> 
-  </template>
+    <Modifier v-model="editDialog" :itemtoEdit></Modifier> 
+    <div class="text-center pa-4">
+      <v-dialog
+        v-model="exportDialog"
+        width="auto"
+      >
+        <v-card
+          max-width="400"
+          prepend-icon="$error"
+          text="Vous voulez vraiment exporter la réception?"
+          title="Export"
+        >
+          <template v-slot:actions>
+
+            <v-card-actions>
+                <v-btn
+                    text="Annuler"
+                    @click="exportDialog = false"
+                    variant="plain"
+                    color="red"
+                ></v-btn>
+                <v-btn
+                    color="green"
+                    text="Exporter"
+                    @click="exportReception();exportDialog = false"
+                    variant="plain"
+                ></v-btn>
+            </v-card-actions>  
+          </template>
+        </v-card>
+      </v-dialog>
+    </div>
+    <div class="text-center pa-4">
+      <v-dialog
+          v-model="fripeNotExist"
+          width="auto"
+      >
+          <v-card
+          max-width="400"
+          prepend-icon="$error"
+          :text="`La reception numéro ${singleRec} n'existe pas`"
+          title="Pas de réception"
+          >
+          <template v-slot:actions>
+              <v-btn
+              class="ms-auto"
+              text="Ok"
+              @click="fripeNotExist = false"
+              ></v-btn>
+          </template>
+          </v-card>
+      </v-dialog>
+    </div>
+</template>
 <script setup>
 import store from './store'
 import DialogCodeArticle from './DialogCodeArticle.vue'
 import Supprimer from './Supprimer.vue'
 import axios from 'axios'
-// import vstore from './vstore.js'
-
-import { ref, watch,onMounted , computed} from 'vue'
-import EditRows from './EditRows.vue'
-
+import { ref,onMounted } from 'vue'
+import Modifier from './Modifier.vue'
+import JsonToExcel from './JsonToExcel.vue'
 let groupe=ref(['A','B'])
 let dialogFinale=ref(false)
 let itemtoDelete=ref()
@@ -130,7 +183,7 @@ const supprimer=(item)=>{
     itemtoDelete=item
 }
 const modifierPopUp=(item)=>{
-    itemtoEdit=item
+    itemtoEdit.value={...item,oldId:item.id,oldCouleur:item.libCouleur} 
 }
 let sum=(object,value)=>{
   let sum=0
@@ -174,6 +227,10 @@ const getColor=(item)=>{
 
 let deleteDialog=ref(false)
 let terminer=ref(false)
+let exportDialog=ref(false)
+let singleRec=ref()
+let fripeFile=ref()
+let fripeNotExist=ref()
 let editDialog=ref(false)
     let headers=ref([
     { key: 'pole', title: 'PÔLE' },
@@ -206,19 +263,57 @@ let editDialog=ref(false)
     }
   const NouvelleReception=()=>{
     terminer.value=false
-
-
+    fripeFile=ref()
+    singleRec=ref()
     store.commit('addClient',[]) 
     store.commit('deleteArticles')
   }
     
   async  function validerArticles(){
-    console.log('test');
-    // console.log(vstore);
-    // vstore.num=4
-    // console.log(vstore);
-    await getNumBon()
-    console.log('test2');
+    if(!fripeFile.value){
+      await getNumBon()
+    }
+    let data ={ 
+      title:'DEPO-'+store.state.numeroBon,
+      reception:{etablissement:'DEPO',vendeur:'',numeroBon:store.state.numeroBon,etat:'encours',informations:'',type:'FRIPE'},
+      client:{
+              "tiers":"DEPO",
+              "firstname":'',
+              "lastname":'',
+              "email":'',
+              "telephone":'',
+              "telex":'',
+              "adesse":'',
+              "codePostal":'',
+              "ville":'',
+              "pays":'',
+              "sexe":'',
+              "choixReprise":''
+          },
+      articles:store.state.articlesFripe,
+      photos:{
+        signature:'',
+        photos:''
+      },
+      file:(fripeFile.value?fripeFile.value:'')
+    }
+    let config = {
+    method: 'post',
+    maxBodyLength: Infinity,
+    url: 'http://my.edisac.com:8282/apimyedisac/receptions',
+    headers: { 
+        'Content-Type': 'application/json'
+    },
+    data : data
+    }
+    return axios.request(config)
+    .then((response) => { 
+    })
+    .catch((error) => {
+    console.log(error);
+    });
+ }
+ async  function exportReception(){
     let data ={ 
       title:'DEPO-'+store.state.numeroBon,
       reception:{etablissement:'DEPO',vendeur:'',numeroBon:store.state.numeroBon,etat:'encours',informations:''},
@@ -242,30 +337,26 @@ let editDialog=ref(false)
         photos:''
       }
     }
-    // console.log(data);
-    
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
-    url: 'http://my.edisac.com:8282/apimyedisac/receptions',
+    url: 'http://my.edisac.com:8282/apimyedisac/exportreception',
     headers: { 
         'Content-Type': 'application/json'
     },
     data : data
     }
-    sendNumBon()
     return axios.request(config)
-    .then((response) => { 
-        // console.log(response);
-        
+    .then((response) => {     
     })
     .catch((error) => {
     console.log(error);
     });
  }
+
+
  function getNumBon(){  
     let url=    `http://my.edisac.com:8282/apimyedisac/numbon`
-    // console.log(url)
     let config = {
     method: 'get',
     url: url
@@ -273,14 +364,14 @@ let editDialog=ref(false)
     return   axios.request(config)
     .then((response) => {
         store.commit('addNumBon',response.data)
-        sendNumBon()
+        singleRec.value=response.data
     })
     .catch((error) => {
     console.log(error);
     });
-}
+  }
 
-const sendNumBon=()=>{
+  const sendNumBon=()=>{
     
     let data = {numbon:store.state.numeroBon+1}
     
@@ -295,8 +386,29 @@ const sendNumBon=()=>{
     }
     return axios.request(config)
     .then((response) => { 
-        // console.log(response);
-        
+    })
+    .catch((error) => {
+    console.log(error);
+    });
+  }
+
+  function getSingleReception(){  
+    let url=    `http://my.edisac.com:8282/apimyedisac/singlereception`
+    let config = {
+    method: 'get',
+    url: url,
+    params:{numrec:singleRec.value}
+    };
+    return   axios.request(config)
+    .then((response) => {
+      if(response.data.exist){
+        store.commit('addReception',response.data.articles)
+        store.commit('addNumBon',response.data.reception.numeroBon)
+        fripeFile.value=response.data.file
+        terminer.value=false
+      }else{
+        fripeNotExist.value=true
+      }
     })
     .catch((error) => {
     console.log(error);
@@ -305,9 +417,9 @@ const sendNumBon=()=>{
 
 
     
-    onMounted(() => {
+  onMounted(() => {
 
-  
-    })
+
+  })
 
 </script>

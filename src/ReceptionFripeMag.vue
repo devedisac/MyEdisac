@@ -479,12 +479,12 @@ let sum=(object,value)=>{
 async  function validerArticles(){
     
     await getNumBon()
-    console.log('getnum bon');
+    // console.log('getnum bon');
     sendImages()
     console.log('images send');
     let data = { 
         title:magasin.value+'-'+store.state.numeroBon,
-        reception:{etablissement:magasin.value,vendeur:vendeur.value,numeroBon:store.state.numeroBon,etat:'encours',informations:informations.value,vendeur:vendeur.value,choixReprise:choixReprise.value},
+        reception:{etablissement:magasin.value,vendeur:vendeur.value,numeroBon:store.state.numeroBon,etat:'encours',informations:informations.value,vendeur:vendeur.value,choixReprise:choixReprise.value,type:'SL'},
         articles:store.state.articlesFripe,
         client:{
             "tiers":tiers.value,

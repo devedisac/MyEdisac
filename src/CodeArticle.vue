@@ -133,7 +133,7 @@
     let sum=0
     for(let dep in depo){
       for (let cab in props.references) {
-          sum=sum+(props.references[cab].STOCK[depo[dep]]?props.references[cab].STOCK[depo[dep]]:0)
+          sum=sum+(props.references[cab].STOCK[depo[dep]]?Number(props.references[cab].STOCK[depo[dep]]):0)
       }
     }
     return sum

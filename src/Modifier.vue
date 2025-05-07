@@ -20,9 +20,9 @@
                             clearable
                             label="Marques"
                             :items="itemsMarques"
-                            v-model="marque"
+                            v-model="props.itemtoEdit.marque"
                             variant="outlined"
-                            :rules="rules(marque)"
+                            :rules="rules(props.itemtoEdit.marque)"
                         ></v-combobox>
                     </v-col>
                     <v-col
@@ -34,9 +34,9 @@
                             clearable
                             label="thème"
                             :items="itemsThemes"
-                            v-model="theme"
+                            v-model="props.itemtoEdit.theme"
                             variant="outlined"
-                            :rules="rules(theme)"
+                            :rules="rules(props.itemtoEdit.theme)"
                         ></v-combobox>
                     </v-col>
     
@@ -49,9 +49,9 @@
                             clearable
                             label="Composition"
                             :items="itemsComposition"
-                            v-model="composition"
+                            v-model="props.itemtoEdit.composition"
                             variant="outlined"
-                            :rules="rules(composition)"
+                            :rules="rules(props.itemtoEdit.composition)"
                         ></v-combobox>
                     </v-col>
     
@@ -62,10 +62,9 @@
                     >
                     <v-text-field
                         label="Prix PVC"
-                        v-model="prixPVC"
-    
+                        v-model="props.itemtoEdit.prixPublicTTC"
                         prefix="€"
-                        :rules="rules(prixPVC)"
+                        :rules="rules(props.itemtoEdit.prixPublicTTC)"
                     ></v-text-field>
                     </v-col>
     
@@ -78,9 +77,9 @@
                             clearable
                             label="SousFamille"
                             :items="itemsSousFamille.sort()"
-                            v-model="sousFamille"
+                            v-model="props.itemtoEdit.sousFamille"
                             variant="outlined"
-                            :rules="rules(sousFamille)"
+                            :rules="rules(props.itemtoEdit.sousFamille)"
                         ></v-combobox>
                     </v-col>
     
@@ -93,9 +92,9 @@
                             clearable
                             label="Lib Couleur"
                             :items="itemsCouleur"
-                            v-model="couleur"
+                            v-model="props.itemtoEdit.libCouleur"
                             variant="outlined"
-                            :rules="rules(couleur)"
+                            :rules="rules(props.itemtoEdit.libCouleur)"
                         ></v-combobox>
                     </v-col>
     
@@ -106,9 +105,9 @@
                     >
                     <v-text-field
                         label="Prix Achat"
-                        v-model="prixAchat"
+                        v-model="props.itemtoEdit.prixAchatHT"
                         prefix="€"
-                        :rules="rules(prixAchat)"
+                        :rules="rules(props.itemtoEdit.prixAchatHT)"
                     ></v-text-field>
                     </v-col>
     
@@ -119,7 +118,7 @@
                     >
                     <v-text-field
                         label="QTE"
-                        v-model="qteCommande"
+                        v-model="props.itemtoEdit.qteCommande"
                     ></v-text-field>
                     
                     </v-col>
@@ -130,7 +129,7 @@
                     >
                     <v-text-field
                         label="Poid"
-                        v-model="poid"
+                        v-model="props.itemtoEdit.poid"
                     ></v-text-field>
                     
                     </v-col>
@@ -141,7 +140,7 @@
                     >
                     <v-text-field
                         label="Dimensions"
-                        v-model="dimensions"
+                        v-model="props.itemtoEdit.dimensions"
                     ></v-text-field>
                     
                     </v-col>
@@ -152,7 +151,7 @@
                     >
                     <v-text-field
                         label="Litrage"
-                        v-model="litrage"
+                        v-model="props.itemtoEdit.litrage"
                     ></v-text-field>
                     
                     </v-col>
@@ -163,7 +162,7 @@
                     >
                     <v-text-field
                         label="Fournisseur"
-                        v-model="codeFournisseur"
+                        v-model="props.itemtoEdit.codeFournisseur"
                     ></v-text-field>
                     
                     </v-col>
@@ -174,7 +173,7 @@
                     >
                     <v-text-field
                         label="Remarque"
-                        v-model="remarque"
+                        v-model="props.itemtoEdit.remarque"
                     ></v-text-field>
                     
                     </v-col>
@@ -190,10 +189,11 @@
                     md="4"
                     sm="6"
                     >
-                    <v-text-field
+                    
+                    <!-- <v-text-field
                         label="Nombre"
-                        v-model="nbre"
-                    ></v-text-field>
+                        v-model="props.itemtoEdit.nbre"
+                    ></v-text-field> -->
                     
                     </v-col>
                 </v-row>
@@ -215,7 +215,7 @@
                         <v-btn
                             color="primary"
                             text="modifier"
-                            @click="modifier();editDialog = false"
+                            @click="sendArticle();editDialog = false"
                             variant="plain"
                         ></v-btn>
                     </v-card-actions>  
@@ -227,61 +227,78 @@
     </div>              
 </template>
   <script setup>
-  import { ref,computed, } from 'vue';
+  import { ref,computed, onMounted, } from 'vue';
   import store from './store';
+  import axios from 'axios'
     const props=defineProps({
     itemtoEdit:Object
     })
+    // console.log(props);
+    
     let editDialog=defineModel()
     const modifier=()=>{
-            store.commit('editRowArticle',article.value)
+            store.commit('editRowArticle',props.itemtoEdit)
         }
     let itemsMarques=computed(()=>{return store.state.marques})
     let itemsThemes=ref(['FRP-Fripe','PTC-Particulier','LUX-Luxe'])
     let itemsComposition=ref(['03-Cuir','06-Synthétique','44-Textile'])
-    let itemsSousFamille=computed(()=>{
-            let arr=store.state.familles.map(el=>el=el.split('|')[2])
-            return arr.filter((x, i) => arr.indexOf(x) === i)
-        })
-    let itemsCouleur=ref(['black','red','green'])
-    let couleur=ref(props.itemtoEdit.libCouleur)
-    let sousFamille=ref(props.itemtoEdit.sousFamille)
-    let marque=ref(props.itemtoEdit.marque)
-    let theme=ref(props.itemtoEdit.theme)
-    let composition=ref(props.itemtoEdit.composition)
-    let prixPVC=ref(props.itemtoEdit.prixPublicTTC)
-    let prixAchat=ref(props.itemtoEdit.prixAchatHT)
-    let remarque=ref(props.itemtoEdit.remarque)
-    let codeFournisseur=ref(props.itemtoEdit.codeFournisseur)
-    let litrage=ref(props.itemtoEdit.litrage)
-    let dimensions=ref(props.itemtoEdit.dimensions)
-    let poid=ref(props.itemtoEdit.poidnet)
-    let qteCommande=ref(props.itemtoEdit.qteCommande)
-    let article=computed(()=> {
-        return {
-        marque:  marque.value,
-        theme:  theme.value,
-        composition:  theme.value,
-        prixPublicTTC:  prixPVC.value,
-        sousFamille:  sousFamille.value,
-        libCouleur:  couleur.value,
-        prixAchatHT:  prixAchat.value,
-        qteCommande:  qteCommande.value,
-        poidnet:  poid.value,
-        dimensions:  dimensions.value,
-        litrage:  litrage.value,
-        codeFournisseur:  codeFournisseur.value,
-        remarque:  remarque.value,
-        totalBrut:  qteCommande.value&&prixAchat.value?qteCommande.value*prixAchat.value:0,
-        coefBrut:  prixAchat.value&&prixPVC.value?Number(prixPVC.value/prixAchat.value).toFixed(2):0,
-        totalPVpublic:  qteCommande.value&&prixPVC.value?qteCommande.value*prixPVC.value:0
-        
-        }
-    })
+
+    let itemsSousFamille=ref(['F1A-sac bandoulière',	'F1B-sac porté épaule',	'F1C-sac porté main',	'F1D-sac banane',	'F1E-sac à dos',	'F1F-sac de cérémomie',	'F1G-sac de soirée',	'F2A-porte-monnaie',	'F2B-portefeuille',	'F2C-porte-chéquier',	'F2D-tout-en-un',	'F2E-porte-clefs',	'F2F-porte-cartes',	'F2G-porte-papiers',	'F2H-étui lunettes',	'F2I-étui cigarettes',	'F2K-étui téléphone',	'F2L-trousse',	'F2M-agenda',	'F2N-étui passeport',	'F3A-gants',	'F3B-parapluie',	'F3C-ceinture',	'F3D-foulard',	'F3E-écharpe',	'F3F-chapeau',	'F3G-porte sac',	'F3H-organiseur de sac',	'F3I-coffret bijoux',	'F3J-coffret cadeau',	'F3K-sac provision à roulettes',	'F3L-sac provision',	'F3M-bijoux',	'F3N-bijoux de sac',	'F3O-bandoulière de sac',	'F3P-bonnet',	'F3Q-étole',	'F3R-masque lavable',	'F3S-Coque téléphone',	'F3T-Casquette',	'F3U-Chaine coque téléphone',	'F3V-Bandoulière coque téléphone',	'F3W-Patch',	'F3X-Adaptateur de telephone'])
+ 
     let rules=(value)=>{
     if (value) return [true]
         return [`Vous devez renseigner le ${[value]}`]
     }
-          
+
+    let itemsCouleur=store.state.itemColors
+           
+    const sendArticle=()=>{
+    
+        let data ={article:{
+        pole:'SecondLife',
+        refFourn:  `${props.itemtoEdit.prixPublicTTC}-${props.itemtoEdit.composition?props.itemtoEdit.composition.split('-')[1].substring(0, 1):''}-${props.itemtoEdit.sousFamille?props.itemtoEdit.sousFamille.split('-')[0].substring(0,2):''}`,
+        nomProduit: `${props.itemtoEdit.prixPublicTTC}-${props.itemtoEdit.composition?props.itemtoEdit.composition.split('-')[1].substring(0, 1):''}-${props.itemtoEdit.sousFamille?props.itemtoEdit.sousFamille.split('-')[0].substring(0,2):''}`,
+        marque:  props.itemtoEdit.marque,
+        theme:  props.itemtoEdit.theme,
+        composition:  props.itemtoEdit.composition,
+        prixPublicTTC:  props.itemtoEdit.prixPublicTTC,
+        sousFamille:  props.itemtoEdit.sousFamille,
+        libCouleur:  props.itemtoEdit.libCouleur,
+        prixAchatHT:  props.itemtoEdit.prixAchatHT,
+        qteCommande:  props.itemtoEdit.qteCommande,
+        poidnet:  props.itemtoEdit.poids,
+        dimensions:  props.itemtoEdit.dimensions,
+        litrage:  props.itemtoEdit.litrage,
+        codeFournisseur:  props.itemtoEdit.codeFournisseur,
+        remarque:  props.itemtoEdit.remarque,
+        totalBrut:  props.itemtoEdit.qteCommande&&props.itemtoEdit.prixAchatHT?props.itemtoEdit.qteCommande*props.itemtoEdit.prixAchatHT:0,
+        coefBrut:  props.itemtoEdit.prixAchatHT&&props.itemtoEdit.prixPublicTTC?Number(props.itemtoEdit.prixPublicTTC/props.itemtoEdit.prixAchatHT).toFixed(2):0,
+        totalPVpublic:  props.itemtoEdit.qteCommande&&props.itemtoEdit.prixPublicTTC?props.itemtoEdit.qteCommande*props.itemtoEdit.prixPublicTTC:0,
+        nbre: 1,
+        oldId: props.itemtoEdit.oldId 
+        }}
+        // console.log(data);
+        let config = {
+        method: 'post',
+        maxBodyLength: Infinity,
+        url: 'http://my.edisac.com:8282/apimyedisac/getArticle',
+        headers: { 
+            'Content-Type': 'application/json'
+        },
+        data : data
+        }
+        if(props.itemtoEdit.oldCouleur!=props.itemtoEdit.libCouleur){
+            return axios.request(config)
+        .then((response) => { 
+            store.commit('editRowArticleFripe',response.data[0])
+        })
+        .catch((error) => {
+        console.log(error);
+        });
+        }else{
+            store.commit('editRowArticleFripe',props.itemtoEdit)
+        }
+        
+    }
   </script>
   
