@@ -133,6 +133,7 @@
     function getArticles(){   
         router.replace({ path: '/edisac' })
         store.commit('updateWaiting')
+        store.commit('updateComponent',router.currentRoute.value.name)
         let chStock=enStock.value?(article.value?'&stock=true':'&stock=true'):''
         let chMonStock=monStock.value?(article.value?`&monStock=${checkedEtab.value}`:''):''
         let chMarques=article.value?'&marques=':'marques='

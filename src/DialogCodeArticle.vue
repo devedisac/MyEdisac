@@ -427,7 +427,7 @@ const props=defineProps({
     }
     return axios.request(config)
     .then((response) => { 
-        console.log(response);
+        // console.log(response);
         for(let i=0;i<response.data.length;i++){
           store.commit('addRowArticle',response.data[i])
         }

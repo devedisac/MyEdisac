@@ -1,12 +1,10 @@
 <template>
     <td  width="100">
-
-            <span >{{ codebarre.CODE_COULEUR }}/{{ codebarre.COULEUR }}</span><br><span>{{codebarre.EAN13_Y2&&!cab?codebarre.EAN13_Y2:codebarre.CODEBARRE}}</span>
-
+        <span >{{ codebarre.CODE_COULEUR }}/{{ codebarre.COULEUR }}</span><br><span>{{codebarre.EAN13_Y2&&!cab?codebarre.EAN13_Y2:codebarre.CODEBARRE}}</span>
     </td>
     <td>{{ codebarre.TAILLE }}</td>
     <td>€<input type="text" :value="codebarre.VTE_EURO" size="1" @change.prevent="updatePrix($event.target.value)"/></td>
-    <td class="promo" width="50" v-if="!visible&&!visiblefunction"><v-icon class="iconplus" icon="mdi-plus" @click="visible=true;console.log(visible)"></v-icon></td>
+    <td class="promo" width="50" v-if="!visible&&!visiblefunction"><v-icon class="iconplus" icon="mdi-plus" @click="visible=true"></v-icon></td>
     <td class="promo" :style="[codebarre.TYPE_PROMO=='PBG'?typePromoPBG:typePromo]" v-if="visible||visiblefunction">{{ remise }}</td>
     <td class="promo" v-if="visible||visiblefunction" >
     <select class="promo" :style="[codebarre.TYPE_PROMO=='PBG'?typePromoPBG:typePromo]" @change="addTypePromo($event.target.value)" width="100%">
@@ -25,8 +23,7 @@
     <td class="filiale"><span>{{ sumStock(etabEdiFrNord.etabliss)+sumStock(etabEdiPDC.etabliss)!=0&&!repart?sumStock(etabEdiFrNord.etabliss)+sumStock(etabEdiPDC.etabliss):'' }}</span></td>
     <td class="etabclass" :style="[filiale(codebarre.REPART[el],codebarre.STOCK[el],codebarre.STOCK['DEPO'])?etabclass2:'' ]"  v-if="col.edisacFranceCol" v-for="el in etabEdiFrNord.etabliss " :key="el"> 
         <span v-if="!repart">{{ codebarre.STOCK[el]?codebarre.STOCK[el]:'' }}</span>
-        <span v-else><input type="text" :value="codebarre.REPART[el]&&codebarre.REPART[el]!=0?codebarre.REPART[el]:''" size="1" @change.prevent="updateRepart(el,$event.target.value)"/></span>
-        
+        <span v-else><input type="text" :value="codebarre.REPART[el]&&codebarre.REPART[el]!=0?codebarre.REPART[el]:''" size="1" @change.prevent="updateRepart(el,$event.target.value)"/></span>        
     </td>
     <td class="etabclass"  v-if="col.edisacFranceCol"   v-for="el in etabEdiPDC.etabliss " :key="el">
         <span v-if="!repart">{{ codebarre.STOCK[el]?codebarre.STOCK[el]:'' }}</span>
@@ -54,11 +51,8 @@
         <span v-if="!repart">{{ codebarre.STOCK[el]?codebarre.STOCK[el]:'' }}</span>
         <span v-else><input type="text" :value="codebarre.REPART[el]&&codebarre.REPART[el]!=0?codebarre.REPART[el]:''" size="1" @change.prevent="updateRepart(el,$event.target.value)"/></span>
     </td>
-    <td>
-        <v-btn  v-if="isChanged"
-          @click="validerArticles()">
-          <v-icon color="success" icon="mdi-check-circle"></v-icon>
-      </v-btn>
+    <td v-if="isChanged">
+        <v-icon color="success" @click="validerArticles()" title="exporter les changements" icon="mdi-check-circle" class="exporter"></v-icon>
     </td>
     
 </template>
@@ -94,7 +88,6 @@
     let typesPromo=computed(()=>{
         return codebarre.value.TYPE_PROMO?[codebarre.value.TYPE_PROMO]:['PBG','OUTLET','BF','D1','D2','D3']})
     let collections=ref(['E23','E24','E25','H23','H24','H25','R23','R24','R25'])
-
     const updateCollection=(value)=>{
         isChanged.value=true
         let newcol=value
@@ -103,13 +96,10 @@
         let articlesTab=store.state.articles[codebarre.value.CODE_MARQUE][codebarre.value.CODE_THEME][codebarre.value.REFERENCE_Y2]
         for(let key in articlesTab){
             if(store.state.articles[codebarre.value.CODE_MARQUE][codebarre.value.CODE_THEME][codebarre.value.REFERENCE_Y2][key].CODE_COULEUR==codebarre.value.CODE_COULEUR){
-                store.commit('updateCollectionColor',{'referenceCol':referenceCol,'key':key,'collection':{newcol,oldcol}})
-                console.log(store.state.articles[codebarre.value.CODE_MARQUE][codebarre.value.CODE_THEME][codebarre.value.REFERENCE_Y2][key].COLLECTION);
-                
+                store.commit('updateCollectionColor',{'referenceCol':referenceCol,'key':key,'collection':{newcol,oldcol}})  
             }
         }  
     }
-
     const filiale=(repart,etab,depo)=>{ 
         repart=repart?repart:0
         etab=etab?etab:0
@@ -166,8 +156,7 @@
                 store.commit('addTypePromo',{'referenceCol':referenceCol,'key':key,'prix':{oldType,newType}})
                 // store.commit('updateCollectionColor',{'referenceCol':referenceCol,'key':key,'collection':{newcol,oldcol}})
         }  
-         remise=value==''?'':remise.value
-        
+         remise=value==''?'':remise.value  
     }
     const updateRepart=(mag,newRepart)=>{
         isChanged.value=true
@@ -176,34 +165,27 @@
     }
 
     const validerArticles=()=>{
-    isChanged.value=false
-    let referenceCol=codebarre.value
-    let data = {[referenceCol.CODEBARRE]:store.state.articles[referenceCol.CODE_MARQUE][referenceCol.CODE_THEME][referenceCol.REFERENCE_Y2][referenceCol.CODEBARRE]}
-    console.log(data);
-    
-    let config = {
-    method: 'post',
-    maxBodyLength: Infinity,
-    url: 'http://my.edisac.com:8282/apimyedisac/articles',
-    headers: { 
-        'Content-Type': 'application/json'
-    },
-    data : data
+        isChanged.value=false
+        let referenceCol=codebarre.value
+        let data = {[referenceCol.CODEBARRE]:store.state.articles[referenceCol.CODE_MARQUE][referenceCol.CODE_THEME][referenceCol.REFERENCE_Y2][referenceCol.CODEBARRE]}
+        let config = {
+        method: 'post',
+        maxBodyLength: Infinity,
+        url: 'http://my.edisac.com:8282/apimyedisac/articles',
+        headers: { 
+            'Content-Type': 'application/json'
+        },
+        data : data
+        }
+        return axios.request(config)
+        .then((response) => { 
+            // console.log(response);
+            
+        })
+        .catch((error) => {
+        console.log(error);
+        });
     }
-    return axios.request(config)
-    .then((response) => { 
-        console.log(response);
-        
-    })
-    .catch((error) => {
-    console.log(error);
-    });
-
-
-
- }
-    
-
 </script>
 <style>
 input {
@@ -242,4 +224,5 @@ td{
     border-left: 0.1em  solid;
     border-color:lightgrey ;
 }
+
 </style>

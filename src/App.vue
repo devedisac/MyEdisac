@@ -17,9 +17,9 @@
             <v-tab v-if="['A','B','C','D'].find(el=>el==store.state.user.groupe)" text="Reception" value="Reception" @click="goTo('/reception')"></v-tab>
 
             <v-tab v-if="['A','B','D'].find(el=>el==store.state.user.groupe)" text="Validation" value="Validation" @click="goTo('/validation')"></v-tab>
-
-            <!-- <v-tab  text="Login" value="Login" @click="goTo('/login')"></v-tab> -->
           </v-tabs>
+          <JsonToExcel v-if="router.currentRoute.value.name=='produits'"></JsonToExcel>
+          
       </v-app-bar>
       <v-main class="d-flex align-center justify-center" style="min-height: 300px;">
         <RouterView/>
@@ -33,12 +33,15 @@ import axios from 'axios'
 import {onBeforeMount, onMounted, onUpdated, ref} from 'vue'
 import store from './store'
 import router from './router'
-
+import JsonToExcel from './JsonToExcel.vue';
 let navBar=ref(false)
 // let groupe=ref(['A','',''])
 
 const goTo=(link)=>{
   router.replace({ path: link })
+  store.commit('updateComponent',router.currentRoute.value.name)
+  // console.log(router.currentRoute.value.name);
+  
 }
 const getArticles=()=>{     
   // store.commit('updateWaiting')  
@@ -147,15 +150,8 @@ const getArticles=()=>{
     waiting()
   })
   onMounted(() => {
-    // store.commit('updateWaiting') 
-    // waiting()
-    // sendGlobalID()
     getRecherche()
     getClassification()
-    // getArticles()
   })
-  // onUpdated(() => {
-  //   console.log('test');
-    
-  // })
+
 </script>

@@ -9,7 +9,7 @@
         <v-card
           max-width="400"
           prepend-icon="$error"
-          text="Vous voulez vraiment exporter la réception?"
+          :text="store.state.component=='produits'?'Vous voulez vraiment exporter les articles?':`Vous voulez vraiment exporter la réception ${store.state.numeroBon}?`"
           title="Export"
         >
           <template v-slot:actions>
@@ -24,7 +24,7 @@
                 <v-btn
                     color="green"
                     text="Exporter"
-                    @click="downloadFile();exportDialog = false"
+                    @click="downloadFile()"
                     variant="plain"
                 ></v-btn>
             </v-card-actions>  
@@ -40,12 +40,31 @@ import exportFromJSON from "export-from-json";
 import store from './store'
 let exportDialog=ref(false)
 function  downloadFile () {
+    exportDialog.value = false
+    store.commit('updateWaiting')
+    let data=[]
+    if(store.state.component=='produits'){
+        
+        for(let marque in store.state.articles){
+            for(let theme in store.state.articles[marque]){
+                for(let ref in store.state.articles[marque][theme]){
+                    for(let cab in store.state.articles[marque][theme][ref]){
+                        data.push({...store.state.articles[marque][theme][ref][cab],REPART:'',STOCK:'',ACHAT_EURO:''})
+                    }
+                }
+            }
+        }
+        store.commit('updateWaiting')
+    }else{
+        data=store.state.articlesFripe
+        store.commit('updateWaiting')
+    }
     let date = new Date();
     let day = new Date(Date.now()).toLocaleString().split(' ')[0].split('/').reverse().join('').replace('/','');
     let hour = new Date(Date.now()).toLocaleString().split(' ')[1].split(':').join('')
     date=`${day}_${hour}`
-    let data=store.state.articlesFripe
-    let fileName = `FRIPE_DEPO_${store.state.numeroBon}_${date}`;
+    // data= (store.state.component=='produits'?data:store.state.articlesFripe)
+    let fileName =(store.state.component=='produits'?`PRODUITS_${date}`:`FRIPE_DEPO_${store.state.numeroBon}_${date}`) ;
     let exportType = exportFromJSON.types.xls;
     if (data){ exportFromJSON({ data, fileName, exportType });}
 }

@@ -4,8 +4,7 @@
       title="Formulaire"
       flat
       v-if="store.state.user.token&&groupe.find(g=>g==store.state.user.groupe)"
-    > 
-    
+    >
     <v-progress-linear  v-if="store.state.waiting"  color="antiquewhite" indeterminate></v-progress-linear>
     <v-divider></v-divider>
         <v-row >
@@ -31,14 +30,11 @@
                     :key="item"
           >
             <td>
-                <v-btn-group :disabled="terminer"
-                color="#b2d7ef"
-                density="comfortable">
+              <v-btn-group :disabled="terminer" color="#b2d7ef" density="comfortable">
                 <v-icon icon="$error" size="small" color="error" @click="deleteDialog=true;supprimer(item)"></v-icon><span> </span>
                 <v-icon icon="$info" size="small" color="warning" @click="editDialog=true;modifierPopUp(item)"></v-icon>
                 <v-icon icon="$success" size="small" color="success" @click="duppliquer(item)"></v-icon>
-                </v-btn-group>
-            
+              </v-btn-group>
             </td>
             <td>SecondLife</td>
             <td>Coralie</td>
@@ -255,9 +251,9 @@ let editDialog=ref(false)
     { key: 'totalPVpublic', title: 'TOTAL_PVPUBLIC' },  
     ]) 
 
-    const duppliquer=(item)=>{
-        store.commit('addRowArticle',{...item,id:'FRI-'+(store.state.countId++).toString().padStart(8,"0")})
-    }
+    // const duppliquer=(item)=>{
+    //     store.commit('addRowArticle',{...item,id:'FRI-'+(store.state.countId++).toString().padStart(8,"0")})
+    // }
     const modifier=(value,id,champs)=>{
         store.commit('editRowArticle',{'value':value,'id':id,'champs':champs})
     }
@@ -414,7 +410,25 @@ let editDialog=ref(false)
     console.log(error);
     });
   }
-
+  const duppliquer=(item)=>{
+    let data ={article:item}
+    let config = {
+    method: 'post',
+    maxBodyLength: Infinity,
+    url: 'http://my.edisac.com:8282/apimyedisac/getArticle',
+    headers: { 
+        'Content-Type': 'application/json'
+    },
+    data : data
+    }
+    return axios.request(config)
+    .then((response) => { 
+      store.commit('addRowArticle',response.data[0])
+    })
+    .catch((error) => {
+    console.log(error);
+    });
+  }
 
     
   onMounted(() => {

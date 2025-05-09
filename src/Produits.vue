@@ -1,4 +1,5 @@
 <template>
+  
  <div class="container" style="margin-top: 1em;">
     <div class="raw">
     <div class="col-1">
@@ -23,6 +24,7 @@
   import axios from 'axios'
   import {onMounted, ref } from 'vue'
   import store from './store'
+  import JsonToExcel from './JsonToExcel.vue';
 
   
 // const waiting=ref(false)
