@@ -73,7 +73,7 @@
                   <v-text-field
                     label="Prix Origine d'Achat "
                     v-model="prixAchatOrigine"
-  
+                    :disabled="props.ticket?false:true"
                     prefix="€"
                     :rules="rules(prixAchatOrigine,'Prix PVC','^[0-9]*[.,]?[0-9]*$')"
                     :style="[prixAchatOrigine?{'color':'green'}:{'color':'red'}]"
@@ -226,7 +226,7 @@
                   md="6"
                   sm="6"
                 >
-                <h4 style="color:green"> Prix Reprise : €{{ calculPrixAchat() }}</h4>
+                <h4 v-if="props.ticket" style="color:green"> Prix Reprise : €{{ calculPrixAchat() }}</h4>
                 
                 </v-col>
               </v-row>
@@ -252,7 +252,7 @@
                 color="primary"
                 text="Valider"
                 variant="plain"
-                 :disabled="prixPVC<=0||!composition||!theme||!marque||!sousFamille||!couleur||nbre<0||!valid?true:false"
+                 :disabled="(props.ticket&&prixPVC<=0)||!composition||!theme||!marque||!sousFamille||!couleur||nbre<0||!valid?true:false"
                 @click="dialog = false;sendArticle(nbre)"
                 type="submit" 
               ></v-btn>
@@ -273,11 +273,10 @@
   import store from './store';
   import axios from 'axios'
   const props=defineProps({
-    terminer:Boolean
+    terminer:Boolean,
+    ticket:Boolean
   })
 // :disabledd="prixPVC<=0||!composition||!theme||!marque||!sousFamille||!couleur||nbre<0?'disabled':''"
-    let photo=false
-   let disabled=ref()
    let nbre=ref(1)
    let itemsMarques=computed(()=>{return store.state.marques})
    let itemsThemes=ref(['PTC-Reprise'])
@@ -294,12 +293,12 @@
    let theme=ref('PTC-Reprise')
    let composition=ref()
    let prixPVC=computed(()=>{
-    return prixAchat.value?Number(prixAchat.value*1.8).toFixed(1):0
+    return prixAchat.value&&props.ticket?Number(prixAchat.value*1.8).toFixed(1):0
    })
    let prixAchatOrigine=ref()
    let prixAchat=computed(()=>{
     let prix=0
-    if(grade.value){
+    if(grade.value&&props.ticket){
       switch (grade.value.split('-')[0].trim()){
         case "A":  prix= prixAchatOrigine.value?Number(Number(prixAchatOrigine.value.toString().replace(',','.'))*0.35).toFixed(1):0
         break
@@ -313,7 +312,7 @@
    })
 
    let remarque=ref()
-   let codeFournisseur=ref('951573')
+   let codeFournisseur=ref('951273')
    let litrage=ref()
    let dimensions=ref()
    let poid=ref()
@@ -349,12 +348,12 @@
         poidnet:  poid.value,
         dimensions:  dimensions.value,
         litrage:  litrage.value,
-        prixAchatOrigine  :Number(prixAchatOrigine.value.toString().replace(',','.')),
+        prixAchatOrigine  :props.ticket?Number(prixAchatOrigine.value.toString().replace(',','.')):0,
         codeFournisseur:  codeFournisseur.value,
         remarque:  remarque.value,
-        totalBrut:  qteCommande.value&&prixAchat.value?qteCommande.value*prixAchat.value:0,
-        coefBrut:  prixAchat.value&&prixPVC.value?Number(prixPVC.value/prixAchat.value).toFixed(2):0,
-        totalPVpublic:  qteCommande.value&&prixPVC.value?qteCommande.value*prixPVC.value:0,
+        totalBrut:  props.ticket&&qteCommande.value&&prixAchat.value?qteCommande.value*prixAchat.value:0,
+        coefBrut:  props.ticket&&prixAchat.value&&prixPVC.value?Number(prixPVC.value/prixAchat.value).toFixed(2):0,
+        totalPVpublic:  props.ticket&&qteCommande.value&&prixPVC.value?qteCommande.value*prixPVC.value:0,
         nbre: nbre.value
       }
    })

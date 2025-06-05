@@ -4,8 +4,9 @@
     </td>
     <td>{{ codebarre.TAILLE }}</td>
     <td>€<input type="text" :value="codebarre.VTE_EURO" size="1" @change.prevent="updatePrix($event.target.value)"/></td>
-    <td class="promo" width="50" v-if="!visible&&!visiblefunction"><v-icon class="iconplus" icon="mdi-plus" @click="visible=true"></v-icon></td>
-    <td class="promo" :style="[codebarre.TYPE_PROMO=='PBG'?typePromoPBG:typePromo]" v-if="visible||visiblefunction">{{ remise }}</td>
+    <td class="iconplus" width="50" v-if="!visible&&!visiblefunction" @click="visible=true"><v-icon class="iconplus" icon="mdi-plus" ></v-icon></td>
+    <td class="iconplus" width="50" v-if="(visible||visiblefunction)&&remise==0" @click="visible=false"><v-icon class="iconplus" icon="mdi-cancel" ></v-icon></td>
+    <td class="promo" :style="[codebarre.TYPE_PROMO=='PBG'?typePromoPBG:typePromo]" v-if="(visible||visiblefunction)&&remise!=0">{{ remise }}</td>
     <td class="promo" v-if="visible||visiblefunction" >
     <select class="promo" :style="[codebarre.TYPE_PROMO=='PBG'?typePromoPBG:typePromo]" @change="addTypePromo($event.target.value)" width="100%">
         <option >{{codebarre.TYPE_PROMO}}</option>

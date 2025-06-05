@@ -2,9 +2,22 @@
 <v-form v-model="valid" :disabled="terminer">
     <v-container v-if="store.state.user.token&&groupe.find(g=>g==store.state.user.groupe)">
         <v-progress-linear  v-if="store.state.waiting"  color="antiquewhite" indeterminate></v-progress-linear>
+        <v-sheet :elevation="10"  width="600" :disabled="terminer" style="margin-top: 0.5em;">
+            <v-toolbar color="#008080" height="30"><v-toolbar-title>Ticket?</v-toolbar-title></v-toolbar>
+            <v-card-text>
+                <v-row>
+
+                    <v-col cols="12" md="6">
+                        <v-checkbox label="Avec ticket" v-model="ticket" @change="sTicket=false"></v-checkbox>
+                        <v-checkbox label="Sans ticket" v-model="sTicket" @change="ticket=false"></v-checkbox>
+                    </v-col>
+                </v-row>
+            </v-card-text>
+        </v-sheet>
+        <div v-if="sTicket||ticket">
         <v-sheet :elevation="10"  width="600" style="margin-top: 0.5em;" >
             <v-toolbar color="#008080" height="30"><v-toolbar-title>Articles</v-toolbar-title></v-toolbar>
-            <DialogReceptionFripe :terminer></DialogReceptionFripe>
+            <DialogReceptionFripe :terminer :ticket></DialogReceptionFripe>
             <v-table>
                 <thead >
                     <tr >
@@ -298,7 +311,7 @@
                     sendEmail
                 </v-btn> -->
         </v-sheet>
-        
+        </div>
         
         
         <!-- <Pdf id="element-to-convert" :vendeur :magasin v-if="recap"></Pdf> -->
@@ -311,16 +324,9 @@ import store from './store'
 import DialogReceptionFripe from './DialogReceptionFripe.vue'
 import Supprimer from './Supprimer.vue'
 import axios from 'axios'
-import Camera from './Camera.vue'
 import Signature from './Signature.vue'
-// import FileUpload from 'primevue/fileupload';
-// import { useToast } from 'primevue/usetoast';
-// const toast = useToast();
-
-// const onUpload = () => {
-//     toast.add({ severity: 'info', summary: 'Success', detail: 'File Uploaded', life: 3000 });
-// };
-
+let sTicket=ref(false)
+let ticket=ref(false)
 let dialogFinale=ref(false)
 let dialogReceptions=ref(false)
 let receptions=ref()
@@ -404,7 +410,8 @@ let headers=ref([
     // const filen = document.getElementById("fileItem").files[0];
 const NouvelleReception=()=>{
     terminer.value=false
-
+    ticket.value=false
+    sTicket.value=false
     tab.value="one"
     photo.value=false
     signature.value=false
@@ -434,6 +441,7 @@ const NouvelleReception=()=>{
     store.commit('updatephoto',true)
     store.commit('deleteArticles')
     store.commit('addSignature',{exist:false,link:''})
+    store.commit('addPhotos',{exist:false,link:[],id:[]})
 }
 let file=ref()
 const handleFileUpload=( event )=>{
@@ -484,7 +492,7 @@ async  function validerArticles(){
     console.log('images send');
     let data = { 
         title:magasin.value+'-'+store.state.numeroBon,
-        reception:{etablissement:magasin.value,vendeur:vendeur.value,numeroBon:store.state.numeroBon,etat:'encours',informations:informations.value,vendeur:vendeur.value,choixReprise:choixReprise.value,type:'SL'},
+        reception:{etablissement:magasin.value,vendeur:vendeur.value,numeroBon:store.state.numeroBon,etat:'encours',informations:informations.value,vendeur:vendeur.value,choixReprise:choixReprise.value,type:'SL',ticket:ticket.value},
         articles:store.state.articlesFripe,
         client:{
             "tiers":tiers.value,
@@ -514,7 +522,7 @@ async  function validerArticles(){
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
-    url: 'http://my.edisac.com:8282/apimyedisac/receptions',
+    url: 'http://192.0.1.108:8282/apimyedisac/receptions',
     headers: { 
         'Content-Type': 'application/json'
     },

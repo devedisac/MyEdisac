@@ -4,41 +4,28 @@
         v-model="dialog"
         max-width="400"
       >
-        <template v-slot:activator="{ props: activatorProps }">
+        <!-- <template v-slot:activator="{ props: activatorProps }">
             <v-icon class="iconplus" icon="mdi-plus" v-bind="activatorProps" ></v-icon>
-        </template>
+        </template> -->
         <v-card
-          title="User Profile"
+          title="Fiche Article"
         >
           <v-card-text>
             <v-row dense>
-              <v-col
-                cols="12"
-                md="4"
-                sm="6"
-              >
+              <v-col cols="12"  md="4" sm="6">
                 <v-text-field
                   label="Acheteur"
                   :value="props.references[Object.keys(props.references)[0]].ACHETEUR" 
                   v-model="acheteur"
                 ></v-text-field>
               </v-col>
-              <v-col
-                cols="12"
-                md="4"
-                sm="6"
+              <v-col  cols="12"  md="4"  sm="6"
               >
-                <v-text-field
-                  label="Pôle"
-                  :value="props.references[Object.keys(props.references)[0]].POLE" 
-                  v-model="pole"
+                <v-text-field  label="Pôle"  :value="props.references[Object.keys(props.references)[0]].POLE"   v-model="pole"
                 ></v-text-field>
               </v-col>
   
-              <v-col
-                cols="12"
-                md="4"
-                sm="6"
+              <v-col  cols="12"  md="4"  sm="6"
               >
                 <v-text-field
                   label="Code dounier"
@@ -47,10 +34,7 @@
                 ></v-text-field>
               </v-col>
   
-              <v-col
-                cols="12"
-                md="4"
-                sm="6"
+              <v-col  cols="12" md="4"  sm="6"
               >
                 <v-text-field
                   label="Composition"
@@ -59,10 +43,7 @@
                 ></v-text-field>
               </v-col>
   
-              <v-col
-                cols="12"
-                md="4"
-                sm="6"
+              <v-col cols="12"  md="4" sm="6"
               >
                 <v-text-field
                   label="Pays"
@@ -71,10 +52,7 @@
                 ></v-text-field>
               </v-col>
   
-              <v-col
-                cols="12"
-                md="4"
-                sm="6"
+              <v-col  cols="12"  md="4" sm="6"
               >
                 <v-text-field
                   label="Fournisseur"
@@ -83,10 +61,7 @@
                 ></v-text-field>
               </v-col>
   
-              <v-col
-                cols="12"
-                md="4"
-                sm="6"
+              <v-col  cols="12"  md="4"  sm="6"
               >
               <v-text-field
                   label="Code Thème"
@@ -95,10 +70,7 @@
                 ></v-text-field>
               </v-col>
   
-              <v-col
-                cols="12"
-                md="4"
-                sm="6"
+              <v-col cols="12" md="4"  sm="6"
               >
               <v-text-field
                   label="Code Marque"
@@ -107,54 +79,56 @@
               ></v-text-field>
               
               </v-col>
-              <v-col
-                cols="12"
-                md="4"
-                sm="6"
-              >
-              <v-text-field
-                  label="Prix Achat"
-                  v-model="PrixAchat"
-              ></v-text-field>
-              
+              <v-col cols="12" md="4" sm="6">
+                <v-text-field label="Prix Achat" v-model="PrixAchat"></v-text-field>
               </v-col>
             </v-row>
-  
+            <v-row>
+              <v-col cols="12" md="6" sm="6">
+              <v-btn color="red"
+                  @click="deletePromo();dialogFinale=true"
+                  >Supprimer pormo</v-btn>
+              </v-col>
+            </v-row>
             <small class="text-caption text-medium-emphasis">*indicates required field</small>
           </v-card-text>
-  
           <v-divider></v-divider>
-  
           <v-card-actions>
             <v-spacer></v-spacer>
-  
-            <v-btn
-              text="Fermer"
-              variant="plain"
-              @click="dialog = false"
-              color="red"
-            ></v-btn>
-  
-            <v-btn
-              color="primary"
-              text="Valider"
-              variant="plain"
-              @click="dialog = false"
-            ></v-btn>
+            <v-btn text="Fermer" variant="plain" @click="dialog = false" color="red"></v-btn>
+            <v-btn color="primary" text="Valider" variant="plain" @click="dialog = false"></v-btn>
           </v-card-actions>
         </v-card>
       </v-dialog>
     </div>
+
+    <div class="text-center pa-4">
+        <v-dialog v-model="dialogFinale" width="auto"
+        >
+          <v-card max-width="400" prepend-icon="$error"
+          :text="`La référence ${props.references[Object.keys(props.references)[0]].REFERENCE_Y2} a été supprimé de la promotion ${props.references[Object.keys(props.references)[0]].TYPE_PROMO}`"
+          title="Vérification en cours"
+          >
+          <template v-slot:actions>
+              <v-btn class="ms-auto" text="Ok" @click="dialogFinale = false"></v-btn>
+          </template>
+          </v-card>
+        </v-dialog>
+    </div>
   </template>
   <script setup>
 import { ref } from 'vue';
+import axios from 'axios'
+import store from './store';
+const dialogFinale=ref(false)
 const props= defineProps({
-    references:Object
+    references:Object,
+    dialog:Boolean
   })
 
 
 
-    const dialog=ref(false)
+    const dialog=props.dialog
     const acheteur=ref(props.references[Object.keys(props.references)[0]].ACHETEUR)
     const pole=ref(props.references[Object.keys(props.references)[0]].POLE)
     const douanier=ref(props.references[Object.keys(props.references)[0]].CODE_CATDOUANIE)
@@ -164,7 +138,29 @@ const props= defineProps({
     const fournisseur=ref(props.references[Object.keys(props.references)[0]].CODE_FOURN)
     const codeMarque=ref(props.references[Object.keys(props.references)[0]].CODE_MARQUE)
     const PrixAchat=ref('')
-
+    const deletePromo=()=>{
+      // console.log(props.references.CODE_MARQUE);
+      store.commit('deletePromo',{marque:props.references[Object.keys(props.references)[0]].CODE_MARQUE,theme:props.references[Object.keys(props.references)[0]].CODE_THEME,reference:props.references[Object.keys(props.references)[0]].REFERENCE_Y2})
+         
+      let data = {articles:props.references}
+      let config = {
+      method: 'post',
+      maxBodyLength: Infinity,
+      url: 'http://172.16.1.10:8282/apimyedisac/deletepromo',
+      headers: { 
+          'Content-Type': 'application/json'
+      },
+      data : data
+      }
+      return axios.request(config)
+      .then((response) => { 
+          // console.log(response);
+           
+      })
+      .catch((error) => {
+      console.log(error);
+      });
+    }
   </script>
 
   <style>

@@ -23,8 +23,9 @@
           <th>Prix</th>
         </tr>
         <tr>
-          <td  width="100" class="iconplus">
-            <DialogFicheArticle :references></DialogFicheArticle>
+          <td  width="100" class="iconplus" @click="dialog=true">
+            <!-- <DialogFicheArticle :references></DialogFicheArticle> -->
+            <v-icon class="iconplus" icon="mdi-plus"  ></v-icon>
           </td>
           <td>{{ props.references[Object.keys(props.references)[0]].REFERENCE_Y2 }}</td>
           <td><input type="text" style="text-align:center" :value="props.references[Object.keys(props.references)[0]].REF_FOURN" @change.prevent="updateReference('REF_FOURN',$event.target.value)"/></td>
@@ -76,7 +77,7 @@
                   <th width="50" class="filiale" @click="edisacReflex()"><span >Reflex </span> </th>
                   <th class="etabclass"  v-if="etabReflexCol"   v-for="el in etabReflex.etabliss " :key="el"> {{ el }}</th>
                 </tr>
-                <tr  class="codebarre" v-for="article in ordered(references)" style="margin-right: 0.5em;">
+                <tr class="codebarre" v-for="article in ordered(references)" style="margin-right: 0.5em;">
                   <Color  
                     :article 
                     :col 
@@ -88,7 +89,6 @@
                   </Color>
                 </tr>
                 <tr>
-                  
                 </tr>
               </tbody>
             </table> 
@@ -104,7 +104,109 @@
     </v-card>
     <v-divider class="border-opacity-25"></v-divider>
     </table>
-    
+    <!-- <DialogFicheArticle :references :dialog></DialogFicheArticle> -->
+     <div class="pa-4 text-center">
+      <v-dialog
+        v-model="dialog"
+        max-width="400"
+      ><v-card
+          title="Fiche Article"
+        ><v-card-text>
+            <v-row dense>
+              <v-col cols="12"  md="4" sm="6">
+                <v-text-field
+                  label="Acheteur"
+                  :value="props.references[Object.keys(props.references)[0]].ACHETEUR" 
+                  v-model="acheteur"
+                ></v-text-field>
+              </v-col>
+              <v-col  cols="12"  md="4"  sm="6">
+                <v-text-field  label="Pôle"  :value="props.references[Object.keys(props.references)[0]].POLE"   v-model="pole"
+                ></v-text-field>
+              </v-col>
+              <v-col  cols="12"  md="4"  sm="6">
+                <v-text-field
+                  label="Code dounier"
+                  :value="props.references[Object.keys(props.references)[0]].CODE_CATDOUANIE" 
+                  v-model="douanier"
+                ></v-text-field>
+              </v-col>
+  
+              <v-col  cols="12" md="4"  sm="6">
+                <v-text-field
+                  label="Composition"
+                  :value="props.references[Object.keys(props.references)[0]].CODE_COMPOSITION" 
+                  v-model="composition"
+                ></v-text-field>
+              </v-col>
+  
+              <v-col cols="12"  md="4" sm="6">
+                <v-text-field
+                  label="Pays"
+                  :value="props.references[Object.keys(props.references)[0]].CODE_PAYSORIGINE" 
+                  v-model="pays"
+                ></v-text-field>
+              </v-col>
+  
+              <v-col  cols="12"  md="4" sm="6">
+                <v-text-field
+                  label="Fournisseur"
+                  :value="props.references[Object.keys(props.references)[0]].CODE_FOURN" 
+                  v-model="fournisseur"
+                ></v-text-field>
+              </v-col>
+  
+              <v-col  cols="12"  md="4"  sm="6">
+              <v-text-field
+                  label="Code Thème"
+                  :value="props.references[Object.keys(props.references)[0]].CODE_THEME" 
+                  v-model="codeTheme"
+                ></v-text-field>
+              </v-col>
+  
+              <v-col cols="12" md="4"  sm="6">
+              <v-text-field
+                  label="Code Marque"
+                  :value="props.references[Object.keys(props.references)[0]].CODE_MARQUE" 
+                  v-model="codeMarque"
+              ></v-text-field>
+              
+              </v-col>
+              <v-col cols="12" md="4" sm="6">
+                <v-text-field label="Prix Achat" v-model="PrixAchat"></v-text-field>
+              </v-col>
+            </v-row>
+            <v-row>
+              <v-col cols="12" md="6" sm="6">
+              <v-btn color="red"
+                  @click="deletePromo();dialogFinale=true"
+                  >Supprimer pormo</v-btn>
+              </v-col>
+            </v-row>
+            <small class="text-caption text-medium-emphasis">*indicates required field</small>
+          </v-card-text>
+          <v-divider></v-divider>
+          <v-card-actions>
+            <v-spacer></v-spacer>
+            <v-btn text="Fermer" variant="plain" @click="dialog = false" color="red"></v-btn>
+            <v-btn color="primary" text="Valider" variant="plain" @click="dialog = false"></v-btn>
+          </v-card-actions>
+        </v-card>
+      </v-dialog>
+    </div>
+
+    <div class="text-center pa-4">
+        <v-dialog v-model="dialogFinale" width="auto">
+          <v-card max-width="400" prepend-icon="$error"
+          :text="`La référence ${props.references[Object.keys(props.references)[0]].REFERENCE_Y2} a été supprimé de la promotion ${props.references[Object.keys(props.references)[0]].TYPE_PROMO}`"
+          title="Vérification en cours"
+          >
+          <template v-slot:actions>
+              <v-btn class="ms-auto" text="Ok" @click="dialogFinale = false"></v-btn>
+          </template>
+          </v-card>
+        </v-dialog>
+    </div> 
   
 </template>
   <script setup>
@@ -115,7 +217,18 @@
   import axios from 'axios'
   let isChanged=ref(false)
   const cab=ref(false)
+  const dialog=ref(false)
   const repart=ref(false)
+  const dialogFinale=ref(false)
+  // const acheteur=ref(props.references[Object.keys(props.references)[0]].ACHETEUR)
+  // const pole=ref(props.references[Object.keys(props.references)[0]].POLE)
+  // const douanier=ref(props.references[Object.keys(props.references)[0]].CODE_CATDOUANIE)
+  // const codeTheme=ref(props.references[Object.keys(props.references)[0]].CODE_THEME)
+  // const pays=ref(props.references[Object.keys(props.references)[0]].CODE_PAYSORIGINE)
+  // const composition=ref(props.references[Object.keys(props.references)[0]].CODE_COMPOSITION)
+  // const fournisseur=ref(props.references[Object.keys(props.references)[0]].CODE_FOURN)
+  // const codeMarque=ref(props.references[Object.keys(props.references)[0]].CODE_MARQUE)
+  const PrixAchat=ref('')
   const props= defineProps({
     references:Object
   })
@@ -289,6 +402,31 @@
       store.commit('updateReference',{'referenceCol':referenceCol,'key':key,'data':{champs,value}})
     }  
   }
+
+
+  const deletePromo=()=>{
+      // console.log(props.references.CODE_MARQUE);
+      store.commit('deletePromo',{marque:props.references[Object.keys(props.references)[0]].CODE_MARQUE,theme:props.references[Object.keys(props.references)[0]].CODE_THEME,reference:props.references[Object.keys(props.references)[0]].REFERENCE_Y2})
+         
+      let data = {articles:props.references}
+      let config = {
+      method: 'post',
+      maxBodyLength: Infinity,
+      url: 'http://172.16.1.10:8282/apimyedisac/deletepromo',
+      headers: { 
+          'Content-Type': 'application/json'
+      },
+      data : data
+      }
+      return axios.request(config)
+      .then((response) => { 
+          // console.log(response);
+           
+      })
+      .catch((error) => {
+      console.log(error);
+      });
+    }
 
   onMounted(() => {
     // console.log(props.references[Object.keys(props.references)[0]].value);

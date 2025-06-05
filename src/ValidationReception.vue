@@ -8,7 +8,13 @@
                             <v-card>
                                 <v-list-item title="Liste de réceptions" subtitle="Vuetify"></v-list-item>
                                 <v-row>
-                                <v-checkbox label="encours" v-model="inProgress" @change="getReceptions()" style="margin-left: 1em;"></v-checkbox><v-checkbox label="Terminé" v-model="finished" @change="getReceptions()"></v-checkbox> 
+                                    <v-checkbox label="Encours" v-model="inProgress" @change="getReceptions()" style="margin-left: 1em;"></v-checkbox>
+                                    <v-checkbox label="Terminé" v-model="finished" @change="getReceptions()"></v-checkbox> 
+                                </v-row>
+                                <v-row v-if="inProgress">
+                                    <v-checkbox label="ATT" v-model="attente" @change="finished=false;accepted=false;denied=false;getReceptions();" style="margin-left: 1em;"></v-checkbox> 
+                                    <v-checkbox label="OK" v-model="accepted" @change="finished=false;attente=false;denied=false;getReceptions()"></v-checkbox>
+                                    <v-checkbox label="KO" v-model="denied" @change="finished=false;attente=false;accepted=false;getReceptions()"></v-checkbox> 
                                 </v-row>
                                 <v-text-field
                                     v-model="rechercher"
@@ -63,6 +69,9 @@
                                                     ></v-text-field>
                                                 </v-col>
                                                 <v-col cols="12" md="2">
+                                                    <v-text-field  v-model="reception.ticket" label="Ticket?" disabled></v-text-field>
+                                                </v-col> 
+                                                <v-col cols="12" md="2">
                                                     <v-text-field  v-model="reception.bonAchat" label="Bon Achat" disabled></v-text-field>
                                                 </v-col> 
                                                 <v-col cols="12" md="2">
@@ -113,10 +122,10 @@
                                                     </td>
                                                     <td>{{ item.refFourn }}</td>
                                                     <td>{{ item.composition }}</td>
-                                                    <td>€{{item.prixPublicTTC}} </td>
+                                                    <td>€<input type="text"  :value="item.prixPublicTTC!=0?item.prixPublicTTC:''" :style="[item.prixPublicTTC!=0?{'text-align': 'center' ,'size':3}:{'background-color':'pink','text-align': 'center' ,'size':3}]" style="text-align: center;" size="3" @change="modifier($event.target.value,title,item.id,'prixPublicTTC')"></td>
                                                     <td>{{ item.sousFamille }}</td>
                                                     <td>{{ item.libCouleur }}</td>
-                                                    <td>€{{ item.prixAchatHT }}</td>
+                                                    <td >€{{ item.prixAchatHT }}</td>
                                                     <td>€{{ item.prixAchatOrigine }}</td>
                                                     <td><input type="text"  :value="item.qteCommande" style="text-align: center;" size="2" @change="modifier($event.target.value,title,item.id,'qteCommande')"> </td>
                                                     <td><ul ><li v-for="el in item.accessoires">{{ el }}</li></ul></td>
@@ -202,21 +211,25 @@
                                                     <v-text-field v-model="bonReception.client.email" label="E-mail"></v-text-field>
                                                 </v-col> 
                                                 <v-col cols="12" md="2">
-                                                    <v-btn text="E-mail" color="success" @click="reSendEmail()"></v-btn>
+                                                    <v-text-field v-model="reception.prenom" label="Prénom"></v-text-field>
+                                                </v-col> 
+                                                
+                                                <v-col cols="12" md="1">
+                                                    <v-btn :text="attente?'Relancer':'E-mail'" :color="attente?'warning':'success'" @click="reSendEmail()"></v-btn>
                                                 </v-col> 
                                             </v-row>
                                     </v-expansion-panel-text>
                                 </v-expansion-panel>
 
                             </v-expansion-panels>
-                            <v-dialog max->
+                            <v-dialog  width="500">
                                 <template v-slot:activator="{ props: activatorProps }">
-                                    <v-btn v-if="reception&&!reception.etat.match(/cours/gmi)"
+                                    <v-btn v-if="reception"
                                     v-bind="activatorProps"
                                     color="success"
                                     text="Valider"
                                     variant="flat"
-                                    :disabled="reception&&(termine=='true'||reception.etat.match(/refus/gmi)&&!reception.informations||reception.etat.match(/refus/gmi)&&reception.informations=='')"
+                                    :disabled="etat()"
                                     block
                                     ></v-btn>
                                 </template>
@@ -262,6 +275,7 @@ import store from './store';
 import { computed } from 'vue';
 import { onMounted } from 'vue';
 import axios from 'axios';
+import { mdiBatteryAlertVariantOutline } from '@mdi/js';
 
 let rechercher=ref()
 let listeReceptions=ref(store.state.listeReceptions.sort((a,b)=>{return b.reception.numeroBon-a.reception.numeroBon}))
@@ -271,6 +285,9 @@ watch(rechercher,()=>{
 })
 const modifier=(value,title,id,champs)=>{
         store.commit('editRowArticleReception',{'value':value,'title':title,'id':id,'champs':champs})
+}
+let etat=()=>{
+    return (reception.value&&(reception.value.etat.match(/cours/gmi)||(reception.value.etat.match(/proposition/gmi)&&articles.value[0].prixAchatHT==0)||(reception.value.etat.match(/valid/gmi)&&reception.value.ticket.match(/non/gmi))||termine.value=='true'||(!reception.value.etat.match(/REFUS_CLIENT/gmi)&&reception.value.etat.match(/refus/gmi)&&reception.value.informations=='')))?true:false
 }
 let groupe=ref(['A','B'])
 let panel=ref( [0, 1])
@@ -282,7 +299,7 @@ let itemtoDelete=ref()
 let selected=ref(false)
 let itemsGrade=ref(['A','B','C'])
 let articles=ref()
-let itemsStatus=ref(['En cours','Refusé','Validé'])
+let itemsStatus=ref(['En cours','Refusé','Validé','Proposition'])
 let bonReception=ref()
 let title=ref()
 let mdpSaisie=ref()
@@ -311,6 +328,9 @@ const supprimer=(item)=>{
 }
 let inProgress=ref(false)
 let finished=ref(false)
+let accepted=ref(false)
+let attente=ref(false)
+let denied=ref(false)
 let photo=ref()
 let termine=ref()
 const mdp=ref('fripe')
@@ -330,7 +350,6 @@ let rules=(value)=>{
       }
   }
 const getReception=(item,i)=>{
-    // console.log(item);
     photo.value=''
     bonReception.value=item
     articles.value=bonReception.value.articles
@@ -341,12 +360,11 @@ const getReception=(item,i)=>{
     title.value=bonReception.value.title
 }
 function getReceptions(){  
-    let url=    `http://my.edisac.com:8282/apimyedisac/receptions`
-    // console.log(url)
+    let url=    `http://192.0.1.108:8282/apimyedisac/receptions`
     let config = {
     method: 'get',
     url: url,
-    params:{finished:finished.value,inprogress:inProgress.value}
+    params:{finished:finished.value,inprogress:inProgress.value,attente:attente.value,accepted:accepted.value,denied:denied.value}
     };
     return   axios.request(config)
     .then((response) => {
@@ -391,7 +409,7 @@ async  function validerReception(){
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
-    url: 'http://my.edisac.com:8282/apimyedisac/receptions',
+    url: 'http://192.0.1.108:8282/apimyedisac/receptions',
     headers: { 
         'Content-Type': 'application/json'
     },
@@ -411,12 +429,12 @@ async  function validerReception(){
  async function reSendEmail(){
 
     termine.value='true'
-    let data = {...bonReception.value}
+    let data = {...bonReception.value,attente:attente.value}
         
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
-    url: 'http://my.edisac.com:8282/apimyedisac/resendemail',
+    url: 'http://192.0.1.108:8282/apimyedisac/resendemail',
     headers: { 
         'Content-Type': 'application/json'
     },

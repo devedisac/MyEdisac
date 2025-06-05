@@ -155,13 +155,19 @@ import {createStore}  from 'vuex'
             if(state.listeReceptions[reception].title==payload.title){
               for(let article in state.listeReceptions[reception].articles){
                 if(state.listeReceptions[reception].articles[article].id==payload.id){
-                  switch (payload.value){
-                    case "A":  state.listeReceptions[reception].articles[article].prixAchatHT= Number(state.listeReceptions[reception].articles[article].prixAchatOrigine*0.35).toFixed(1)
-                    break
-                    case "B":  state.listeReceptions[reception].articles[article].prixAchatHT= Number(state.listeReceptions[reception].articles[article].prixAchatOrigine*0.30).toFixed(1)
-                    break
-                    case "C": state.listeReceptions[reception].articles[article].prixAchatHT= Number(state.listeReceptions[reception].articles[article].prixAchatOrigine*0.25).toFixed(1)
-                    break 
+                  if(payload.champs=='prixPublicTTC'){
+                    state.listeReceptions[reception].articles[article].prixPublicTTC=payload.value
+                    state.listeReceptions[reception].articles[article].prixAchatHT=(payload.value/1.8).toFixed(1)
+                  }else if(payload.champs=='grade'){
+                    switch (payload.value){
+                      case "A":  state.listeReceptions[reception].articles[article].prixAchatHT= Number(state.listeReceptions[reception].articles[article].prixAchatOrigine*0.35).toFixed(1)
+                      break
+                      case "B":  state.listeReceptions[reception].articles[article].prixAchatHT= Number(state.listeReceptions[reception].articles[article].prixAchatOrigine*0.30).toFixed(1)
+                      break
+                      case "C": state.listeReceptions[reception].articles[article].prixAchatHT= Number(state.listeReceptions[reception].articles[article].prixAchatOrigine*0.25).toFixed(1)
+                      break 
+                    }
+                    state.listeReceptions[reception].articles[article].prixPublicTTC=(1.8*state.listeReceptions[reception].articles[article].prixAchatHT).toFixed(1)
                   }
                   state.listeReceptions[reception].articles[article].totalBrut=state.listeReceptions[reception].articles[article].prixAchatHT*state.listeReceptions[reception].articles[article].qteCommande
                 }
@@ -199,6 +205,12 @@ import {createStore}  from 'vuex'
         },
         addReception(state,payload){
           state.articlesFripe=payload
+        },
+        deletePromo(state,payload){
+          for (let art in state.articles[payload.marque][payload.theme][payload.reference]){
+            state.articles[payload.marque][payload.theme][payload.reference][art].TYPE_PROMO=''
+            state.articles[payload.marque][payload.theme][payload.reference][art].PRIX_PROMO=''
+          }
         }
       },
     getters:{},

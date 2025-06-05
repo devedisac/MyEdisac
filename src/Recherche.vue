@@ -182,6 +182,7 @@
         return   axios.request(config)
         .then((response) => {
             store.commit('addArticles',response.data) 
+            store.commit('updateComponent',router.currentRoute.value.name)
             store.commit('updateWaiting')      
         })
         .catch((error) => {

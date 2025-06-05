@@ -1,5 +1,4 @@
 <template>
-    <!-- <div @click="downloadFile(test)" class="np-btn">Export to excel</div> -->
     <v-btn @click="exportDialog=true" color="success" >Excel</v-btn>
     <div class="text-center pa-4">
       <v-dialog
@@ -7,28 +6,60 @@
         width="auto"
       >
         <v-card
-          max-width="400"
+          :max-width="store.state.component=='produits'?'700':'600'"
           prepend-icon="$error"
           :text="store.state.component=='produits'?'Vous voulez vraiment exporter les articles?':`Vous voulez vraiment exporter la réception ${store.state.numeroBon}?`"
-          title="Export"
+          title="EXCEL"
         >
-          <template v-slot:actions>
+           <!-- <template v-slot:actions > -->
 
-            <v-card-actions>
+             <v-card-actions v-if="store.state.component!='produits'">
                 <v-btn
                     text="Annuler"
                     @click="exportDialog = false"
                     variant="plain"
-                    color="red"
+                    color="secondary"
                 ></v-btn>
-                <v-btn
+                <v-btn v-if="store.state.component!='produits'"
                     color="green"
                     text="Exporter"
-                    @click="downloadFile()"
+                    @click="downloadFile('reception')"
                     variant="plain"
                 ></v-btn>
-            </v-card-actions>  
-          </template>
+            </v-card-actions>   
+          <!-- </template>  -->
+           
+          <v-tabs v-if="store.state.component=='produits'"
+            v-model="tab"
+
+          > 
+            <v-tab value="one" color="green">Articles</v-tab>
+            <v-tab value="two" color="red">Promo</v-tab>
+            <!-- <v-tab value="three">Promo</v-tab> -->
+          </v-tabs>
+
+          <v-card-text v-if="store.state.component=='produits'">
+            <v-tabs-window v-model="tab">
+              <v-tabs-window-item value="one">
+                <v-btn  text="Annuler"  @click="exportDialog = false"  variant="plain"  color="warning"></v-btn>
+                <v-btn text="Articles" @click="downloadFile('articles');exportDialog = false" variant="plain" color="green"></v-btn>
+                <v-btn text="Prix" @click="downloadFile('prix');exportDialog = false" variant="plain" color="red"></v-btn>
+                <v-btn text="Répartition" @click="downloadFile('repart');exportDialog = false" variant="plain" color="info"></v-btn>
+              </v-tabs-window-item>
+
+              <v-tabs-window-item value="two">
+                <v-row>
+                <v-btn  text="Annuler"  @click="exportDialog = false"  variant="plain"  color="secondary"></v-btn>
+                <v-autocomplete  chips  clearable  dense  filled  rounded  small-chips  solo label="Promo" :items="itemPromos" v-model="codePromo"></v-autocomplete>
+                <v-text-field label="Promo %" solo v-model="promo" ></v-text-field>
+                <!-- <v-combobox clearable  dense  filled  outlined  small-chips solo label="Promo" :items="itemPromos" v-model="codePromo" ></v-combobox> -->
+                <v-btn  color="green" text="Exporter" @click="downloadFile('promo')" variant="plain" ></v-btn>
+                </v-row>
+              </v-tabs-window-item>
+
+            </v-tabs-window>
+          </v-card-text>
+          <!-- </template> -->
         </v-card>
       </v-dialog>
     </div>
@@ -39,7 +70,12 @@ import { ref } from 'vue'
 import exportFromJSON from "export-from-json";
 import store from './store'
 let exportDialog=ref(false)
-function  downloadFile () {
+let tab=ref(null)
+let itemPromos=ref(['PBG','OUTLET','SOLDES','PGUESS'])
+let codePromo=ref()
+let promo=ref()
+function  downloadFile (type) {
+  if(type=='articles' || type=='promo' || type=='reception'){
     exportDialog.value = false
     store.commit('updateWaiting')
     let data=[]
@@ -49,6 +85,11 @@ function  downloadFile () {
             for(let theme in store.state.articles[marque]){
                 for(let ref in store.state.articles[marque][theme]){
                     for(let cab in store.state.articles[marque][theme][ref]){
+                      if(type=='articles'){
+                        data.push({...store.state.articles[marque][theme][ref][cab],REPART:'',STOCK:'',ACHAT_EURO:''})
+                      }else if(type=='promo'){
+                        data.push({...store.state.articles[marque][theme][ref][cab],	TYPE_PROMO:codePromo.value, PROMO:promo.value,PRIX_PROMO:(promo.value?store.state.articles[marque][theme][ref][cab].VTE_EURO*(1-(promo.value*0.01)):''),REPART:'',STOCK:'',ACHAT_EURO:''})
+                      }
                         data.push({...store.state.articles[marque][theme][ref][cab],REPART:'',STOCK:'',ACHAT_EURO:''})
                     }
                 }
@@ -67,6 +108,8 @@ function  downloadFile () {
     let fileName =(store.state.component=='produits'?`PRODUITS_${date}`:`FRIPE_DEPO_${store.state.numeroBon}_${date}`) ;
     let exportType = exportFromJSON.types.xls;
     if (data){ exportFromJSON({ data, fileName, exportType });}
+  }
+    
 }
 </script>
 

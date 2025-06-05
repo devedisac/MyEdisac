@@ -38,10 +38,8 @@ let navBar=ref(false)
 // let groupe=ref(['A','',''])
 
 const goTo=(link)=>{
-  router.replace({ path: link })
   store.commit('updateComponent',router.currentRoute.value.name)
-  // console.log(router.currentRoute.value.name);
-  
+  router.replace({ path: link }) 
 }
 const getArticles=()=>{     
   // store.commit('updateWaiting')  

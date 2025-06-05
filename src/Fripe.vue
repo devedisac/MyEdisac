@@ -170,6 +170,7 @@ import axios from 'axios'
 import { ref,onMounted } from 'vue'
 import Modifier from './Modifier.vue'
 import JsonToExcel from './JsonToExcel.vue'
+import router from './router'
 let groupe=ref(['A','B'])
 let dialogFinale=ref(false)
 let itemtoDelete=ref()
@@ -389,6 +390,7 @@ let editDialog=ref(false)
   }
 
   function getSingleReception(){  
+    store.commit('updateComponent',router.currentRoute.value.name)
     let url=    `http://my.edisac.com:8282/apimyedisac/singlereception`
     let config = {
     method: 'get',
@@ -400,6 +402,7 @@ let editDialog=ref(false)
       if(response.data.exist){
         store.commit('addReception',response.data.articles)
         store.commit('addNumBon',response.data.reception.numeroBon)
+        store.commit('updateComponent',router.currentRoute.value.name)
         fripeFile.value=response.data.file
         terminer.value=false
       }else{
