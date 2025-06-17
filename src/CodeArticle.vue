@@ -412,7 +412,7 @@
       let config = {
       method: 'post',
       maxBodyLength: Infinity,
-      url: 'http://172.16.1.10:8282/apimyedisac/deletepromo',
+      url: 'http://my.edisac.com:8282/apimyedisac/deletepromo',
       headers: { 
           'Content-Type': 'application/json'
       },

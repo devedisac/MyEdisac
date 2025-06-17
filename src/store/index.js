@@ -44,6 +44,9 @@ import {createStore}  from 'vuex'
           state.photoLinks.link.push(payload.links)
           state.photoLinks.id.push(payload.id)
         },
+        deletePhotos(state,payload){
+          state.photoLinks=payload
+        },
         addSignature(state,payload){
           state.signature=payload
         },

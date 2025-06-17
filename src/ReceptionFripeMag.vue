@@ -432,7 +432,6 @@ const NouvelleReception=()=>{
     adresse.value=''
     codePostal.value=''
     pays.value=''
-    magasin.value=''
     choixReprise2.value=false
     choixReprise1.value=false
     mme.value=false
@@ -441,13 +440,11 @@ const NouvelleReception=()=>{
     store.commit('updatephoto',true)
     store.commit('deleteArticles')
     store.commit('addSignature',{exist:false,link:''})
-    store.commit('addPhotos',{exist:false,link:[],id:[]})
+    store.commit('deletePhotos',{exist:false,link:[],id:[]})
 }
 let file=ref()
 const handleFileUpload=( event )=>{
   file.value = event.target.files[0];
-//   console.log(file.value);
-  
 }
 
 

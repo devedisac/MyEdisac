@@ -6,10 +6,11 @@
                     <td>
                         <v-navigation-drawer>
                             <v-card>
+                                <v-overlay v-model="store.state.waiting"></v-overlay>
                                 <v-list-item title="Liste de réceptions" subtitle="Vuetify"></v-list-item>
                                 <v-row>
-                                    <v-checkbox label="Encours" v-model="inProgress" @change="getReceptions()" style="margin-left: 1em;"></v-checkbox>
-                                    <v-checkbox label="Terminé" v-model="finished" @change="getReceptions()"></v-checkbox> 
+                                    <v-checkbox label="Encours" v-model="inProgress" @change="finished=false;getReceptions()" style="margin-left: 1em;"></v-checkbox>
+                                    <v-checkbox label="Terminé" v-model="finished" @change="inProgress=false;accepted=false;denied=false;getReceptions()"></v-checkbox> 
                                 </v-row>
                                 <v-row v-if="inProgress">
                                     <v-checkbox label="ATT" v-model="attente" @change="finished=false;accepted=false;denied=false;getReceptions();" style="margin-left: 1em;"></v-checkbox> 
@@ -360,6 +361,7 @@ const getReception=(item,i)=>{
     title.value=bonReception.value.title
 }
 function getReceptions(){  
+    store.commit('updateWaiting')  
     let url=    `http://my.edisac.com:8282/apimyedisac/receptions`
     let config = {
     method: 'get',
@@ -370,6 +372,7 @@ function getReceptions(){
     .then((response) => {
         store.commit('addListeReceptions',response.data)
         listeReceptions.value=store.state.listeReceptions.sort((a,b)=>{return b.reception.numeroBon-a.reception.numeroBon})
+        store.commit('updateWaiting')  
 
     })
     .catch((error) => {
