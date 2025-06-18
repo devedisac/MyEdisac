@@ -257,7 +257,7 @@
         <v-sheet :elevation="10"  width="600" style="margin-top: 0.5em;">
             <v-btn @click="signature=!signature"  block  color="#008080"  style="margin-top: 0.5em;" v-if="!store.state.signature.exist">Signature</v-btn>
             <v-card v-if="signature"  style="margin-top: 0.5em;" >
-                <p style="margin: 0.5em;"> Je soussigné(e) {{firstname}} {{lastname}} certifie transférer mon article dans l'état déclarer et accepte les Conditions Générales d'Utilisation liées au service de seconde main d'Edisac disponibles sur le site edisac.com.</p>
+                <p style="margin: 0.5em;">Je soussigné(e) {{firstname}} {{lastname}} certifie transférer mon article dans l'état déclaré et accepte les Conditions Générales d'Utilisation liées au service de seconde main d'Edisac disponibles sur le site edisac.com.</p>
                 <p style="margin: 0.5em;">J'atteste également céder la propriété de mon article à Edisac pour expertise et mise en vente, sous réserve d'une expertise favorable.</p>
                 <h6 style="margin: 0.5em;color:red">Signature:</h6>
                 <v-row>

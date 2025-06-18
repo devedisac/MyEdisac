@@ -221,14 +221,14 @@
                 ></v-text-field>
                 
                 </v-col>
-                <v-col
+                <!-- <v-col
                   cols="12"
                   md="6"
                   sm="6"
                 >
                 <h4 v-if="props.ticket" style="color:green"> Prix Reprise : €{{ calculPrixAchat() }}</h4>
                 
-                </v-col>
+                </v-col> -->
               </v-row>
   
               <small class="text-caption text-medium-emphasis">*les colonnes rouges sont obligatoires</small>

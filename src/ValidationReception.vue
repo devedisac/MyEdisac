@@ -418,12 +418,8 @@ async  function validerReception(){
     },
     data : data
     }
-    // console.log('data send');
-
     return axios.request(config)
-    .then((response) => { 
-        // console.log(response);
-        
+    .then((response) => {    
     })
     .catch((error) => {
     console.log(error);
