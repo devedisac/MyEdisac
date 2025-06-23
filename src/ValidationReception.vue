@@ -8,15 +8,40 @@
                             <v-card>
                                 <v-overlay v-model="store.state.waiting"></v-overlay>
                                 <v-list-item title="Liste de réceptions" subtitle="Vuetify"></v-list-item>
-                                <v-row>
+                                <!-- <table border="1" rowspan="0" colspan="0"> -->
+                                <!-- <fieldset>
+                                    <legend >Choose your monster's features:</legend> -->
+                                <!-- <table style="margin-left: 7px;">
+                                    <tbody >
+                                        <tr>
+                                            <td @change="ticket=true;sticket=false;getReceptions()"><input class="form-check-input" type="checkbox"  label="Avec"  v-model="ticket" ><label for="ticket">Avec Ticket</label></td>
+                                            <td @change="sticket=true;ticket=false;getReceptions()"><input class="form-check-input" type="checkbox" label="Sans"  v-model="sticket" ><label for="sticket">Sans Ticket</label></td>
+                                        </tr>
+                                        <tr  v-if="ticket||sticket">
+                                            <td @change="finished=false;getReceptions()"><input class="form-check-input" type="checkbox" label="Encours" v-model="inProgress" ><label for="Encours">Encours</label></td>
+                                            <td @change="inProgress=false;accepted=false;denied=false;getReceptions()"><input class="form-check-input" type="checkbox" label="Termine" v-model="finished" ><label for="Termine">Terminé</label></td> 
+                                        </tr>
+                                        <tr v-if="inProgress">
+                                            <td @change="finished=false;accepted=false;denied=false;getReceptions();"><input class="form-check-input" type="checkbox" label="ATT" v-model="attente" ><label for="ATT">Attente</label></td>
+                                            <td @change="finished=false;attente=false;denied=false;getReceptions()"><input class="form-check-input" type="checkbox" label="OK" v-model="accepted" ><label for="OK">Accepté</label></td>
+                                            <td @change="finished=false;attente=false;accepted=false;getReceptions()"><input class="form-check-input" type="checkbox" label="KO" v-model="denied" ><label for="KO">Refusé</label></td>
+                                        </tr>
+                                    </tbody>
+                                </table> -->
+                                <!-- </fieldset> -->
+                                <!-- <v-row>
+                                    <v-checkbox label="Avec" v-model="ticket" @change="sticket=false;getReceptions()" style="margin-left: 1em;"></v-checkbox>
+                                    <v-checkbox label="Sans" v-model="sticket" @change="ticket=false;getReceptions()"></v-checkbox> 
+                                </v-row> -->
+                                <v-row >
                                     <v-checkbox label="Encours" v-model="inProgress" @change="finished=false;getReceptions()" style="margin-left: 1em;"></v-checkbox>
                                     <v-checkbox label="Terminé" v-model="finished" @change="inProgress=false;accepted=false;denied=false;getReceptions()"></v-checkbox> 
                                 </v-row>
-                                <v-row v-if="inProgress">
+                                 <v-row v-if="inProgress">
                                     <v-checkbox label="ATT" v-model="attente" @change="finished=false;accepted=false;denied=false;getReceptions();" style="margin-left: 1em;"></v-checkbox> 
                                     <v-checkbox label="OK" v-model="accepted" @change="finished=false;attente=false;denied=false;getReceptions()"></v-checkbox>
                                     <v-checkbox label="KO" v-model="denied" @change="finished=false;attente=false;accepted=false;getReceptions()"></v-checkbox> 
-                                </v-row>
+                                </v-row> 
                                 <v-text-field
                                     v-model="rechercher"
                                     label="Rechercher"
@@ -292,12 +317,7 @@ let etat=()=>{
 }
 let groupe=ref(['A','B'])
 let panel=ref( [0, 1])
-let disabled=ref(false)
-let reception=ref()
-let checked=ref(true)
-let deleteDialog=ref(false)
 let itemtoDelete=ref()
-let selected=ref(false)
 let itemsGrade=ref(['A','B','C'])
 let articles=ref()
 let itemsStatus=ref(['En cours','Refusé','Validé','Proposition'])
@@ -332,6 +352,13 @@ let finished=ref(false)
 let accepted=ref(false)
 let attente=ref(false)
 let denied=ref(false)
+let reception=ref()
+let checked=ref(true)
+let disabled=ref(false)
+let ticket=ref(false)
+let sticket=ref(false)
+let deleteDialog=ref(false)
+let selected=ref(false)
 let photo=ref()
 let termine=ref()
 const mdp=ref('fripe')

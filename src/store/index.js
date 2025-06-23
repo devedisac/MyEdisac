@@ -163,11 +163,14 @@ import {createStore}  from 'vuex'
                     state.listeReceptions[reception].articles[article].prixAchatHT=(payload.value/1.8).toFixed(1)
                   }else if(payload.champs=='grade'){
                     switch (payload.value){
-                      case "A":  state.listeReceptions[reception].articles[article].prixAchatHT= Number(state.listeReceptions[reception].articles[article].prixAchatOrigine*0.35).toFixed(1)
+                      case "A":   state.listeReceptions[reception].articles[article].prixAchatHT= Number(state.listeReceptions[reception].articles[article].prixAchatOrigine*0.35).toFixed(1);
+                        state.listeReceptions[reception].articles[article].grade='A-Excellent état'
                       break
                       case "B":  state.listeReceptions[reception].articles[article].prixAchatHT= Number(state.listeReceptions[reception].articles[article].prixAchatOrigine*0.30).toFixed(1)
+                        state.listeReceptions[reception].articles[article].grade='B-très bon état'
                       break
                       case "C": state.listeReceptions[reception].articles[article].prixAchatHT= Number(state.listeReceptions[reception].articles[article].prixAchatOrigine*0.25).toFixed(1)
+                        state.listeReceptions[reception].articles[article].grade='C-Bon état'
                       break 
                     }
                     state.listeReceptions[reception].articles[article].prixPublicTTC=(1.8*state.listeReceptions[reception].articles[article].prixAchatHT).toFixed(1)
