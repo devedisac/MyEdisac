@@ -28,7 +28,7 @@
                         :items="itemsMarques"
                         v-model="marque"
                         variant="outlined"
-                        :rules="rules(marque,'Marques','')"
+                        :rules="rules(marque,'Marques','-')"
                         :style="[marque?{'color':'green'}:{'color':'red'}]"
                     ></v-combobox>
                 </v-col>
@@ -43,7 +43,7 @@
                         :items="itemsThemes"
                         v-model="theme"
                         variant="outlined"
-                        :rules="rules(theme,'thème','')"
+                        :rules="rules(theme,'thème','-')"
                         :style="[theme?{'color':'green'}:{'color':'red'}]"
                         :disabled="true"
                     ></v-combobox>
@@ -60,7 +60,7 @@
                         :items="itemsComposition"
                         v-model="composition"
                         variant="outlined"
-                        :rules="rules(composition,'Composition','')"
+                        :rules="rules(composition,'Composition','-')"
                         :style="[composition?{'color':'green'}:{'color':'red'}]"
                     ></v-combobox>
                 </v-col>
@@ -92,7 +92,7 @@
                         :items="itemsSousFamille.filter(el=>el.split('')[0]=='F').sort()"
                         v-model="sousFamille"
                         variant="outlined"
-                        :rules="rules(sousFamille,'SousFamille','')"
+                        :rules="rules(sousFamille,'SousFamille','-')"
                         :style="[sousFamille?{'color':'green'}:{'color':'red'}]"
                     ></v-combobox>
                 </v-col>
@@ -108,7 +108,7 @@
                         :items="itemsCouleur"
                         v-model="couleur"
                         variant="outlined"
-                        :rules="rules(couleur,'Lib Couleur','')"
+                        :rules="rules(couleur,'Lib Couleur','-')"
                         :style="[couleur?{'color':'green'}:{'color':'red'}]"
                     ></v-combobox>
                 </v-col>
@@ -123,7 +123,7 @@
                     label="Grade"
                     :items="itemsGrade"
                     v-model="grade"
-                    :rules="rules(grade,'Grade','')"
+                    :rules="rules(grade,'Grade','-')"
                     :style="[grade?{'color':'green'}:{'color':'red'}]"
                     @change="calculPrixAchat()"
                   ></v-combobox>
@@ -364,6 +364,7 @@
   //   }
   //  }
    let valid=ref(true)
+  //  :rules="rules(couleur,'Lib Couleur','')"
    let rules=(value,libelle,reg)=>{
     let regex = new RegExp(reg)
     // console.log(regex);
@@ -374,7 +375,12 @@
         return [true]
       } else{
         valid.value=false
-        return [`Le ${libelle} n'est pas en bon format`]
+        if(libelle.match(/(Lib Couleur|Marques|Grade|Composition)/gmi)){
+          return [`Selectionnez ${libelle} de la liste`]
+        }else{
+          return [`Le ${libelle} n'est pas en bon format`]
+        }
+        
       }
     }
     else{
