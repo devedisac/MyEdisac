@@ -304,9 +304,42 @@
                     </v-card>
                 </v-dialog>
             </div>
-                <v-btn @click="NouvelleReception()" block  color="warning" style="margin-bottom: 5em;">
+            <!-- <v-btn @click="NouvelleReception()" block  color="warning" style="margin-bottom: 5em;">
+                Nouvelle Reception
+            </v-btn> -->
+            <div class="text-center pa-4">
+                <v-btn @click="dialogNewReception=true" block  color="warning" style="margin-bottom: 5em;">
                     Nouvelle Reception
                 </v-btn>
+                
+            
+                <v-dialog
+                    v-model="dialogNewReception"
+                    width="auto"
+                >
+                    <v-card
+                    max-width="400"
+                    prepend-icon="mdi-update"
+                    :text="`C'est pour le même client?`"
+                    title="Nouvelle réception"
+                    >
+                    <template v-slot:actions>
+                        <v-btn
+                        class="ms-auto"
+                        text="Oui"
+                        color="green"
+                        @click="NouvelleReception(true);dialogNewReception = false"
+                        ></v-btn>
+                        <v-btn
+                        class="ms-auto"
+                        text="Non"
+                        color="red"
+                        @click="NouvelleReception(false);dialogNewReception = false"
+                        ></v-btn>
+                    </template>
+                    </v-card>
+                </v-dialog>
+            </div>
                 <!-- <v-btn @click="sendEmail()">
                     sendEmail
                 </v-btn> -->
@@ -329,6 +362,7 @@ let sTicket=ref(false)
 let ticket=ref(false)
 let dialogFinale=ref(false)
 let dialogReceptions=ref(false)
+let dialogNewReception=ref(false)
 let receptions=ref()
 const date = new Date(Date.now()).toLocaleString().split(' ')[0];
 let terminer=ref(false)
@@ -408,35 +442,57 @@ let headers=ref([
     { key: 'totalBrut', title: 'TOTAL_BRUT' } 
     ]) 
     // const filen = document.getElementById("fileItem").files[0];
-const NouvelleReception=()=>{
+const NouvelleReception=(oui)=>{
+    if(!oui){
+        affichageClient.value=true
+        creationClient='Nouveau client'
+        informations.value=''
+        valid.value=''
+        vendeur.value=''
+        tab.value=null
+        firstname.value=''
+        lastname.value=''
+        telephone.value=''
+        ville.value=''
+        tiers.value=''
+        libelleAjout.value='Ajouter'
+        email.value=''
+        birdhDay.value=''
+        adresse.value=''
+        codePostal.value=''
+        pays.value=''
+        mme.value=false
+        mr.value=false
+        store.commit('addClient',[]) 
+    }
     terminer.value=false
     ticket.value=false
     sTicket.value=false
     tab.value="one"
     photo.value=false
     signature.value=false
-    affichageClient.value=true
-    creationClient='Nouveau client'
-    informations.value=''
-    valid.value=''
-    vendeur.value=''
-    tab.value=null
-    firstname.value=''
-    lastname.value=''
-    telephone.value=''
-    ville.value=''
-    tiers.value=''
-    libelleAjout.value='Ajouter'
-    email.value=''
-    birdhDay.value=''
-    adresse.value=''
-    codePostal.value=''
-    pays.value=''
+    // affichageClient.value=true
+    // creationClient='Nouveau client'
+    // informations.value=''
+    // valid.value=''
+    // vendeur.value=''
+    // tab.value=null
+    // firstname.value=''
+    // lastname.value=''
+    // telephone.value=''
+    // ville.value=''
+    // tiers.value=''
+    // libelleAjout.value='Ajouter'
+    // email.value=''
+    // birdhDay.value=''
+    // adresse.value=''
+    // codePostal.value=''
+    // pays.value=''
     choixReprise2.value=false
     choixReprise1.value=false
-    mme.value=false
-    mr.value=false
-    store.commit('addClient',[]) 
+    // mme.value=false
+    // mr.value=false
+    // store.commit('addClient',[]) 
     store.commit('updatephoto',true)
     store.commit('deleteArticles')
     store.commit('addSignature',{exist:false,link:''})

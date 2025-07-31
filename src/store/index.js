@@ -27,6 +27,7 @@ import {createStore}  from 'vuex'
            articlesFripe:[],
            listeReceptions:[],
            user:{},
+           isChangedCol:{ficheArticle:false,prixBase:false,promo:false,repart:false},
            itemColors:['AA-BLACK',	'AB-BLUE',	'AC-GREY',	'AD-MULTICOLOR',	'AE-WHITE',	'AF-BEIGE',	'AG-TAUPE',	'AH-CAMEL',	'AI-BROWN',	'AJ-RED',	'AK-ORANGE',	'AL-PINK',	'AM-PURPLE',	'AN-GREEN',	'AO-YELLOW'],
             // itemColors:[{title:'AA-BLACK',color:'black'},	{title:'AB-BLUE',color:'blue'},{title:'AC-GREY',color:'grey'}]
            component:''
@@ -35,6 +36,9 @@ import {createStore}  from 'vuex'
     mutations: {
         updateComponent(state,payload){
           state.component=payload
+        },
+        updateIsChangedCol(state,payload){
+          state.isChangedCol[payload.key]=payload.value
         },
         updateCAB(state,payload){
           state.cab=payload

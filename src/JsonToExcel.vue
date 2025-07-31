@@ -1,5 +1,6 @@
 <template>
-    <v-btn @click="exportDialog=true" color="success" >Excel</v-btn>
+    <v-btn @click="exportDialog=true" color="success" ><v-icon icon="mdi-file-excel"></v-icon></v-btn> 
+    <!-- <v-icon @click="exportDialog=true" color="success" icon="mdi-file-excel" class="exporter"></v-icon> -->
     <div class="text-center pa-4">
       <v-dialog
         v-model="exportDialog"
@@ -11,8 +12,6 @@
           :text="store.state.component=='produits'?'Vous voulez vraiment exporter les articles?':`Vous voulez vraiment exporter la réception ${store.state.numeroBon}?`"
           title="EXCEL"
         >
-           <!-- <template v-slot:actions > -->
-
              <v-card-actions v-if="store.state.component!='produits'">
                 <v-btn
                     text="Annuler"
@@ -27,8 +26,6 @@
                     variant="plain"
                 ></v-btn>
             </v-card-actions>   
-          <!-- </template>  -->
-           
           <v-tabs v-if="store.state.component=='produits'"
             v-model="tab"
 

@@ -19,6 +19,7 @@
             <v-tab v-if="['A','B','D'].find(el=>el==store.state.user.groupe)" text="Validation" value="Validation" @click="goTo('/validation')"></v-tab>
           </v-tabs>
           <JsonToExcel v-if="router.currentRoute.value.name=='produits'"></JsonToExcel>
+          <v-btn v-if="router.currentRoute.value.name=='produits'" color="red" ><v-icon icon="mdi-file-pdf-box"></v-icon></v-btn> 
           
       </v-app-bar>
       <v-main class="d-flex align-center justify-center" style="min-height: 300px;">

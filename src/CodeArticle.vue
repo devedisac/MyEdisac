@@ -22,9 +22,8 @@
           <th>Mag</th>
           <th>Prix</th>
         </tr>
-        <tr>
+        <tr >
           <td  width="100" class="iconplus" @click="dialog=true">
-            <!-- <DialogFicheArticle :references></DialogFicheArticle> -->
             <v-icon class="iconplus" icon="mdi-plus"  ></v-icon>
           </td>
           <td>{{ props.references[Object.keys(props.references)[0]].REFERENCE_Y2 }}</td>
@@ -55,7 +54,7 @@
           <td colspan="20">
             <table>
               <tbody class="tableArticle">
-                <tr>
+                <tr style="border-bottom: 0.1em  solid;border-color:lightgrey ;">
                   <th width="90"> Couleur</th>
                   <th width="40">Taille</th>
                   <th width="50">Prix</th>
@@ -77,8 +76,8 @@
                   <th width="50" class="filiale" @click="edisacReflex()"><span >Reflex </span> </th>
                   <th class="etabclass"  v-if="etabReflexCol"   v-for="el in etabReflex.etabliss " :key="el"> {{ el }}</th>
                 </tr>
-                <tr class="codebarre" v-for="article in ordered(references)" style="margin-right: 0.5em;">
                   <Color  
+                    v-for="article in ordered(references)" 
                     :article 
                     :col 
                     :cab 
@@ -87,15 +86,12 @@
                     :visiblefunction 
                     @isChangedCol="()=>{isChanged=true}">
                   </Color>
-                </tr>
-                <tr>
-                </tr>
               </tbody>
             </table> 
           </td>
         </tr>
       </tbody>
-      <v-btn  block color="primary" v-if="isChanged"
+      <v-btn  block color="primary" v-if="store.state.isChangedCol.ficheArticle||store.state.isChangedCol.promo"
           @click="validerArticles();loading=true">
           Valider
           <v-progress-linear indeterminate ></v-progress-linear>
@@ -104,7 +100,6 @@
     </v-card>
     <v-divider class="border-opacity-25"></v-divider>
     </table>
-    <!-- <DialogFicheArticle :references :dialog></DialogFicheArticle> -->
      <div class="pa-4 text-center">
       <v-dialog
         v-model="dialog"
@@ -116,58 +111,46 @@
               <v-col cols="12"  md="4" sm="6">
                 <v-text-field
                   label="Acheteur"
-                  :value="props.references[Object.keys(props.references)[0]].ACHETEUR" 
                   v-model="acheteur"
                 ></v-text-field>
               </v-col>
               <v-col  cols="12"  md="4"  sm="6">
-                <v-text-field  label="Pôle"  :value="props.references[Object.keys(props.references)[0]].POLE"   v-model="pole"
+                <v-text-field  label="Pôle"    v-model="pole"
                 ></v-text-field>
               </v-col>
               <v-col  cols="12"  md="4"  sm="6">
                 <v-text-field
                   label="Code dounier"
-                  :value="props.references[Object.keys(props.references)[0]].CODE_CATDOUANIE" 
                   v-model="douanier"
                 ></v-text-field>
               </v-col>
-  
               <v-col  cols="12" md="4"  sm="6">
                 <v-text-field
                   label="Composition"
-                  :value="props.references[Object.keys(props.references)[0]].CODE_COMPOSITION" 
                   v-model="composition"
                 ></v-text-field>
               </v-col>
-  
               <v-col cols="12"  md="4" sm="6">
                 <v-text-field
                   label="Pays"
-                  :value="props.references[Object.keys(props.references)[0]].CODE_PAYSORIGINE" 
                   v-model="pays"
                 ></v-text-field>
               </v-col>
-  
               <v-col  cols="12"  md="4" sm="6">
                 <v-text-field
                   label="Fournisseur"
-                  :value="props.references[Object.keys(props.references)[0]].CODE_FOURN" 
                   v-model="fournisseur"
                 ></v-text-field>
               </v-col>
-  
               <v-col  cols="12"  md="4"  sm="6">
               <v-text-field
                   label="Code Thème"
-                  :value="props.references[Object.keys(props.references)[0]].CODE_THEME" 
                   v-model="codeTheme"
                 ></v-text-field>
               </v-col>
-  
               <v-col cols="12" md="4"  sm="6">
               <v-text-field
-                  label="Code Marque"
-                  :value="props.references[Object.keys(props.references)[0]].CODE_MARQUE" 
+                  label="Code Marque" 
                   v-model="codeMarque"
               ></v-text-field>
               
@@ -178,8 +161,8 @@
             </v-row>
             <v-row>
               <v-col cols="12" md="6" sm="6">
-              <v-btn color="red"
-                  @click="deletePromo();dialogFinale=true"
+                  <v-btn color="red" v-if="articleInSolde().cond"
+                    @click="articleInSolde().type.match(/sol/)?dialogSolde=true:deletePromo();dialogFinale=true"
                   >Supprimer pormo</v-btn>
               </v-col>
             </v-row>
@@ -196,23 +179,41 @@
     </div>
 
     <div class="text-center pa-4">
-        <v-dialog v-model="dialogFinale" width="auto">
-          <v-card max-width="400" prepend-icon="$error"
-          :text="`La référence ${props.references[Object.keys(props.references)[0]].REFERENCE_Y2} a été supprimé de la promotion ${props.references[Object.keys(props.references)[0]].TYPE_PROMO}`"
-          title="Vérification en cours"
-          >
-          <template v-slot:actions>
-              <v-btn class="ms-auto" text="Ok" @click="dialogFinale = false"></v-btn>
-          </template>
-          </v-card>
-        </v-dialog>
+      <v-dialog v-model="dialogFinale" width="auto">
+        <v-card max-width="400" prepend-icon="$error"
+        :text="`La référence ${props.references[Object.keys(props.references)[0]].REFERENCE_Y2} a été supprimé de la promotion ${props.references[Object.keys(props.references)[0]].TYPE_PROMO}`"
+        title="Supression promo"
+        >
+        <template v-slot:actions>
+          <v-btn class="ms-auto" text="OK" @click="dialogFinale = false"></v-btn>
+        </template>
+        </v-card>
+      </v-dialog>
+    </div> 
+    <div class="text-center pa-4">
+      <v-dialog v-model="dialogSolde" width="auto">
+        <v-card max-width="400" prepend-icon="$error"
+        :text="`La référence ${props.references[Object.keys(props.references)[0]].REFERENCE_Y2} est en solde, selectionnez les démarque à suprrimer SVP!`"
+        title="Suppression soldes"
+        >
+        <v-row>
+            <v-checkbox label="D1" v-model="d1" style="margin-left: 20%;" ></v-checkbox>
+            <v-checkbox label="D2" v-model="d2" ></v-checkbox> 
+            <v-checkbox label="D3" v-model="d3" ></v-checkbox>
+            <v-checkbox label="OT" v-model="ot" ></v-checkbox>
+        </v-row>
+        <template v-slot:actions>
+            <v-btn color="red" text="Annuler" @click="dialogFinale = false;dialogFinale=false"></v-btn>
+            <v-btn color="green" text="Valider" @click="deletePromo();dialogSolde = false;dialogFinale=true"></v-btn>
+        </template>
+        </v-card>
+      </v-dialog>
     </div> 
   
 </template>
   <script setup>
   import {onMounted,computed, ref, watch, reactive} from 'vue'
   import Color from './Color.vue';
-  import DialogFicheArticle from './DialogFicheArticle.vue';
   import store from './store'
   import axios from 'axios'
   let isChanged=ref(false)
@@ -220,15 +221,12 @@
   const dialog=ref(false)
   const repart=ref(false)
   const dialogFinale=ref(false)
-  // const acheteur=ref(props.references[Object.keys(props.references)[0]].ACHETEUR)
-  // const pole=ref(props.references[Object.keys(props.references)[0]].POLE)
-  // const douanier=ref(props.references[Object.keys(props.references)[0]].CODE_CATDOUANIE)
-  // const codeTheme=ref(props.references[Object.keys(props.references)[0]].CODE_THEME)
-  // const pays=ref(props.references[Object.keys(props.references)[0]].CODE_PAYSORIGINE)
-  // const composition=ref(props.references[Object.keys(props.references)[0]].CODE_COMPOSITION)
-  // const fournisseur=ref(props.references[Object.keys(props.references)[0]].CODE_FOURN)
-  // const codeMarque=ref(props.references[Object.keys(props.references)[0]].CODE_MARQUE)
   const PrixAchat=ref('')
+  let d1=ref(false)
+  let d2=ref(false)
+  let d3=ref(false)
+  let ot=ref(false)
+  let dialogSolde=ref(false)
   const props= defineProps({
     references:Object
   })
@@ -241,6 +239,20 @@
         }, 
         {}
       );
+  }
+  let articleInSolde=()=>{
+    let cond={cond:false,type:''}
+    for (let i in props.references){
+      if(props.references[i].TYPE_PROMO.match(/sol/gmi)){        
+        cond={cond:true,type:'solde'}
+        return cond
+      }
+      if(props.references[i].TYPE_PROMO!=''){
+        cond={cond:true,type:props.references[i].TYPE_PROMO}
+        return cond
+      }
+    } 
+    return cond
   }
   const sumAD=(depo)=>{
     let sum=0
@@ -277,6 +289,19 @@
   const etabReflexCol=ref(false)
   const etabEtrierCol=ref(false)
   let loading=ref(false)
+
+    const acheteur=ref(props.references[Object.keys(props.references)[0]].ACHETEUR)
+    const pole=ref(props.references[Object.keys(props.references)[0]].POLE)
+    const douanier=ref(props.references[Object.keys(props.references)[0]].CODE_CATDOUANIE)
+    const codeTheme=ref(props.references[Object.keys(props.references)[0]].CODE_THEME)
+    const pays=ref(props.references[Object.keys(props.references)[0]].CODE_PAYSORIGINE)
+    const composition=ref(props.references[Object.keys(props.references)[0]].CODE_COMPOSITION)
+    const fournisseur=ref(props.references[Object.keys(props.references)[0]].CODE_FOURN)
+    const codeMarque=ref(props.references[Object.keys(props.references)[0]].CODE_MARQUE)
+    // const PrixAchat=ref('')
+
+
+
   const collectionRef=ref(props.references[Object.keys(props.references)[0]].COLLECTION)
   let col=ref({
     'edisacFranceCol':edisacFranceCol,
@@ -288,7 +313,6 @@
       
       
     )
-  let typesPromo=ref(['PBG','OUTLET','BF','D1','D2','D3'])
   const edisacBelgique=()=>{
     edisacBelgiqueCol.value=!edisacBelgiqueCol.value
     edisacFranceCol.value=false
@@ -332,7 +356,8 @@
 
   
   watch(collectionRef,(newcol,oldcol)=>{
-      isChanged.value=true
+      store.commit('updateIsChangedCol',{key:'ficheArticle',value:true})
+      // isChanged.value=true
       let referenceCol=props.references[Object.keys(props.references)[0]]
       let articlesTab=store.state.articles[referenceCol.CODE_MARQUE][referenceCol.CODE_THEME][referenceCol.REFERENCE_Y2]
       for(let key in articlesTab){
@@ -342,13 +367,13 @@
       } 
   })
   const validerArticles=()=>{
-    isChanged.value=false
+    
     let referenceCol=props.references[Object.keys(props.references)[0]]
-    let data = store.state.articles[referenceCol.CODE_MARQUE][referenceCol.CODE_THEME][referenceCol.REFERENCE_Y2]
+    let data = {articles:{...store.state.articles[referenceCol.CODE_MARQUE][referenceCol.CODE_THEME][referenceCol.REFERENCE_Y2]},isChanged:store.state.isChangedCol}
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
-    url: 'http://my.edisac.com:8282/apimyedisac/articles',
+    url: 'http://localhost:8282/apimyedisac/articles',
     headers: { 
         'Content-Type': 'application/json'
     },
@@ -357,7 +382,9 @@
     loading.value=false
     return axios.request(config)
     .then((response) => { 
-        console.log(response);
+        // console.log(response);
+        store.commit('updateIsChangedCol',{key:'ficheArticle',value:false})
+        store.commit('updateIsChangedCol',{key:'promo',value:false})
         
     })
     .catch((error) => {
@@ -368,24 +395,8 @@
 
  }
 
-
-
-  // const updatePrix=(value)=>{
-  //   let referenceCol=props.references[Object.keys(props.references)[0]]
-  //     // console.log(referenceCol);
-      
-  //     let articlesTab=store.state.articles[referenceCol.CODE_MARQUE][referenceCol.CODE_THEME][referenceCol.REFERENCE_Y2]
-  //     for(let key in articlesTab){
-  //       // console.log(key);
-        
-  //       if(store.state.articles[referenceCol.CODE_MARQUE][referenceCol.CODE_THEME][referenceCol.REFERENCE_Y2][key].COLLECTION==oldcol){
-  //         store.commit('updateCollection',{'referenceCol':referenceCol,'key':key,'collection':{oldcol,newcol}})
-  //       }
-  //     } 
-  // }
   const updatePrix=(value)=>{
-    // console.log(value);
-    isChanged.value=true
+    store.commit('updateIsChangedCol',{key:'prixBase',value:true})
     let referenceCol=props.references[Object.keys(props.references)[0]]
     let oldPrix=value
     let newPrix=value
@@ -395,7 +406,7 @@
     }  
   }
   const updateReference=(champs,value)=>{
-    isChanged.value=true
+    store.commit('updateIsChangedCol',{key:'ficheArticle',value:true})
     let referenceCol=props.references[Object.keys(props.references)[0]]
     let articlesTab=store.state.articles[referenceCol.CODE_MARQUE][referenceCol.CODE_THEME][referenceCol.REFERENCE_Y2]
     for(let key in articlesTab){
@@ -405,23 +416,26 @@
 
 
   const deletePromo=()=>{
-      // console.log(props.references.CODE_MARQUE);
-      store.commit('deletePromo',{marque:props.references[Object.keys(props.references)[0]].CODE_MARQUE,theme:props.references[Object.keys(props.references)[0]].CODE_THEME,reference:props.references[Object.keys(props.references)[0]].REFERENCE_Y2})
-         
-      let data = {articles:props.references}
+      let solde=(d1.value||d2.value||d3.value||ot.value)?{d1:d1.value?'d1':false,d2:d2.value?'d2':false,d3:d3.value?'d3':false,ot:ot.value?'ot':false}:false
+      let data = {articles:props.references,solde:solde}
       let config = {
       method: 'post',
       maxBodyLength: Infinity,
-      url: 'http://my.edisac.com:8282/apimyedisac/deletepromo',
+      url: 'http://localhost:8282/apimyedisac/deletepromo',
       headers: { 
-          'Content-Type': 'application/json'
+        'Content-Type': 'application/json'
       },
       data : data
       }
       return axios.request(config)
       .then((response) => { 
-          // console.log(response);
-           
+        if(response){
+          store.commit('deletePromo',{marque:props.references[Object.keys(props.references)[0]].CODE_MARQUE,theme:props.references[Object.keys(props.references)[0]].CODE_THEME,reference:props.references[Object.keys(props.references)[0]].REFERENCE_Y2})
+          d1.value=false;
+          d2.value=false;
+          d3.value=false;
+          ot.value=false;
+        }    
       })
       .catch((error) => {
       console.log(error);

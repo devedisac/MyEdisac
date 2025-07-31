@@ -33,7 +33,7 @@ const getArticles=()=>{
   store.commit('updateWaiting')   
     let config = {
     method: 'get',
-    url: 'https://192.0.1.éà&:8080/api/theme'
+    url: 'https://my.edisac.com:8080/api/theme'
     };
     return   axios.request(config)
     .then((response) => {
