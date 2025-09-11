@@ -47,7 +47,16 @@
               <v-tabs-window-item value="two">
                 <v-row>
                 <v-btn  text="Annuler"  @click="exportDialog = false"  variant="plain"  color="secondary"></v-btn>
-                <v-autocomplete  chips  clearable  dense  filled  rounded  small-chips  solo label="Promo" :items="itemPromos" v-model="codePromo"></v-autocomplete>
+                <!-- <v-autocomplete  chips  clearable small-chips  solo label="Promo" :items="itemPromos" v-model="codePromo"></v-autocomplete> -->
+                 <select v-model="codePromo" width="100%">
+                    <option  v-if="itemPromos.length>1" v-for="key in itemPromos">{{key}}</option>
+                </select>
+                <!-- <v-combobox
+                  v-model="codePromo"
+                  :items="itemPromos"
+                  density="compact"
+                  label="Promo"
+                ></v-combobox> -->
                 <v-text-field label="Promo %" solo v-model="promo" ></v-text-field>
                 <!-- <v-combobox clearable  dense  filled  outlined  small-chips solo label="Promo" :items="itemPromos" v-model="codePromo" ></v-combobox> -->
                 <v-btn  color="green" text="Exporter" @click="downloadFile('promo')" variant="plain" ></v-btn>
@@ -76,6 +85,11 @@ function  downloadFile (type) {
     exportDialog.value = false
     store.commit('updateWaiting')
     let data=[]
+    let fileName=''
+    let date = new Date();
+    let day = new Date(Date.now()).toLocaleString().split(' ')[0].split('/').reverse().join('').replace('/','');
+    let hour = new Date(Date.now()).toLocaleString().split(' ')[1].split(':').join('')
+    date=`${day}_${hour}`
     if(store.state.component=='produits'){
         
         for(let marque in store.state.articles){
@@ -84,10 +98,12 @@ function  downloadFile (type) {
                     for(let cab in store.state.articles[marque][theme][ref]){
                       if(type=='articles'){
                         data.push({...store.state.articles[marque][theme][ref][cab],REPART:'',STOCK:'',ACHAT_EURO:''})
+                        fileName=`ARTICLE_${date}_M.BENHAMADA`
                       }else if(type=='promo'){
                         data.push({...store.state.articles[marque][theme][ref][cab],	TYPE_PROMO:codePromo.value, PROMO:promo.value,PRIX_PROMO:(promo.value?store.state.articles[marque][theme][ref][cab].VTE_EURO*(1-(promo.value*0.01)):''),REPART:'',STOCK:'',ACHAT_EURO:''})
+                        fileName=`PROMO_${store.state.articles[marque][theme][ref][cab].TYPE_PROMO}_${date}_M.BENHAMADA`
                       }
-                        data.push({...store.state.articles[marque][theme][ref][cab],REPART:'',STOCK:'',ACHAT_EURO:''})
+                        // data.push({...store.state.articles[marque][theme][ref][cab],REPART:'',STOCK:'',ACHAT_EURO:''})
                     }
                 }
             }
@@ -97,12 +113,9 @@ function  downloadFile (type) {
         data=store.state.articlesFripe
         store.commit('updateWaiting')
     }
-    let date = new Date();
-    let day = new Date(Date.now()).toLocaleString().split(' ')[0].split('/').reverse().join('').replace('/','');
-    let hour = new Date(Date.now()).toLocaleString().split(' ')[1].split(':').join('')
-    date=`${day}_${hour}`
+    
     // data= (store.state.component=='produits'?data:store.state.articlesFripe)
-    let fileName =(store.state.component=='produits'?`PRODUITS_${date}`:`FRIPE_DEPO_${store.state.numeroBon}_${date}`) ;
+    fileName =(store.state.component=='produits'?fileName:`FRIPE_DEPO_${store.state.numeroBon}_${date}`) ;
     let exportType = exportFromJSON.types.xls;
     if (data){ exportFromJSON({ data, fileName, exportType });}
   }

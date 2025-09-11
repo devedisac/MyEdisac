@@ -253,7 +253,7 @@
     let itemsCouleur=store.state.itemColors
            
     const sendArticle=()=>{
-    
+        store.commit('updateCodeFournisseur',props.itemtoEdit.codeFournisseur)
         let data ={article:{
         pole:'SecondLife',
         refFourn:  `${props.itemtoEdit.prixPublicTTC}-${props.itemtoEdit.composition?props.itemtoEdit.composition.split('-')[1].substring(0, 1):''}-${props.itemtoEdit.sousFamille?props.itemtoEdit.sousFamille.split('-')[0].substring(0,2):''}`,

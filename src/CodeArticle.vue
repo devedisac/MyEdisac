@@ -48,9 +48,9 @@
         </tr>
         <tr>
         </tr>
-        
+        <!-- <div>"http://intranet.edisac.com/images/nopic2.gif"</div> -->
         <tr >
-          <td width="100" ><img src="http://intranet.edisac.com/images/nopic2.gif" alt="Italian Trulli" width="100%" height="100%"> </td>
+          <td width="100" ><img :src="`${props.references[Object.keys(props.references)[0]].IMAGENAME?'https://www.edisac.com/images/article_la/'+props.references[Object.keys(props.references)[0]].IMAGENAME:'http://intranet.edisac.com/images/nopic2.gif'}`" alt="Italian Trulli" width="100%" height="100%"> </td>
           <td colspan="20">
             <table>
               <tbody class="tableArticle">
@@ -373,7 +373,7 @@
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
-    url: 'http://localhost:8282/apimyedisac/articles',
+    url: 'http://my.edisac.com:8282/apimyedisac/articles',
     headers: { 
         'Content-Type': 'application/json'
     },
@@ -421,7 +421,7 @@
       let config = {
       method: 'post',
       maxBodyLength: Infinity,
-      url: 'http://localhost:8282/apimyedisac/deletepromo',
+      url: 'http://my.edisac.com:8282/apimyedisac/deletepromo',
       headers: { 
         'Content-Type': 'application/json'
       },

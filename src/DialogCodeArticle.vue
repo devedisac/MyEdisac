@@ -150,8 +150,9 @@
               >
               <v-text-field
                   label="Fournisseur"
-                  v-model="codeFournisseur"
-                  :rules="rules(codeFournisseur,'Fournisseur','^[0-9]*$')"
+                  v-model="store.state.codeFournisseur.code"
+                  :rules="rules(store.state.codeFournisseur.code,'Fournisseur','^[0-9]{6}$')"
+                  :disabled="store.state.codeFournisseur.updated"
               ></v-text-field>
               
               </v-col>
@@ -199,7 +200,7 @@
               color="primary"
               text="Valider"
               variant="plain"
-              :disabled="prixPVC<=0||prixAchat<=0||!composition||!theme||!marque||!sousFamille||!couleur||nbre<0||!valid?true:false"
+              :disabled="!store.state.codeFournisseur.code||prixPVC<=0||prixAchat<=0||!composition||!theme||!marque||!sousFamille||!couleur||nbre<0||!valid?true:false"
               @click="dialog = false;sendArticle()"
               type="submit" 
             ></v-btn>
@@ -235,7 +236,7 @@ const props=defineProps({
  let prixPVC=ref()
  let prixAchat=ref()
  let remarque=ref()
- let codeFournisseur=ref('951263')
+ let codeFournisseur=computed(()=>{return store.state.codeFournisseur.code})
  let litrage=ref()
  let dimensions=ref()
  let poids=ref()
@@ -269,7 +270,7 @@ const props=defineProps({
       poidnet:  poids.value,
       dimensions:  dimensions.value,
       litrage:  litrage.value,
-      codeFournisseur:  codeFournisseur.value,
+      codeFournisseur:  store.state.codeFournisseur.code,
       remarque:  remarque.value,
       totalBrut:  qteCommande.value&&prixAchat.value?qteCommande.value*prixAchat.value:0,
       coefBrut:  prixAchat.value&&prixPVC.value?Number(prixPVC.value/prixAchat.value).toFixed(2):0,
@@ -390,9 +391,12 @@ const props=defineProps({
     });
   }
   const sendArticle=()=>{
-    
     // let data = {article:article.value}
     // console.log(data);
+    // console.log(codeFournisseur);
+    if(!store.state.codeFournisseur.updated){
+      store.commit('updateCodeFournisseur',store.state.codeFournisseur.code)
+    }
     let data ={article:{
       pole:'SecondLife',
       refFourn:  `${prixPVC.value}-${composition.value?composition.value.split('-')[1].substring(0, 1):''}-${sousFamille.value?sousFamille.value.split('-')[0].substring(0,2):''}`,
@@ -408,7 +412,7 @@ const props=defineProps({
       poidnet:  poids.value,
       dimensions:  dimensions.value,
       litrage:  litrage.value,
-      codeFournisseur:  codeFournisseur.value,
+      codeFournisseur:  store.state.codeFournisseur.code,
       remarque:  remarque.value,
       totalBrut:  qteCommande.value&&prixAchat.value?qteCommande.value*prixAchat.value:0,
       coefBrut:  prixAchat.value&&prixPVC.value?Number(prixPVC.value/prixAchat.value).toFixed(2):0,

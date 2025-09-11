@@ -264,6 +264,10 @@ let editDialog=ref(false)
     singleRec=ref()
     store.commit('addClient',[]) 
     store.commit('deleteArticles')
+    if(store.state.codeFournisseur.updated){
+      store.commit('updateCodeFournisseur','951263')
+    }
+    
   }
     
   async  function validerArticles(){

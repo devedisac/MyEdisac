@@ -285,6 +285,32 @@
                                     </v-card>
                                 </template>
                             </v-dialog>
+                            <div class="text-center pa-4">
+                                <!-- <v-btn @click="validerArticles();dialogFinale=true;terminer=true"  block  color="success" :disabled="terminer||store.state.articlesFripe.length==0||!email||!store.state.signature.exist" >
+                                Valider 
+                                </v-btn> -->
+                                
+                            
+                                <v-dialog
+                                    v-model="dialogEmail"
+                                    width="auto"
+                                >
+                                    <v-card
+                                    max-width="400"
+                                    prepend-icon="mdi-update"
+                                    :text="`Le dernier email a été renvoyé`"
+                                    title="Email envoyé"
+                                    >
+                                    <template v-slot:actions>
+                                        <v-btn
+                                        class="ms-auto"
+                                        text="Ok"
+                                        @click="dialogEmail = false"
+                                        ></v-btn>
+                                    </template>
+                                    </v-card>
+                                </v-dialog>
+                            </div>
                         </div>
                         </v-main>
 
@@ -298,10 +324,8 @@
 import Supprimer from './Supprimer.vue'
 import { ref,watch } from 'vue';
 import store from './store';
-import { computed } from 'vue';
 import { onMounted } from 'vue';
 import axios from 'axios';
-import { mdiBatteryAlertVariantOutline } from '@mdi/js';
 
 let rechercher=ref()
 let listeReceptions=ref(store.state.listeReceptions.sort((a,b)=>{return b.reception.numeroBon-a.reception.numeroBon}))
@@ -310,11 +334,13 @@ watch(rechercher,()=>{
      listeReceptions.value=store.state.listeReceptions.filter(el=>(`${el.title}${el.reception.informations?'-'+el.reception.informations:''}`).match(regex)).sort((a,b)=>{return b.reception.numeroBon-a.reception.numeroBon})
 })
 const modifier=(value,title,id,champs)=>{
-        store.commit('editRowArticleReception',{'value':value,'title':title,'id':id,'champs':champs})
+    store.commit('editRowArticleReception',{'value':value,'title':title,'id':id,'champs':champs})
 }
 let etat=()=>{
-    return (reception.value&&(reception.value.etat.match(/cours/gmi)||(reception.value.etat.match(/proposition/gmi)&&articles.value[0].prixAchatHT==0)||(reception.value.etat.match(/valid/gmi)&&reception.value.ticket.match(/non/gmi))||termine.value=='true'||(!reception.value.etat.match(/REFUS_CLIENT/gmi)&&reception.value.etat.match(/refus/gmi)&&reception.value.informations=='')))?true:false
+
+    return (reception.value&&(reception.value.etat.match(/cours/gmi)||(reception.value.etat.match(/proposition/gmi)&&articles.value[0].prixAchatHT==0)||(reception.value.etat.match(/valid/gmi)&&reception.value.ticket.match(/non/gmi))||termine.value=='true'||(!reception.value.etat.match(/REFUS_CLIENT/gmi)&&reception.value.etat.match(/refus/gmi)&&(reception.value.informations==''||reception.value.informations==null))))?true:false
 }
+let dialogEmail=ref(false)
 let groupe=ref(['A','B'])
 let panel=ref( [0, 1])
 let itemtoDelete=ref()
@@ -355,8 +381,6 @@ let denied=ref(false)
 let reception=ref()
 let checked=ref(true)
 let disabled=ref(false)
-let ticket=ref(false)
-let sticket=ref(false)
 let deleteDialog=ref(false)
 let selected=ref(false)
 let photo=ref()
@@ -385,7 +409,7 @@ const getReception=(item,i)=>{
     photos.value=bonReception.value.photos
     photos.value.photos.shift()
     termine.value=bonReception.value.termine
-    title.value=bonReception.value.title
+    title.value=bonReception.value.title    
 }
 function getReceptions(){  
     store.commit('updateWaiting')  
@@ -434,7 +458,6 @@ async  function validerReception(){
     termine.value='true'
     let data = {...bonReception.value,termine:termine.value}
     store.commit('terminerReception',data)
-    // console.log(data);
         
     let config = {
     method: 'post',
@@ -454,7 +477,7 @@ async  function validerReception(){
  }
  async function reSendEmail(){
 
-    termine.value='true'
+    dialogEmail.value=true
     let data = {...bonReception.value,attente:attente.value}
         
     let config = {

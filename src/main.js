@@ -14,6 +14,7 @@ import store from './store/index'
 import Vue3Signature from "vue3-signature"
 import VueExcelEditor from 'vue3-excel-editor'
 import { VFileUpload } from 'vuetify/labs/VFileUpload'
+import vue3ToPdf from 'vue3-to-pdf'
 // import PrimeVue from 'primevue/config';
 // import Toast from 'primevue/toast';
 // import ToastService from 'primevue/toastservice';
@@ -37,6 +38,7 @@ app.use(store)
 app.use(router)
 app.use(Vue3Signature)
 app.use(VueExcelEditor)
+app.use(vue3ToPdf)
 // app.use(PrimeVue);
 // app.use(ToastService);
 // app.use(Toast);

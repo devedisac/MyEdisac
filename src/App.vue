@@ -11,16 +11,12 @@
         <v-tabs
           >
             <v-tab v-if="['D'].find(el=>el==store.state.user.groupe)" text="Edisac" value="Edisac" @click="goTo('/edisac')"></v-tab>
-
             <v-tab v-if="['A','D'].find(el=>el==store.state.user.groupe)" text="Fripe" value="Fripe" @click="goTo('/fripe')"></v-tab>
-
             <v-tab v-if="['A','B','C','D'].find(el=>el==store.state.user.groupe)" text="Reception" value="Reception" @click="goTo('/reception')"></v-tab>
-
             <v-tab v-if="['A','B','D'].find(el=>el==store.state.user.groupe)" text="Validation" value="Validation" @click="goTo('/validation')"></v-tab>
           </v-tabs>
-          <JsonToExcel v-if="router.currentRoute.value.name=='produits'"></JsonToExcel>
-          <v-btn v-if="router.currentRoute.value.name=='produits'" color="red" ><v-icon icon="mdi-file-pdf-box"></v-icon></v-btn> 
-          
+          <JsonToExcel></JsonToExcel>
+          <HtmlToPdf v-if="router.currentRoute.value.name=='produits'" ></HtmlToPdf>
       </v-app-bar>
       <v-main class="d-flex align-center justify-center" style="min-height: 300px;">
         <RouterView/>
@@ -35,6 +31,9 @@ import {onBeforeMount, onMounted, onUpdated, ref} from 'vue'
 import store from './store'
 import router from './router'
 import JsonToExcel from './JsonToExcel.vue';
+import HtmlToPdf from './HtmlToPdf.vue';
+
+
 let navBar=ref(false)
 // let groupe=ref(['A','',''])
 
@@ -143,6 +142,27 @@ const getArticles=()=>{
     console.log(error);
     });
   }
+
+    // let pdfOptions =ref({
+    //         margin: 15,
+    //         image: {
+    //             type: 'jpeg',
+    //             quality: 1,
+    //         },
+    //         html2canvas: { scale: 3 },
+    //         jsPDF: {
+    //             unit: 'mm',
+    //             format: 'a4',
+    //             orientation: 'p',
+    //         },
+    //     }) 
+    // let exportFilename=ref('my-custom-file.pdf') 
+    // const pdf = HtmlToPdf
+    // const download = () => {
+    //     console.log(HtmlToPdf);
+        
+    // // HtmlToPdf.value.download()
+    // }
     
 
   onBeforeMount(()=>{

@@ -210,7 +210,7 @@
       let config = {
       method: 'post',
       maxBodyLength: Infinity,
-      url: 'http://localhost:8282/apimyedisac/deletepromo',
+      url: 'http://my.edisac.com:8282/apimyedisac/deletepromo',
       headers: { 
         'Content-Type': 'application/json'
       },
@@ -296,7 +296,7 @@
         let config = {
         method: 'post',
         maxBodyLength: Infinity,
-        url: 'http://localhost:8282/apimyedisac/articles',
+        url: 'http://my.edisac.com:8282/apimyedisac/articles',
         headers: { 
             'Content-Type': 'application/json'
         },

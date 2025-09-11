@@ -26,6 +26,7 @@ import {createStore}  from 'vuex'
            photoLinks:{exist:false,link:[],id:[]},
            articlesFripe:[],
            listeReceptions:[],
+           codeFournisseur:{updated:false,code:'951263'},
            user:{},
            isChangedCol:{ficheArticle:false,prixBase:false,promo:false,repart:false},
            itemColors:['AA-BLACK',	'AB-BLUE',	'AC-GREY',	'AD-MULTICOLOR',	'AE-WHITE',	'AF-BEIGE',	'AG-TAUPE',	'AH-CAMEL',	'AI-BROWN',	'AJ-RED',	'AK-ORANGE',	'AL-PINK',	'AM-PURPLE',	'AN-GREEN',	'AO-YELLOW'],
@@ -34,6 +35,9 @@ import {createStore}  from 'vuex'
         }
     },
     mutations: {
+        updateCodeFournisseur(state,payload){
+          state.codeFournisseur={updated:!state.codeFournisseur.updated,code:payload}
+        },
         updateComponent(state,payload){
           state.component=payload
         },
@@ -187,8 +191,9 @@ import {createStore}  from 'vuex'
         },
         terminerReception(state,payload){
           for(let reception in state.listeReceptions){
-            if(state.listeReceptions[reception].title==payload.title){}
-            state.listeReceptions[reception]={...state.listeReceptions[reception],termine:'true'}
+            if(state.listeReceptions[reception].title==payload.title){
+              state.listeReceptions[reception]={...state.listeReceptions[reception],termine:'true'}
+            }
           }
         }
         ,

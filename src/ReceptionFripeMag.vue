@@ -545,7 +545,15 @@ async  function validerArticles(){
     console.log('images send');
     let data = { 
         title:magasin.value+'-'+store.state.numeroBon,
-        reception:{etablissement:magasin.value,vendeur:vendeur.value,numeroBon:store.state.numeroBon,etat:'encours',informations:informations.value,vendeur:vendeur.value,choixReprise:choixReprise.value,type:'SL',ticket:ticket.value},
+        reception:{
+            etablissement:magasin.value,
+            vendeur:vendeur.value,
+            numeroBon:store.state.numeroBon,
+            etat:'encours',informations:informations.value,
+            vendeur:vendeur.value,choixReprise:choixReprise.value,
+            type:'SL',
+            ticket:ticket.value,
+            prenom:firstname.value},
         articles:store.state.articlesFripe,
         client:{
             "tiers":tiers.value,
