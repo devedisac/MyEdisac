@@ -16,7 +16,6 @@
             <v-tab v-if="['A','B','D'].find(el=>el==store.state.user.groupe)" text="Validation" value="Validation" @click="goTo('/validation')"></v-tab>
           </v-tabs>
           <JsonToExcel></JsonToExcel>
-          <HtmlToPdf v-if="router.currentRoute.value.name=='produits'" ></HtmlToPdf>
       </v-app-bar>
       <v-main class="d-flex align-center justify-center" style="min-height: 300px;">
         <RouterView/>
@@ -31,7 +30,6 @@ import {onBeforeMount, onMounted, onUpdated, ref} from 'vue'
 import store from './store'
 import router from './router'
 import JsonToExcel from './JsonToExcel.vue';
-import HtmlToPdf from './HtmlToPdf.vue';
 
 
 let navBar=ref(false)
