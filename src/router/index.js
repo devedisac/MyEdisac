@@ -4,6 +4,7 @@ import Fripe from "@/Fripe.vue";
 import NotFound from "@/NotFound.vue";
 import Produits from "@/Produits.vue";
 import Login from "@/Login.vue";
+import Negoce from "@/NegoceOrder.vue";
 
 
 import { createRouter, createWebHistory } from "vue-router";
@@ -14,6 +15,7 @@ const routes=[
   {path:'/login' , name: 'login1',component : Login},
   {path:'/edisac' ,name: 'produits', component : Produits},
   {path:'/fripe' , name: 'fripe',component : Fripe},
+  {path:'/negoce' , name: 'negoce',component : Negoce},
   {path:'/reception' , name: 'receptionFripeMag',component : ReceptionFripeMag},
   {path:'/validation' ,name: 'validationReception', component : ValidationReception},
   {path: '/:pathMatch(.*)*', name: 'NotFound', component: Login}
