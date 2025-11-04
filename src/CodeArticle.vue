@@ -50,7 +50,7 @@
         </tr>
         <!-- <div>"http://intranet.edisac.com/images/nopic2.gif"</div> -->
         <tr >
-          <td width="100" ><img :src="`${props.references[Object.keys(props.references)[0]].IMAGENAME?'https://www.edisac.com/images/article_la/'+props.references[Object.keys(props.references)[0]].IMAGENAME:'http://intranet.edisac.com/images/nopic2.gif'}`" alt="Italian Trulli" width="100%" height="100%"> </td>
+          <td width="100" ><img style="border: 1px solid grey;padding: 1px;" @click="imageDialog=true;srcImage=`https://www.edisac.com/images/article_la/${props.references[Object.keys(props.references)[0]].IMAGENAME}`"  :src="`${props.references[Object.keys(props.references)[0]].IMAGENAME?'https://www.edisac.com/images/article_la/'+props.references[Object.keys(props.references)[0]].IMAGENAME:'http://intranet.edisac.com/images/nopic2.gif'}`" alt="Italian Trulli" width="100%" height="100%"> </td>
           <td colspan="20">
             <table>
               <tbody class="tableArticle">
@@ -209,6 +209,20 @@
         </v-card>
       </v-dialog>
     </div> 
+    <div class="text-center pa-4">
+      <v-dialog
+        v-model="imageDialog"
+        width="600"
+      >
+        <v-card width="600">
+            <v-img
+                width="600"
+                cover
+                :src="srcImage"
+            ></v-img>
+        </v-card>
+      </v-dialog>
+    </div>
   
 </template>
   <script setup>
@@ -217,6 +231,7 @@
   import store from './store'
   import axios from 'axios'
   let isChanged=ref(false)
+  let imageDialog=ref()
   const cab=ref(false)
   const dialog=ref(false)
   const repart=ref(false)

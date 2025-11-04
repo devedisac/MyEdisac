@@ -432,7 +432,7 @@
     }
 
     function getID(){  
-    let url=    `http://my.edisac.com:8282/apimyedisac/getID`
+    let url=    `http://localhost:8282/apimyedisac/getID`
     // console.log(url)
     let config = {
     method: 'get',
@@ -452,7 +452,7 @@
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
-    url: 'http://my.edisac.com:8282/apimyedisac/getID',
+    url: 'http://localhost:8282/apimyedisac/getID',
     headers: { 
         'Content-Type': 'application/json'
     },
@@ -476,7 +476,7 @@
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
-    url: 'http://my.edisac.com:8282/apimyedisac/getArticle',
+    url: 'http://localhost:8282/apimyedisac/getArticle',
     headers: { 
         'Content-Type': 'application/json'
     },
@@ -499,7 +499,7 @@
 
 
   function getCAB(){  
-    let url=    `http://my.edisac.com:8282/apimyedisac/cab`
+    let url=    `http://localhost:8282/apimyedisac/cab`
     // console.log(url)
     let config = {
     method: 'get',
@@ -520,7 +520,7 @@
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
-    url: 'http://my.edisac.com:8282/apimyedisac/cab',
+    url: 'http://localhost:8282/apimyedisac/cab',
     headers: { 
         'Content-Type': 'application/json'
     },

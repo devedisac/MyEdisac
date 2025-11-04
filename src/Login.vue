@@ -104,7 +104,7 @@ const logIn=()=>{
     let config = {
         method: 'post',
         maxBodyLength: Infinity,
-        url: 'http://my.edisac.com:8282/apimyedisac/login',
+        url: 'http://localhost:8282/apimyedisac/login',
         headers: { 
             'Content-Type': 'application/json'
         },

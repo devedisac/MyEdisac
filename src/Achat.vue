@@ -1,0 +1,2329 @@
+<template>
+    
+  <div class="container" style="margin-top: 50px;">
+
+        <!-- <h4 style="text-align: center;">{{achat.title.libelle}}</h4>
+        <h4 style="text-align: center;">{{ achat.title.saison }}</h4>
+        <h6 style="text-align: center;">{{ achat.title.dateModif }}</h6>
+        <div  class="input-group input-group-sm mb-3">
+            <button style="width: 150px;" @click="getCommandeNegoce(numneg)" class="btn btn-outline-secondary" type="button" id="button-addon1">getCommandeNegoce</button>
+            <input v-model="numneg"  class="form-control form-control-sm" type="text" >
+        </div> -->
+        
+    <!-- </v-card> -->
+    <v-progress-linear  v-if="store.state.waiting"  color="antiquewhite" indeterminate></v-progress-linear>
+    <!-- <div >
+      <v-checkbox
+        v-model="readonly"
+        label="Readonly"
+      ></v-checkbox>
+    </div> -->
+        
+    <v-expansion-panels
+      v-model="panel"
+      multiple
+    >
+        <!-- <v-expansion-panel>
+        <v-expansion-panel-title >ENTETE</v-expansion-panel-title>
+        <v-expansion-panel-text>
+            <table border="1" cellspacing="0" cellpadding="5">
+                <tbody>
+                    <tr >
+                        <td style="border: 1;" width="300"><img src="C:/etlMyedisacData/adint.png" alt=""></td>
+                        <td style="border: 1;" width="600" >
+                            <h6>AD INTERNATIONAL</h6>
+                            <p>Parc d'activité de la verte rue  52 Allée des Prêles</p>
+                            <p>59270 Bailleul - FRANCE</p><p>TVA : FR-14-419-363-916</p>
+                            <p>Tel : +33 (0)3 28 42 56 94</p>
+                        </td>
+                        <td style="border: 1;" width="300">
+                            <div><h6>Distributeur de la MARQUE</h6>
+                                </div>   
+                            <div><img src="C:/etlMyedisacData/woomen.png" alt="" width="300"></div> 
+                        </td>
+                    </tr>
+                    
+                </tbody>
+            </table>  
+        </v-expansion-panel-text>
+        </v-expansion-panel>  -->
+      <!-- <v-expansion-panel>
+        <v-expansion-panel-title>Fourisseur</v-expansion-panel-title>
+        <v-expansion-panel-text>
+            <table border="1" cellspacing="0" cellpadding="5">
+                <tbody>
+                    <tr >
+                        <th width="300">DATE :</th>
+                        <td width="300"><input type="date" :disabled="authorized" v-model="achat.fournisseur.date"></td>
+                        <th width="300">NOM CLIENT</th>
+                        <td width="300"><input type="text" :disabled="authorized" v-model="achat.fournisseur.nomClient"></td>
+                    </tr>
+                    <tr >
+                        <th >CODE CLIENT :</th>
+                        <td > <input type="text" :disabled="authorized" v-model="achat.fournisseur.codeClient"></td>
+                        <th >CODE AGENT </th>
+                        <td ><input type="text" :disabled="authorized" v-model="achat.fournisseur.codeAgent"></td>
+                    </tr>
+                    <tr >
+                        <th >AGENT :</th>
+                        <td ><input type="text" :disabled="authorized" v-model="achat.fournisseur.agent"></td>
+                        <th >LIB COMMANDE :</th>
+                        <td ><input type="text" :disabled="authorized" v-model="achat.fournisseur.libCommande"></td>
+                    </tr> 
+                </tbody>
+            </table>
+        </v-expansion-panel-text>
+      </v-expansion-panel> -->
+      <!-- <v-expansion-panel>
+        <v-expansion-panel-title>Client</v-expansion-panel-title>
+        <v-expansion-panel-text>
+            <table border="1" cellspacing="0" cellpadding="5">
+                <tbody>
+                    <tr >
+                        <th width="300">ENSEIGNE :</th>
+                        <td width="300"><input type="text" :disabled="authorized" v-model="achat.client.enseigne"></td>
+                        <th width="300">CONTACT :</th>
+                        <td width="300"><input type="text" :disabled="authorized" v-model="achat.client.contact"></td>
+                    </tr>
+                    <tr >
+                        <th >RAISON SOCIALE :</th>
+                        <td ><input type="text" :disabled="authorized" v-model="achat.client.raisonSociale"></td>
+                        <th >EMAIL</th>
+                        <td ><input type="email" :disabled="authorized" v-model="achat.client.email"></td>
+                    </tr>
+                    <tr >
+                        <th >TVA OU SIRET :</th>
+                        <td ><input type="text" :disabled="authorized" v-model="achat.client.tvaSiret"></td>
+                        <th >TELEPHONE</th>
+                        <td ><input type="tel" :disabled="authorized" v-model="achat.client.telephone"></td>
+                    </tr>
+                    <tr >
+                        <th >DATE DE LIVRASION :</th>
+                        <td ><input  type="date" :disabled="authorized" v-model="achat.client.dateLivraison"></td>
+                        <th >SITE INTERNET :</th>
+                        <td ><input type="text" :disabled="authorized" v-model="achat.client.siteweb"></td>
+                    </tr>
+                    <tr >
+                        <th >ADRESSE DE LIVRAISON * :</th>
+                        <td colspan="3" ><input size="6" type="text" :disabled="authorized" v-model="achat.client.adresseLiv"></td>
+                    </tr>
+                    <tr >
+                        <th >ADRESSE DE FACTURATION :</th>
+                        <td colspan="3" ><input size="6" type="text" :disabled="authorized" v-model="achat.client.adresseFac"></td>
+                    </tr>
+                    <tr >
+                        <th >CONSIGNES / REMARQUES :</th>
+                        <td colspan="3"><input type="text" size="6" :disabled="authorized" v-model="achat.fournisseur.remarque"></td>
+                    </tr>
+                </tbody>
+            </table>
+        </v-expansion-panel-text>
+      </v-expansion-panel> -->
+
+      <v-expansion-panel v-for="(fabricant, CODE_FOURNISSEUR) in achat.articles" :key="CODE_FOURNISSEUR">
+        <v-expansion-panel-title style="background-color:whitesmoke"> {{ getLibelleFournisseur(fabricant,2).ACHETEUR }}   {{ CODE_FOURNISSEUR}} - {{ getLibelleFournisseur(fabricant,2).FOURNISSEUR  }} </v-expansion-panel-title>
+        <v-expansion-panel-text >
+            <v-card class="glass-card pa-4" elevation="16">  
+                <div style="overflow-y: auto;max-height: 700px;min-height: 300px;" class="container">
+                    <div v-for="(marque,CODE_MARQUE) in fabricant " :key="CODE_MARQUE" class="upload-card">  
+                        <v-card >
+                            <div >
+                                <table>
+                                    <tbody>
+                                        <tr><th width="100" style="background-color:#FFF4D7">Marque :</th>
+                                            <th width="200" style="background-color:#FFF4D7">{{getLibelleFournisseur(fabricant,2).MARQUE  }}</th>
+                                            <th width="100" style="background-color:#FFF4D7">Code Marque :</th>
+                                            <th width="100" style="background-color:#FFF4D7">{{ getLibelleFournisseur(fabricant,2).CODE_MARQUE }}</th>
+                                            <th width="100" style="background-color:#FFF4D7">Qté Marque :</th>
+                                            <th width="100" style="background-color:#FFF4D7">{{totalMarque(marque).qte }}</th>
+                                            <th width="100" style="background-color:#FFF4D7">Total HT Marque :</th>
+                                            <th width="100" style="background-color:#FFF4D7">{{totalMarque(marque).totalht}} €</th>
+                                            <th width="200" style="background-color:#FFF4D7">Total HT Remisé Marque :</th>
+                                            <th width="100" style="background-color:#FFF4D7">{{totalMarque(marque).totalhtremise}} €</th>
+                                            
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                    
+                        <div  v-for="theme in marque">
+                            <div >
+                                <table>
+                                    <tbody>
+                                        <tr>
+                                            <th width="100" style="background-color:#FFF4D7">Thème : </th>
+                                            <th width="200" style="background-color:#FFF4D7">{{theme[Object.keys(theme)[0]][Object.keys(theme[Object.keys(theme)[0]])[0]].THEME}} </th>
+                                            <th width="100" style="background-color:#FFF4D7">Code Thème :</th>
+                                            <th width="100" style="background-color:#FFF4D7">{{theme[Object.keys(theme)[0]][Object.keys(theme[Object.keys(theme)[0]])[0]].CODE_THEME}}</th>
+                                            <th width="100" style="background-color:#FFF4D7">Qté Thème :</th>
+                                            <th width="100" style="background-color:#FFF4D7">{{ totalTheme(theme).qte  }}</th>
+                                            <th width="100" style="background-color:#FFF4D7">Total HT Thème : </th>
+                                            <th width="100" style="background-color:#FFF4D7">{{ totalTheme(theme).totalht }} €</th>
+                                            <th width="200" style="background-color:#FFF4D7">Total HT Remisé Thème : </th>
+                                            <th width="100" style="background-color:#FFF4D7">{{ totalTheme(theme).totalhtremise }} €</th>
+                                            
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div  v-for="refs in theme" >
+                                <table  >
+                                    <tbody style="border: 0.1em  solid;">
+                                        <tr>
+                                            <th width="150"  style="border: 0.1em  solid;background-color:#DDE2ED;">Nom Produit</th>
+                                            <th width="50" colspan="1" style="border: 0.1em  solid;background-color:#DDE2ED;" class="iconAdd" >Réf AD INT</th>
+                                            <th  width="50" style="border: 0.1em  solid;background-color:#DDE2ED;">Rayon</th>
+                                            <th width="50" style="border: 0.1em  solid;background-color:#DDE2ED;">S-Famille</th>
+                                            <th width="50" style="border: 0.1em  solid;background-color:#DDE2ED;">Saison</th>
+                                            <th :colspan="store.state.dateLivraisons.length+1" style="overflow-y: auto;border: 0.1em  solid;background-color:#DDE2ED;" width="50">Désignation</th>
+                                            <th width="100" style="border: 0.1em  solid;background-color:#DDE2ED;" colspan="2">
+                                                Repartition
+                                            </th>
+                                            <th width="100" style="border: 0.1em  solid;background-color:#DDE2ED;">Fournisseur:</th>
+                                            <th width="100" style="border: 0.1em  solid;background-color:#DDE2ED;">Composition:</th>
+                                            <th width="100" colspan="2" style="border: 0.1em  solid;background-color:#DDE2ED;">Désig. Compl.</th>
+                                            
+                                        </tr>
+                                        <tr> 
+                                            <th width="100" style="border: 0.1em   solid;background-color:#DDE2ED;" >{{refs[Object.keys(refs)[0]].REF_FOURN}}</th>
+                                            <th width="100" colspan="1" style="border: 0.1em  solid;background-color:#DDE2ED;">{{refs[Object.keys(refs)[0]].CODEARTICLE  }}</th>
+                                            <th width="50" style="border: 0.1em  solid;background-color:#DDE2ED;">{{ refs[Object.keys(refs)[0]].CODE_RAYON }}
+                                            </th>
+                                            <th width="50" style="border: 0.1em  solid;background-color:#DDE2ED;">{{ refs[Object.keys(refs)[0]].CODE_SOUSFAMILLE }}
+                                            </th>
+                                            <th width="50" style="border: 0.1em  solid;background-color:#DDE2ED;">
+                                                <select name="collections" id="collections" v-model="refs[Object.keys(refs)[0]].SAISON" >
+                                                    <option  v-for="key in collections">{{key}}</option>
+                                                </select>    
+                                            </th>
+                                            <th :colspan="store.state.dateLivraisons.length+1" style="border: 0.1em  solid;background-color:#DDE2ED;max-width: 200;" width="50"><input v-model="refs[Object.keys(refs)[0]].DESIGNATION"></th>
+                                            <th width="100"  style="max-width: 100px; ;border: 0.1em  solid;background-color:#DDE2ED; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"  colspan="2" @click="repartDialog=true;articleRepart={type:'ref',art:refs[Object.keys(refs)[0]]}">
+                                                <table border="1">
+                                                    <tbody>
+                                                        <tr>
+                                                            <td style="max-width: 200px; padding: 0;">
+                                                            <div style="overflow-x: auto; white-space: nowrap; max-width: 200px;">
+                                                            {{ repartLigne(refs[Object.keys(refs)[0]].REPART) }}
+                                                            </div>
+                                                            </td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+                                            </th>
+                                            <th width="100" style="border: 0.1em  solid;background-color:#DDE2ED;">{{ refs[Object.keys(refs)[0]].CODE_FOURNISSEUR }}</th>
+                                            <th width="100" style="border: 0.1em  solid;background-color:#DDE2ED;">{{ refs[Object.keys(refs)[0]].COMPOSITION }}</th>
+                                            <th width="100" colspan="2" style="border: 0.1em  solid;background-color:#DDE2ED;">{{ refs[Object.keys(refs)[0]].DESIGNATION }}</th>
+                                            <!-- <th width="100" style="border: 0.1em  solid;background-color:#DDE2ED;">{{ refs[Object.keys(refs)[0]].DESIGNATION }}</th> -->
+                                        </tr>
+                                        <tr>
+                                            <th width="100"  style="border: 0.1em solid; background-color:#E6F3E6;">Image
+                                            </th>
+                                            <th width="50" :colspan="refs[Object.keys(refs)[0]].TAILLE?0:3"  style="border: 0.1em  solid; background-color:#E6F3E6;" class="iconAdd">Couleur </th>
+                                            <th v-if="refs[Object.keys(refs)[0]].TAILLE" width="50" style="border: 0.1em  solid; background-color:#E6F3E6;">Taille</th>
+                                            <th v-if="refs[Object.keys(refs)[0]].TAILLE" width="50" style="border: 0.1em  solid; background-color:#E6F3E6;">T. Fourn</th>
+                                            <th width="50" style="border: 0.1em  solid; background-color:#E6F3E6;">Repart</th>
+                                            <th width="50" style="border: 0.1em  solid; background-color:#E6F3E6;">Stock DEPO</th>
+                                            <th width="50" style="border: 0.1em  solid; background-color:#E6F3E6;">Qte</th>
+                                            <th width="100" style="border: 0.1em  solid; background-color:#E6F3E6;">Prix Achat HT</th>
+                                            <th width="100" style="border: 0.1em  solid; background-color:#E6F3E6;">Remise ligne</th>
+                                            <th width="100" style="border: 0.1em  solid; background-color:#E6F3E6;">Prix de revient</th>
+                                            <th width="100" style="border: 0.1em  solid; background-color:#E6F3E6;">Prix Public</th>
+                                            <th width="100" style="border: 0.1em  solid; background-color:#E6F3E6;">TTC Prix Promo</th>
+                                            <th width="100" style="border: 0.1em  solid; background-color:#E6F3E6;">Total Achat HT</th>
+                                        </tr>
+                                        <tr >
+                                            <th  :rowspan="Object.keys(refs).length+2" valign="top" style="border: 0.1em  solid;background-color:#B0C4E9;" width="100">
+                                                <img style="border: 1px solid grey;padding: 1px;" @click="imageDialog=true;srcImage=`https://www.edisac.com/images/article_la/${refs[Object.keys(refs)[0]].IMAGENAME}`" v-if="refs[Object.keys(refs)[0]].IMAGENAME" :src="`https://www.edisac.com/images/article_la/${refs[Object.keys(refs)[0]].IMAGENAME}`"  width="100px" height="70px">
+                                            </th>
+                                            <th :colspan="refs[Object.keys(refs)[0]].TAILLE?'':3" width="100"  style="background-color:#B0C4E9;max-height: 10px;" >{{ getColorNumber(refs).color }}</th>
+                                            <th v-if="refs[Object.keys(refs)[0]].TAILLE" width="50" style="border: 0.1em  solid;background-color:#B0C4E9;">{{getColorNumber(refs).taille}}</th>
+                                            <th v-if="refs[Object.keys(refs)[0]].TAILLE" width="50" style="border: 0.1em  solid;background-color:#B0C4E9;">T. Fourn</th>
+                                            <th width="50" style="border: 0.1em  solid; background-color:#B0C4E9;">Repart</th>
+                                            <th width="50" style="border: 0.1em  solid;background-color:#B0C4E9;">{{ totalRef(refs).qteStock }}</th>
+                                            <th width="50" style="border: 0.1em  solid;background-color:#B0C4E9;">{{ totalRef(refs).qte }}</th>
+                                            <td width="100" style="border: 0.1em  solid;background-color:#B0C4E9;"><input :disabled="refs[Object.keys(refs)[0]].TERMINE" size="6" v-model="refs[Object.keys(refs)[0]].ACHAT_EURO"></td>
+                                            <td width="100" style="border: 0.1em  solid;background-color:#B0C4E9;"><input :disabled="refs[Object.keys(refs)[0]].TERMINE" size="6" v-model="refs[Object.keys(refs)[0]].REMISE"><span >%</span></td>
+                                            <td width="100" style="border: 0.1em  solid;background-color:#B0C4E9;">{{((1-refs[Object.keys(refs)[0]].REMISE_PIED/100)*(1-refs[Object.keys(refs)[0]].REMISE_LIGNE/100)*refs[Object.keys(refs)[0]].ACHAT_EURO).toFixed(2) }}</td>
+                                            <td width="100" style="border: 0.1em  solid;background-color:#B0C4E9;"><input :disabled="refs[Object.keys(refs)[0]].TERMINE" size="6" v-model="refs[Object.keys(refs)[0]].VTE_EURO"></td>
+                                            <td width="100" style="border: 0.1em  solid;background-color:#B0C4E9;"><input :disabled="refs[Object.keys(refs)[0]].TERMINE" size="6" v-model="refs[Object.keys(refs)[0]].PROMO.promo"></td>
+                                            <td width="100" style="border: 0.1em  solid;background-color:#B0C4E9;">{{ totalRef(refs).totalhtremise }}</td>
+                                        </tr>
+                                        <tr v-for="article in refs" >
+                                            <td width="100"  :colspan="refs[Object.keys(refs)[0]].TAILLE?0:3" style="border: 0.1em  solid;"><span>{{`${article.CODE_COULEUR}-${article.COULEUR}`}}</span></td>
+                                            <td v-if="refs[Object.keys(refs)[0]].TAILLE" width="50"  style="border: 0.1em  solid;" >{{article.TAILLE}}</td>
+                                            <td v-if="refs[Object.keys(refs)[0]].TAILLE" width="50" style="border: 0.1em  solid;" >{{article.TAILLE}}</td>
+                                            <td width="50" class="iconAdd" style="border: 0.1em  solid;" @click="repartDialog=true;articleRepart={type:'color',art:article}">Repart</td>
+                                            <td width="50" class="iconAdd" style="border: 0.1em  solid;" @click="stockDialog=true;articleStock={art:article}">{{ article.STOCK_DEPO }}</td>
+                                            <td width="50" style="border: 0.1em  solid;"><input :disabled="article.TERMINE" min="0" size="6" style="width: 70%;" type="number" v-model="article.QTE_COMMANDE"></td>
+                                            <td widtd="100" style="border: 0.1em  solid;"><input :disabled="article.TERMINE" min="0" size="6" style="width: 70%;" type="number" v-model="article.ACHAT_EURO"><span >€</span></td>
+                                            <td widtd="100" style="border: 0.1em  solid;"><input :disabled="article.TERMINE" min="0" size="6" style="width: 70%;" type="number" v-model="article.REMISE_LIGNE"><span >%</span></td>
+                                            <td widtd="100" style="border: 0.1em  solid;">{{ ((article.FRAIS_PORT&&totalCommande(fabricant).qte!=0?article.FRAIS_PORT/totalMarque(marque).qte:0)+(1-article.REMISE_PIED/100)*(1-article.REMISE_LIGNE/100)*article.ACHAT_EURO).toFixed(2) }}</td>
+                                            <td widtd="100" style="border: 0.1em  solid;"><input :disabled="article.TERMINE" min="0" size="6" style="width: 70%;" type="number" v-model="article.VTE_EURO"><span >€</span></td>
+                                            <td width="100" style="border: 0.1em  solid;"><input :disabled="article.TERMINE" min="0" size="6" style="width: 70%;" type="number" v-model="article.PROMO.promo"><span >€</span></td>
+                                            <td width="100" style="border: 0.1em  solid;"><input :disabled="article.TERMINE" min="0" step="2" size="6" disabled style="width: 70%;" type="number" :value="((1-article.REMISE_LIGNE/100)*article.QTE_COMMANDE*article.ACHAT_EURO).toFixed(2)"><span >€</span></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <v-divider class="border-opacity-25"></v-divider>
+                        </div>
+                        </v-card>
+
+                        <v-card class="transparent-component">
+                            <div class="card p-3 shadow-sm" >
+                            <div class="row">
+                            <div class="col-12 col-md-8 mb-4" >
+                                <div class="chart-container border rounded p-3 bg-light" @click="dataChart=chartData(marque);statDialog=true">
+                                <Pie :data="chartData(marque)" :options="chartOptions" />
+                                </div>
+                            </div>
+                            <div class="col-12 col-md-4" >
+                                <table class="table table-sm align-middle">
+                                <tbody>
+                                    <tr class="table-active">
+                                    <td><strong>Total Quantités:</strong></td>
+                                    <td class="text-end" >
+                                        <input 
+                                        disabled
+                                        type="number"
+                                        class="form-control form-control-sm fs-6 w-75 text-end"
+                                        v-model.number="totalCommande(fabricant).qte"
+                                        />
+                                    </td>
+                                    </tr>
+                                    <tr>
+                                    <td><strong>Total CDE HT:</strong></td>
+                                    <td class="text-end">
+                                        <div class="input-group input-group-sm w-75">
+                                        <input :disabled="getLibelleFournisseur(fabricant,2).TERMINE"
+                                            type="number"
+                                            class="form-control fs-6 text-end"
+                                            v-model.number="totalCommande(fabricant).totalht"
+                                        />
+                                        <span class="input-group-text">€</span>
+                                        </div>
+                                    </td>
+                                    </tr>
+                                    <tr>
+                                    <td><strong>Frais de Port:</strong></td>
+                                    <td class="text-end">
+                                        <div class="input-group input-group-sm w-75">
+                                        <input
+                                            :disabled="getLibelleFournisseur(fabricant,2).TERMINE"
+                                            type="number"
+                                            class="form-control fs-6 text-end"
+                                            placeholder="0"
+                                            @change="updateFraisPortRemise(fabricant, $event, 'FRAIS_PORT')"
+                                        />
+                                        <span class="input-group-text">€</span>
+                                        </div>
+                                    </td>
+                                    </tr>
+
+                                    <tr>
+                                    <td><strong>Remise Pied 1:</strong></td>
+                                    <td class="text-end">
+                                        <div class="input-group input-group-sm w-75">
+                                        <input 
+                                            :disabled="getLibelleFournisseur(fabricant,2).TERMINE"
+                                            type="number"
+                                            class="form-control fs-6 text-end"
+                                            placeholder="0"
+                                            @change="updateFraisPortRemise(fabricant, $event, 'REMISE_PIED')"
+                                        />
+                                        <span class="input-group-text">%</span>
+                                        </div>
+                                    </td>
+                                    </tr>
+
+                                    <tr class="table-active">
+                                    <td><strong>Total Final:</strong></td>
+                                    <td class="text-end">
+                                        <div class="input-group input-group-sm w-75">
+                                        <input
+                                            disabled
+                                            type="number"
+                                            class="form-control fs-6 text-end"
+                                            v-model.number="totalCommande(fabricant).totalhtremise"
+                                        />
+                                        <span class="input-group-text">€</span>
+                                        </div>
+                                    </td>
+                                    </tr>
+                                </tbody>
+                                </table>
+                            </div>
+                            </div>
+                        </div>
+                    </v-card>
+                </div>
+                </div>
+                
+                <v-card class="actions-card">
+                    <v-card-actions class="justify-center">
+                        <v-btn color="success" size="large"  
+                        :disabled="getLibelleFournisseur(fabricant,2).TERMINE"
+                        :loading="loading" 
+                        @click="fabricantToValidate=fabricant;authentification=true" 
+                        >
+                        <v-icon icon="mdi-check" class="mr-2"></v-icon>
+                            Valider la Commande
+                        </v-btn>
+
+                        <v-btn color="info" size="large"  class="ml-4" @click="exportToExcel(fabricant)">
+                        <v-icon icon="mdi-export" class="mr-2"></v-icon>
+                            Exporter
+                        </v-btn>
+                        <v-btn 
+                            color="primary" 
+                            @click="showComposer = true"
+                            prepend-icon="mdi-email">
+                            Nouvel email
+                        </v-btn>
+                    </v-card-actions>
+                </v-card>
+            </v-card>
+        </v-expansion-panel-text>
+      </v-expansion-panel>
+    </v-expansion-panels>
+  </div>
+  <div class="text-center pa-4">
+      <v-dialog
+        v-model="repartDialog"
+        width="auto"
+      >
+        <v-card
+          max-width="400"
+          prepend-icon="mdi-book-edit"
+          :text="`${articleRepart.type=='color'?'Modification de la répartition couleur ':'Modification de la répartition de la référence '}`"
+          title="Répartition"
+        >
+            <v-card style="overflow-y: auto;">
+                <v-container class="bg-lightblue py-6" style="max-width: 500px;" >
+                    <v-card elevation="2" class="pa-4" >
+                    <v-card-title class="text-subtitle-1"></v-card-title>
+                        <v-row dense>
+                            <v-col cols="3" v-for="etab in fields">
+                                <v-text-field
+                                    :label="etab.code"
+                                    v-model="articleRepart.art.REPART[etab.code]"
+                                    variant="outlined"
+                                    density="compact"
+                                    hide-details
+                                    class="field"
+                                />
+                            </v-col>
+                        </v-row>
+                    </v-card>
+                </v-container>
+            </v-card>
+          <template v-slot:actions>
+
+            <v-card-actions >
+                <v-btn
+                    text="Fermer"
+                    @click="repartDialog = false"
+                    variant="plain"
+                    color="red"
+                ></v-btn>
+                
+                <v-btn 
+                    color="success"
+                    text="Valider"
+                    @click="setRepart();repartDialog = false"
+                    variant="plain"
+                ></v-btn>
+                
+            </v-card-actions>  
+          </template>
+        </v-card>
+      </v-dialog>
+    </div>
+    <div class="text-center pa-4">
+      <v-dialog
+        v-model="stockDialog"
+        width="auto"
+      >
+        <v-card
+          max-width="400"
+          prepend-icon="mdi-store"
+          text="Stock"
+          title="Stock par magasin"
+        >
+            <v-card style="overflow-y: auto;">
+                <v-container class="bg-lightblue py-6" style="max-width: 500px;" >
+                    <v-card elevation="2" class="pa-4" >
+                    <v-card-title class="text-subtitle-1"></v-card-title>
+                        <v-row dense>
+                            <v-col cols="3" v-for="etab in fieldsStock">
+                                <v-text-field 
+                                    :label="etab.code"
+                                    v-model="articleStock.art.STOCK[etab.code]"
+                                    variant="outlined"
+                                    density="compact"
+                                    hide-details
+                                    class="field"
+                                />
+                            </v-col>
+                        </v-row>
+                    </v-card>
+                </v-container>
+            </v-card>
+          <template v-slot:actions>
+
+            <v-card-actions >
+                <v-btn
+                    text="Fermer"
+                    @click="stockDialog = false"
+                    variant="plain"
+                    color="red"
+                ></v-btn>
+            </v-card-actions>  
+          </template>
+        </v-card>
+      </v-dialog>
+    </div>
+        <div class="text-center pa-4">
+      <v-dialog
+        v-model="imageDialog"
+        width="600"
+      >
+        <v-card width="600">
+            <v-img
+                width="600"
+                cover
+                :src="srcImage"
+            ></v-img>
+        </v-card>
+      </v-dialog>
+    </div>
+
+    <div class="text-center pa-4">
+      <v-dialog
+        v-model="statDialog"
+        width="700"
+      >
+        <v-card>
+            <Pie   :data="dataChart" :options="chartOptions" />
+        </v-card>
+      </v-dialog>
+    </div>
+    <div class="text-center pa-4">
+      <v-dialog
+        v-model="showComposer"
+        width="700"
+      >
+        <v-card>
+            <EmailComposer 
+                @close="showComposer = false"
+                @sent="handleEmailSent"
+                />
+        </v-card>
+      </v-dialog>
+    </div>
+    <div class="text-center pa-4">
+      <v-dialog
+          v-model="authentification"
+          width="auto"
+      >
+          <v-card
+          max-width="400"
+          prepend-icon="mdi-account-check"
+          text="Veuillez saisir votre mot de passe"
+          title="Vérification"
+          >
+          <v-spacer></v-spacer>
+          <v-card-actions >
+            <input 
+            type="text" class="form-control" placeholder="mot de passe" aria-label="mot de passe" aria-describedby="basic-addon2" v-model="mdpSaisie">
+            <v-btn
+            text="Annuler"
+            @click="authentification = false"
+            color="warning"
+            ></v-btn>
+            <v-btn
+            text="Valider"
+            @click="checkingLogIn()"
+            :disabled="mdpSaisie!=''?false:true"
+            color="success"
+            ></v-btn>
+            
+            </v-card-actions>
+            <small v-if="message" style="color:red;margin-left: 0.5em;text-align: center;" >{{message}}</small>
+          </v-card>
+      </v-dialog>
+    </div>
+  
+</template>
+<script setup>
+    import { reactive, onMounted, ref, computed, watch, toRaw } from 'vue'
+    import axios from 'axios'
+    import store from './store'
+    import * as XLSX from 'xlsx';
+    import EmailComposer from './Email.vue'
+    import {
+    Chart as ChartJS,
+    Title,
+    Tooltip,
+    Legend,
+    ArcElement,
+    } from 'chart.js'
+    import { Pie } from 'vue-chartjs'
+    let deleteDialog=ref(false)
+    let message=ref()
+    let srcImage=ref()
+    let imageDialog=ref(false)
+    let commandeNotExist=ref({exist:false,numero:''})
+    let statDialog=ref(false)
+    let EAN13Choice=ref(false)
+    let authentification=ref(false)
+    let mdpSaisie=ref('')
+    // let dateLivraisons=ref(["20251001"])
+    let qteDateLivraison=(article)=>{
+        let qte=0
+        for( let date in store.state.dateLivraisons){
+            if(article[store.state.dateLivraisons[date]].qte){
+                qte+=Number(article[store.state.dateLivraisons[date]].qte)
+            }  
+        }
+        return Number(qte)
+    }
+    let dataChart=ref()
+    let stockDialog=ref(false)
+    function addDateLivraison (date){
+        date=date.replace('-','').replace('-','').replace('-','')
+        let datetab=store.state.dateLivraisons
+        if(!datetab.find(el=>el==date)){
+            datetab.push(date)
+            store.commit('addDateLivraison',datetab)
+            for(let th in achat.articles){
+                for(let ref in achat.articles[th]){
+                    for(let cab in achat.articles[th][ref]){
+                        achat.articles[th][ref][cab]={
+                            ...achat.articles[th][ref][cab],
+                            [date]:{qte:0,export:false}
+                        }
+                    }
+                }
+            }
+        }else{
+            console.log('la date exite déjà');
+            
+        }      
+    }
+    const showComposer = ref(false)
+    const handleEmailSent = () => {
+    console.log('Email envoyé avec succès!')
+    showComposer.value = false
+    }
+    function excelDateToYYYYMMDD(excelDate) {
+    // Excel commence au 1er janvier 1900
+    const startDate = new Date(1900, 0, 1);
+    // Excel compte le 29 février 1900 (qui n'a jamais existé), donc on retire 1 jour
+    const realDate = new Date(startDate.getTime() + (excelDate - 2) * 86400000);
+    const year = realDate.getFullYear();
+    const month = String(realDate.getMonth() + 1).padStart(2, '0'); // getMonth() est 0-indexé
+    const day = String(realDate.getDate()).padStart(2, '0');
+
+    return `${year}${month}${day}`;
+    }
+    async function checkingRefToDupp(){
+        if(rechercherArticle.value.length!=12){
+            
+            rechercherArticleStatut.value.statut=true
+            rechercherArticleStatut.value.msg=`La référence n'est pas en bon format`
+        }else{
+            tab.value='dup2'
+        }
+    }
+    let marque=ref()
+    watch(marque,()=>{
+        store.commit('addMarque',marque.value)
+    })
+    function validerModifRef(){
+        console.log(newRef.value);
+    }
+    let modifRef=ref(false)
+    async function dupplicateReference(){
+        if(duppliquerArticleStatut.value.length!=12){
+            for (let theme in store.state.articles[store.state.marque]){
+                for(let ref in store.state.articles[store.state.marque][theme]){
+                    if(ref==duppliquerArticle.value){
+                        duppliquerArticleStatut.value={statut:true,msg:"La nouvelle référence existe déjà!"}
+                        return
+                    }else if(ref==rechercherArticle.value){
+                        for(let cab in store.state.articles[store.state.marque][theme][ref]){
+                            store.state.articles[store.state.marque][theme]={
+                                ...store.state.articles[store.state.marque][theme],
+                                [duppliquerArticle.value]:{
+                                    ...store.state.articles[store.state.marque][theme][duppliquerArticle.value],
+                                    [newCAB.value]:{
+                                        ...store.state.articles[store.state.marque][theme][ref][cab],
+                                        "CODEARTICLE":duppliquerArticle.value,
+                                        "CODEBARRE":newCAB.value,
+                                        "EAN13_Y2":'',
+                                        "IMAGENAME":'',
+                                        "NEW":'nouveau'
+                                    }
+                                }   
+                            }
+                            articleToAdd.value=Object.assign({
+                                ...store.state.articles[store.state.marque][theme][ref][cab],
+                                "CODEARTICLE":duppliquerArticle.value,
+                                "CODEBARRE":newCAB.value,
+                                "EAN13_Y2":'',
+                                "IMAGENAME":'',
+                                "NEW":'nouveau'
+                            },dateObject.value)
+                            articleToAddTab.value.push(Object.assign({
+                                ...store.state.articles[store.state.marque][theme][rechercherArticle.value][cab],
+                                "CODEARTICLE":duppliquerArticle.value,
+                                "CODEBARRE":newCAB.value,
+                                "EAN13_Y2":'',
+                                "IMAGENAME":'',
+                                "NEW":'nouveau'
+                            },dateObject.value))
+                            let val=Number(newCAB.value.substring(3))
+                            newCAB.value=`CAB${val+1}`
+                        }
+                        selectArticle(store.state.articles[store.state.marque][theme][duppliquerArticle.value],theme,duppliquerArticle.value)
+                        duppliquerArticle.value=''
+                        dupplicateDialog.value=false
+                        tab.value="one"
+                        dialogAjout.value=true
+                        rechercher.value='nouveau'
+                        duppliquerArticleStatut.value={statut:false}
+                        return
+                    }
+                }
+                duppliquerArticleStatut.value={statut:true,msg:"La référence à duppliquer n'existe pas ou n'est pas en bon format!"}
+            }
+        }else{
+            duppliquerArticleStatut.value={statut:true,msg:"La nouvelle référence n'est pas en bon format!"}
+        }
+    }
+    let dupplicateDialog=ref(false)
+
+    const fields = ref([
+        { code: 'MN01', value: '' },
+        { code: 'LI02', value: '' },
+        { code: 'DK03', value: '' },
+        { code: 'FT04', value: '' },
+        { code: 'RO06', value: '' },
+        { code: 'EN11', value: '' },
+        { code: 'HB21', value: '' },
+        { code: 'AR09', value: '' },
+        { code: 'CO18', value: '' },
+        { code: 'BR08', value: '' },
+        { code: 'OO10', value: '' },
+        { code: 'NP19', value: '' },
+        { code: 'GE22', value: '' },
+        { code: 'VX05', value: '' },
+        { code: 'CA24', value: '' },
+        { code: 'PR25', value: '' },
+        { code: 'DWEB', value: '' },
+        { code: 'DMIN', value: '' },
+        { code: 'DMAX', value: '' }
+    ])
+    const fieldsStock = ref([
+        { code: 'MN01', value: '' },
+        { code: 'LI02', value: '' },
+        { code: 'DK03', value: '' },
+        { code: 'FT04', value: '' },
+        { code: 'RO06', value: '' },
+        { code: 'EN11', value: '' },
+        { code: 'HB21', value: '' },
+        { code: 'AR09', value: '' },
+        { code: 'CO18', value: '' },
+        { code: 'BR08', value: '' },
+        { code: 'OO10', value: '' },
+        { code: 'NP19', value: '' },
+        { code: 'GE22', value: '' },
+        { code: 'VX05', value: '' },
+        { code: 'CA24', value: '' },
+        { code: 'PR25', value: '' },
+        { code: 'DWEB', value: '' },
+        { code: 'DEPO', value: '' },
+    ])
+    function repartLigne(repart){
+        let ligne=''
+        for(let etab in repart){
+            if(repart[etab]>0){
+                ligne=ligne+`${etab.substring(0,2)}:${repart[etab]},`
+            }
+            
+        }
+        return ligne
+    }
+    let itemsThemes=ref(['FRP-Fripe','PTC-Particulier','LUX-Luxe'])
+    let itemsComposition=ref(['03-Cuir','06-Synthétique','44-Textile'])
+    let itemsSousFamille=ref(['F1A-sac bandoulière',	'F1B-sac porté épaule',	'F1C-sac porté main',	'F1D-sac banane',	'F1E-sac à dos',	'F1F-sac de cérémomie',	'F1G-sac de soirée',	'F2A-porte-monnaie',	'F2B-portefeuille',	'F2C-porte-chéquier',	'F2D-tout-en-un',	'F2E-porte-clefs',	'F2F-porte-cartes',	'F2G-porte-papiers',	'F2H-étui lunettes',	'F2I-étui cigarettes',	'F2K-étui téléphone',	'F2L-trousse',	'F2M-agenda',	'F2N-étui passeport',	'F3A-gants',	'F3B-parapluie',	'F3C-ceinture',	'F3D-foulard',	'F3E-écharpe',	'F3F-chapeau',	'F3G-porte sac',	'F3H-organiseur de sac',	'F3I-coffret bijoux',	'F3J-coffret cadeau',	'F3K-sac provision à roulettes',	'F3L-sac provision',	'F3M-bijoux',	'F3N-bijoux de sac',	'F3O-bandoulière de sac',	'F3P-bonnet',	'F3Q-étole',	'F3R-masque lavable',	'F3S-Coque téléphone',	'F3T-Casquette',	'F3U-Chaine coque téléphone',	'F3V-Bandoulière coque téléphone',	'F3W-Patch',	'F3X-Adaptateur de telephone'])
+    let sousFamilleTabFilter=ref([])
+    function filterSousFamille(rayon){
+        let regex=new RegExp(`^${rayon}`,'gmi')
+        sousFamilleTabFilter.value=sousFamilleTab.value.filter(el=>el.code.match(regex))
+    }
+    let achat=ref({
+        title:{
+            libelle:'BON DE COMMANDE',
+            saison:'SPRING - SUMMER 2026',
+            dateModif:'2025-09-25'
+        },
+        fournisseur:{
+            date:'2025-10-01',
+            nomClient:'Test',
+            codeClient:'code_test',
+            agent:'agent_test',
+            codeAgent:'code_agent',
+            libCommande:'testcommande',
+            etablissement:'NEGO'
+        },
+        client:{
+            enseigne:'enseigne',
+            raisonSociale:'test',
+            tvaSiret:'TVA_TEST',
+            dateLivraison:'2025-10-15',
+            adresseLiv:'Adresse liv',
+            adresseFac:'Adresse Fac',
+            contact:'contact_test',
+            email:'emailtest',
+            telephone:'0769',
+            siteweb:'site',
+            reMARQUE:'ReMARQUE'
+        },
+        fraisPort:20,
+        remisePied1:10,
+        remisePied2:0,
+        articles:{
+            "903060": {
+                "231": {
+                  "AA060": {
+                    "350-2158-424": {
+                      "1000006315640": {
+                        "ETABLISSEMENT": "DEPO",
+                        "SAISON": "PRP",
+                        "TYPE_COMMANDE": "ATT",
+                        "CODEPOLE": "BUS",
+                        "POLE": "Pôle Business",
+                        "ACHETEUR": "JASPER",
+                        "CODE_MARQUE": "231",
+                        "MARQUE": "ARTHUR & ASTON",
+                        "CODERAYON": "H",
+                        "RAYON": "HOMME",
+                        "CODEFAMILLE": "H2",
+                        "FAMILLE": "PETITE MAROQUINERIE",
+                        "SOUSFAMILLE": "PORTEFEUILLE",
+                        "CODETHEME": "AA060",
+                        "THEME": "MARCO",
+                        "CODEARTICLE": "350-2158-424",
+                        "DESIGNATION": "Portefeuille",
+                        "CODEFOURN": "2158-424",
+                        "CODECOULEUR": "1RI",
+                        "COULEUR": "CHATAIGNE",
+                        "CODETAILLE": "",
+                        "TAILLE": "",
+                        "CODEABARRE": "1000006315640",
+                        "EAN13": "3555030176081",
+                        "CODE_FOURNISSEUR": "903060",
+                        "FOURNISSEUR": "LIBELLE_903060",
+                        "QUANTITEPROP": "20",
+                        "ACHAT_EURO": "30.5",
+                        "PROMO": {base: 0, promo: 0, code: ''},
+                        "REMISE_PIED":0,
+                        "REMISE_LIGNE":0,
+                        "STOCK_DEPO":0,
+                        "FRAIS_PORT": 5
+                      },
+                      "1000006315626": {
+                        "ETABLISSEMENT": "DEPO",
+                        "SAISON": "PRP",
+                        "TYPE_COMMANDE": "ATT",
+                        "CODEPOLE": "BUS",
+                        "POLE": "Pôle Business",
+                        "ACHETEUR": "JASPER",
+                        "CODE_MARQUE": "231",
+                        "MARQUE": "ARTHUR & ASTON",
+                        "CODERAYON": "H",
+                        "RAYON": "HOMME",
+                        "CODEFAMILLE": "H2",
+                        "FAMILLE": "PETITE MAROQUINERIE",
+                        "SOUSFAMILLE": "PORTEFEUILLE",
+                        "CODETHEME": "AA060",
+                        "THEME": "MARCO",
+                        "CODEARTICLE": "350-2158-424",
+                        "DESIGNATION": "Portefeuille",
+                        "CODEFOURN": "2158-424",
+                        "CODECOULEUR": "01C",
+                        "COULEUR": "noir",
+                        "CODETAILLE": "",
+                        "TAILLE": "",
+                        "CODEABARRE": "1000006315626",
+                        "EAN13": "3555030176067",
+                        "CODE_FOURNISSEUR": "903060",
+                        "FOURNISSEUR": "LIBELLE_903060",
+                        "QUANTITEPROP": "20",
+                        "ACHAT_EURO": "30.5",
+                        "PROMO": {base: 0, promo: 0, code: ''},
+                        "REMISE_PIED":0,
+                        "REMISE_LIGNE":0,
+                        "STOCK_DEPO":0,
+                        "FRAIS_PORT": 5
+                      }
+                    },
+                    "350-2158-126": {
+                      "1000006315589": {
+                        "ETABLISSEMENT": "DEPO",
+                        "SAISON": "PRP",
+                        "TYPE_COMMANDE": "ATT",
+                        "CODEPOLE": "BUS",
+                        "POLE": "Pôle Business",
+                        "ACHATEUR": "JASPER",
+                        "CODE_MARQUE": "231",
+                        "MARQUE": "ARTHUR & ASTON",
+                        "CODERAYON": "H",
+                        "RAYON": "HOMME",
+                        "CODEFAMILLE": "H2",
+                        "FAMILLE": "PETITE MAROQUINERIE",
+                        "SOUSFAMILLE": "PORTEFEUILLE",
+                        "CODETHEME": "AA060",
+                        "THEME": "MARCO",
+                        "CODEARTICLE": "350-2158-126",
+                        "DESIGNATION": "Portefeuille",
+                        "CODEFOURN": "2158-126",
+                        "CODECOULEUR": "1RI",
+                        "COULEUR": "CHATAIGNE",
+                        "CODETAILLE": "",
+                        "TAILLE": "",
+                        "CODEABARRE": "1000006315589",
+                        "EAN13": "3555030176029",
+                        "CODE_FOURNISSEUR": "903060",
+                        "FOURNISSEUR": "LIBELLE_903060",
+                        "QUANTITEPROP": "20",
+                        "ACHAT_EURO": "30.5",
+                        "PROMO": {base: 0, promo: 0, code: ''},
+                        "REMISE_PIED":0,
+                        "REMISE_LIGNE":0,
+                        "STOCK_DEPO":0,
+                        "FRAIS_PORT": 5
+                      }
+                    }
+                  }
+                }
+            }
+        },
+
+        signature:{exist:false,link:'',file:''}
+
+    })
+    let repartEdited=ref([])
+    function setRepart(){
+        // console.log(achat.value.articles);
+        // console.log(articleRepart.value.art);
+        
+        if(articleRepart.value.type=='ref'){
+            for(let cab in achat.value.articles[articleRepart.value.art.CODE_FOURNISSEUR][articleRepart.value.art.CODE_MARQUE][articleRepart.value.art.CODE_THEME][articleRepart.value.art.CODEARTICLE]){
+            achat.value.articles[articleRepart.value.art.CODE_FOURNISSEUR][articleRepart.value.art.CODE_MARQUE][articleRepart.value.art.CODE_THEME][articleRepart.value.art.CODEARTICLE][cab].REPART=
+            articleRepart.value.art.REPART
+            repartEdited.value.push(articleRepart.value.art)
+            }
+        }else{
+            for(let cab in achat.value.articles[articleRepart.value.art.CODE_FOURNISSEUR][articleRepart.value.art.CODE_MARQUE][articleRepart.value.art.CODE_THEME][articleRepart.value.art.CODEARTICLE]){
+            if(achat.value.articles[articleRepart.value.art.CODE_FOURNISSEUR][articleRepart.value.art.CODE_MARQUE][articleRepart.value.art.CODE_THEME][articleRepart.value.art.CODEARTICLE][cab].CODE_COULEUR==articleRepart.value.art.CODE_COULEUR)
+                {
+                    achat.value.articles[articleRepart.value.art.CODE_FOURNISSEUR][articleRepart.value.art.CODE_MARQUE][articleRepart.value.art.CODE_THEME][articleRepart.value.art.CODEARTICLE][cab].REPART=
+                    articleRepart.value.art.REPART
+                    repartEdited.value.push(articleRepart.value.art)
+                }
+            }
+        }
+        
+    }
+    function getLibelleFournisseur(element,niv) {
+      // Parcours de l'objet imbriqué jusqu'au champ FOURNISSEUR
+      const niveau1 = Object.values(element)[0]; // "231"
+      const niveau2 = Object.values(niveau1)[0];       // "AA060"
+      const niveau3 = Object.values(niveau2)[0];       // "350-2158-424"
+      const niveau4 = Object.values(niveau3)[0];
+      const niveau5 = Object.values(niveau4)[0];
+      if(niv==1){
+        return niveau5
+      }else{
+        return niveau4
+      }
+             return niv==1?niveau5:niveau4;
+    //   return niveau4
+    }
+    let itemsMarques=computed(()=>{return store.state.marques})
+    let valid=ref(true)
+    let rules=(value,libelle,reg)=>{
+        let regex = new RegExp(reg)
+        // console.log(regex);
+        
+        if (value){
+        if(value.toString().match(regex)){
+            valid.value=true
+            return [true]
+        } else{
+            valid.value=false
+            return [`Le ${libelle} n'est pas en bon format`]
+        }
+        }
+        else{
+        valid.value=false
+        return [`Vous devez renseigner le ${libelle}`]
+        }
+        
+    }
+    let rules2=(value,libelle,reg)=>{
+        let regex = new RegExp(reg)
+        if (value){
+        if(value.toString().match(regex)){
+            valid.value=true
+            return [true]
+        } else{
+            valid.value=false
+            return [`Le ${libelle} n'est pas en bon format`]
+        }
+        }
+    }
+
+    const flattenArticles = (data) => {
+      const rows = [];
+
+    //   for (const fournisseur in data) {
+        for (const codeMarque in data) {
+          for (const codeTheme in data[codeMarque]) {
+            for (const codeArticle in data[codeMarque][codeTheme]) {
+              for (const codeAbarre in data[codeMarque][codeTheme][codeArticle]) {
+                const article = data[codeMarque][codeTheme][codeArticle][codeAbarre];
+                rows.push(article);
+              }
+            }
+          }
+        }
+    //   }
+
+      return rows;
+    };
+    function getCurrentDateYYYYMMDD() {
+        const today = new Date();
+        const year = today.getFullYear();
+        const month = String(today.getMonth() + 1).padStart(2, '0'); // Mois commence à 0
+        const day = String(today.getDate()).padStart(2, '0');
+        return `${year}${month}${day}`;
+    }
+
+    const exportToExcel = (fabricant) => {
+      const flatData = flattenArticles(fabricant);
+
+      const worksheet = XLSX.utils.json_to_sheet(flatData);
+      const workbook = XLSX.utils.book_new();
+      
+      XLSX.utils.book_append_sheet(workbook, worksheet, `${getLibelleFournisseur(fabricant,2).SAISON}_${getLibelleFournisseur(fabricant,2).CODE_FOURNISSEUR}_${getLibelleFournisseur(fabricant,2).CODE_MARQUE}`);
+
+      // Télécharger le fichier
+      XLSX.writeFile(workbook, `${getLibelleFournisseur(fabricant,2).SAISON}_${getLibelleFournisseur(fabricant,2).CODE_FOURNISSEUR}_${getLibelleFournisseur(fabricant,2).CODE_MARQUE}_${getCurrentDateYYYYMMDD()}.xlsx`);
+    };
+    
+
+    let tabDupplicate=ref('one')
+
+    function nouvelleCommande(){
+        achat.articles={
+            title:{
+                libelle:'BON DE COMMANDE',
+                saison:'SPRING - SUMMER 2026',
+                dateModif:'2025-09-25'
+            },
+            fournisseur:{
+                date:'2025-10-01',
+                nomClient:'Test',
+                codeClient:'code_test',
+                agent:'agent_test',
+                codeAgent:'code_agent',
+                libCommande:'testcommande',
+                etablissement:'NEGO'
+            },
+            client:{
+                enseigne:'enseigne',
+                raisonSociale:'test',
+                tvaSiret:'TVA_TEST',
+                dateLivraison:'2025-10-15',
+                adresseLiv:'Adresse liv',
+                adresseFac:'Adresse Fac',
+                contact:'contact_test',
+                email:'emailtest',
+                telephone:'0769',
+                siteweb:'site',
+                reMARQUE:'ReMARQUE'
+            },
+            fraisPort:20,
+            remisePied1:10,
+            remisePied2:0,
+            articles:{
+                'ET90':
+                {
+                    '080-0EMAD013':{
+                        '1000005926069':
+                        {
+                            CODEARTICLE:'080-0EMAD013',
+                            CODEBARRE:'1000005926069',
+                            CODE_COULEUR:'01',
+                            COULEUR:'Noir',
+                            EAN13_Y2:'3663779244609',
+                            CODE_THEME:'ET90',
+                            THEME:'MADRAS',
+                            MARQUE:'etrier',
+                            DESIGNATION:'Porte-cartes',
+                            CODE_RAYON:'F',
+                            CODE_SOUSFAMILLE:'F1A',
+                            CODE_FAMILLE:'F1',
+                            COLLECTION:'E25',
+                            CODE_COMPOSITION:'003',
+                            VTE_EURO:59,
+                            ACHAT_EURO:25,
+                            REPART:{MN01:1,LI02:3},
+                            "20251013":{qte:0,export:false},
+                            qte:0
+                        }
+                    }
+                }
+            },
+            signature:{exist:false,link:'',file:''}
+        }
+        store.commit('addArticlesFrep',achat.articles)
+    }
+    const state = reactive({
+        count: 0,
+        option: {
+            penColor: "rgb(0, 0, 0)",
+            backgroundColor: "rgb(255,255,255)"
+            },
+            disabled: false
+        })
+    // Enregistrer les composants de Chart.js nécessaires
+    ChartJS.register(Title, Tooltip, Legend, ArcElement)
+
+    // Données du graphique
+    
+    function chartData(marque){
+        let labels= chartData1(marque).tabTheme
+        let datasets= [
+            {
+                label: 'Qté',
+                backgroundColor: chartData1(marque).colorTab,
+                data: chartData1(marque).tabQte,
+            },
+        ]
+        return {
+            labels:labels,
+            datasets:datasets
+        }
+    }
+    let repartDialog=ref(false)
+    let articleRepart=ref()
+    let articleStock=ref()
+    // Options du graphique
+    const chartOptions = {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                position: 'right', // 👈 Légendes à droite
+                labels: {
+                    usePointStyle: true,
+                    color:'black'
+                },
+                
+            }
+            ,
+            title: {
+                display: true,
+                text: 'Répartition par thème',
+                color:'black'
+            },
+        },
+    
+    } 
+     
+    const signature1 = ref(null)
+    let colorFilter=ref()
+    let authorized=ref(false)
+    let tab=ref()
+    let dialogAjout=ref(false)
+    const panel = ref(null)
+    const readonly = ref(false)
+    let rechercherArticle=ref()
+    let rechercherArticleStatut=ref({statut:false,msg:''})
+    let duppliquerArticleStatut=ref({statut:false,msg:''})
+    let duppliquerArticle=ref()
+    
+    function createAlphaCounterFrom(startValue) {
+        const MAX = Math.pow(36, 3); // 46656
+        if (typeof startValue !== 'string' || !/^[0-9A-Z]{1,3}$/i.test(startValue)) {
+            throw new Error("Valeur initiale invalide : doit être une chaîne de 1 à 3 caractères alphanumériques.");
+        }
+        let count = parseInt(startValue, 36);
+        if (isNaN(count) || count >= MAX - 1) {
+            throw new Error("Valeur initiale hors limites ou trop proche de 'ZZZ'.");
+        }
+        return function next() {
+            count++; 
+            return count.toString(36).toUpperCase().padStart(3, '0');
+        };
+    }
+    let newColor=ref({CODE_COULEUR:'',COULEUR:''})
+    function addNewColor(){
+        if(newColor.value.CODE_COULEUR!=''&&newColor.value.COULEUR!=''){
+            colorsToAddTab.value.push(newColor.value)
+            colorsToAddTabFilter.value.push(newColor.value)
+            colorsToAddTabFilterSelected.value.push(newColor.value)
+            if(articleRef.value.CODE_MARQUE=='969'){
+                maxCouleur.value=newColor.value.CODE_COULEUR
+                newColor.value={
+                    CODE_COULEUR:createAlphaCounterFrom(maxCouleur.value)(),
+                    COULEUR:'',
+                    CODEARTICLE:articleRef.value.CODEARTICLE,
+                    CODEBARRE:articleRef.value.CODEBARRE,
+                    CODE_THEME:articleRef.value.CODE_THEME
+                }
+            }else if(couleursTab.value.length>0){
+                couleursTab.value.push(newColor.value.CODE_COULEUR)
+                let couleur=1
+                let codeCouleur=''
+                while(couleursTab.value.find(el=>el==articleRef.value.CODEARTICLE.substring(0,3)+couleur.toString().padStart(3, '0'))){
+                    couleur++
+                    codeCouleur=articleRef.value.CODEARTICLE.substring(0,3)+couleur.toString().padStart(3, '0')
+                }
+                newColor.value={
+                    CODE_COULEUR:codeCouleur,
+                    COULEUR:'',
+                    CODEARTICLE:articleRef.value.CODEARTICLE,
+                    CODEBARRE:articleRef.value.CODEBARRE,
+                    CODE_THEME:articleRef.value.CODE_THEME
+                }
+            }else{
+                maxCouleur.value=newColor.value.CODE_COULEUR
+                newColor.value={CODE_COULEUR:'',COULEUR:''}
+            }
+        }
+    }
+    function deleteNewColor(color){
+        colorsToAddTab.value=colorsToAddTab.value.filter(el=>el.CODE_COULEUR!=color.CODE_COULEUR)
+        colorsToAddTabFilter.value=colorsToAddTab.value.filter(el=>el.CODE_COULEUR!=color.CODE_COULEUR)
+        colorsToAddTabFilterSelected.value=colorsToAddTabFilterSelected.value.filter(el=>el.CODE_COULEUR!=color.CODE_COULEUR)
+    }
+    let colorsTabFilter=ref([])
+    function goToColor(){        
+        if(articleRef.value.CODE_MARQUE=='969'){
+            newColor.value={
+                CODE_COULEUR:createAlphaCounterFrom(maxCouleur.value)(),
+                COULEUR:rechercher.value,
+                CODEARTICLE:articleRef.value.CODEARTICLE,
+                CODEBARRE:articleRef.value.CODEBARRE,
+                CODE_THEME:articleRef.value.CODE_THEME
+            }
+        }else if(colorsTabFilter.value.length>0){
+            let couleur=1
+            let codeCouleur=''
+            while(colorsTabFilter.value.find(el=>el&&el===`${articleRef.value.CODEARTICLE.substring(0,3)}${couleur.toString().padStart(3, '0')}`)){
+                couleur++
+                codeCouleur=articleRef.value.CODEARTICLE.substring(0,3)+couleur.toString().padStart(3, '0')
+
+            }
+            newColor.value={
+                CODE_COULEUR:codeCouleur,
+                COULEUR:rechercher.value,
+                CODEARTICLE:articleRef.value.CODEARTICLE,
+                CODEBARRE:articleRef.value.CODEBARRE,
+                CODE_THEME:articleRef.value.CODE_THEME
+            }
+        }else{
+            let couleur=1
+            let codeCouleur=`${articleRef.value.CODEARTICLE.substring(0,3)}${couleur.toString().padStart(3, '0')}`
+            newColor.value={
+                CODE_COULEUR:codeCouleur,
+                COULEUR:rechercher.value,
+                CODEARTICLE:articleRef.value.CODEARTICLE,
+                CODEBARRE:articleRef.value.CODEBARRE,
+                CODE_THEME:articleRef.value.CODE_THEME
+            }
+        }
+        tab.value='sixe'
+    }
+        
+    let collections=ref(['E23','E24','E25','E26','H23','H24','H25','H26','R23','R24','R25','R26'])
+    let articleToAdd=ref()
+    function getColorNumber(ref){
+        let color=[]
+        let taille=[]
+        for(let cab in ref){
+            color.push(ref[cab].COULEUR)
+            taille.push(ref[cab].TAILLE)
+        }
+        return {color:color.length,taille:taille.length}
+    }
+    const loading = ref(false)
+    function addArticle(){
+        if(calculQte().statut){
+        for(let art in articleToAddTabFilter.value){
+            if(calculQteColor(articleToAddTabFilter.value[art]).statut){
+                qteStatut.value=false
+                if(!articleToAddTabFilter.value[art].EAN13_Y2 || articleToAddTabFilter.value[art].EAN13_Y2=='' || checkingEAN13(articleToAddTabFilter.value[art].EAN13_Y2).erreur){
+                    EAN13Choice.value=true
+                    ean13Statut.value=true
+                    return
+                }else{
+                    ean13Statut.value=false
+                    if(!checkingEan13(articleToAddTabFilter.value[art]).statut){
+                        checkingEan13Statut.value.statut=false
+                        if(!achat.articles[articleToAddTabFilter.value[art].CODE_THEME]){
+                            achat.articles={
+                                ...achat.articles,
+                                [articleToAddTabFilter.value[art].CODE_THEME]: achat.articles[articleToAddTabFilter.value[art].CODE_THEME]=
+                                {...achat.articles[articleToAddTabFilter.value[art].CODE_THEME],
+                                    [articleToAddTabFilter.value[art].CODEARTICLE]:{
+                                        [articleToAddTabFilter.value[art].CODEBARRE]:articleToAddTabFilter.value[art]
+                                    }
+                                }
+                            }  
+                        }else if(!achat.articles[articleToAddTabFilter.value[art].CODE_THEME][articleToAddTabFilter.value[art].CODEARTICLE]){               
+                            achat.articles[articleToAddTabFilter.value[art].CODE_THEME]=
+                            {...achat.articles[articleToAddTabFilter.value[art].CODE_THEME],
+                                [articleToAddTabFilter.value[art].CODEARTICLE]:{
+                                    [articleToAddTabFilter.value[art].CODEBARRE]:articleToAddTabFilter.value[art]
+                                }
+                            }
+                        }else if(!achat.articles[articleToAddTabFilter.value[art].CODE_THEME][articleToAddTabFilter.value[art].CODEARTICLE][articleToAddTabFilter.value[art].CODEBARRE]){             
+                            achat.articles[articleToAddTabFilter.value[art].CODE_THEME][articleToAddTabFilter.value[art].CODEARTICLE]=
+                            {...achat.articles[articleToAddTabFilter.value[art].CODE_THEME][articleToAddTabFilter.value[art].CODEARTICLE],
+                                [articleToAddTabFilter.value[art].CODEBARRE]:articleToAddTabFilter.value[art]
+                            }
+                        }
+                        ean13Tab.value.push(articleToAddTabFilter.value[art])    
+                    }else{
+                        return
+                    }
+                }
+                
+            }
+        }
+        ean13Statut.value=false
+        dialogAjout.value=false
+        rechercher.value=''
+        }else{
+            
+            qteStatut.value=true
+        }
+      
+    }
+    let qteStatut=ref(false)
+    let ean13Statut=ref(false)
+    let articleToAddTab=ref([])
+    function etatStock(article){
+        if(article.STOCK){
+            if(article.STOCK.DEPO&&article.STOCK.DEPO>=30){
+                return {icon:"$success",color:"success"}
+            }else if(article.STOCK.DEPO&&article.STOCK.DEPO>=10){
+                return {icon:"$info",color:"primary"}
+            }else if(article.STOCK.DEPO&&article.STOCK.DEPO>=3){
+                return {icon:"$info",color:"warning"}
+            }else{
+                return {icon:"$error",color:"error"}
+            }
+            
+        }else{
+            return {icon:"mdi-delete-forever",color:"error"}
+        }
+        
+    }
+    function addQte(article){
+        for(let art in articleToAddTabFilter.value){
+            if(articleToAddTabFilter.value[art].CODEBARRE==article.CODEBARRE){
+                articleToAddTabFilter.value[art].qte=0
+                for(let date in store.state.dateLivraisons)
+                {
+                    articleToAddTabFilter.value[art][store.state.dateLivraisons[date]].qte++
+                    articleToAddTabFilter.value[art].qte+=articleToAddTabFilter.value[art][store.state.dateLivraisons[date]].qte
+                }
+            }  
+        }
+    }
+    function calculQte(){
+        let articleToAddqte=0
+        for(let art in articleToAddTabFilter.value){
+            for(let date in store.state.dateLivraisons)
+            {
+                articleToAddqte+=articleToAddTabFilter.value[art][store.state.dateLivraisons[date]].qte
+            }
+        }
+        return {
+            qte:articleToAddqte,
+            statut:articleToAddqte>0?true:false
+        } 
+    }
+    function calculQteColor(color){
+        let articleToAddqte=0
+        for(let date in store.state.dateLivraisons)
+        {
+            articleToAddqte+=color[store.state.dateLivraisons[date]].qte
+        }
+        return {
+            qte:articleToAddqte,
+            statut:articleToAddqte>0?true:false
+        } 
+    }
+    let checkingEan13Statut=ref({statut:false,msg:''})
+    function checkingEan13(color){
+        let ean=ean13Tab.value.filter(el=>el.EAN13_Y2==color.EAN13_Y2 && el.CODEBARRE!=color.CODEBARRE)        
+        if(ean.length>0){
+            checkingEan13Statut.value.statut=true
+            checkingEan13Statut.value.msg=`le EAN13 ${ean[0].EAN13_Y2} est déjà attribué à la référence: ${ean[0].CODEARTICLE} couleur: ${ean[0].CODE_COULEUR}-${ean[0].COULEUR}${ean[0].TAILLE?' taille :'+ean[0].TAILLE:''}`
+            return checkingEan13Statut.value
+        }
+        return {statut:false,msg:''} 
+    }
+    function checkingEAN13(cab){
+        let ean=cab
+        let ean13=ean.toString().substring(0,12)
+        let c=Number(ean13[0])+Number(ean13[2])+Number(ean13[4])+Number(ean13[6])+Number(ean13[8])+Number(ean13[10])
+        let b= 3*(Number(ean13[1])+Number(ean13[3])+Number(ean13[5])+Number(ean13[7])+Number(ean13[9])+Number(ean13[11]))
+        let cle=(10-(b+c)%10)%10
+        return ean13+cle.toString()!=cab&&cab!=''?{erreur:true,color:'red'}: {erreur:false}
+    }
+    let autoEAN13=ref(100000000000)
+    // articleToAddTabFilter
+    function generateEAN13(cab){
+        let ean=Number(cab)
+        let ean13=ean.toString().substring(0,12)
+        let c=Number(ean13[0])+Number(ean13[2])+Number(ean13[4])+Number(ean13[6])+Number(ean13[8])+Number(ean13[10])
+        let b= 3*(Number(ean13[1])+Number(ean13[3])+Number(ean13[5])+Number(ean13[7])+Number(ean13[9])+Number(ean13[11]))
+        let cle=(10-(b+c)%10)%10
+        return ean13+cle.toString()
+    }
+    function ean13Attribution(color){
+        if(!color.EAN13_Y2 || color.EAN13_Y2==''){
+            autoEAN13.value++
+            color.EAN13_Y2=generateEAN13(autoEAN13.value)
+        }
+    }
+    let articleRef=ref()
+    let newRef=ref()
+    function selectArticle(article,theme,codeArticle){
+        rechercher.value=''
+        qteStatut.value=false
+        ean13Statut.value=false
+        EAN13Choice.value=false
+        articleToAddTabFilter.value=[]
+        refToCreate.value={msg:'',statut:false}
+        rechercherArticleStatut.value={statut:false,msg:''}
+        checkingEan13Statut.value={statut:false,msg:''}
+        chekingArt.value={statut:false,msg:``}
+        taillesToAddTabFilterSelected.value=[]
+        colorsToAddTabFilterSelected.value=[]
+        
+        if(article){
+            articleRef.value=article
+            if(!article.NEWREF){
+                newRef.value={...toRaw(articleRef.value)}
+            }
+            let regex=new RegExp(`^${articleRef.value.CODEARTICLE?articleRef.value.CODEARTICLE.substring(0,3):''}`,"i")
+            colorsTabFilter.value=couleursTab.value.filter(el=>el.match(regex))
+        }
+        if(codeArticle){
+            articleToAddTab.value=[]
+            tab.value="one"
+            if(!store.state.articles[store.state.marque][theme][codeArticle]){
+                newRef.value.CODEBARRE=newCAB.value
+                store.state.articles[store.state.marque][theme]={
+                    ...store.state.articles[store.state.marque][theme],
+                    [codeArticle]:{
+                        [newCAB.value]:newRef.value
+                    }
+                }
+            }
+            for(let art in store.state.articles[store.state.marque][theme][codeArticle]){
+                if(!store.state.articles[store.state.marque][theme][codeArticle][art] || store.state.articles[store.state.marque][theme][codeArticle][art].EAN13_Y2=='' ){
+                    EAN13Choice.value=true
+                }
+                if(!achat.articles[theme]){
+                    for(let date in store.state.dateLivraisons){
+                        store.state.articles[store.state.marque][theme][codeArticle][art]={
+                        ...store.state.articles[store.state.marque][theme][codeArticle][art],[store.state.dateLivraisons[date]]:{qte:0,export:false}
+                        }
+                        
+                    }
+                    articleToAddTab.value.push(store.state.articles[store.state.marque][theme][codeArticle][art])
+                    
+                }else{
+                    if(!achat.articles[theme][codeArticle]){
+                        for(let date in store.state.dateLivraisons){
+                            store.state.articles[store.state.marque][theme][codeArticle][art]={
+                            ...store.state.articles[store.state.marque][theme][codeArticle][art],[store.state.dateLivraisons[date]]:{qte:0,export:false}
+                            }
+                        }
+                        articleToAddTab.value.push(store.state.articles[store.state.marque][theme][codeArticle][art])
+                    }else{
+                        if(!achat.articles[theme][codeArticle][art]){
+                            for(let date in store.state.dateLivraisons){
+                                store.state.articles[store.state.marque][theme][codeArticle][art]={
+                                ...store.state.articles[store.state.marque][theme][codeArticle][art],[store.state.dateLivraisons[date]]:{qte:0,export:false}
+                                }
+                            }
+                            articleToAddTab.value.push(store.state.articles[store.state.marque][theme][codeArticle][art])
+                        }  
+                    }
+                }        
+            }
+            // console.log('store3',store.state.articles[store.state.marque][theme][codeArticle]);
+            
+            articleToAdd.value= store.state.articles[store.state.marque][theme][codeArticle]
+            articleToAddTabFilter.value=articleToAddTab.value
+            // console.log(articleToAddTabFilter.value);
+            
+            
+        }else{
+            if(theme){
+                articleToAddTab.value=[]
+                tab.value="two"
+                articleToAdd.value= store.state.articles[store.state.marque][theme]
+                for(let ref in store.state.articles[store.state.marque][theme]  ){
+                    if(!achat.articles[theme]){
+                        articleToAddTab.value.push(store.state.articles[store.state.marque][theme][ref][Object.keys(store.state.articles[store.state.marque][theme][ref])[0]])
+                    }else{
+                        if(!achat.articles[theme][ref]){
+                          articleToAddTab.value.push(store.state.articles[store.state.marque][theme][ref][Object.keys(store.state.articles[store.state.marque][theme][ref])[0]])  
+                        }
+                    }
+                }
+                articleToAddTabFilter.value=articleToAddTab.value
+            }
+            else{              
+                articleToAddTab.value=[]
+                tab.value="three"
+                articleToAdd.value= store.state.articles[store.state.marque]
+                for(let th in store.state.articles[store.state.marque] ){
+                    if(!achat.articles[th]){
+                        articleToAddTab.value.push(store.state.articles[store.state.marque][th][Object.keys(store.state.articles[store.state.marque][th])[0]][Object.keys(store.state.articles[store.state.marque][th][Object.keys(store.state.articles[store.state.marque][th])[0]])[0]])
+                    }
+                }
+                articleToAddTabFilter.value=articleToAddTab.value
+            }
+            
+        }
+    }
+    let colorsToAddTab=ref([])
+    let colorsToAddTabFilter=ref([])
+    let colorsToAddTabFilterSelected=ref([])
+    async function addReference() {
+        if(rechercher.value){
+            tab.value='seven'
+            newRef.value.CODEARTICLE=`${newRef.value.CODEARTICLE.substring(0,3)}-${rechercher.value.trim().toString().padStart(8, '0')}`
+            newRef.value.REF_FOURN=rechercher.value
+        }else{
+            tab.value='seven'
+            newRef.value.CODEARTICLE=`${newRef.value.CODEARTICLE.substring(0,3)}-`
+            newRef.value.REF_FOURN=''
+        }
+    }
+    async function addColor(){
+        ean13Statut.value=false
+        qteStatut.value=false
+        let regex = new RegExp(rechercher.value, "i")
+        colorsToAddTabFilterSelected.value=[]
+        colorsToAddTabFilter.value=colorsToAddTab.value.sort((a,b)=>{ return a.CODE_COULEUR-b.CODE_COULEUR}).filter(el=>(`${el.CODE_COULEUR}${el.COULEUR}`).match(regex))
+        taillesToAddTabFilter.value=taillesToAddTab.value.sort((a,b)=>{ return a.CODE_TAILLE-b.CODE_TAILLE})
+    }
+    let taillesToAddTab=ref([])
+    let taillesToAddTabFilter=ref([])
+    let taillesToAddTabFilterSelected=ref([])
+    function AddTailles(){
+        taillesToAddTabFilterSelected.value=[]
+        tab.value='five'
+        
+    }
+    function addSelectedColor(color){
+        if(colorsToAddTabFilterSelected.value.filter(el=>el.CODE_COULEUR==color.CODE_COULEUR).length==0){
+            colorsToAddTabFilterSelected.value.push(color)
+        }
+    }
+    function addSelectedTaille(taille){
+        if(taillesToAddTabFilterSelected.value.filter(el=>el.CODE_TAILLE==taille.CODE_TAILLE).length==0){
+            taillesToAddTabFilterSelected.value.push(taille)
+        }
+    }
+    let newCAB=ref('CAB1')
+    watch(store.state.dateLivraisons,()=>{
+        for(let date in store.state.dateLivraisons){
+            dateObject.value={
+                ...dateObject.value,
+                [store.state.dateLivraisons[date]]:{qte:0,export:false}
+            }
+        }
+    })
+         
+    function gotToTailles(){
+        if(colorsToAddTabFilterSelected.value.length>0){
+            tab.value='five'
+            chekingArt.value.statut=false
+            chekingArt.value.msg=``
+        }else{
+            chekingArt.value.statut=true
+            chekingArt.value.msg=`Veuillez selectionner au moins une couleur`
+        }
+    }
+    let refToCreate=ref({msg:'',statut:false})
+    function createReference(){
+        for(let ref in store.state.articles[store.state.marque][newRef.value.CODE_THEME]){
+            if(newRef.value.CODEARTICLE==ref){
+                refToCreate.value.msg=`La référence ${newRef.value.CODEARTICLE} existe déjà`
+                refToCreate.value.statut=true
+                return
+            }
+        }
+        refToCreate.value={msg:'',statut:false}
+        articleRef.value.NEWREF=true
+        selectArticle(articleRef.value,newRef.value.CODE_THEME,newRef.value.CODEARTICLE)
+        tab.value='four'
+    }
+    let dateObject=ref({})
+    let chekingArt=ref({statut:false,msg:''})
+    function chekingArtToAdd(type){
+        let artTab=store.state.articles[store.state.marque][articleRef.value.CODE_THEME][articleRef.value.CODEARTICLE]
+        if(newRef.value.CODEARTICLE!=''){
+            artTab=store.state.articles[store.state.marque][articleRef.value.CODE_THEME][newRef.value.CODEARTICLE]
+        }
+        
+        if(type=='color'){
+            if(colorsToAddTabFilterSelected.value.length>0){    
+                for(let art in artTab){
+                    for (let color in colorsToAddTabFilterSelected.value){
+                        if(artTab[art].CODE_COULEUR==colorsToAddTabFilterSelected.value[color].CODE_COULEUR){
+                            chekingArt.value.statut=true
+                            chekingArt.value.msg=`la couleur ${colorsToAddTabFilterSelected.value[color].CODE_COULEUR}-${colorsToAddTabFilterSelected.value[color].COULEUR} existe déjà pour la ref ${articleRef.value.CODEARTICLE}`
+                            return 
+                        }
+                    }
+                }
+            }else{
+                chekingArt.value.statut=true
+                chekingArt.value.msg=`Veuillez selectionner au moins une couleur`
+                return 
+            }
+        }else if(type=='taille'){
+            if(taillesToAddTabFilterSelected.value.length>0){
+                for(let art in artTab){
+                    for (let color in colorsToAddTabFilterSelected.value){
+                        for (let taille in taillesToAddTabFilterSelected.value){
+                            if(artTab[art].CODE_COULEUR==colorsToAddTabFilterSelected.value[color].CODE_COULEUR && artTab[art].CODE_TAILLE==taillesToAddTabFilterSelected.value[taille].CODE_TAILLE){
+                                chekingArt.value.statut=true
+                                chekingArt.value.msg=`la couleur ${colorsToAddTabFilterSelected.value[color].CODE_COULEUR}-${colorsToAddTabFilterSelected.value[color].COULEUR} et la taille ${taillesToAddTabFilterSelected.value[taille].TAILLE} existent déjà pour la ref ${articleRef.value.CODEARTICLE}`
+                                return 
+                            }
+                        }
+                        
+                    }
+                }
+            }else{
+                chekingArt.value.statut=true
+                chekingArt.value.msg=`Veuillez selectionner au moins une taille`
+                return
+            }
+        }
+        chekingArt.value={statut:false,msg:''}
+        AddEAN13toNewColor ()
+        
+    }
+    
+    function AddEAN13toNewColor (){
+        articleToAddTab.value=[]
+        if(newRef.value.CODEARTICLE!=''){
+            articleRef.value=newRef.value
+        }
+        taillesToAddTabFilterSelected.value=taillesToAddTabFilterSelected.value.length>0?taillesToAddTabFilterSelected.value:[{CODE_TAILLE:'',TAILLE:''}]
+        for (let color in colorsToAddTabFilterSelected.value){
+            for(let taille in taillesToAddTabFilterSelected.value){
+                if(store.state.articles[store.state.marque][articleRef.value.CODE_THEME][articleRef.value.CODEARTICLE]){
+                    store.state.articles[store.state.marque][articleRef.value.CODE_THEME][articleRef.value.CODEARTICLE]=
+                    {
+                        ...store.state.articles[store.state.marque][articleRef.value.CODE_THEME][articleRef.value.CODEARTICLE],
+                        [newCAB.value]:{
+                            ...store.state.articles[store.state.marque][articleRef.value.CODE_THEME][articleRef.value.CODEARTICLE][articleRef.value.CODEBARRE],
+                            "CODEBARRE":newCAB.value,
+                            "CODE_TAILLE":taillesToAddTabFilterSelected.value[taille].CODE_TAILLE,
+                            "TAILLE":taillesToAddTabFilterSelected.value[taille].TAILLE,
+                            "CODE_COULEUR":colorsToAddTabFilterSelected.value[color].CODE_COULEUR,
+                            "COULEUR":colorsToAddTabFilterSelected.value[color].COULEUR,
+                            "EAN13_Y2":'',
+                            "NEW":'nouveau'
+                        }
+                    }
+                    articleToAdd.value=Object.assign({
+                        ...store.state.articles[store.state.marque][articleRef.value.CODE_THEME][articleRef.value.CODEARTICLE][articleRef.value.CODEBARRE],
+                        "CODEBARRE":newCAB.value,
+                        "CODE_TAILLE":taillesToAddTabFilterSelected.value[taille].CODE_TAILLE,
+                        "TAILLE":taillesToAddTabFilterSelected.value[taille].TAILLE,
+                        "CODE_COULEUR":colorsToAddTabFilterSelected.value[color].CODE_COULEUR,
+                        "COULEUR":colorsToAddTabFilterSelected.value[color].COULEUR,
+                        "EAN13_Y2":'',
+                        "NEW":'nouveau'
+                    },dateObject)  
+                    articleToAddTab.value.push(Object.assign({
+                        ...store.state.articles[store.state.marque][articleRef.value.CODE_THEME][articleRef.value.CODEARTICLE][articleRef.value.CODEBARRE],
+                        "CODEBARRE":newCAB.value,
+                        "CODE_TAILLE":taillesToAddTabFilterSelected.value[taille].CODE_TAILLE,
+                        "TAILLE":taillesToAddTabFilterSelected.value[taille].TAILLE,
+                        "CODE_COULEUR":colorsToAddTabFilterSelected.value[color].CODE_COULEUR,
+                        "COULEUR":colorsToAddTabFilterSelected.value[color].COULEUR,
+                        "EAN13_Y2":'',
+                        "NEW":'nouveau'
+                    },dateObject)
+                )
+
+                }else{
+                    store.state.articles[store.state.marque][articleRef.value.CODE_THEME]={
+                        ...store.state.articles[store.state.marque][articleRef.value.CODE_THEME],
+                        [articleRef.value.CODEARTICLE]:{
+                            ...store.state.articles[store.state.marque][articleRef.value.CODE_THEME][articleRef.value.CODEARTICLE],
+                            [newCAB.value]:{
+                                ...store.state.articles[store.state.marque][articleRef.value.CODE_THEME][articleRef.value.CODEARTICLE][articleRef.value.CODEBARRE],
+                                "CODEBARRE":newCAB.value,
+                                "CODE_TAILLE":taillesToAddTabFilterSelected.value[taille].CODE_TAILLE,
+                                "TAILLE":taillesToAddTabFilterSelected.value[taille].TAILLE,
+                                "CODE_COULEUR":colorsToAddTabFilterSelected.value[color].CODE_COULEUR,
+                                "COULEUR":colorsToAddTabFilterSelected.value[color].COULEUR,
+                                "EAN13_Y2":'',
+                                "NEW":'nouveau'
+                            }
+                        }   
+                    }
+                    articleToAdd.value=Object.assign({
+                        ...store.state.articles[store.state.marque][articleRef.value.CODE_THEME][articleRef.value.CODEARTICLE][articleRef.value.CODEBARRE],
+                        "CODEBARRE":newCAB.value,
+                        "CODE_TAILLE":taillesToAddTabFilterSelected.value[taille].CODE_TAILLE,
+                        "TAILLE":taillesToAddTabFilterSelected.value[taille].TAILLE,
+                        "CODE_COULEUR":colorsToAddTabFilterSelected.value[color].CODE_COULEUR,
+                        "COULEUR":colorsToAddTabFilterSelected.value[color].COULEUR,
+                        "EAN13_Y2":'',
+                        "NEW":'nouveau'
+                    },dateObject)
+                    articleToAddTab.value.push(Object.assign({
+                        ...store.state.articles[store.state.marque][articleRef.value.CODE_THEME][articleRef.value.CODEARTICLE][articleRef.value.CODEBARRE],
+                        "CODEBARRE":newCAB.value,
+                        "CODE_TAILLE":taillesToAddTabFilterSelected.value[taille].CODE_TAILLE,
+                        "TAILLE":taillesToAddTabFilterSelected.value[taille].TAILLE,
+                        "CODE_COULEUR":colorsToAddTabFilterSelected.value[color].CODE_COULEUR,
+                        "COULEUR":colorsToAddTabFilterSelected.value[color].COULEUR,
+                        "EAN13_Y2":'',
+                        "NEW":'nouveau'
+                    },dateObject))
+                }
+                let val=Number(newCAB.value.substring(3))
+                newCAB.value=`CAB${val+1}`
+            }
+        }
+        articleToAddTabFilter.value=articleToAddTab.value
+        tab.value="one"
+        selectArticle(articleToAdd.value,articleToAdd.value.CODE_THEME,articleToAdd.value.CODEARTICLE)
+        rechercher.value='nouveau'
+        colorsToAddTabFilterSelected.value=[]
+        taillesToAddTabFilterSelected.value=[]
+    }
+
+    let articleToDelete=ref()
+    function supprimer(){
+        if(articleToDelete.value.type=='date'){
+            if(store.state.dateLivraisons.length>1){
+                store.state.dateLivraisons=store.state.dateLivraisons.filter((el)=> el.toString()!=articleToDelete.value.art)
+                store.commit('addDateLivraison',store.state.dateLivraisons)
+            }
+        }
+        else if(articleToDelete.value.type=='color'){
+            if(Object.keys(achat.articles[articleToDelete.value.art.CODE_THEME][articleToDelete.value.art.CODEARTICLE]).length>1){
+            delete achat.articles[articleToDelete.value.art.CODE_THEME][articleToDelete.value.art.CODEARTICLE][articleToDelete.value.art.CODEBARRE];
+        }else{
+            if(Object.keys(achat.articles[articleToDelete.value.art.CODE_THEME]).length>1){
+                delete achat.articles[articleToDelete.value.art.CODE_THEME][articleToDelete.value.art.CODEARTICLE];
+            }else{ 
+                if(Object.keys(achat.articles).length>1){
+                    delete achat.articles[articleToDelete.value.art.CODE_THEME]
+                }
+            }
+        }
+        }else{
+            if(Object.keys(achat.articles[articleToDelete.value.art.CODE_THEME]).length>1){
+                delete achat.articles[articleToDelete.value.art.CODE_THEME][articleToDelete.value.art.CODEARTICLE];
+            }else{ 
+                if(Object.keys(achat.articles).length>1){
+                    delete achat.articles[articleToDelete.value.art.CODE_THEME]
+                }
+            }
+        }
+        
+    }
+    function totaleQte(params) {
+        let qte=0
+        for (let el in params){
+            qte+=Number(params[el].qte)
+        }
+        return qte
+    }
+    function totaleHt(params) {
+        let totale=0
+        for (let el in params){
+            totale+=Number(params[el].qte)*params[el].ACHAT_EURO
+        }
+        return totale.toFixed(2)
+    }
+    function totalTheme(params) {
+        let qte=0
+        let totalht=0
+        let totalhtremise=0
+        for(let el in params){
+            for (let el1 in params[el]){
+                qte+=Number(params[el][el1].QTE_COMMANDE)
+                totalht+=Number(params[el][el1].QTE_COMMANDE)*params[el][el1].ACHAT_EURO
+                totalhtremise+=(1-Number(params[el][el1].REMISE_LIGNE)/100)*Number(params[el][el1].QTE_COMMANDE)*params[el][el1].ACHAT_EURO      
+            }
+        }
+        return {qte:qte,totalht:totalht.toFixed(2),totalhtremise:totalhtremise.toFixed(2)}
+    }
+    function totalMarque(params) {
+        let qte=0
+        let totalht=0
+        let totalhtremise=0
+        for(let el in params){
+            for (let el1 in params[el]){
+                // (1-params[el1].REMISE_PIED/100)*(1-params[el1].REMISE_LIGNE/100)*
+                for (let el2 in params[el][el1]){
+                    qte+=Number(params[el][el1][el2].QTE_COMMANDE)
+                    totalht+=Number(params[el][el1][el2].QTE_COMMANDE)*params[el][el1][el2].ACHAT_EURO
+                    totalhtremise+=(1-Number(params[el][el1][el2].REMISE_LIGNE)/100)*Number(params[el][el1][el2].QTE_COMMANDE)*params[el][el1][el2].ACHAT_EURO      
+                }
+            }
+        }
+        return {qte:qte,totalht:totalht.toFixed(2),totalhtremise:totalhtremise.toFixed(2)}
+    }
+    function totalRef(params) {
+        let qte=0
+        let qteStock=0
+        let totalht=0
+        let totalhtremise=0
+            for (let el1 in params){
+                qteStock+=Number(params[el1].STOCK_DEPO)
+                qte+=Number(params[el1].QTE_COMMANDE)
+                totalht+=Number(params[el1].QTE_COMMANDE)*params[el1].ACHAT_EURO
+                // (1-params[el1].REMISE_PIED/100)*(1-params[el1].REMISE_LIGNE/100)*
+                totalhtremise+=(1-params[el1].REMISE_LIGNE/100)*Number(params[el1].QTE_COMMANDE)*params[el1].ACHAT_EURO
+                            
+            }
+        return {qte:Number(qte),totalht:totalht.toFixed(2),totalhtremise:totalhtremise.toFixed(2),qteStock:qteStock}
+    }
+    function totaleHtCde(params) {
+        let totale=0
+        for(let el in params){
+            for (let el1 in params[el]){
+                totale+=Number(params[el][el1].qte)*params[el][el1].ACHAT_EURO
+            }
+        }
+        return totale.toFixed(2)
+    }
+    function updateExportDateQte(params){
+        for(let el in params){
+            for(let el1 in params[el]){
+                for(let el2 in params[el][el1]){
+                    for (let el3 in params[el][el1][el2]){
+                        params[el][el1][el2][el3].TERMINE=true
+                    }
+                }
+            }
+        }
+    }
+    function totalCommande(params) {
+        let totalht=0
+        let qte=0
+        let totalhtremise=0
+        for(let el in params){
+            for(let el1 in params[el]){
+                for(let el2 in params[el][el1]){
+                    for (let el3 in params[el][el1][el2]){
+                        if(params[el][el1][el2][el3].QTE_COMMANDE){
+                            qte+=Number(params[el][el1][el2][el3].QTE_COMMANDE)
+                            totalht+=Number(params[el][el1][el2][el3].QTE_COMMANDE)*params[el][el1][el2][el3].ACHAT_EURO
+                            totalhtremise+=(1-params[el][el1][el2][el3].REMISE_PIED/100)*(1-params[el][el1][el2][el3].REMISE_LIGNE/100)*Number(params[el][el1][el2][el3].QTE_COMMANDE)*params[el][el1][el2][el3].ACHAT_EURO
+                        }
+                    }
+                }
+            }
+        }
+        totalhtremise=getLibelleFournisseur(params,2).FRAIS_PORT?totalhtremise+Number(getLibelleFournisseur(params,2).FRAIS_PORT):totalhtremise
+        return {
+            totalht:totalht.toFixed(2),
+            qte:qte,
+            totalhtremise:totalhtremise.toFixed(2)
+        }
+    }
+    function updateFraisPortRemise (params,event,champs){
+        for(let el in params){
+            for(let el1 in params[el]){
+                for(let el2 in params[el][el1]){
+                    for (let el3 in params[el][el1][el2]){
+                        params[el][el1][el2][el3][champs]=event.target.value
+                    }
+                }
+            }
+        }
+    }
+    function chartData1(marque) {
+        // console.log(marque);
+        
+        const colorPalette = [
+            "#FF6384", "#36A2EB", "#FFCE56", "#4BC0C0", "#9966FF",
+            "#FF9F40", "#E7E9ED", "#FF6B6B", "#6BCB77", "#FFD93D",
+            "#845EC2", "#D65DB1", "#FF6F91", "#FF9671", "#FFC75F",
+            "#F9F871", "#2C73D2", "#0081CF", "#0089BA", "#008E9B",
+            "#008F7A", "#B39CD0", "#FFAAA5", "#FCF6BD", "#D0F4DE",
+            "#A9DEF9", "#E4C1F9", "#FFCAD4", "#B5EAD7", "#C7CEEA"
+        ];  
+        let tab=[]
+        let colorTab=[]
+        let tabQte=[]
+        let i=0
+        let qte=0
+        let params=marque
+        for(let el in params){
+            tab.push(params[el][Object.keys(params[el])[0]][Object.keys(params[el][Object.keys(params[el])[0]])[0]].THEME)
+            
+            colorTab.push(colorPalette[i])
+            i++
+            for (let el1 in params[el]){
+                for(let el2 in params[el][el1]){
+                    qte=qte+Number(params[el][el1][el2].QTE_COMMANDE)
+                } 
+            }
+            tabQte.push(qte),
+            qte=0
+        }
+        // console.log({tabTheme:tab,colorTab:colorTab,tabQte:tabQte});
+        
+        return {tabTheme:tab,colorTab:colorTab,tabQte:tabQte}
+    }
+    const save = (t) => {
+        achat.signature.exist=true
+        achat.signature.link=signature1.value.save(t)      
+    }
+    let rechercher=ref()
+    let articleToAddTabFilter=ref([])
+    function getArticle(){
+        for (let theme in store.state.articles[store.state.marque]){
+            for(let ref in store.state.articles[store.state.marque][theme]){
+                if(ref==rechercherArticle.value){
+                    // console.log(Object.keys(store.state.articles[store.state.marque][theme][ref])[0])
+                    selectArticle(store.state.articles[store.state.marque][theme][ref][Object.keys(store.state.articles[store.state.marque][theme][ref])[0]],theme,ref)
+                    rechercherArticle.value=''
+                    rechercherArticleStatut.value={statut:false}
+                    return
+                }
+                for(let cab in store.state.articles[store.state.marque][theme][ref]){
+                    if(cab==rechercherArticle.value || rechercherArticle.value==store.state.articles[store.state.marque][theme][ref][cab].EAN13_Y2){                    
+                        articleToAdd.value={[cab]:
+                            {
+                            ...store.state.articles[store.state.marque][theme][ref][cab],qte:1
+                            }
+                        }
+                        for(let date in store.state.dateLivraisons){
+                            articleToAdd.value[cab]={
+                                ...articleToAdd.value[cab],[store.state.dateLivraisons[date]]:{qte:0,export:false}
+                                
+                            }
+                        }
+                        // console.log(articleToAdd.value);
+                        
+                        articleToAddTabFilter.value.push(articleToAdd.value[cab])
+                        addArticle()
+                        dialogAjout.value=false
+                        rechercherArticle.value=''
+                        rechercherArticleStatut.value={statut:false}
+                        return
+                    }
+                }
+            }
+        }
+        rechercherArticleStatut.value={statut:true,msg:"L'article n'existe pas!"}
+    }
+    function trierObjetParCouleurEtTaille(obj) {
+        const entries = Object.entries(obj);
+        entries.sort(([, a], [, b]) => {
+            const couleurA = a.COULEUR.toLowerCase();
+            const couleurB = b.COULEUR.toLowerCase();
+
+            if (couleurA < couleurB) return -1;
+            if (couleurA > couleurB) return 1;
+            const tailleA = parseInt(a.TAILLE, 10);
+            const tailleB = parseInt(b.TAILLE, 10);
+
+            return tailleA - tailleB;
+        });
+        const sortedObj = Object.fromEntries(entries);
+        return sortedObj;
+    }
+    let couleursTab=ref([])
+    let ean13Tab=ref([])
+    async function getArticles(marque){
+        console.log(marque)
+        colorsToAddTab.value=[]
+        colorsToAddTabFilter.value=[]
+        colorsToAddTabFilterSelected.value=[]
+        taillesToAddTab.value=[]
+        taillesToAddTabFilter.value=[]
+        taillesToAddTabFilterSelected.value=[]
+        store.commit('updateWaiting')
+        let params=
+        {   
+            marques:marque
+        }
+        let url=    `http://localhost:8282/apimyedisac/articles`
+        let config = {
+        method: 'get',
+        url: url,
+        params:params
+        };
+        return   axios.request(config)
+        .then((response) => {
+            console.log(response.data);
+            
+            store.commit('addArticles',response.data.articles) 
+            taillesToAddTab.value=response.data.taillesToAddTab
+            colorsToAddTab.value=response.data.colorsToAddTab
+            taillesToAddTabFilter.value=response.data.taillesToAddTab.sort((a,b)=>{ return a.CODE_TAILLE-b.CODE_TAILLE})
+            colorsToAddTabFilter.value=response.data.colorsToAddTab.sort((a,b)=>{ return a.COULEUR-b.COULEUR})
+            maxCouleur.value=response.data.maxcouleur
+            ean13Tab.value=response.data.ean13Tab
+            store.commit('updateWaiting')
+        })
+        .catch((error) => {
+        console.log(error);
+        });
+        
+    }
+    let maxCouleur=ref()
+    // async  function sendImages(){
+    //    if(achat.signature.exist){
+    //         let data = {
+    //             reception:Math.round(new Date().getTime() / 1000),
+    //             signature:achat.signature.link,
+    //             }
+    //         let config = {
+    //         method: 'post',
+    //         maxBodyLength: Infinity,
+    //         url: 'http://localhost:8282/apimyedisac/upload',
+    //         headers: { 
+    //             'Content-Type': 'application/json'
+    //         },
+    //         data : data
+    //         }
+    //         return axios.request(config)
+    //         .then((response) => { 
+                
+    //             achat.signature.file=response.data.signature        
+    //         })
+    //         .catch((error) => {
+    //         console.log(error);
+    //         });
+    //    }
+        
+    // }
+    let numneg=ref()
+    let fabricantToValidate=ref()
+    // async function getCommandeNegoce (numnegtoget){
+    //     store.commit('updateWaiting')
+    //     let url=    `http://localhost:8282/apimyedisac/achat`
+    //     let config = {
+    //     method: 'get',
+    //     url: url,
+    //     params:{numero:numnegtoget}
+    //     };
+    //     return   axios.request(config)
+    //     .then((response) => {
+    //         store.commit('updateWaiting')
+    //         if(response.data.exist){
+                
+    //             achat=response.data
+    //             commandeNotExist.value={exist:true,numero:numnegtoget,new:'old'}
+    //         }else{
+    //             commandeNotExist.value={exist:true,numero:numnegtoget,new:'rien'}
+    //         }
+    //     })
+    //     .catch((error) => {
+    //     console.log(error);
+    //     });
+    // }
+    async function getColors (){
+        let url=    `http://localhost:8282/apimyedisac/colors`
+        let config = {
+        method: 'get',
+        url: url,
+        };
+        return   axios.request(config)
+        .then((response) => {
+            couleursTab.value=response.data
+        })
+        .catch((error) => {
+        console.log(error);
+        });
+    }
+    async function getCurrencyRates(){
+        let url=    "https://currencyapi.net/api/v1/rates"
+        let params = {
+            "key": "18705f65c7b2ca18b60a68541aa202286cd5",
+            "base": "USD",
+            "output": "JSON"
+        }
+        let config = {
+        method: 'get',
+        url: url,
+        params:params
+        };
+        return   axios.request(config)
+        .then((response) => {
+            console.log(response.data);
+            // achat.value.articles=response.data.data
+            // store.commit('addArticlesFrep',response.data)
+
+            // couleursTab.value=response.data
+        })
+        .catch((error) => {
+        console.log(error);
+        });
+    }
+    async function getAchat (){
+        let url=    `http://localhost:8282/apimyedisac/getachat`
+        let config = {
+        method: 'get',
+        url: url,
+        };
+        return   axios.request(config)
+        .then((response) => {
+            console.log(response.data);
+            achat.value.articles=response.data.data
+            // store.commit('addArticlesFrep',response.data)
+
+            // couleursTab.value=response.data
+        })
+        .catch((error) => {
+        console.log(error);
+        });
+    }
+    let sousFamilleTab=ref([])
+    async function validerProposition(fabricant){
+        let data = {fabricant:fabricant,repartEdited:repartEdited.value}
+        let config = {
+        method: 'post',
+        maxBodyLength: Infinity,
+        url: 'http://localhost:8282/apimyedisac/getachat',
+        headers: { 
+            'Content-Type': 'application/json'
+        },
+        data : data
+        }
+        console.log(data);
+        
+        return axios.request(config)
+        .then((response) => { 
+            console.log(response.data);
+
+            updateExportDateQte(fabricant)
+            repartEdited.value=[]
+        })
+        .catch((error) => {
+        console.log(error);
+        });
+    }
+    async function sendCommandeFrep(){
+        await sendImages()
+        let data = achat.articles 
+        let config = {
+        method: 'post',
+        maxBodyLength: Infinity,
+        url: 'http://localhost:8282/apimyedisac/achatarticles',
+        headers: { 
+            'Content-Type': 'application/json'
+        },
+        data : data
+        }
+        console.log(data);
+        
+        return axios.request(config)
+        .then((response) => { 
+            console.log(response.data);
+            updateExportDateQte()
+        })
+        .catch((error) => {
+        console.log(error);
+        });
+    }
+    function checkingLogIn(){
+        console.log(store.state.user);
+        
+        let data = JSON.stringify({
+            "username": store.state.user.username,
+            "password": mdpSaisie.value
+        });
+
+    let config = {
+        method: 'post',
+        maxBodyLength: Infinity,
+        url: 'http://localhost:8282/apimyedisac/login',
+        headers: { 
+            'Content-Type': 'application/json'
+        },
+        data : data
+    };
+
+    axios.request(config)
+    .then((response) => {
+        // console.log(response.data);
+        if(response.data.statut=='connected'){
+            validerProposition(fabricantToValidate.value)
+            authentification.value=false
+        }else {
+            message.value=`${response.data.name}, le mot de passe n'est pas correcte`
+        }
+    })
+    .catch((error) => {
+        console.log(error);
+    });
+    //  validerProposition(fabricant)
+    }
+    function getarticleachat(){
+        // achat.articles=achat
+        // console.log('achat',achat.articles);
+    }
+    
+    onMounted(()=>{
+        // getarticleachat()
+        // achat.articles=achat
+        // console.log('achat',achat);
+        getAchat()
+        getCurrencyRates()
+        // getArticles()
+        // getColors ()
+        // getClassification ()
+    })
+    
+</script>
+<style>
+.v-expansion-panel-title{
+   height: 10px; 
+}
+.chart-container {
+  width: 300px;    /* Largeur souhaitée */
+  height: 200px;   /* Hauteur souhaitée */
+  
+}
+
+.scroll-box {
+  height: 300px;
+  overflow-y: auto;
+  border: 1px solid #ccc;
+  padding: 16px;
+}
+.iconAdd{
+cursor: pointer;
+}
+.iconAdd:hover{
+background-color: orange;
+}
+.iconAddRef{
+cursor: pointer;
+}
+.iconAddRef:hover{
+background-color: orange;
+}
+.iconaddColor{
+cursor: pointer;
+}
+.iconaddColor:hover{
+background-color: orange;
+}
+.entete.sticky {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background-color: white;
+  
+}
+.actions-card {
+  margin-top: 20px;
+}
+.summary-card {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+}
+
+.summary-card :deep(.v-card-text) {
+  color: white;
+}
+.summary-table {
+  background: rgba(255,255,255,0.1);
+  border-radius: 8px;
+}
+
+.summary-table td {
+  border-bottom: 1px solid rgba(255,255,255,0.2);
+  color: white;
+}
+.placeholder-chart {
+  background: rgba(255,255,255,0.1);
+  border-radius: 8px;
+}
+.upload-card {
+  background: rgba(255, 255, 255, 0.05);
+  border: 2px dashed rgba(255, 255, 255, 0.3);
+  border-radius: 15px;
+  padding: 2rem;
+  text-align: center;
+  transition: all 0.3s ease;
+}
+
+.upload-card.active {
+  border-color: #4CAF50;
+  background: rgba(76, 175, 80, 0.1);
+}
+.glass-card {
+  position: relative;
+  width: 100%;
+  min-height: 250px;
+
+  /* Image de fond */
+  /* background-image: url('https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=800&q=80'); */
+  background-color:#ccc;
+  background-size: cover;
+  background-position: center;
+  border-radius: 5px;
+  /* Optionnel : ombre portée */
+  box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+  overflow: hidden;
+}
+
+/* couche verre */
+.glass-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.25); /* semi-transparent */
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-radius: 12px;
+  z-index: 0;
+}
+
+/* contenu au-dessus */
+.content {
+  position: relative;
+  z-index: 1;
+}
+.transparent-background {
+  background-color: rgba(255, 255, 255, 0.5); /* blanc à 50% de transparence */
+}
+</style>

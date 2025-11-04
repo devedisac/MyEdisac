@@ -184,7 +184,7 @@
                                 <v-row >
                                     <v-card style="margin-top: 2em;" v-if="affichageClient">
                                         <v-list-item link v-for="item in store.state.clients" :width="900" @click="choixClient(item);affichageClient=false;creationClient='Modifier client'">
-                                            {{ `${item.T_LIBELLE} - ${item.T_PRENOM} - ${item.T_TELEPHONE} - ${item.T_VILLE} - ${item.T_PAYS} - ${item.T_TIERS}` }}
+                                            {{ `${item.t_libelle} - ${item.t_prenom} - ${item.t_telephone} - ${item.t_ville} - ${item.t_pays} - ${item.t_tiers}` }}
                                         </v-list-item>
                                     </v-card>
                                 </v-row>
@@ -508,15 +508,15 @@ const choixClient=(item)=>{
     libelleAjout.value='Modifier'
     tab.value="two"
     store.state.clients=item
-    firstname.value=item.T_PRENOM
-    lastname.value=item.T_LIBELLE
-    telephone.value=item.T_TELEPHONE
-    ville.value=item.T_VILLE
-    tiers.value=item.T_TIERS
-    email.value=item.T_EMAIL
-    adresse.value=item.T_ADRESSE1
-    codePostal.value=item.T_CODEPOSTAL
-    pays.value=item.T_PAYS
+    firstname.value=item.t_prenom
+    lastname.value=item.t_libelle
+    telephone.value=item.t_telephone
+    ville.value=item.t_ville
+    tiers.value=item.t_tiers
+    email.value=item.t_email
+    adresse.value=item.t_adresse1
+    codePostal.value=item.t_codepostal
+    pays.value=item.t_pays
     // magasin.value=item.T_ETABLISSEMENT
 }
 const modifier=(value,id,champs)=>{
@@ -583,7 +583,7 @@ async  function validerArticles(){
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
-    url: 'http://my.edisac.com:8282/apimyedisac/receptions',
+    url: 'http://localhost:8282/apimyedisac/recordsfripe',
     headers: { 
         'Content-Type': 'application/json'
     },
@@ -604,7 +604,7 @@ async  function validerArticles(){
 
  }
 
-    function getClients(){   
+    async function getClients(){   
         let chlibelle=lastname.value?'&libelle='+lastname.value:''
         let chprenom=firstname.value?'&prenom='+firstname.value:''
         let chetablissement='&etablissement='
@@ -613,7 +613,7 @@ async  function validerArticles(){
         let chcodepostal=codePostal.value?'&codepostal='+codePostal.value:''
         let chville=ville.value?'&ville='+ville.value:''
         let chpays='&pays='
-        let url=    `http://my.edisac.com:8282/apimyedisac/clients`+`?${tiers.value?'tiers='+tiers.value:''}`+`${chlibelle.replace('libelle=,','libelle=').trim()}`+`${chprenom.replace('prenom=,','prenom=').trim()}`+`${chetablissement.replace('etablissement=,','etablissement=').trim()}`+`${chemail.replace('email=,','email=').trim()}`+`${chtelephone.replace('telephone=,','telephone=').trim()}`+`${chcodepostal.replace('codepostal=,','codepostal=').trim()}`+`${chville.replace('ville=,','ville=').trim()}` +`${chpays.replace('pays=,','pays=').trim()}`
+        let url=    `http://localhost:8282/apimyedisac/clients`+`?${tiers.value?'tiers='+tiers.value:''}`+`${chlibelle.replace('libelle=,','libelle=').trim()}`+`${chprenom.replace('prenom=,','prenom=').trim()}`+`${chetablissement.replace('etablissement=,','etablissement=').trim()}`+`${chemail.replace('email=,','email=').trim()}`+`${chtelephone.replace('telephone=,','telephone=').trim()}`+`${chcodepostal.replace('codepostal=,','codepostal=').trim()}`+`${chville.replace('ville=,','ville=').trim()}` +`${chpays.replace('pays=,','pays=').trim()}`
         // console.log(url);
         
         let config = {
@@ -643,7 +643,7 @@ async  function validerArticles(){
         let config = {
         method: 'post',
         maxBodyLength: Infinity,
-        url: 'http://my.edisac.com:8282/apimyedisac/upload',
+        url: 'http://localhost:8282/apimyedisac/upload',
         headers: { 
             'Content-Type': 'application/json'
         },
@@ -664,7 +664,7 @@ async  function validerArticles(){
         let config = {
         method: 'post',
         maxBodyLength: Infinity,
-        url: 'http://my.edisac.com:8282/apimyedisac/uploadphotos',
+        url: 'http://localhost:8282/apimyedisac/uploadphotos',
         headers: { 
             'Content-Type': 'multipart/form-data'
         },
@@ -682,7 +682,7 @@ async  function validerArticles(){
     }
 
     function getReceptions(){  
-    let url=    `http://my.edisac.com:8282/apimyedisac/receptions`
+    let url=    `http://localhost:8282/apimyedisac/receptions`
     console.log(magasin.value)
     let config = {
     method: 'get',
@@ -725,7 +725,7 @@ const addClient=()=>{
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
-    url: 'http://my.edisac.com:8282/apimyedisac/clients',
+    url: 'http://localhost:8282/apimyedisac/clients',
     headers: { 
         'Content-Type': 'application/json'
     },
@@ -743,7 +743,7 @@ const addClient=()=>{
 }
 
 function getNumBon(){  
-    let url=    `http://my.edisac.com:8282/apimyedisac/numbon`
+    let url=    `http://localhost:8282/apimyedisac/numbon`
     let config = {
     method: 'get',
     url: url
@@ -765,7 +765,7 @@ const getPhotos=(el)=>{
     let config = {
     method: 'get',
     maxBodyLength: Infinity,
-    url: 'http://my.edisac.com:8282/apimyedisac/getphoto',
+    url: 'http://localhost:8282/apimyedisac/getphoto',
     headers: { 
         'Content-Type': 'application/json'
     },

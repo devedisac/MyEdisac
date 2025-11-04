@@ -413,7 +413,7 @@ const getReception=(item,i)=>{
 }
 function getReceptions(){  
     store.commit('updateWaiting')  
-    let url=    `http://my.edisac.com:8282/apimyedisac/receptions`
+    let url=    `http://localhost:8282/apimyedisac/receptions`
     let config = {
     method: 'get',
     url: url,
@@ -436,7 +436,7 @@ const getPhotos=(el)=>{
     let config = {
     method: 'get',
     maxBodyLength: Infinity,
-    url: 'http://my.edisac.com:8282/apimyedisac/getphoto',
+    url: 'http://localhost:8282/apimyedisac/getphoto',
     headers: { 
         'Content-Type': 'application/json'
     },
@@ -462,7 +462,7 @@ async  function validerReception(){
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
-    url: 'http://my.edisac.com:8282/apimyedisac/receptions',
+    url: 'http://localhost:8282/apimyedisac/receptions',
     headers: { 
         'Content-Type': 'application/json'
     },
@@ -483,7 +483,7 @@ async  function validerReception(){
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
-    url: 'http://my.edisac.com:8282/apimyedisac/resendemail',
+    url: 'http://localhost:8282/apimyedisac/resendemail',
     headers: { 
         'Content-Type': 'application/json'
     },

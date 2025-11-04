@@ -17,12 +17,6 @@
         </v-col>
     </v-row>
     
-    
-     <!-- <v-btn @click="undo()">Undo</v-btn> -->
-    <!-- <v-btn @click="addWaterMark()">addWaterMark</v-btn> -->
-    <!-- <v-btn @click="fromDataURL()">fromDataURL</v-btn> -->
-    <!-- <v-btn @click="handleDisabled()">Terminer</v-btn>  -->
-  
   </template>
   
   <script setup>
@@ -40,8 +34,6 @@
   const signature1 = ref(null)
   
   const save = (t) => {
-    // signature1.value.save(t)
-    // console.log(signature1.value.save(t))
     store.commit('addSignature',{exist:true,link:signature1.value.save(t)})
   }
   
