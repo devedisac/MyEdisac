@@ -124,7 +124,7 @@ const getArticles=()=>{
     async function getClassifications () {
         let config = {
         method: 'get',
-        url: 'http://localhost:8282/apimyedisac/classifications'
+        url: 'http://vps-7154040e.vps.ovh.net:8282/apimyedisac/classifications'
         };
         return   axios.request(config)
         .then((response) => {
