@@ -18,8 +18,8 @@
                     >
                     <v-combobox
                             clearable
-                            label="Marques"
-                            :items="itemsMarques"
+                            label="marques"
+                            :items="itemsmarques"
                             v-model="props.itemtoEdit.marque"
                             variant="outlined"
                             :rules="rules(props.itemtoEdit.marque)"
@@ -90,11 +90,11 @@
                     >
                     <v-combobox
                             clearable
-                            label="Lib Couleur"
-                            :items="itemsCouleur"
-                            v-model="props.itemtoEdit.libCouleur"
+                            label="Lib couleur"
+                            :items="itemscouleur"
+                            v-model="props.itemtoEdit.libcouleur"
                             variant="outlined"
-                            :rules="rules(props.itemtoEdit.libCouleur)"
+                            :rules="rules(props.itemtoEdit.libcouleur)"
                         ></v-combobox>
                     </v-col>
     
@@ -239,7 +239,7 @@
     const modifier=()=>{
             store.commit('editRowArticle',props.itemtoEdit)
         }
-    let itemsMarques=computed(()=>{return store.state.marques})
+    let itemsmarques=computed(()=>{return store.state.marques})
     let itemsThemes=ref(['FRP-Fripe','PTC-Particulier','LUX-Luxe'])
     let itemsComposition=ref(['03-Cuir','06-Synthétique','44-Textile'])
 
@@ -250,7 +250,7 @@
         return [`Vous devez renseigner le ${[value]}`]
     }
 
-    let itemsCouleur=store.state.itemColors
+    let itemscouleur=store.state.itemColors
            
     const sendArticle=()=>{
         store.commit('updateCodeFournisseur',props.itemtoEdit.codeFournisseur)
@@ -263,7 +263,7 @@
         composition:  props.itemtoEdit.composition,
         prixPublicTTC:  props.itemtoEdit.prixPublicTTC,
         sousFamille:  props.itemtoEdit.sousFamille,
-        libCouleur:  props.itemtoEdit.libCouleur,
+        libcouleur:  props.itemtoEdit.libcouleur,
         prixAchatHT:  props.itemtoEdit.prixAchatHT,
         qteCommande:  props.itemtoEdit.qteCommande,
         poidnet:  props.itemtoEdit.poids,
@@ -287,7 +287,7 @@
         },
         data : data
         }
-        if(props.itemtoEdit.oldCouleur!=props.itemtoEdit.libCouleur){
+        if(props.itemtoEdit.oldcouleur!=props.itemtoEdit.libcouleur){
             return axios.request(config)
         .then((response) => { 
             store.commit('editRowArticleFripe',response.data[0])

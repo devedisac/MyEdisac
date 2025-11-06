@@ -45,9 +45,9 @@
             <td>{{ item.composition }}</td>
             <td>€<input type="text" :value="item.prixPublicTTC" size="2" @change="modifier($event.target.value,item.id,'prixPublicTTC')"> </td>
             <td>{{ item.sousFamille }}</td>
-            <td>{{ item.libCouleur }}
-              <!-- <select @change="modifier($event.target.value,item.id,'libCouleur')"> 
-                  <option > {{ item.libCouleur }}
+            <td>{{ item.libcouleur }}
+              <!-- <select @change="modifier($event.target.value,item.id,'libcouleur')"> 
+                  <option > {{ item.libcouleur }}
                   </option>
                   <option v-for="el in itemsColor" :style="getColor(el)">{{ el }}
                   </option>
@@ -180,7 +180,7 @@ const supprimer=(item)=>{
     itemtoDelete=item
 }
 const modifierPopUp=(item)=>{
-    itemtoEdit.value={...item,oldId:item.id,oldCouleur:item.libCouleur} 
+    itemtoEdit.value={...item,oldId:item.id,oldcouleur:item.libcouleur} 
 }
 let sum=(object,value)=>{
   let sum=0
@@ -231,22 +231,22 @@ let fripeNotExist=ref()
 let editDialog=ref(false)
     let headers=ref([
     { key: 'pole', title: 'PÔLE' },
-    { key: 'acheteur', title: 'ACHETEUR' },
-    { key: 'marque',title: 'MARQUE'},
-    { key: 'theme', title: 'THEME' },
-    { key: 'refFourn', title: 'REF_FOURN' },
+    { key: 'acheteur', title: 'acheteur' },
+    { key: 'marque',title: 'marque'},
+    { key: 'theme', title: 'theme' },
+    { key: 'refFourn', title: 'ref_fourn' },
     { key: 'nomProduit', title: 'NOM_PRODUIT' },
     { key: 'composition', title: 'COMPOSITION' },
     { key: 'prixPublicTTC', title: 'PRIX_PUBLIC_TTC' },
     { key: 'sousFamille', title: 'SOUS_FAMILLE' },
-    { key: 'libCouleur', title: 'LIB_COULEUR' },
+    { key: 'libcouleur', title: 'LIB_couleur' },
     { key: 'prixAchatHT', title: 'PRIX_ACHAT_HT' },
     { key: 'qteCommande', title: 'QTE_COMMANDE' },
-    { key: 'poidnet', title: 'POIDNET_Kg' },
+    { key: 'poidnet', title: 'poidsnet' },
     { key: 'dimensions', title: 'DIMENSIONS_L*H*P' },
     { key: 'litrage', title: 'LITRAGE' },
-    { key: 'codeFournisseur', title: 'CODE_FOURNISSEUR' },
-    { key: 'remarque', title: 'REMARQUE_ACHETEUR' },
+    { key: 'codeFournisseur', title: 'code_fournISSEUR' },
+    { key: 'remarque', title: 'REmarque_acheteur' },
     { key: 'totalBrut', title: 'TOTAL_BRUT' },
     { key: 'coefBrut', title: 'COEF_BRUT' },
     { key: 'totalPVpublic', title: 'TOTAL_PVPUBLIC' },  

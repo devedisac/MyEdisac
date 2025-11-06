@@ -22,9 +22,9 @@
                     clearable
                     chips
                     multiple
-                    label="Marques"
-                    :items="itemsMarques"
-                    v-model="checkedMarques"
+                    label="marques"
+                    :items="itemsmarques"
+                    v-model="checkedmarques"
                     variant="outlined"
                 ></v-combobox>
                 <v-combobox
@@ -88,7 +88,7 @@
     import barcodeScanner from './barcodeScanner.vue';
     import router from './router'
 
-    let checkedMarques=ref()
+    let checkedmarques=ref()
     let enStock=ref(true)
     let monStock=ref(false)
     let checkedThemes=ref()
@@ -100,27 +100,28 @@
     let itemsFamilles=ref(store.state.familles)
     let itemsCollections=ref(['E23','E24','E25','H23','H24','H25','R23','R24','R25'])
     let checkedCollections=ref()
-    let itemsMarques=ref( store.state.marques)
+    let itemsmarques=ref( store.state.marques)
     const itemsEtabs = ref(['DK03','MN01','EN11','FT04','LI02','RO06','AR09','CO18','HB21','BR08','NP10','GE22','OO10','CA24','VX05','PR25','LO07','DEPO','DWEB'])
     let checkedEtab=ref('DEPO')
     let itemsThemes=ref([])
     const article=ref('')
 
-    watch(checkedMarques,()=>{
+    watch(checkedmarques,()=>{
+    console.log('checkedmarqueschange');
 
-        itemsThemes=store.state.themes.filter(el=>checkedMarques.value.map(x=>x.split('-')[0].trim()).find(m=>m==el.split('|')[1].trim())).map(x=>x.split('|')[0].trim())
-        itemsRayons=store.state.rayons.filter(el=>checkedMarques.value.map(x=>x.split('-')[0].trim()).find(m=>m==el.split('|')[0].trim()))
-        itemsFamilles=store.state.familles.filter(el=>checkedMarques.value.map(x=>x.split('-')[0].trim()).find(m=>m==el.split('|')[0].trim()))
-        itemsSousFamilles=store.state.sousFamilles.filter(el=>checkedMarques.value.map(x=>x.split('-')[0].trim()).find(m=>m==el.split('|')[0].trim()))
+        itemsThemes=store.state.themes.filter(el=>checkedmarques.value.map(x=>x.split('-')[0].trim()).find(m=>m==el.split('|')[1].trim())).map(x=>x.split('|')[0].trim())
+        itemsRayons=store.state.rayons.filter(el=>checkedmarques.value.map(x=>x.split('-')[0].trim()).find(m=>m==el.split('|')[0].trim()))
+        itemsFamilles=store.state.familles.filter(el=>checkedmarques.value.map(x=>x.split('-')[0].trim()).find(m=>m==el.split('|')[0].trim()))
+        itemsSousFamilles=store.state.sousFamilles.filter(el=>checkedmarques.value.map(x=>x.split('-')[0].trim()).find(m=>m==el.split('|')[0].trim()))
         
     })
     watch(checkedRayons,()=>{
-        itemsFamilles=store.state.familles.filter(el=>checkedMarques.value.map(x=>x.split('-')[0].trim()).find(m=>m==el.split('|')[0].trim())).filter(el=>checkedRayons.value.map(x=>x.split('|')[1].trim()).find(m=>m==el.split('|')[1].trim()))
-        itemsSousFamilles=store.state.sousFamilles.filter(el=>checkedMarques.value.map(x=>x.split('-')[0].trim()).find(m=>m==el.split('|')[0].trim())).filter(el=>checkedRayons.value.map(x=>x.split('|')[1].trim()).find(m=>m==el.split('|')[1].trim()))
+        itemsFamilles=store.state.familles.filter(el=>checkedmarques.value.map(x=>x.split('-')[0].trim()).find(m=>m==el.split('|')[0].trim())).filter(el=>checkedRayons.value.map(x=>x.split('|')[1].trim()).find(m=>m==el.split('|')[1].trim()))
+        itemsSousFamilles=store.state.sousFamilles.filter(el=>checkedmarques.value.map(x=>x.split('-')[0].trim()).find(m=>m==el.split('|')[0].trim())).filter(el=>checkedRayons.value.map(x=>x.split('|')[1].trim()).find(m=>m==el.split('|')[1].trim()))
         
     })
     watch(checkedFamilles,()=>{
-        itemsSousFamilles=store.state.sousFamilles.filter(el=>checkedMarques.value.map(x=>x.split('-')[0].trim()).find(m=>m==el.split('|')[0].trim())).filter(el=>checkedRayons.value.map(x=>x.split('|')[1].trim()).find(m=>m==el.split('|')[1].trim())).filter(el=>checkedFamilles.value.map(x=>x.split('|')[2].trim()).find(m=>m==el.split('|')[2].trim()))
+        itemsSousFamilles=store.state.sousFamilles.filter(el=>checkedmarques.value.map(x=>x.split('-')[0].trim()).find(m=>m==el.split('|')[0].trim())).filter(el=>checkedRayons.value.map(x=>x.split('|')[1].trim()).find(m=>m==el.split('|')[1].trim())).filter(el=>checkedFamilles.value.map(x=>x.split('|')[2].trim()).find(m=>m==el.split('|')[2].trim()))
 
     })
 
@@ -130,21 +131,21 @@
         return store.state.scanBarCode
     })
     
-    function getArticles(){   
+    async function getArticles(){   
         router.replace({ path: '/edisac' })
         store.commit('updateWaiting')
         store.commit('updateComponent',router.currentRoute.value.name)
-        let chStock=enStock.value?(article.value?'&stock=true':'&stock=true'):''
-        let chMonStock=monStock.value?(article.value?`&monStock=${checkedEtab.value}`:''):''
-        let chMarques=article.value?'&marques=':'marques='
-        let chThemes='&themes='
-        let chRayons='&rayons='
-        let chFamilles='&familles='
-        let chSoufamilles='&sousfamilles='
-        let chCollections='&collections='
-        if (checkedMarques.value) {
-            for (let i=0;i<checkedMarques.value.length;i++) {
-                chMarques=chMarques+','+checkedMarques.value[i].split('-')[0].trim()
+        let chStock=enStock.value?(article.value?'':''):''
+        let chMonStock=monStock.value?(article.value?``:''):''
+        let chmarques=article.value?'':''
+        let chThemes=''
+        let chRayons=''
+        let chFamilles=''
+        let chSoufamilles=''
+        let chCollections=''
+        if (checkedmarques.value) {
+            for (let i=0;i<checkedmarques.value.length;i++) {
+                chmarques=chmarques+','+checkedmarques.value[i].split('-')[0].trim()
             }
         }
         if(checkedThemes.value){
@@ -172,16 +173,30 @@
                 chSoufamilles=chSoufamilles+','+checkedSousFamilles.value[i].split('|')[3].trim()
             }
         }
-        let url=    `http://my.edisac.com:8282/apimyedisac/articles`+`?${article.value?'reference='+article.value:''}`+`${chMarques.replace('marques=,','marques=').trim()}`+`${chThemes.replace('themes=,','themes=').trim()}`+`${chRayons.replace('rayons=,','rayons=').trim()}`+`${chFamilles.replace('familles=,','familles=').trim()}`+`${chSoufamilles.replace('sousfamilles=,','sousfamilles=').trim()}`+`${chCollections.replace('collections=,','collections=').trim()}`+`${chStock.replace('stock=,','stock=').trim()}` +`${chMonStock.replace('monStock=,','monStock=').trim()}`
-        console.log(url);
-        
+        // let url=    `http://my.edisac.com:8282/apimyedisac/articlesdeep`+`?${article.value?'reference='+article.value:''}`+`${chmarques.replace('marques=,','marques=').trim()}`+`${chThemes.replace('themes=,','themes=').trim()}`+`${chRayons.replace('rayons=,','rayons=').trim()}`+`${chFamilles.replace('familles=,','familles=').trim()}`+`${chSoufamilles.replace('sousfamilles=,','sousfamilles=').trim()}`+`${chCollections.replace('collections=,','collections=').trim()}`+`${chStock.replace('stock=,','stock=').trim()}` +`${chMonStock.replace('monStock=,','monStock=').trim()}`
+        let url=    `http://vps-7154040e.vps.ovh.net:8282/apimyedisac/articlesdeep`
+        // console.log(url);
+        let params={
+            reference:article.value,
+            marques:chmarques,
+            themes:chThemes,
+            rayons:chRayons,
+            familles:chFamilles,
+            sousfamilles:chSoufamilles,
+            collections:chCollections,
+            stock:chStock,
+            monStock:chMonStock
+        }
         let config = {
-        method: 'get',
-        url: url
+        method : 'get',
+        url : url,
+        params : params
         };
         return   axios.request(config)
         .then((response) => {
-            store.commit('addArticles',response.data) 
+            console.log(response.data);
+            
+            store.commit('addArticles',response.data.articles) 
             store.commit('updateComponent',router.currentRoute.value.name)
             store.commit('updateWaiting')      
         })
@@ -191,7 +206,7 @@
         
     }
     // const getData=()=>{
-        itemsMarques=computed(()=>{
+        itemsmarques=computed(()=>{
             return store.state.marques
         })
         itemsThemes=computed(()=>{

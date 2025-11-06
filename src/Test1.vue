@@ -104,9 +104,9 @@
             <tr>
               <th>THÈME</th>
               <th>CODE ARTICLE</th>
-              <th>COULEUR</th>
-              <th>TAILLE</th>
-              <th>DESIGNATION</th>
+              <th>couleur</th>
+              <th>taille</th>
+              <th>designation</th>
               <th>CODE EAN</th>
               <th>COMPOSITION</th>
               <th>QTE</th>

@@ -26,9 +26,9 @@
           <td  width="100" class="iconplus" @click="dialog=true">
             <v-icon class="iconplus" icon="mdi-plus"  ></v-icon>
           </td>
-          <td>{{ props.references[Object.keys(props.references)[0]].REFERENCE_Y2 }}</td>
-          <td><input type="text" style="text-align:center" :value="props.references[Object.keys(props.references)[0]].REF_FOURN" @change.prevent="updateReference('REF_FOURN',$event.target.value)"/></td>
-          <td><input type="text" style="text-align:center" :value="props.references[Object.keys(props.references)[0]].DESIGNATION" @change.prevent="updateReference('DESIGNATION',$event.target.value)"/></td>
+          <td>{{ props.references[Object.keys(props.references)[0]].reference_y2 }}</td>
+          <td><input type="text" style="text-align:center" :value="props.references[Object.keys(props.references)[0]].ref_fourn" @change.prevent="updateReference('ref_fourn',$event.target.value)"/></td>
+          <td><input type="text" style="text-align:center" :value="props.references[Object.keys(props.references)[0]].designation" @change.prevent="updateReference('designation',$event.target.value)"/></td>
           <td> 
               <select name="collections" id="collections" v-model="collectionRef" >
                 <option  v-for="key in collections">{{key}}</option>
@@ -36,12 +36,12 @@
           </td>
           <td>{{ sumAD(etabDEPO.etabliss) }}</td>
           <td>{{ sumAD(etabEdiFrNord.etabliss)+sumAD(etabEdiPDC.etabliss)+sumAD(etabEdiBE.etabliss)+sumAD(etabLc.etabliss)+sumAD(etabEtrier.etabliss)   }}</td>
-          <td>€<input type="text" id="name" name="name"  :value="props.references[Object.keys(props.references)[0]].VTE_EURO" @change.prevent="updatePrix($event.target.value)" size="2"  /></td>
+          <td>€<input type="text" id="name" name="name"  :value="props.references[Object.keys(props.references)[0]].vte_euro" @change.prevent="updatePrix($event.target.value)" size="2"  /></td>
         </tr>
         <tr>
           <td width="100" ></td>
           <td colspan="20" style="text-align:left">
-            <input type="text"  :value="props.references[Object.keys(props.references)[0]].DIMENSION" @change.prevent="updateReference('DIMENSION',$event.target.value)"  size="6"/> //
+            <input type="text"  :value="props.references[Object.keys(props.references)[0]].dimension" @change.prevent="updateReference('dimension',$event.target.value)"  size="6"/> //
             <input type="text"  :value="Number(props.references[Object.keys(props.references)[0]].POIDSNET).toFixed(3)" @change.prevent="updateReference('POIDSNET',$event.target.value)"  size="2"/>  Kg
           </td>
           <td colspan="20"></td>
@@ -50,13 +50,13 @@
         </tr>
         <!-- <div>"http://intranet.edisac.com/images/nopic2.gif"</div> -->
         <tr >
-          <td width="100" ><img style="border: 1px solid grey;padding: 1px;" @click="imageDialog=true;srcImage=`https://www.edisac.com/images/article_la/${props.references[Object.keys(props.references)[0]].IMAGENAME}`"  :src="`${props.references[Object.keys(props.references)[0]].IMAGENAME?'https://www.edisac.com/images/article_la/'+props.references[Object.keys(props.references)[0]].IMAGENAME:'http://intranet.edisac.com/images/nopic2.gif'}`" alt="Italian Trulli" width="100%" height="100%"> </td>
+          <td width="100" ><img style="border: 1px solid grey;padding: 1px;" @click="imageDialog=true;srcImage=`https://www.edisac.com/images/article_la/${props.references[Object.keys(props.references)[0]].imagename}`"  :src="`${props.references[Object.keys(props.references)[0]].imagename?'https://www.edisac.com/images/article_la/'+props.references[Object.keys(props.references)[0]].imagename:'http://intranet.edisac.com/images/nopic2.gif'}`" alt="Italian Trulli" width="100%" height="100%"> </td>
           <td colspan="20">
             <table>
               <tbody class="tableArticle">
                 <tr style="border-bottom: 0.1em  solid;border-color:lightgrey ;">
-                  <th width="90"> Couleur</th>
-                  <th width="40">Taille</th>
+                  <th width="90"> couleur</th>
+                  <th width="40">taille</th>
                   <th width="50">Prix</th>
                   <th width="50" v-if="!visiblefunction&&!visible">Promo</th>
                   <th width="40" v-if="visiblefunction||visible">Remise</th>
@@ -150,8 +150,8 @@
               </v-col>
               <v-col cols="12" md="4"  sm="6">
               <v-text-field
-                  label="Code Marque" 
-                  v-model="codeMarque"
+                  label="Code marque" 
+                  v-model="codemarque"
               ></v-text-field>
               
               </v-col>
@@ -181,7 +181,7 @@
     <div class="text-center pa-4">
       <v-dialog v-model="dialogFinale" width="auto">
         <v-card max-width="400" prepend-icon="$error"
-        :text="`La référence ${props.references[Object.keys(props.references)[0]].REFERENCE_Y2} a été supprimé de la promotion ${props.references[Object.keys(props.references)[0]].TYPE_PROMO}`"
+        :text="`La référence ${props.references[Object.keys(props.references)[0]].reference_y2} a été supprimé de la promotion ${props.references[Object.keys(props.references)[0]].type_promo}`"
         title="Supression promo"
         >
         <template v-slot:actions>
@@ -193,7 +193,7 @@
     <div class="text-center pa-4">
       <v-dialog v-model="dialogSolde" width="auto">
         <v-card max-width="400" prepend-icon="$error"
-        :text="`La référence ${props.references[Object.keys(props.references)[0]].REFERENCE_Y2} est en solde, selectionnez les démarque à suprrimer SVP!`"
+        :text="`La référence ${props.references[Object.keys(props.references)[0]].reference_y2} est en solde, selectionnez les démarque à suprrimer SVP!`"
         title="Suppression soldes"
         >
         <v-row>
@@ -258,12 +258,12 @@
   let articleInSolde=()=>{
     let cond={cond:false,type:''}
     for (let i in props.references){
-      if(props.references[i].TYPE_PROMO.match(/sol/gmi)){        
+      if(props.references[i].type_promo.match(/sol/gmi)){        
         cond={cond:true,type:'solde'}
         return cond
       }
-      if(props.references[i].TYPE_PROMO!=''){
-        cond={cond:true,type:props.references[i].TYPE_PROMO}
+      if(props.references[i].type_promo!=''){
+        cond={cond:true,type:props.references[i].type_promo}
         return cond
       }
     } 
@@ -273,7 +273,7 @@
     let sum=0
     for(let dep in depo){
       for (let cab in props.references) {
-          sum=sum+(props.references[cab].STOCK[depo[dep]]?Number(props.references[cab].STOCK[depo[dep]]):0)
+          sum=sum+(props.references[cab].stock[depo[dep]]?Number(props.references[cab].stock[depo[dep]]):0)
       }
     }
     return sum
@@ -283,7 +283,7 @@
   let visiblefunction=computed(()=>{
       let cond=false
       for(let key in props.references)
-      { if(props.references[key].TYPE_PROMO!=''){
+      { if(props.references[key].type_promo!=''){
         return cond=true
         }
       }
@@ -305,19 +305,19 @@
   const etabEtrierCol=ref(false)
   let loading=ref(false)
 
-    const acheteur=ref(props.references[Object.keys(props.references)[0]].ACHETEUR)
-    const pole=ref(props.references[Object.keys(props.references)[0]].POLE)
-    const douanier=ref(props.references[Object.keys(props.references)[0]].CODE_CATDOUANIE)
-    const codeTheme=ref(props.references[Object.keys(props.references)[0]].CODE_THEME)
-    const pays=ref(props.references[Object.keys(props.references)[0]].CODE_PAYSORIGINE)
-    const composition=ref(props.references[Object.keys(props.references)[0]].CODE_COMPOSITION)
-    const fournisseur=ref(props.references[Object.keys(props.references)[0]].CODE_FOURN)
-    const codeMarque=ref(props.references[Object.keys(props.references)[0]].CODE_MARQUE)
+    const acheteur=ref(props.references[Object.keys(props.references)[0]].acheteur)
+    const pole=ref(props.references[Object.keys(props.references)[0]].pole)
+    const douanier=ref(props.references[Object.keys(props.references)[0]].code_catdouanie)
+    const codeTheme=ref(props.references[Object.keys(props.references)[0]].code_theme)
+    const pays=ref(props.references[Object.keys(props.references)[0]].code_paysorigine)
+    const composition=ref(props.references[Object.keys(props.references)[0]].code_composition)
+    const fournisseur=ref(props.references[Object.keys(props.references)[0]].code_fourn)
+    const codemarque=ref(props.references[Object.keys(props.references)[0]].code_marque)
     // const PrixAchat=ref('')
 
 
 
-  const collectionRef=ref(props.references[Object.keys(props.references)[0]].COLLECTION)
+  const collectionRef=ref(props.references[Object.keys(props.references)[0]].collection)
   let col=ref({
     'edisacFranceCol':edisacFranceCol,
     'edisacBelgiqueCol':edisacBelgiqueCol,
@@ -374,9 +374,9 @@
       store.commit('updateIsChangedCol',{key:'ficheArticle',value:true})
       // isChanged.value=true
       let referenceCol=props.references[Object.keys(props.references)[0]]
-      let articlesTab=store.state.articles[referenceCol.CODE_MARQUE][referenceCol.CODE_THEME][referenceCol.REFERENCE_Y2]
+      let articlesTab=store.state.articles[referenceCol.code_marque][referenceCol.code_theme][referenceCol.reference_y2]
       for(let key in articlesTab){
-        if(store.state.articles[referenceCol.CODE_MARQUE][referenceCol.CODE_THEME][referenceCol.REFERENCE_Y2][key].COLLECTION==oldcol){
+        if(store.state.articles[referenceCol.code_marque][referenceCol.code_theme][referenceCol.reference_y2][key].collection==oldcol){
           store.commit('updateCollection',{'referenceCol':referenceCol,'key':key,'collection':{newcol,oldcol}})
         }
       } 
@@ -384,11 +384,11 @@
   const validerArticles=()=>{
     
     let referenceCol=props.references[Object.keys(props.references)[0]]
-    let data = {articles:{...store.state.articles[referenceCol.CODE_MARQUE][referenceCol.CODE_THEME][referenceCol.REFERENCE_Y2]},isChanged:store.state.isChangedCol}
+    let data = {articles:{...store.state.articles[referenceCol.code_marque][referenceCol.code_theme][referenceCol.reference_y2]},isChanged:store.state.isChangedCol}
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
-    url: 'http://my.edisac.com:8282/apimyedisac/articles',
+    url: 'http://my.edisac.com:8282/apimyedisac/articlesdeep',
     headers: { 
         'Content-Type': 'application/json'
     },
@@ -415,7 +415,7 @@
     let referenceCol=props.references[Object.keys(props.references)[0]]
     let oldPrix=value
     let newPrix=value
-    let articlesTab=store.state.articles[referenceCol.CODE_MARQUE][referenceCol.CODE_THEME][referenceCol.REFERENCE_Y2]
+    let articlesTab=store.state.articles[referenceCol.code_marque][referenceCol.code_theme][referenceCol.reference_y2]
     for(let key in articlesTab){
       store.commit('updatePrix',{'referenceCol':referenceCol,'key':key,'prix':{oldPrix,newPrix}})
     }  
@@ -423,7 +423,7 @@
   const updateReference=(champs,value)=>{
     store.commit('updateIsChangedCol',{key:'ficheArticle',value:true})
     let referenceCol=props.references[Object.keys(props.references)[0]]
-    let articlesTab=store.state.articles[referenceCol.CODE_MARQUE][referenceCol.CODE_THEME][referenceCol.REFERENCE_Y2]
+    let articlesTab=store.state.articles[referenceCol.code_marque][referenceCol.code_theme][referenceCol.reference_y2]
     for(let key in articlesTab){
       store.commit('updateReference',{'referenceCol':referenceCol,'key':key,'data':{champs,value}})
     }  
@@ -445,7 +445,7 @@
       return axios.request(config)
       .then((response) => { 
         if(response){
-          store.commit('deletePromo',{marque:props.references[Object.keys(props.references)[0]].CODE_MARQUE,theme:props.references[Object.keys(props.references)[0]].CODE_THEME,reference:props.references[Object.keys(props.references)[0]].REFERENCE_Y2})
+          store.commit('deletePromo',{marque:props.references[Object.keys(props.references)[0]].code_marque,theme:props.references[Object.keys(props.references)[0]].code_theme,reference:props.references[Object.keys(props.references)[0]].reference_y2})
           d1.value=false;
           d2.value=false;
           d3.value=false;

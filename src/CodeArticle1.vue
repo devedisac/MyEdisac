@@ -36,7 +36,7 @@
         <table >
           <thead >
             <tr >
-              <th width="40%" > Couleur</th>
+              <th width="40%" > couleur</th>
               <th  width="40%" v-for="el in colTitle " :key="el.lib"> {{ el.lib }}</th>
               <th  width="40%" v-for="el in etabDEPO.etabliss " :key="el" @click="masquer(etabDEPO.filliale)"> <a>{{ el }}</a></th>
               <th width="40%"><a href="#" @click="edisacFrance()">France </a> </th>
@@ -48,14 +48,14 @@
           </thead>
           <tbody >
             <tr  v-for="article in articles" class="fs-6">
-              <td  width="40%" > <span>{{ article.CODE_COULEUR }}/{{ article.COULEUR }}</span><br><span>{{article.CODEBARRE}}</span> </td>
+              <td  width="40%" > <span>{{ article.code_couleur }}/{{ article.couleur }}</span><br><span>{{article.codebarre}}</span> </td>
               <td  width="40%"  v-for="el in colTitle " :key="el.lib"> {{ article[el.code] }}</td>
-              <td  width="40%"  v-for="el in etabDEPO.etabliss " :key="el" > {{ article.STOCK[el] }}</td>
+              <td  width="40%"  v-for="el in etabDEPO.etabliss " :key="el" > {{ article.stock[el] }}</td>
               <td></td>
-                <td width="40%" v-if="edisacFranceCol"   v-for="el in etabEdiFrNord.etabliss " :key="el"> {{ article.STOCK[el]?article.STOCK[el]:0 }}</td> 
-                <td width="40%" v-if="edisacFranceCol"   v-for="el in etabEdiPDC.etabliss " :key="el"> {{ article.STOCK[el]?article.STOCK[el]:0 }}</td>
+                <td width="40%" v-if="edisacFranceCol"   v-for="el in etabEdiFrNord.etabliss " :key="el"> {{ article.stock[el]?article.stock[el]:0 }}</td> 
+                <td width="40%" v-if="edisacFranceCol"   v-for="el in etabEdiPDC.etabliss " :key="el"> {{ article.stock[el]?article.stock[el]:0 }}</td>
                 <td></td>
-                <td  v-if="edisacBelgiqueCol"   v-for="el in etabEdiBE.etabliss " :key="el"> {{ article.STOCK[el]?article.STOCK[el]:0 }}</td>
+                <td  v-if="edisacBelgiqueCol"   v-for="el in etabEdiBE.etabliss " :key="el"> {{ article.stock[el]?article.stock[el]:0 }}</td>
             </tr>
           </tbody>
         </table>
@@ -74,11 +74,11 @@ const etabDEPO=ref({'filliale':'DEPOT', 'etabliss':['DEPO','DWEB']})
   const etabEdiPDC=ref({'filliale':'Edisac PDC', 'etabliss':['AR09','CO18','HB21']})
   // const etabLc=ref({'filliale':'Lonchamp', 'etabliss':['LO07']})
   const colTitle= ref({
-  'col1':{lib:'Taille',code:'TAILLE'},
-  'col2':{lib:'Prix',code:'VTE_EURO'},
-  'col3':{lib:'Promo',code:'PRIX_PROMO'},
+  'col1':{lib:'taille',code:'taille'},
+  'col2':{lib:'Prix',code:'vte_euro'},
+  'col3':{lib:'Promo',code:'prix_promo'},
   'col4':{lib:'Remise',code:'%'},
-  'col5':{lib:'Collection',code:'COLLECTION'}})
+  'col5':{lib:'Collection',code:'collection'}})
   const marque= ref()
   const edisacFranceCol=ref(false)
   const edisacBelgiqueCol=ref(false)
@@ -89,78 +89,78 @@ const etabDEPO=ref({'filliale':'DEPOT', 'etabliss':['DEPO','DWEB']})
     edisacFranceCol.value=!edisacFranceCol.value
   }
   const refCol=ref({
-  'col1':{lib:'Nom appel',code:'REFERENCE_Y2'},
-  'col2':{lib:'Ref Fourn',code:'REF_FOURN'},
-  'col3':{lib:'Désignation',code:'DESIGNATION'},
-  'col4':{lib:'Collection',code:'COLLECTION'},
+  'col1':{lib:'Nom appel',code:'reference_y2'},
+  'col2':{lib:'Ref Fourn',code:'ref_fourn'},
+  'col3':{lib:'Désignation',code:'designation'},
+  'col4':{lib:'Collection',code:'collection'},
   'col5':{lib:'Depot',code:'0'},
   'col6':{lib:'Mag',code:0},
-  'col7':{lib:'Prix',code:'VTE_EURO'}})
+  'col7':{lib:'Prix',code:'vte_euro'}})
   
   const articles =ref({'1000003019992':{
-  REFERENCE_Y2	: "055-00025012",
-  DESIGNATION	: "Porte-monnaie",
-  CODE_TAILLE	: "",
-  CODE_COULEUR	: "01",
-  TAILLE	: "",
-  COULEUR	: "noir",
-  REF_FOURN	: "25012",
-  CODE_FOURN	: "906183",
-  CODE_MARQUE	: "731",
-  MARQUE	: "ETRIER",
-  CODE_THEME	: "BASIC",
-  THEME	: "BASIC",
-  CODEBARRE	: "1000003019992",
-  EAN13_Y2	: "",
-  POLE	: "NOS",
-  CODE_RAYON	: "H",
-  CODE_FAMILLE	: "H2",
-  CODE_SOUSFAMILLE	: "H2A",
-  CODE_CATDOUANIE	: "42023100",
-  CODE_PAYSORIGINE	: "FRA",
-  CODE_COMPOSITION	: "11",
+  reference_y2	: "055-00025012",
+  designation	: "Porte-monnaie",
+  code_taille	: "",
+  code_couleur	: "01",
+  taille	: "",
+  couleur	: "noir",
+  ref_fourn	: "25012",
+  code_fourn	: "906183",
+  code_marque	: "731",
+  marque	: "ETRIER",
+  code_theme	: "BASIC",
+  theme	: "BASIC",
+  codebarre	: "1000003019992",
+  ean13_y2	: "",
+  pole	: "NOS",
+  code_rayon	: "H",
+  code_famille	: "H2",
+  code_sousfamille	: "H2A",
+  code_catdouanie	: "42023100",
+  code_paysorigine	: "FRA",
+  code_composition	: "11",
   POIDSNET	:0.05999999865889549,
-  DIMENSION	: "9*9*2",
-  ACHAT_EURO	:12.5,
-  VTE_EURO	:35,
-  VTE_NEGOCE	:0,
-  PRIX_PROMO	:0,
-  TYPE_PROMO	: "",
+  dimension	: "9*9*2",
+  achat_euro	:12.5,
+  vte_euro	:35,
+  vte_negoce	:0,
+  prix_promo	:0,
+  type_promo	: "",
   DATE1	: "241220",
-  COLLECTION	: "E11",
-  STOCK:{DEPO:2,DWEB:3}},
+  collection	: "E11",
+  stock:{DEPO:2,DWEB:3}},
   '1000003019995':{
-  REFERENCE_Y2	: "055-00025012",
-  DESIGNATION	: "Porte-monnaie",
-  CODE_TAILLE	: "",
-  CODE_COULEUR	: "01",
-  TAILLE	: "",
-  COULEUR	: "noir",
-  REF_FOURN	: "25012",
-  CODE_FOURN	: "906183",
-  CODE_MARQUE	: "731",
-  MARQUE	: "ETRIER",
-  CODE_THEME	: "BASIC",
-  THEME	: "BASIC",
-  CODEBARRE	: "1000003019993",
-  EAN13_Y2	: "",
-  POLE	: "NOS",
-  CODE_RAYON	: "H",
-  CODE_FAMILLE	: "H2",
-  CODE_SOUSFAMILLE	: "H2A",
-  CODE_CATDOUANIE	: "42023100",
-  CODE_PAYSORIGINE	: "FRA",
-  CODE_COMPOSITION	: "11",
+  reference_y2	: "055-00025012",
+  designation	: "Porte-monnaie",
+  code_taille	: "",
+  code_couleur	: "01",
+  taille	: "",
+  couleur	: "noir",
+  ref_fourn	: "25012",
+  code_fourn	: "906183",
+  code_marque	: "731",
+  marque	: "ETRIER",
+  code_theme	: "BASIC",
+  theme	: "BASIC",
+  codebarre	: "1000003019993",
+  ean13_y2	: "",
+  pole	: "NOS",
+  code_rayon	: "H",
+  code_famille	: "H2",
+  code_sousfamille	: "H2A",
+  code_catdouanie	: "42023100",
+  code_paysorigine	: "FRA",
+  code_composition	: "11",
   POIDSNET	:0.05999999865889549,
-  DIMENSION	: "9*9*2",
-  ACHAT_EURO	:12.5,
-  VTE_EURO	:35,
-  VTE_NEGOCE	:0,
-  PRIX_PROMO	:0,
-  TYPE_PROMO	: "",
+  dimension	: "9*9*2",
+  achat_euro	:12.5,
+  vte_euro	:35,
+  vte_negoce	:0,
+  prix_promo	:0,
+  type_promo	: "",
   DATE1	: "241220",
-  COLLECTION	: "E11",
-  STOCK:{DEPO:2,DWEB:2,MN01:1}}})
+  collection	: "E11",
+  stock:{DEPO:2,DWEB:2,MN01:1}}})
 </script>
 <style>
 td{

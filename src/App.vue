@@ -73,12 +73,12 @@ const getArticles=()=>{
         return   axios.request(config)
         .then((response) => {
             console.log( 'fetching recherche');    
-        store.commit('addMarques',Object.keys(response.data).map((x) => x +" - " +response.data[x][Object.keys(response.data[x])[0]].MARQUE));
+        store.commit('addmarques',Object.keys(response.data).map((x) => x +" - " +response.data[x][Object.keys(response.data[x])[0]].marque));
         themes.value=[]
         for (const keys in response.data) {
             for (const key in response.data[keys]) {
 
-              themes.push([key] +' - '+ response.data[keys][key].THEME +' | '+  keys)
+              themes.push([key] +' - '+ response.data[keys][key].theme +' | '+  keys)
             }
         }
         store.commit('addThemes',themes) 
@@ -121,6 +121,24 @@ const getArticles=()=>{
 
         })
     }
+    async function getClassifications () {
+        let config = {
+        method: 'get',
+        url: 'http://localhost:8282/apimyedisac/classifications'
+        };
+        return   axios.request(config)
+        .then((response) => {
+          store.commit('addThemes',response.data.recherche.themesList) 
+          store.commit('addmarques',response.data.recherche.marquesList) //Object.keys(response.data).map((x) => x +" - " +response.data[x][Object.keys(response.data[x])[0]].marque));
+          store.commit('addRayons',response.data.classification.rayons)
+          store.commit('addFamilles',response.data.classification.familles)
+          store.commit('addSousFamilles',response.data.classification.sousFamilles)
+          store.commit('updateWaiting') 
+        }
+      )}
+
+
+
     const waiting=()=>{
       store.commit('updateWaiting') 
     }
@@ -174,8 +192,8 @@ const getArticles=()=>{
     waiting()
   })
   onMounted(() => {
-    getRecherche()
-    getClassification()
+    // getRecherche()
+    getClassifications()
   })
 
 </script>

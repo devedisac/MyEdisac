@@ -32,9 +32,9 @@
                 <div class="input-group input-group-sm">
                   <button class="btn btn-outline-secondary" @click="loadArticles">
                     <v-icon icon="mdi-magnify" class="mr-1"></v-icon>
-                    Rechercher Marque
+                    Rechercher marque
                   </button>
-                  <input v-model="marque" class="form-control form-control-sm" type="text" placeholder="Marque">
+                  <input v-model="marque" class="form-control form-control-sm" type="text" placeholder="marque">
                 </div>
               </v-col>
               <v-col cols="12" md="6">
@@ -100,8 +100,8 @@
                               <th>S-Famille</th>
                               <th>Collection</th>
                               <th :colspan="dateLivraisons.length + 1">Désignation</th>
-                              <th>Tailles AD</th>
-                              <th>Tailles Fourn.</th>
+                              <th>tailles AD</th>
+                              <th>tailles Fourn.</th>
                               <th colspan="2">Répartition</th>
                               <th>Fournisseur</th>
                               <th>Composition</th>
@@ -111,11 +111,11 @@
                           <tbody>
                             <tr v-for="(ref, refIndex) in refs" :key="refIndex">
                               <td colspan="2" class="reference-cell">
-                                <strong>{{ ref.REFERENCE_Y2 }}</strong>
+                                <strong>{{ ref.reference_y2 }}</strong>
                               </td>
                               <td>
                                 <v-select
-                                  v-model="ref.CODE_RAYON"
+                                  v-model="ref.code_rayon"
                                   :items="rayonOptions"
                                   density="compact"
                                   variant="outlined"
@@ -124,7 +124,7 @@
                               </td>
                               <td>
                                 <v-select
-                                  v-model="ref.CODE_SOUSFAMILLE"
+                                  v-model="ref.code_sousfamille"
                                   :items="sousFamilleOptions"
                                   density="compact"
                                   variant="outlined"
@@ -133,7 +133,7 @@
                               </td>
                               <td>
                                 <v-select
-                                  v-model="ref.COLLECTION"
+                                  v-model="ref.collection"
                                   :items="collectionOptions"
                                   density="compact"
                                   variant="outlined"
@@ -142,7 +142,7 @@
                               </td>
                               <td :colspan="dateLivraisons.length + 1">
                                 <v-text-field
-                                  v-model="ref.DESIGNATION"
+                                  v-model="ref.designation"
                                   density="compact"
                                   variant="outlined"
                                   hide-details
@@ -166,12 +166,12 @@
                               </td>
                               <td colspan="2" class="repartition-cell" @click="openRepartitionDialog({ type: 'ref', art: ref })">
                                 <div class="repartition-preview">
-                                  {{ formatRepartition(ref.REPART) }}
+                                  {{ formatRepartition(ref.repart) }}
                                 </div>
                               </td>
-                              <td>{{ ref.CODE_FOURN }}</td>
-                              <td>{{ ref.CODE_COMPOSITION }}</td>
-                              <td>{{ ref.DESIGNATION }}</td>
+                              <td>{{ ref.code_fourn }}</td>
+                              <td>{{ ref.code_composition }}</td>
+                              <td>{{ ref.designation }}</td>
                             </tr>
                           </tbody>
                         </v-table>
@@ -181,7 +181,7 @@
                           <thead>
                             <tr>
                               <th rowspan="2" class="image-cell">Image</th>
-                              <th :colspan="refs[0]?.TAILLE ? 4 : 3" class="text-center">Couleur/Taille</th>
+                              <th :colspan="refs[0]?.taille ? 4 : 3" class="text-center">couleur/taille</th>
                               <th class="text-center">Répartition</th>
                               <th v-for="date in dateLivraisons" :key="date" class="text-center date-header">
                                 {{ formatDate(date) }}
@@ -201,28 +201,28 @@
                               <!-- Image -->
                               <td class="image-cell">
                                 <v-img
-                                  v-if="article.IMAGENAME"
-                                  :src="`https://www.edisac.com/images/article_la/${article.IMAGENAME}`"
+                                  v-if="article.imagename"
+                                  :src="`https://www.edisac.com/images/article_la/${article.imagename}`"
                                   width="60"
                                   height="60"
                                   cover
                                   class="article-image"
-                                  @click="openImageDialog(`https://www.edisac.com/images/article_la/${article.IMAGENAME}`)"
+                                  @click="openImageDialog(`https://www.edisac.com/images/article_la/${article.imagename}`)"
                                 ></v-img>
                                 <div v-else class="no-image">
                                   <v-icon icon="mdi-image-off" color="grey"></v-icon>
                                 </div>
                               </td>
 
-                              <!-- Couleur/Taille -->
-                              <td :colspan="refs[0]?.TAILLE ? 0 : 3" class="color-cell">
-                                {{ `${article.CODE_COULEUR}-${article.COULEUR}` }}
+                              <!-- couleur/taille -->
+                              <td :colspan="refs[0]?.taille ? 0 : 3" class="color-cell">
+                                {{ `${article.code_couleur}-${article.couleur}` }}
                               </td>
-                              <td v-if="refs[0]?.TAILLE" class="size-cell">
-                                {{ article.TAILLE }}
+                              <td v-if="refs[0]?.taille" class="size-cell">
+                                {{ article.taille }}
                               </td>
-                              <td v-if="refs[0]?.TAILLE" class="size-cell">
-                                {{ article.TAILLE }}
+                              <td v-if="refs[0]?.taille" class="size-cell">
+                                {{ article.taille }}
                               </td>
 
                               <!-- Répartition -->
@@ -253,7 +253,7 @@
                               <!-- Prix et totaux -->
                               <td class="price-cell">
                                 <v-text-field
-                                  v-model.number="article.ACHAT_EURO"
+                                  v-model.number="article.achat_euro"
                                   type="number"
                                   density="compact"
                                   variant="outlined"
@@ -263,7 +263,7 @@
                               </td>
                               <td class="price-cell">
                                 <v-text-field
-                                  v-model.number="article.ACHAT_EURO"
+                                  v-model.number="article.achat_euro"
                                   type="number"
                                   density="compact"
                                   variant="outlined"
@@ -286,7 +286,7 @@
                               </td>
                               <td class="price-cell">
                                 <v-text-field
-                                  v-model.number="article.VTE_EURO"
+                                  v-model.number="article.vte_euro"
                                   type="number"
                                   density="compact"
                                   variant="outlined"
@@ -296,7 +296,7 @@
                               </td>
                               <td class="price-cell">
                                 <v-text-field
-                                  v-model.number="article.PRIX_PROMO"
+                                  v-model.number="article.prix_promo"
                                   type="number"
                                   density="compact"
                                   variant="outlined"
@@ -484,26 +484,26 @@ const frep = reactive({
   },
   articles: {
     // Structure exemple
-    'THEME001': {
-      'MARQUE001': {
+    'theme001': {
+      'marque001': {
         'REF001': [
           {
-            REFERENCE_Y2: 'REF001',
-            CODE_COULEUR: '001',
-            COULEUR: 'Noir',
-            TAILLE: 'M',
-            CODE_RAYON: 'H',
-            CODE_SOUSFAMILLE: 'H1A',
-            COLLECTION: 'E25',
-            DESIGNATION: 'Article exemple',
-            CODE_FOURN: 'FOURN001',
-            CODE_COMPOSITION: '003',
-            ACHAT_EURO: 25.50,
+            reference_y2: 'REF001',
+            code_couleur: '001',
+            couleur: 'Noir',
+            taille: 'M',
+            code_rayon: 'H',
+            code_sousfamille: 'H1A',
+            collection: 'E25',
+            designation: 'Article exemple',
+            code_fourn: 'FOURN001',
+            code_composition: '003',
+            achat_euro: 25.50,
             REMISE: 0,
-            VTE_EURO: 59.90,
-            PRIX_PROMO: 49.90,
-            REPART: { MN01: 1, LI02: 2 },
-            IMAGENAME: 'image.jpg',
+            vte_euro: 59.90,
+            prix_promo: 49.90,
+            repart: { MN01: 1, LI02: 2 },
+            imagename: 'image.jpg',
             '20251001': { qte: 10, export: false },
             '20251015': { qte: 5, export: false }
           }
@@ -555,7 +555,7 @@ const totalCommande = computed(() => {
           refs.forEach(article => {
             const quantity = calculateArticleQuantity(article)
             qte += quantity
-            totalht += quantity * (article.ACHAT_EURO || 0)
+            totalht += quantity * (article.achat_euro || 0)
           })
         })
       })
@@ -625,11 +625,11 @@ const calculateArticleQuantity = (article) => {
 
 const calculateArticleTotal = (article) => {
   const quantity = calculateArticleQuantity(article)
-  return (quantity * (article.ACHAT_EURO || 0)).toFixed(2)
+  return (quantity * (article.achat_euro || 0)).toFixed(2)
 }
 
 const calculateCostPrice = (article) => {
-  const achat = article.ACHAT_EURO || 0
+  const achat = article.achat_euro || 0
   const remise = article.REMISE || 0
   return ((1 - remise) * achat).toFixed(2)
 }
@@ -642,7 +642,7 @@ const calculateThemeTotal = (theme) => {
     refs.forEach(article => {
       const quantity = calculateArticleQuantity(article)
       qte += quantity
-      totalht += quantity * (article.ACHAT_EURO || 0)
+      totalht += quantity * (article.achat_euro || 0)
     })
   })
 
@@ -660,7 +660,7 @@ const calculateFinalTotal = () => {
 
 const getThemeName = (theme) => {
   const firstRef = Object.values(theme)[0]?.[0]
-  return firstRef?.THEME || 'Thème inconnu'
+  return firstRef?.theme || 'Thème inconnu'
 }
 
 const formatDate = (date) => {
@@ -685,7 +685,7 @@ const openAddArticleDialog = (theme) => {
 
 const openRepartitionDialog = (articleData) => {
   currentArticle.value = articleData.art
-  currentRepartition.value = { ...articleData.art.REPART }
+  currentRepartition.value = { ...articleData.art.repart }
   showRepartitionDialog.value = true
 }
 
@@ -696,7 +696,7 @@ const openImageDialog = (imageUrl) => {
 
 const saveRepartition = () => {
   if (currentArticle.value) {
-    currentArticle.value.REPART = { ...currentRepartition.value }
+    currentArticle.value.repart = { ...currentRepartition.value }
   }
   showRepartitionDialog.value = false
 }

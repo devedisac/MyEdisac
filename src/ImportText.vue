@@ -179,24 +179,24 @@
                 
                 <div class="article-details">
                   <div class="detail-row">
-                    <span class="label">Marque:</span>
-                    <span class="value">{{ article.CODE_MARQUE }} - {{ article.MARQUE }}</span>
+                    <span class="label">marque:</span>
+                    <span class="value">{{ article.code_marque }} - {{ article.marque }}</span>
                   </div>
                   <div class="detail-row">
                     <span class="label">Thème:</span>
-                    <span class="value">{{ article.CODE_THEME }} - {{ article.THEME }}</span>
+                    <span class="value">{{ article.code_theme }} - {{ article.theme }}</span>
                   </div>
                   <div class="detail-row">
-                    <span class="label">Couleur:</span>
-                    <span class="value">{{ article.LIB_COULEUR }}</span>
+                    <span class="label">couleur:</span>
+                    <span class="value">{{ article.LIB_couleur }}</span>
                   </div>
                   <div class="detail-row">
-                    <span class="label">Taille:</span>
-                    <span class="value">{{ article.TAILLE_AD_INT }}</span>
+                    <span class="label">taille:</span>
+                    <span class="value">{{ article.taille_AD_INT }}</span>
                   </div>
                   <div class="detail-row">
                     <span class="label">Désignation:</span>
-                    <span class="value">{{ article.DESIGNATION_FR || article.DESIGNATION_EN }}</span>
+                    <span class="value">{{ article.designation_FR || article.designation_EN }}</span>
                   </div>
                   
                   <div class="detail-row error">
@@ -232,20 +232,20 @@
                 
                 <div class="article-details">
                   <div class="detail-row">
-                    <span class="label">Marque:</span>
-                    <span class="value">{{ article.CODE_MARQUE }} - {{ article.MARQUE }}</span>
+                    <span class="label">marque:</span>
+                    <span class="value">{{ article.code_marque }} - {{ article.marque }}</span>
                   </div>
                   <div class="detail-row">
                     <span class="label">Thème:</span>
-                    <span class="value">{{ article.CODE_THEME }} - {{ article.THEME }}</span>
+                    <span class="value">{{ article.code_theme }} - {{ article.theme }}</span>
                   </div>
                   <div class="detail-row">
-                    <span class="label">Couleur:</span>
-                    <span class="value">{{ article.LIB_COULEUR }}</span>
+                    <span class="label">couleur:</span>
+                    <span class="value">{{ article.LIB_couleur }}</span>
                   </div>
                   <div class="detail-row">
                     <span class="label">Désignation:</span>
-                    <span class="value">{{ article.DESIGNATION_FR || article.DESIGNATION_EN }}</span>
+                    <span class="value">{{ article.designation_FR || article.designation_EN }}</span>
                   </div>
                   
                   <div class="detail-row location">
@@ -281,20 +281,20 @@
                 
                 <div class="article-details">
                   <div class="detail-row">
-                    <span class="label">Marque:</span>
-                    <span class="value">{{ article.CODE_MARQUE }} - {{ article.MARQUE }}</span>
+                    <span class="label">marque:</span>
+                    <span class="value">{{ article.code_marque }} - {{ article.marque }}</span>
                   </div>
                   <div class="detail-row">
                     <span class="label">Thème:</span>
-                    <span class="value">{{ article.CODE_THEME }} - {{ article.THEME }}</span>
+                    <span class="value">{{ article.code_theme }} - {{ article.theme }}</span>
                   </div>
                   <div class="detail-row">
-                    <span class="label">Couleur:</span>
-                    <span class="value">{{ article.LIB_COULEUR }}</span>
+                    <span class="label">couleur:</span>
+                    <span class="value">{{ article.LIB_couleur }}</span>
                   </div>
                   <div class="detail-row">
                     <span class="label">Désignation:</span>
-                    <span class="value">{{ article.DESIGNATION_FR || article.DESIGNATION_EN }}</span>
+                    <span class="value">{{ article.designation_FR || article.designation_EN }}</span>
                   </div>
                   
                   <div v-if="article.frepLocation" class="detail-row location">
@@ -460,7 +460,7 @@ const handleFileUpload = (event) => {
   }
 }
 watch(marque,()=>{
-    store.commit('addMarque',marque.value)
+    store.commit('addmarque',marque.value)
 })
 async function getArticles(){
         isLoadingFrep.value = true
@@ -468,7 +468,7 @@ async function getArticles(){
         {   
             marques:store.state.marque
         }
-        let url=    `http://localhost:8282/apimyedisac/articles`
+        let url=    `http://vps-7154040e.vps.ovh.net:8282/apimyedisac/articlesdeep`
         let config = {
         method: 'get',
         url: url,
@@ -552,101 +552,101 @@ function convertTabToStructuredJSON(tab) {
     
     tab.forEach(item => {
         const {
-            CODE_MARQUE,
-            CODE_THEME,
-            REFERENCE_Y2,
-            CODEBARRE
+            code_marque,
+            code_theme,
+            reference_y2,
+            codebarre
         } = item;
         
-        // Initialiser CODE_MARQUE si n'existe pas
-        if (!result[CODE_MARQUE]) {
-            result[CODE_MARQUE] = {};
+        // Initialiser code_marque si n'existe pas
+        if (!result[code_marque]) {
+            result[code_marque] = {};
         }
         
-        // Initialiser CODE_THEME si n'existe pas
-        if (!result[CODE_MARQUE][CODE_THEME]) {
-            result[CODE_MARQUE][CODE_THEME] = {};
+        // Initialiser code_theme si n'existe pas
+        if (!result[code_marque][code_theme]) {
+            result[code_marque][code_theme] = {};
         }
         
-        // Initialiser REFERENCE_Y2 si n'existe pas
-        if (!result[CODE_MARQUE][CODE_THEME][REFERENCE_Y2]) {
-            result[CODE_MARQUE][CODE_THEME][REFERENCE_Y2] = {};
+        // Initialiser reference_y2 si n'existe pas
+        if (!result[code_marque][code_theme][reference_y2]) {
+            result[code_marque][code_theme][reference_y2] = {};
         }
         
-        // Ajouter l'article avec CODEBARRE comme clé
-        result[CODE_MARQUE][CODE_THEME][REFERENCE_Y2][CODEBARRE] = { ...item };
+        // Ajouter l'article avec codebarre comme clé
+        result[code_marque][code_theme][reference_y2][codebarre] = { ...item };
     });
     
     return result;
 }
 let newCAB=ref('CAB0')
 const findInFrep = (article) => {
-  const codeMarque = article.CODE_MARQUE
-  const codeTheme = article.CODE_THEME
+  const codemarque = article.code_marque
+  const codeTheme = article.code_theme
   const refFourn = article.REF_AD_INT
   const ean13 = article.EAN13
-  const codeCouleur = article.CODE_COULEUR
-  const couleur = article.LIB_COULEUR
-  const taille = article.TAILLE_AD_INT
+  const codecouleur = article.code_couleur
+  const couleur = article.LIB_couleur
+  const taille = article.taille_AD_INT
   let datetab=store.state.dateLivraisons
     if(!datetab.find(el=> el==convertirDate(article.DATE_LIVRAISON))){
         datetab.push(convertirDate(article.DATE_LIVRAISON))
         store.commit('addDateLivraison',datetab)   
     }
-    // console.log(refFourn.substring(0,3)+codeCouleur);
+    // console.log(refFourn.substring(0,3)+codecouleur);
     
-  if (frepData.value[codeMarque]?.[codeTheme]?.[refFourn]) {
-    for( let cab in frepData.value[codeMarque][codeTheme][refFourn]){
-      // String(frepData.value[codeMarque][codeTheme][refFourn][cab].TAILLE) == String(taille) 
+  if (frepData.value[codemarque]?.[codeTheme]?.[refFourn]) {
+    for( let cab in frepData.value[codemarque][codeTheme][refFourn]){
+      // String(frepData.value[codemarque][codeTheme][refFourn][cab].taille) == String(taille) 
       //       &&
       // console.log(taille);
       // if(taille){
-        if(((frepData.value[codeMarque][codeTheme][refFourn][cab].TAILLE == taille
-              && (frepData.value[codeMarque][codeTheme][refFourn][cab].CODE_COULEUR == codeCouleur 
-              || frepData.value[codeMarque][codeTheme][refFourn][cab].COULEUR.toLowerCase() == couleur.toLowerCase()
-              || frepData.value[codeMarque][codeTheme][refFourn][cab].CODE_COULEUR.toLowerCase() == refFourn.substring(0,3).toLowerCase()+codeCouleur.toLowerCase())
+        if(((frepData.value[codemarque][codeTheme][refFourn][cab].taille == taille
+              && (frepData.value[codemarque][codeTheme][refFourn][cab].code_couleur == codecouleur 
+              || frepData.value[codemarque][codeTheme][refFourn][cab].couleur.toLowerCase() == couleur.toLowerCase()
+              || frepData.value[codemarque][codeTheme][refFourn][cab].code_couleur.toLowerCase() == refFourn.substring(0,3).toLowerCase()+codecouleur.toLowerCase())
             )
-          ) || frepData.value[codeMarque][codeTheme][refFourn][cab].EAN13_Y2 == ean13 ){
-            if(Frep.value.find(el=>el.EAN13_Y2==ean13)){
+          ) || frepData.value[codemarque][codeTheme][refFourn][cab].ean13_y2 == ean13 ){
+            if(Frep.value.find(el=>el.ean13_y2==ean13)){
               for( let art in Frep.value){
-                if (Frep.value[art].EAN13_Y2==ean13){
+                if (Frep.value[art].ean13_y2==ean13){
                   Frep.value[art][convertirDate(article.DATE_LIVRAISON)]={qte:Number(article.QTE_COMMANDE),export:false}
                 }
               }
             }else{
-              Frep.value.push({...frepData.value[codeMarque][codeTheme][refFourn][cab],
+              Frep.value.push({...frepData.value[codemarque][codeTheme][refFourn][cab],
                 [convertirDate(article.DATE_LIVRAISON)]:{qte:Number(article.QTE_COMMANDE),export:false},
-                REPART:parseChaineVersObjet(article.REPARTITION),
+                repart:parseChaineVersObjet(article.repartITION),
                 STATUT:'old'
               })
             }
             return{
               found: true,
-              location: `${codeMarque} → ${codeTheme} → ${refFourn} → ${ean13}`,
+              location: `${codemarque} → ${codeTheme} → ${refFourn} → ${ean13}`,
               details: 'Article trouvé dans la structure FREP'
             }
           } 
-      // }else if((((frepData.value[codeMarque][codeTheme][refFourn][cab].CODE_COULEUR == codeCouleur 
-      //         || frepData.value[codeMarque][codeTheme][refFourn][cab].COULEUR.toLowerCase() == couleur.toLowerCase()
-      //         || frepData.value[codeMarque][codeTheme][refFourn][cab].CODE_COULEUR.toLowerCase() == refFourn.substring(0,3).toLowerCase()+codeCouleur.toLowerCase())
+      // }else if((((frepData.value[codemarque][codeTheme][refFourn][cab].code_couleur == codecouleur 
+      //         || frepData.value[codemarque][codeTheme][refFourn][cab].couleur.toLowerCase() == couleur.toLowerCase()
+      //         || frepData.value[codemarque][codeTheme][refFourn][cab].code_couleur.toLowerCase() == refFourn.substring(0,3).toLowerCase()+codecouleur.toLowerCase())
       //       )
-      //     ) || frepData.value[codeMarque][codeTheme][refFourn][cab].EAN13_Y2 == ean13 ){
-      //       if(Frep.value.find(el=>el.EAN13_Y2==ean13)){
+      //     ) || frepData.value[codemarque][codeTheme][refFourn][cab].ean13_y2 == ean13 ){
+      //       if(Frep.value.find(el=>el.ean13_y2==ean13)){
       //         for( let art in Frep.value){
-      //           if (Frep.value[art].EAN13_Y2==ean13){
+      //           if (Frep.value[art].ean13_y2==ean13){
       //             Frep.value[art][convertirDate(article.DATE_LIVRAISON)]={qte:Number(article.QTE_COMMANDE),export:false}
       //           }
       //         }
       //       }else{
-      //         Frep.value.push({...frepData.value[codeMarque][codeTheme][refFourn][cab],
+      //         Frep.value.push({...frepData.value[codemarque][codeTheme][refFourn][cab],
       //             [convertirDate(article.DATE_LIVRAISON)]:{qte:Number(article.QTE_COMMANDE),export:false},
-      //             REPART:parseChaineVersObjet(article.REPARTITION),
+      //             repart:parseChaineVersObjet(article.repartITION),
       //             STATUT:'old'
       //         })
       //       }
       //       return{
       //           found: true,
-      //           location: `${codeMarque} → ${codeTheme} → ${refFourn} → ${ean13}`,
+      //           location: `${codemarque} → ${codeTheme} → ${refFourn} → ${ean13}`,
       //           details: 'Article trouvé dans la structure FREP'
       //       }
       //     } 
@@ -655,68 +655,68 @@ const findInFrep = (article) => {
   }
   
   let val=Number(newCAB.value.substring(3))
-  if(Frep.value.find(el=>el.EAN13_Y2==ean13)){
+  if(Frep.value.find(el=>el.ean13_y2==ean13)){
     for( let art in Frep.value){
-      if (Frep.value[art].EAN13_Y2==ean13){
+      if (Frep.value[art].ean13_y2==ean13){
         Frep.value[art][convertirDate(article.DATE_LIVRAISON)]={qte:Number(article.QTE_COMMANDE),export:false}
       }
     }
   }else{
-    // console.log(article.LIB_COULEUR.toLowerCase());
+    // console.log(article.LIB_couleur.toLowerCase());
     
     newCAB.value=`CAB${val+1}`
     Frep.value.push({...article,
-        REPART:parseChaineVersObjet(article.REPARTITION),
-        ACHETEUR:article.ACHETEUR || '',
-        CODE_FOURN:article.CODE_FOURN || '',
-        CODE_MARQUE:article.CODE_MARQUE || '',
-        MARQUE:article.MARQUE || '',
-        THEME:article.THEME || '',
-        CODE_THEME:article.CODE_THEME || '',
-        THEME:article.THEME_AD_INT || '',
-        REF_FOURN:article.REF_FOURN || '',
-        REFERENCE_Y2:article.REF_AD_INT || '',
-        CODE_COULEUR:article.REF_AD_INT.substring(0,3)+article.CODE_COULEUR,
-        COULEUR:article.LIB_COULEUR || '',
-        TAILLE:article.TAILLE_AD_INT || '',
-        CODE_TAILLE:article.TAILLE_FOURN || '',
-        CODE_PAYSORIGINE:article.ORIGINEFAB || '',
-        EAN13_Y2:article.EAN13 || '',
-        POIDSNET:article.POIDNET_Kg || '',
-        COLLECTION:article.SAISON || '',
-        ACHAT_EURO:article.PRIX_ACHAT_$ || '',
-        ACHAT_EURO:article.PRIX_ACHAT_HT || '',
+        repart:parseChaineVersObjet(article.repartITION),
+        acheteur:article.acheteur || '',
+        code_fourn:article.code_fourn || '',
+        code_marque:article.code_marque || '',
+        marque:article.marque || '',
+        theme:article.theme || '',
+        code_theme:article.code_theme || '',
+        theme:article.theme_AD_INT || '',
+        ref_fourn:article.ref_fourn || '',
+        reference_y2:article.REF_AD_INT || '',
+        code_couleur:article.REF_AD_INT.substring(0,3)+article.code_couleur,
+        couleur:article.LIB_couleur || '',
+        taille:article.taille_AD_INT || '',
+        code_taille:article.taille_FOURN || '',
+        code_paysorigine:article.ORIGINEFAB || '',
+        ean13_y2:article.EAN13 || '',
+        POIDSNET:article.poidsnet || '',
+        collection:article.SAISON || '',
+        achat_euro:article.PRIX_ACHAT_$ || '',
+        achat_euro:article.PRIX_ACHAT_HT || '',
         REMISE_LIGNE:article.REMISE_LIGNE || '',
         REMISE_PIED1:article.REMISE_PIED1 || '',
         REMISE_PIED2:article.REMISE_PIED2 || '',
-        VTE_EURO:article.PRIX_PUBLIC_TTC || '',
-        TYPE_PROMO: article.TYPE_PROMO  || '',
-        PRIX_PROMO:article.PRIX_PROMO || '',
-        VTE_NEGOCE:article.PRIX_NEGOCE || '',
-        CODE_COMPOSITION:article.COMPOSITION || '',
-        CODE_RAYON:article.CODE_RAYON || '',
-        CODE_FAMILLE:article.CODE_FAMILLE || '',
-        CODE_SOUSFAMILLE:article.CODE_SOUS_FAMILLE || '',
-        DESIGNATION:article.DESIGNATION_FR || '',
+        vte_euro:article.PRIX_PUBLIC_TTC || '',
+        type_promo: article.type_promo  || '',
+        prix_promo:article.prix_promo || '',
+        vte_negoce:article.PRIX_NEGOCE || '',
+        code_composition:article.COMPOSITION || '',
+        code_rayon:article.code_rayon || '',
+        code_famille:article.code_famille || '',
+        code_sousfamille:article.CODE_SOUS_FAMILLE || '',
+        designation:article.designation_FR || '',
         GA_COMPTAARTICLE:article.TYPE_MARCHANDISE || '',
-        CODE_POLE:article.POLE || '',
-        REF_FOURN:article.NOM_PRODUIT || '',
-        CODEBARRE:newCAB.value,
+        code_pole:article.pole || '',
+        ref_fourn:article.NOM_PRODUIT || '',
+        codebarre:newCAB.value,
         [convertirDate(article.DATE_LIVRAISON)]:{qte:Number(article.QTE_COMMANDE),export:false},
-        CODE_CATDOUANIE:article.CATDOUANIE  || '',
+        code_catdouanie:article.CATDOUANIE  || '',
         STATUT:'new'
     })
   }
   
   const details = []
-  if (!frepData.value[codeMarque]) {
-    details.push(`Marque "${codeMarque}" non trouvée dans FREP`)
-  } else if (!frepData.value[codeMarque][codeTheme]) {
-    details.push(`Thème "${codeTheme}" non trouvé dans la marque "${codeMarque}"`)
-  } else if (!frepData.value[codeMarque][codeTheme][refFourn]) {
-    details.push(`Référence "${refFourn}" non trouvée dans ${codeMarque}/${codeTheme}`)
+  if (!frepData.value[codemarque]) {
+    details.push(`marque "${codemarque}" non trouvée dans FREP`)
+  } else if (!frepData.value[codemarque][codeTheme]) {
+    details.push(`Thème "${codeTheme}" non trouvé dans la marque "${codemarque}"`)
+  } else if (!frepData.value[codemarque][codeTheme][refFourn]) {
+    details.push(`Référence "${refFourn}" non trouvée dans ${codemarque}/${codeTheme}`)
   } else {
-    details.push(`Code barre "${ean13}" non trouvé dans ${codeMarque}/${codeTheme}/${refFourn}`)
+    details.push(`Code barre "${ean13}" non trouvé dans ${codemarque}/${codeTheme}/${refFourn}`)
   }
 
   return {

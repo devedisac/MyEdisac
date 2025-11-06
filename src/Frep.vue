@@ -42,7 +42,7 @@
                             <p>Tel : +33 (0)3 28 42 56 94</p>
                         </td>
                         <td style="border: 1;" width="300">
-                            <div><h6>Distributeur de la MARQUE</h6>
+                            <div><h6>Distributeur de la marque</h6>
                                 </div>   
                             <div><img src="C:/etlMyedisacData/woomen.png" alt="" width="300"></div> 
                         </td>
@@ -117,7 +117,7 @@
                         <td colspan="3" ><input size="6" type="text" :disabled="authorized" v-model="frep.client.adresseFac"></td>
                     </tr>
                     <tr >
-                        <th >CONSIGNES / REMARQUES :</th>
+                        <th >CONSIGNES / REmarqueS :</th>
                         <td colspan="3"><input type="text" size="6" :disabled="authorized" v-model="frep.fournisseur.remarque"></td>
                     </tr>
                 </tbody>
@@ -129,10 +129,10 @@
         <v-expansion-panel-title>Articles </v-expansion-panel-title>
         <v-expansion-panel-text >
         <div  class="input-group input-group-sm mb-3">
-            <button style="width: 150px;" @click="getArticles()" class="btn btn-outline-secondary" type="button" id="button-addon1">getMarque</button>
+            <button style="width: 150px;" @click="getArticles()" class="btn btn-outline-secondary" type="button" id="button-addon1">getmarque</button>
             <input v-model="marque"  class="form-control form-control-sm" type="text" >
         </div>
-        <div  class="input-group input-group-sm mb-3">
+        <div class="input-group input-group-sm mb-3">
             <input @change.prevent="addDateLivraison($event.target.value)"  class="form-control form-control-sm" type="date" >
         </div> 
         <div style="overflow-y: auto;max-height: 900px;min-height: 300px;">
@@ -140,11 +140,11 @@
                 <table  style="border: 0.1em  solid">
                     <thead >
                         <tr >   
-                            <th width="100" style="border: 0.1em  solid">THEME</th> 
+                            <th width="100" style="border: 0.1em  solid">theme</th> 
                             <th width="100" style="border: 0.1em  solid;" @click="rechercherArticleStatut={statut:false,msg:''};duppliquerArticleStatut={statut:false,msg:''};rechercherArticle='';dupplicateDialog=true;tab='dup1'" class="iconAdd"><v-icon class="iconAdd" icon="mdi-content-duplicate" ></v-icon></th>
                             <th width="100" style="border: 0.1em  solid;">Dés.</th>
-                            <th width="100" style="border: 0.1em  solid;">Couleur</th>
-                            <th width="100" style="border: 0.1em  solid;">Taille</th>
+                            <th width="100" style="border: 0.1em  solid;">couleur</th>
+                            <th width="100" style="border: 0.1em  solid;">taille</th>
                             <th width="100" style="border: 0.1em  solid;" @click="rechercherArticleStatut={statut:false,msg:''};rechercherArticle='';dialogAjout=true;tab='art'" class="iconAdd"><v-icon class="iconAdd" icon="mdi-store-search" ></v-icon></th>
                             <th width="100" style="border: 0.1em  solid;">Statut</th>
                             <th width="100" style="border: 0.1em  solid;"></th>
@@ -163,16 +163,16 @@
                     <table>
                         <tbody>
                             <tr>
-                                <th width="100" style="background-color:#FFF4D7"><span><v-icon class="iconAdd" icon="mdi-plus" @click="dialogAjout=true;selectArticle(theme[Object.keys(theme)[0]][Object.keys(theme[Object.keys(theme)[0]])[0]])"></v-icon></span>{{theme[Object.keys(theme)[0]][Object.keys(theme[Object.keys(theme)[0]])[0]].THEME}} : {{totaleTheme(theme).qte}} </th>
+                                <th width="100" style="background-color:#FFF4D7"><span><v-icon class="iconAdd" icon="mdi-plus" @click="dialogAjout=true;selectArticle(theme[Object.keys(theme)[0]][Object.keys(theme[Object.keys(theme)[0]])[0]])"></v-icon></span>{{theme[Object.keys(theme)[0]][Object.keys(theme[Object.keys(theme)[0]])[0]].theme}} : {{totaleTheme(theme).qte}} </th>
                                 <th width="100" style="background-color:#FFF4D7">{{ totaleTheme(theme).totalht }} €</th>
                                 <th width="100" style="background-color:#FFF4D7">{{ totaleTheme(theme).totalhtremise }} €</th>
                                 <th width="100" style="background-color:#FFF4D7"></th>
                                 <th width="100" style="background-color:#FFF4D7">Composition : </th>
-                                <th width="100" style="background-color:#FFF4D7">{{ theme[Object.keys(theme)[0]][Object.keys(theme[Object.keys(theme)[0]])[0]].CODE_COMPOSITION }}</th>
+                                <th width="100" style="background-color:#FFF4D7">{{ theme[Object.keys(theme)[0]][Object.keys(theme[Object.keys(theme)[0]])[0]].code_composition }}</th>
                                 <th width="100" style="background-color:#FFF4D7">Code thème:</th>
-                                <th width="200" style="background-color:#FFF4D7">{{theme[Object.keys(theme)[0]][Object.keys(theme[Object.keys(theme)[0]])[0]].CODE_THEME}} </th>
+                                <th width="200" style="background-color:#FFF4D7">{{theme[Object.keys(theme)[0]][Object.keys(theme[Object.keys(theme)[0]])[0]].code_theme}} </th>
                                 <th width="100" style="background-color:#FFF4D7">Rayon :</th>
-                                <th width="200" style="background-color:#FFF4D7" colspan="4">{{ theme[Object.keys(theme)[0]][Object.keys(theme[Object.keys(theme)[0]])[0]].CODE_RAYON }} </th>
+                                <th width="200" style="background-color:#FFF4D7" colspan="4">{{ theme[Object.keys(theme)[0]][Object.keys(theme[Object.keys(theme)[0]])[0]].code_rayon }} </th>
                             </tr>
                             
                         </tbody>
@@ -186,16 +186,16 @@
                         <tbody style="border: 0.1em  solid;">
                              <tr>
                                 <th width="100"  style="border: 0.1em  solid;background-color:#DDE2ED;">Produit</th>
-                                <th width="50" colspan="1" style="border: 0.1em  solid;background-color:#DDE2ED;" class="iconAdd" @click="dialogAjout=true;selectArticle(refs[Object.keys(refs)[0]],refs[Object.keys(refs)[0]].CODE_THEME)"><v-icon class="iconAdd" icon="mdi-plus" ></v-icon>Réf AD</th>
+                                <th width="50" colspan="1" style="border: 0.1em  solid;background-color:#DDE2ED;" class="iconAdd" @click="dialogAjout=true;selectArticle(refs[Object.keys(refs)[0]],refs[Object.keys(refs)[0]].code_theme)"><v-icon class="iconAdd" icon="mdi-plus" ></v-icon>Réf AD</th>
                                 <th  width="50" style="border: 0.1em  solid;background-color:#DDE2ED;">Rayon</th>
                                 <th width="50" style="border: 0.1em  solid;background-color:#DDE2ED;">S-Famille</th>
                                 <th width="50" style="border: 0.1em  solid;background-color:#DDE2ED;">Collec.</th>
                                 <th :colspan="store.state.dateLivraisons.length+1" style="overflow-y: auto;border: 0.1em  solid;background-color:#DDE2ED;" width="50">Désignation</th>
                                 
-                                <th  width="100" style="border: 0.1em  solid;background-color:#DDE2ED;">Tailles AD:
+                                <th  width="100" style="border: 0.1em  solid;background-color:#DDE2ED;">tailles AD:
                                     
                                 </th>
-                                <th width="100" style="border: 0.1em  solid;background-color:#DDE2ED;">Tailles Fourn.:</th>
+                                <th width="100" style="border: 0.1em  solid;background-color:#DDE2ED;">tailles Fourn.:</th>
                                 <th width="100" style="border: 0.1em  solid;background-color:#DDE2ED;" colspan="2">
                                     Repartition
                                 </th>
@@ -206,37 +206,37 @@
                             </tr>
                             <tr> 
 
-                                <th width="100" style="border: 0.1em   solid;background-color:#DDE2ED;" @dblclick="deleteDialog=true;articleToDelete={type:'ref',art:refs[Object.keys(refs)[0]]}"><input size="10" v-model="refs[Object.keys(refs)[0]].REF_FOURN"></th>
-                                <th width="100" colspan="1" style="border: 0.1em  solid;background-color:#DDE2ED;" @dblclick="newRef=refs[Object.keys(refs)[0]];tab='seven';dialogAjout=true;modifRef=true" class="iconAdd">{{refs[Object.keys(refs)[0]].REFERENCE_Y2  }}</th>
+                                <th width="100" style="border: 0.1em   solid;background-color:#DDE2ED;" @dblclick="deleteDialog=true;articleToDelete={type:'ref',art:refs[Object.keys(refs)[0]]}"><input size="10" v-model="refs[Object.keys(refs)[0]].ref_fourn"></th>
+                                <th width="100" colspan="1" style="border: 0.1em  solid;background-color:#DDE2ED;" @dblclick="newRef=refs[Object.keys(refs)[0]];tab='seven';dialogAjout=true;modifRef=true" class="iconAdd">{{refs[Object.keys(refs)[0]].reference_y2  }}</th>
                                 <th width="50" style="border: 0.1em  solid;background-color:#DDE2ED;">
-                                    <select id="produits" name="produits" @change="filterSousFamille($event.target.value)" v-model="refs[Object.keys(refs)[0]].CODE_RAYON">
+                                    <select id="produits" name="produits" @change="filterSousFamille($event.target.value)" v-model="refs[Object.keys(refs)[0]].code_rayon">
                                         <option  v-for="key in rayonTab">{{key.code}}</option>
                                     </select>
 
                                 </th>
                                 <th width="50" style="border: 0.1em  solid;background-color:#DDE2ED;">
-                                     <select id="produits" name="produits"  v-model="refs[Object.keys(refs)[0]].CODE_SOUSFAMILLE">
+                                     <select id="produits" name="produits"  v-model="refs[Object.keys(refs)[0]].code_sousfamille">
                                         <option  v-for="key in sousFamilleTabFilter">{{key.code}}</option>
                                     </select>
                                 </th>
                                 <th width="50" style="border: 0.1em  solid;background-color:#DDE2ED;">
-                                     <select name="collections" id="collections" v-model="refs[Object.keys(refs)[0]].COLLECTION" >
+                                     <select name="collections" id="collections" v-model="refs[Object.keys(refs)[0]].collection" >
                                         <option  v-for="key in collections">{{key}}</option>
                                     </select>    
                                 </th>
-                                <th :colspan="store.state.dateLivraisons.length+1" style="border: 0.1em  solid;background-color:#DDE2ED;max-width: 200;" width="50"><input v-model="refs[Object.keys(refs)[0]].DESIGNATION"></th>
+                                <th :colspan="store.state.dateLivraisons.length+1" style="border: 0.1em  solid;background-color:#DDE2ED;max-width: 200;" width="50"><input v-model="refs[Object.keys(refs)[0]].designation"></th>
                                 <th width="100" style="border: 0.1em  solid;background-color:#DDE2ED;" >
                                     <select id="produits" name="produits">
                                         <option value="">-- Sélectionnez --</option>
                                         <option value="Stylo">Stylo</option>
-                                        <option value="Taille-crayon">Taille-crayon</option>
+                                        <option value="taille-crayon">taille-crayon</option>
                                     </select>
                                 </th>
                                 <th width="100" style="border: 0.1em  solid;background-color:#DDE2ED;">
                                     <select id="produits" name="produits">
                                         <option value="">-- Sélectionnez --</option>
                                         <option value="Stylo">Stylo</option>
-                                        <option value="Taille-crayon">Taille-crayon</option>
+                                        <option value="taille-crayon">taille-crayon</option>
                                     </select>
                                 </th>
                                 <th width="100"  style="max-width: 100px; ;border: 0.1em  solid;background-color:#DDE2ED; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"  colspan="2" @click="repartDialog=true;articleRepart={type:'ref',art:refs[Object.keys(refs)[0]]}">
@@ -245,7 +245,7 @@
                                             <tr>
                                                 <td style="max-width: 200px; padding: 0;">
                                                 <div style="overflow-x: auto; white-space: nowrap; max-width: 200px;">
-                                                {{ repartLigne(refs[Object.keys(refs)[0]].REPART) }}
+                                                {{ repartLigne(refs[Object.keys(refs)[0]].repart) }}
                                                 </div>
                                                 </td>
                                             </tr>
@@ -253,21 +253,21 @@
                                     </table>
                                 
                                 </th>
-                                <th width="100" style="border: 0.1em  solid;background-color:#DDE2ED;">{{ refs[Object.keys(refs)[0]].CODE_FOURN }}</th>
-                                <th width="100" style="border: 0.1em  solid;background-color:#DDE2ED;">{{ refs[Object.keys(refs)[0]].CODE_COMPOSITION }}</th>
-                                <th width="100" style="border: 0.1em  solid;background-color:#DDE2ED;">{{ refs[Object.keys(refs)[0]].DESIGNATION }}</th>
+                                <th width="100" style="border: 0.1em  solid;background-color:#DDE2ED;">{{ refs[Object.keys(refs)[0]].code_fourn }}</th>
+                                <th width="100" style="border: 0.1em  solid;background-color:#DDE2ED;">{{ refs[Object.keys(refs)[0]].code_composition }}</th>
+                                <th width="100" style="border: 0.1em  solid;background-color:#DDE2ED;">{{ refs[Object.keys(refs)[0]].designation }}</th>
                                
 
                             </tr>
                             <tr>
                                 <th width="100"  style="border: 0.1em solid; background-color:#E6F3E6;">Image
-                                    <!-- <img style="border: 1px solid grey;padding: 1px;" @click="imageDialog=true;srcImage=`https://www.edisac.com/images/article_la/${refs[Object.keys(refs)[0]].IMAGENAME}`" v-if="refs[Object.keys(refs)[0]].IMAGENAME" :src="`https://www.edisac.com/images/article_la/${refs[Object.keys(refs)[0]].IMAGENAME}`"  width="100px" height="70px"> -->
+                                    <!-- <img style="border: 1px solid grey;padding: 1px;" @click="imageDialog=true;srcImage=`https://www.edisac.com/images/article_la/${refs[Object.keys(refs)[0]].imagename}`" v-if="refs[Object.keys(refs)[0]].imagename" :src="`https://www.edisac.com/images/article_la/${refs[Object.keys(refs)[0]].imagename}`"  width="100px" height="70px"> -->
                                 
                                 </th>
-                                <!-- <th width="20" @click="dialogAjout=true;selectArticle(refs[Object.keys(refs)[0]],refs[Object.keys(refs)[0]].CODE_THEME,refs[Object.keys(refs)[0]].REFERENCE_Y2)" ><v-icon icon="mdi-plus" ></v-icon></th> -->
-                                <th width="50" :colspan="refs[Object.keys(refs)[0]].TAILLE?0:3"  style="border: 0.1em  solid; background-color:#E6F3E6;" class="iconAdd"  @click="dialogAjout=true;selectArticle(refs[Object.keys(refs)[0]],refs[Object.keys(refs)[0]].CODE_THEME,refs[Object.keys(refs)[0]].REFERENCE_Y2)" ><v-icon icon="mdi-plus" ></v-icon>Couleur </th>
-                                <th v-if="refs[Object.keys(refs)[0]].TAILLE" width="50" style="border: 0.1em  solid; background-color:#E6F3E6;">Taille</th>
-                                <th v-if="refs[Object.keys(refs)[0]].TAILLE" width="50" style="border: 0.1em  solid; background-color:#E6F3E6;">T. Fourn</th>
+                                <!-- <th width="20" @click="dialogAjout=true;selectArticle(refs[Object.keys(refs)[0]],refs[Object.keys(refs)[0]].code_theme,refs[Object.keys(refs)[0]].reference_y2)" ><v-icon icon="mdi-plus" ></v-icon></th> -->
+                                <th width="50" :colspan="refs[Object.keys(refs)[0]].taille?0:3"  style="border: 0.1em  solid; background-color:#E6F3E6;" class="iconAdd"  @click="dialogAjout=true;selectArticle(refs[Object.keys(refs)[0]],refs[Object.keys(refs)[0]].code_theme,refs[Object.keys(refs)[0]].reference_y2)" ><v-icon icon="mdi-plus" ></v-icon>couleur </th>
+                                <th v-if="refs[Object.keys(refs)[0]].taille" width="50" style="border: 0.1em  solid; background-color:#E6F3E6;">taille</th>
+                                <th v-if="refs[Object.keys(refs)[0]].taille" width="50" style="border: 0.1em  solid; background-color:#E6F3E6;">T. Fourn</th>
                                 <th width="50" style="border: 0.1em  solid; background-color:#E6F3E6;">Repart</th>
                                 <th v-for="date in store.state.dateLivraisons" style="border: 0.1em  solid; background-color:#E6F3E6;" width="50" @dblclick="deleteDialog=true;articleToDelete={type:'date',art:date}">{{date.length!=8? excelDateToYYYYMMDD(date):date }}</th>
                                 <th width="50" style="border: 0.1em  solid; background-color:#E6F3E6;">Qte</th>
@@ -282,39 +282,39 @@
                             </tr>
                             <tr >
                                 <th  :rowspan="Object.keys(refs).length+2" valign="top" style="border: 0.1em  solid;background-color:#B0C4E9;" width="100">
-                                    <img style="border: 1px solid grey;padding: 1px;" @click="imageDialog=true;srcImage=`https://www.edisac.com/images/article_la/${refs[Object.keys(refs)[0]].IMAGENAME}`" v-if="refs[Object.keys(refs)[0]].IMAGENAME" :src="`https://www.edisac.com/images/article_la/${refs[Object.keys(refs)[0]].IMAGENAME}`"  width="100px" height="70px">
+                                    <img style="border: 1px solid grey;padding: 1px;" @click="imageDialog=true;srcImage=`https://www.edisac.com/images/article_la/${refs[Object.keys(refs)[0]].imagename}`" v-if="refs[Object.keys(refs)[0]].imagename" :src="`https://www.edisac.com/images/article_la/${refs[Object.keys(refs)[0]].imagename}`"  width="100px" height="70px">
                                 
                                 </th>
-                                <th :colspan="refs[Object.keys(refs)[0]].TAILLE?'':3" width="100"  style="background-color:#B0C4E9;max-height: 10px;" >{{ getColorNumber(refs).color }}</th>
-                                <th v-if="refs[Object.keys(refs)[0]].TAILLE" width="50" style="border: 0.1em  solid;background-color:#B0C4E9;">{{getColorNumber(refs).taille}}</th>
-                                <th v-if="refs[Object.keys(refs)[0]].TAILLE" width="50" style="border: 0.1em  solid;background-color:#B0C4E9;">T. Fourn</th>
+                                <th :colspan="refs[Object.keys(refs)[0]].taille?'':3" width="100"  style="background-color:#B0C4E9;max-height: 10px;" >{{ getColorNumber(refs).color }}</th>
+                                <th v-if="refs[Object.keys(refs)[0]].taille" width="50" style="border: 0.1em  solid;background-color:#B0C4E9;">{{getColorNumber(refs).taille}}</th>
+                                <th v-if="refs[Object.keys(refs)[0]].taille" width="50" style="border: 0.1em  solid;background-color:#B0C4E9;">T. Fourn</th>
                                 <th width="50" style="border: 0.1em  solid; background-color:#B0C4E9;">Repart</th>
                                 <th v-for="date in store.state.dateLivraisons" style="border: 0.1em  solid;background-color:#B0C4E9;" width="50">{{totalRef(refs,date).qte}}</th>
                                 <th width="50" style="border: 0.1em  solid;background-color:#B0C4E9;">{{totalRef(refs).qte}}</th>
-                                <td width="100" style="border: 0.1em  solid;background-color:#B0C4E9;"><input size="6" v-model="refs[Object.keys(refs)[0]].ACHAT_EURO"></td>
-                                <td width="100" style="border: 0.1em  solid;background-color:#B0C4E9;"><input size="6" v-model="refs[Object.keys(refs)[0]].ACHAT_EURO"></td>
+                                <td width="100" style="border: 0.1em  solid;background-color:#B0C4E9;"><input size="6" v-model="refs[Object.keys(refs)[0]].achat_euro"></td>
+                                <td width="100" style="border: 0.1em  solid;background-color:#B0C4E9;"><input size="6" v-model="refs[Object.keys(refs)[0]].achat_euro"></td>
                                 <td width="100" style="border: 0.1em  solid;background-color:#B0C4E9;"><input size="6" v-model="refs[Object.keys(refs)[0]].REMISE"></td>
-                                <td width="100" style="border: 0.1em  solid;background-color:#B0C4E9;">{{ (1-refs[Object.keys(refs)[0]].REMISE)*refs[Object.keys(refs)[0]].ACHAT_EURO }}</td>
-                                <td width="100" style="border: 0.1em  solid;background-color:#B0C4E9;"><input size="6" v-model="refs[Object.keys(refs)[0]].VTE_EURO"></td>
-                                <td width="100" style="border: 0.1em  solid;background-color:#B0C4E9;"><input size="6" v-model="refs[Object.keys(refs)[0]].PRIX_PROMO"></td>
+                                <td width="100" style="border: 0.1em  solid;background-color:#B0C4E9;">{{ (1-refs[Object.keys(refs)[0]].REMISE)*refs[Object.keys(refs)[0]].achat_euro }}</td>
+                                <td width="100" style="border: 0.1em  solid;background-color:#B0C4E9;"><input size="6" v-model="refs[Object.keys(refs)[0]].vte_euro"></td>
+                                <td width="100" style="border: 0.1em  solid;background-color:#B0C4E9;"><input size="6" v-model="refs[Object.keys(refs)[0]].prix_promo"></td>
                                 <td width="100" style="border: 0.1em  solid;background-color:#B0C4E9;">{{ totalRef(refs).totalht }}</td>
                                  
                             </tr>
                             
-                            <tr v-for="article in trierObjetParCouleurEtTaille(refs)" :style="[article.STATUT=='new'?{'background-color':'orange'}:{'color':'green'}]">
-                                <td width="100"  :colspan="refs[Object.keys(refs)[0]].TAILLE?0:3" style="border: 0.1em  solid;"><span @dblclick="deleteDialog=true;articleToDelete={type:'color',art:article}">{{`${article.CODE_COULEUR}-${article.COULEUR}`}}</span></td>
-                                <td v-if="refs[Object.keys(refs)[0]].TAILLE" width="50"  style="border: 0.1em  solid;" >{{article.TAILLE}}</td>
-                                <td v-if="refs[Object.keys(refs)[0]].TAILLE" width="50" style="border: 0.1em  solid;" >{{article.TAILLE}}</td>
+                            <tr v-for="article in trierObjetParcouleurEttaille(refs)" :style="[article.STATUT=='new'?{'background-color':'orange'}:{'color':'green'}]">
+                                <td width="100"  :colspan="refs[Object.keys(refs)[0]].taille?0:3" style="border: 0.1em  solid;"><span @dblclick="deleteDialog=true;articleToDelete={type:'color',art:article}">{{`${article.code_couleur}-${article.couleur}`}}</span></td>
+                                <td v-if="refs[Object.keys(refs)[0]].taille" width="50"  style="border: 0.1em  solid;" >{{article.taille}}</td>
+                                <td v-if="refs[Object.keys(refs)[0]].taille" width="50" style="border: 0.1em  solid;" >{{article.taille}}</td>
                                 <td width="50" class="iconAdd" style="border: 0.1em  solid;" @click="repartDialog=true;articleRepart={type:'color',art:article}">Repart</td>
                                 <td v-for="date in store.state.dateLivraisons"  width="50" :style="[article[date]&&article[date].export?{'background-color':'orange','border': '0.1em solid'}:{'border': '0.1em solid'}]"><input min="0" size="6" style="width: 90%" :disabled="article[date]&&article[date].export" type="number" v-model="article[date].qte"></td>
                                 <td width="50" style="border: 0.1em  solid;">{{ qteDateLivraison(article) }}</td>
-                                <td widtd="100" style="border: 0.1em  solid;"><input min="0" size="6" style="width: 70%;" type="number" v-model="article.ACHAT_EURO"><span >€</span></td>
-                                <td widtd="100" style="border: 0.1em  solid;"><input min="0" size="6" style="width: 70%;" type="number" v-model="article.ACHAT_EURO"><span >€</span></td>
-                                <td widtd="100" style="border: 0.1em  solid;"><input min="0" size="6" style="width: 70%;" type="number" v-model="article.ACHAT_EURO"><span >€</span></td>
+                                <td widtd="100" style="border: 0.1em  solid;"><input min="0" size="6" style="width: 70%;" type="number" v-model="article.achat_euro"><span >€</span></td>
+                                <td widtd="100" style="border: 0.1em  solid;"><input min="0" size="6" style="width: 70%;" type="number" v-model="article.achat_euro"><span >€</span></td>
+                                <td widtd="100" style="border: 0.1em  solid;"><input min="0" size="6" style="width: 70%;" type="number" v-model="article.achat_euro"><span >€</span></td>
                                 <td widtd="100" style="border: 0.1em  solid;">Prix de revient</td>
-                                <td widtd="100" style="border: 0.1em  solid;"><input min="0" size="6" style="width: 70%;" type="number" v-model="article.VTE_EURO"><span >€</span></td>
-                                <td width="100" style="border: 0.1em  solid;"><input min="0" size="6" style="width: 70%;" type="number" v-model="article.PRIX_PROMO"><span >€</span></td>
-                                <td width="100" style="border: 0.1em  solid;"><input min="0" step="2" size="6" disabled style="width: 70%;" type="number" :value="qteDateLivraison(article)*article.ACHAT_EURO"><span >€</span></td>
+                                <td widtd="100" style="border: 0.1em  solid;"><input min="0" size="6" style="width: 70%;" type="number" v-model="article.vte_euro"><span >€</span></td>
+                                <td width="100" style="border: 0.1em  solid;"><input min="0" size="6" style="width: 70%;" type="number" v-model="article.prix_promo"><span >€</span></td>
+                                <td width="100" style="border: 0.1em  solid;"><input min="0" step="2" size="6" disabled style="width: 70%;" type="number" :value="qteDateLivraison(article)*article.achat_euro"><span >€</span></td>
                             </tr>
                         </tbody>
                     </table>
@@ -496,16 +496,16 @@
                         <v-row dense>
                             <v-col  :cols="colorsToAddTabFilterSelected.length>1?2:6" v-for="color in colorsToAddTabFilterSelected">
                                 <div class="input-group input-group-sm mb-1">
-                                    <!-- <button @click="colorsToAddTabFilterSelected=colorsToAddTabFilterSelected.filter((el)=>el.CODE_COULEUR!=color.CODE_COULEUR)"   class="btn btn-outline-secondary" type="button" id="button-addon1">{{ color.CODE_COULEUR }}</button> -->
-                                    <button style="width:200px;" @click="colorsToAddTabFilterSelected=colorsToAddTabFilterSelected.filter((el)=>el.CODE_COULEUR!=color.CODE_COULEUR)" class="btn btn-outline-secondary" type="button" id="button-addon1"><span style="width:90px;text-align: left;">{{ color.CODE_COULEUR }}</span>-<span style="width:110px;">{{ color.COULEUR }}</span></button>
-                                    <!-- <input  disabled v-model="color.COULEUR"  class="form-control form-control-sm" type="text" > -->
+                                    <!-- <button @click="colorsToAddTabFilterSelected=colorsToAddTabFilterSelected.filter((el)=>el.code_couleur!=color.code_couleur)"   class="btn btn-outline-secondary" type="button" id="button-addon1">{{ color.code_couleur }}</button> -->
+                                    <button style="width:200px;" @click="colorsToAddTabFilterSelected=colorsToAddTabFilterSelected.filter((el)=>el.code_couleur!=color.code_couleur)" class="btn btn-outline-secondary" type="button" id="button-addon1"><span style="width:90px;text-align: left;">{{ color.code_couleur }}</span>-<span style="width:110px;">{{ color.couleur }}</span></button>
+                                    <!-- <input  disabled v-model="color.couleur"  class="form-control form-control-sm" type="text" > -->
                                 </div>
                             </v-col>
                         </v-row>
                         <v-row dense>
                             <v-col  :cols="taillesToAddTabFilterSelected.length>1?1:6" v-for="taille in taillesToAddTabFilterSelected">
                                 <div class="input-group input-group-sm mb-1">
-                                    <button @click="taillesToAddTabFilterSelected=taillesToAddTabFilterSelected.filter((el)=>el.CODE_TAILLE!=taille.CODE_TAILLE)"   class="btn btn-outline-secondary" type="button" id="button-addon1">{{ taille.CODE_TAILLE }}</button>
+                                    <button @click="taillesToAddTabFilterSelected=taillesToAddTabFilterSelected.filter((el)=>el.code_taille!=taille.code_taille)"   class="btn btn-outline-secondary" type="button" id="button-addon1">{{ taille.code_taille }}</button>
                                 </div>
                             </v-col>
                         </v-row>
@@ -531,16 +531,16 @@
                                         </div>
                                     </td>
                                 </tr>
-                                <tr v-for="color in trierParCouleurEtTaille(articleToAddTabFilter)" >
+                                <tr v-for="color in trierParcouleurEttaille(articleToAddTabFilter)" >
                                     <td  >
                                         <div class="input-group input-group-sm mb-3">
-                                            <button style="width: 250px;" @click="addQte(color)" class="btn btn-outline-secondary" type="button" id="button-addon1">{{ `${color.TAILLE?color.CODE_COULEUR+"-"+color.COULEUR+"-"+color.TAILLE:color.CODE_COULEUR+"-"+color.COULEUR}` }}</button>
-                                            <input  v-if="EAN13Choice" :style="[checkingEAN13(color.EAN13_Y2).erreur?{'color':'red','width': '120px'}:{'color':'green','width': '120px'}]" v-model="color.EAN13_Y2"  class="form-control form-control-sm" type="text" ></input>
+                                            <button style="width: 250px;" @click="addQte(color)" class="btn btn-outline-secondary" type="button" id="button-addon1">{{ `${color.taille?color.code_couleur+"-"+color.couleur+"-"+color.taille:color.code_couleur+"-"+color.couleur}` }}</button>
+                                            <input  v-if="EAN13Choice" :style="[checkingEAN13(color.ean13_y2).erreur?{'color':'red','width': '120px'}:{'color':'green','width': '120px'}]" v-model="color.ean13_y2"  class="form-control form-control-sm" type="text" ></input>
                                             <input v-for="date in store.state.dateLivraisons" style="width: 100px;" v-model="color[date].qte"  min="0" class="form-control form-control-sm" type="number" ></input>
                                             <button style="width: 50px;" @click="ean13Attribution(color)" class="btn btn-outline-secondary" type="button" id="button-addon1">ean</button>
                                             <span ><v-icon style="margin-top: 8px;margin-left: 8px;" :icon="etatStock(color).icon" size="small" :color="etatStock(color).color"></v-icon></span>
                                         </div>
-                                        <p  v-if="EAN13Choice&&checkingEAN13(color.EAN13_Y2).erreur" style="color:red;height: 2px;text-align: center;">Vérifiez le code ean13</p>  
+                                        <p  v-if="EAN13Choice&&checkingEAN13(color.ean13_y2).erreur" style="color:red;height: 2px;text-align: center;">Vérifiez le code ean13</p>  
                                     </td>
                                 </tr>
                             </tbody>
@@ -554,9 +554,9 @@
                             <tr v-for="ref in articleToAddTabFilter">
                                 <td >
                                     <div class="input-group input-group-sm mb-3">
-                                        <button style="width: 150px;" @click="tab='one';selectArticle(ref,ref.CODE_THEME,ref.REFERENCE_Y2 )" class="btn btn-outline-secondary" type="button" id="button-addon1">{{ ref.REFERENCE_Y2  }}</button>
-                                        <input disabled style="width: 150px;" v-model="ref.REF_FOURN"  class="form-control form-control-sm" type="text" >
-                                        <input disabled style="width: 150px;" v-model="ref.DESIGNATION"  class="form-control form-control-sm" type="text" >
+                                        <button style="width: 150px;" @click="tab='one';selectArticle(ref,ref.code_theme,ref.reference_y2 )" class="btn btn-outline-secondary" type="button" id="button-addon1">{{ ref.reference_y2  }}</button>
+                                        <input disabled style="width: 150px;" v-model="ref.ref_fourn"  class="form-control form-control-sm" type="text" >
+                                        <input disabled style="width: 150px;" v-model="ref.designation"  class="form-control form-control-sm" type="text" >
                                    </div>
                                 </td>
                             </tr>
@@ -568,8 +568,8 @@
                     <v-card class="scroll-box">
                         <div v-for="theme in articleToAddTabFilter" style="margin-top: 1px;">
                             <div  class="input-group input-group-sm mb-3">
-                                <button style="width: 150px;" @click="tab='one';selectArticle(theme,theme.CODE_THEME)" class="btn btn-outline-secondary" type="button" id="button-addon1">{{ theme.CODE_THEME  }}</button>
-                                <input disabled="true" v-model="theme.THEME"  class="form-control form-control-sm" type="text" >
+                                <button style="width: 150px;" @click="tab='one';selectArticle(theme,theme.code_theme)" class="btn btn-outline-secondary" type="button" id="button-addon1">{{ theme.code_theme  }}</button>
+                                <input disabled="true" v-model="theme.theme"  class="form-control form-control-sm" type="text" >
                             </div>
                         </div>
                     </v-card>
@@ -581,8 +581,8 @@
                             <v-row dense>
                                 <v-col  :cols="colorsToAddTabFilter.length>1?2:6" v-for="color in colorsToAddTabFilter">
                                     <div class="input-group input-group-sm mb-1">
-                                        <button style="width:200px;" @click="addSelectedColor(color)" class="btn btn-outline-secondary" type="button" id="button-addon1"><span style="width:90px;text-align: left;">{{ color.CODE_COULEUR }}</span>-<span style="width:110px;">{{ color.COULEUR }}</span></button>
-                                        <!-- <input style="width: 100px;" disabled v-model="color.COULEUR"  class="form-control form-control-sm" type="text" > -->
+                                        <button style="width:200px;" @click="addSelectedColor(color)" class="btn btn-outline-secondary" type="button" id="button-addon1"><span style="width:90px;text-align: left;">{{ color.code_couleur }}</span>-<span style="width:110px;">{{ color.couleur }}</span></button>
+                                        <!-- <input style="width: 100px;" disabled v-model="color.couleur"  class="form-control form-control-sm" type="text" > -->
                                     </div>
                                 </v-col>
                             </v-row>
@@ -597,7 +597,7 @@
                             <v-row dense>
                                 <v-col  :cols="taillesToAddTabFilter.length>1?1:6" v-for="taille in taillesToAddTabFilter">
                                     <div class="input-group input-group-sm mb-1">
-                                        <button  @click="addSelectedTaille(taille)" class="btn btn-outline-secondary" type="button" id="button-addon1">{{ taille.TAILLE }}</button>
+                                        <button  @click="addSelectedtaille(taille)" class="btn btn-outline-secondary" type="button" id="button-addon1">{{ taille.taille }}</button>
                                      </div>
                                 </v-col>
                             </v-row>
@@ -610,17 +610,17 @@
                         <div class="input-group input-group-sm mb-3" style="position: sticky;text-align: center;  top: 0;  z-index: 2;">
                             <div style="width: 50px;" ></div>
                             <div style="width: 150px;background-color: antiquewhite;text-align: center;" >Code</div>
-                            <div style="width: 150px;background-color: antiquewhite;text-align: center;" >Couleur</div>
+                            <div style="width: 150px;background-color: antiquewhite;text-align: center;" >couleur</div>
                         </div>
                         <div v-for="color in colorsToAddTabFilterSelected" class="input-group input-group-sm mb-3">
                             <button style="width: 50px;" @click="deleteNewColor(color)" class="btn btn-outline-secondary" type="button" id="button-addon1"><v-icon icon="mdi-delete-forever" ></v-icon></button>
-                            <input disabled style="width: 150px;" v-model="color.CODE_COULEUR"  class="form-control form-control-sm" type="text" >
-                            <input disabled style="width: 150px;" v-model="color.COULEUR"  class="form-control form-control-sm" type="text" >
+                            <input disabled style="width: 150px;" v-model="color.code_couleur"  class="form-control form-control-sm" type="text" >
+                            <input disabled style="width: 150px;" v-model="color.couleur"  class="form-control form-control-sm" type="text" >
                         </div>
                         <div  class="input-group input-group-sm mb-3">
                             <button style="width: 50px;" @click="addNewColor()" class="btn btn-outline-secondary" type="button" id="button-addon1"><v-icon icon="mdi-plus" ></v-icon></button>
-                            <input style="width: 150px;" v-model="newColor.CODE_COULEUR"  class="form-control form-control-sm" type="text" >
-                            <input style="width: 150px;" v-model="newColor.COULEUR"  class="form-control form-control-sm" type="text" >
+                            <input style="width: 150px;" v-model="newColor.code_couleur"  class="form-control form-control-sm" type="text" >
+                            <input style="width: 150px;" v-model="newColor.couleur"  class="form-control form-control-sm" type="text" >
                         </div>    
                     </v-card>
                 </v-tabs-window-item>
@@ -628,50 +628,50 @@
                    <v-card class="scroll-box">
                         <v-row dense>
                             <v-col  cols="12" md="2" sm="12">
-                                <v-text-field clearable label="Ref AD Int" @input="newRef.REFERENCE_Y2 = newRef.REFERENCE_Y2.toUpperCase()"  v-model="newRef.REFERENCE_Y2" variant="outlined" :rules="rules(newRef.REFERENCE_Y2,'Ref AD INT','')" :style="[newRef.REFERENCE_Y2?{'color':'green'}:{'color':'red'}]"></v-text-field>
+                                <v-text-field clearable label="Ref AD Int" @input="newRef.reference_y2 = newRef.reference_y2.toUpperCase()"  v-model="newRef.reference_y2" variant="outlined" :rules="rules(newRef.reference_y2,'Ref AD INT','')" :style="[newRef.reference_y2?{'color':'green'}:{'color':'red'}]"></v-text-field>
                             </v-col>
                             <!-- <v-col  cols="12" md="2" sm="6">
-                                <v-combobox clearable label="Rayon" :items="rayonTab" @change="filterSousFamille($event.target.value)" v-model="newRef.CODE_RAYON" variant="outlined" :rules="rules(newRef.CODE_SOUSFAMILLE,'SousFamille','')" :style="[newRef.CODE_SOUSFAMILLE?{'color':'green'}:{'color':'red'}]"></v-combobox>
+                                <v-combobox clearable label="Rayon" :items="rayonTab" @change="filterSousFamille($event.target.value)" v-model="newRef.code_rayon" variant="outlined" :rules="rules(newRef.code_sousfamille,'SousFamille','')" :style="[newRef.code_sousfamille?{'color':'green'}:{'color':'red'}]"></v-combobox>
                             </v-col> -->
                             <!-- <v-col  cols="12" md="2" sm="6">
-                                <v-combobox clearable label="Famille" :items="familleTabFiltre" v-model="newRef.CODE_FAMILLE" variant="outlined" :rules="rules(newRef.CODE_SOUSFAMILLE,'SousFamille','')" :style="[newRef.CODE_SOUSFAMILLE?{'color':'green'}:{'color':'red'}]"></v-combobox>
+                                <v-combobox clearable label="Famille" :items="familleTabFiltre" v-model="newRef.code_famille" variant="outlined" :rules="rules(newRef.code_sousfamille,'SousFamille','')" :style="[newRef.code_sousfamille?{'color':'green'}:{'color':'red'}]"></v-combobox>
                             </v-col> -->
                             <v-col  cols="12" md="2" sm="6">
-                                <v-combobox clearable label="Sous-Famille" :items="sousFamilleTabFilter" v-model="newRef.CODE_SOUSFAMILLE" variant="outlined" :rules="rules(newRef.CODE_SOUSFAMILLE,'SousFamille','')" :style="[newRef.CODE_SOUSFAMILLE?{'color':'green'}:{'color':'red'}]"></v-combobox>
+                                <v-combobox clearable label="Sous-Famille" :items="sousFamilleTabFilter" v-model="newRef.code_sousfamille" variant="outlined" :rules="rules(newRef.code_sousfamille,'SousFamille','')" :style="[newRef.code_sousfamille?{'color':'green'}:{'color':'red'}]"></v-combobox>
                             </v-col>
                             <v-col  cols="12" md="2" sm="4">
-                                <v-text-field clearable label="Désignation" v-model="newRef.DESIGNATION"  variant="outlined" :rules="rules(newRef.DESIGNATION,'Désignation','')" :style="[newRef.DESIGNATION?{'color':'green'}:{'color':'red'}]"></v-text-field>
+                                <v-text-field clearable label="Désignation" v-model="newRef.designation"  variant="outlined" :rules="rules(newRef.designation,'Désignation','')" :style="[newRef.designation?{'color':'green'}:{'color':'red'}]"></v-text-field>
                             </v-col>
                             <v-col  cols="12" md="2" sm="4">
-                                <v-combobox clearable label="Marques" :items="itemsMarques" v-model="newRef.CODE_MARQUE" variant="outlined" :rules="rules(newRef.CODE_MARQUE,'Marques','')" :style="[newRef.CODE_MARQUE?{'color':'green'}:{'color':'red'}]"></v-combobox>
+                                <v-combobox clearable label="marques" :items="itemsmarques" v-model="newRef.code_marque" variant="outlined" :rules="rules(newRef.code_marque,'marques','')" :style="[newRef.code_marque?{'color':'green'}:{'color':'red'}]"></v-combobox>
                             </v-col>
                 
                             <v-col  cols="12" md="2" sm="6">
-                                <v-combobox  clearable label="thème" :items="itemsThemes" v-model="newRef.CODE_THEME"  variant="outlined" :rules="rules(newRef.CODE_THEME,'thème','')" :style="[newRef.CODE_THEME?{'color':'green'}:{'color':'red'}]"></v-combobox>
+                                <v-combobox  clearable label="thème" :items="itemsThemes" v-model="newRef.code_theme"  variant="outlined" :rules="rules(newRef.code_theme,'thème','')" :style="[newRef.code_theme?{'color':'green'}:{'color':'red'}]"></v-combobox>
                             </v-col>
                             
                             <v-col  cols="12" md="2" sm="6">
-                                <v-combobox clearable label="Composition" :items="itemsComposition" v-model="newRef.CODE_COMPOSITION" variant="outlined" :rules="rules(newRef.CODE_COMPOSITION,'Composition','')" :style="[newRef.CODE_COMPOSITION?{'color':'green'}:{'color':'red'}]"></v-combobox>
+                                <v-combobox clearable label="Composition" :items="itemsComposition" v-model="newRef.code_composition" variant="outlined" :rules="rules(newRef.code_composition,'Composition','')" :style="[newRef.code_composition?{'color':'green'}:{'color':'red'}]"></v-combobox>
                             </v-col>
                             
                             <v-col  cols="12" md="2" sm="6">
-                                <v-text-field label="Prix Public TTC" variant="outlined" v-model="newRef.VTE_EURO" prefix="€" :rules="rules(newRef.VTE_EURO,'Prix PVC','^[0-9]*$')" :style="[newRef.VTE_EURO?{'color':'green'}:{'color':'red'}]"></v-text-field>
+                                <v-text-field label="Prix Public TTC" variant="outlined" v-model="newRef.vte_euro" prefix="€" :rules="rules(newRef.vte_euro,'Prix PVC','^[0-9]*$')" :style="[newRef.vte_euro?{'color':'green'}:{'color':'red'}]"></v-text-field>
                             </v-col>
                             
                             <v-col cols="12" md="2" sm="6">
-                                <v-text-field label="Prix Achat" variant="outlined"  v-model="newRef.ACHAT_EURO"  prefix="€" :rules="rules(newRef.ACHAT_EURO,'Prix Achat','^[0-9]*[.,]?[0-9]*$')" :style="[newRef.ACHAT_EURO?{'color':'green'}:{'color':'red'}]"></v-text-field>
+                                <v-text-field label="Prix Achat" variant="outlined"  v-model="newRef.achat_euro"  prefix="€" :rules="rules(newRef.achat_euro,'Prix Achat','^[0-9]*[.,]?[0-9]*$')" :style="[newRef.achat_euro?{'color':'green'}:{'color':'red'}]"></v-text-field>
                             </v-col>
                             <v-col  cols="12" md="2" sm="6">
                                 <v-text-field label="Poids" variant="outlined" v-model="newRef.POIDS" prefix="kg" :rules="rules2(newRef.POIDS,'Poids','^[0-9]*[.,]?[0-9]*$')"></v-text-field>
                             </v-col>
                             <v-col  cols="12" md="2" sm="6">
-                                <v-text-field label="Dimensions" variant="outlined" v-model="newRef.DIMENSIONS"  placeholder="L*H*P"  :rules="rules2(newRef.DIMENSIONS,'Dimensions','^[0-9]*[*]*[0-9]*[*]*[0-9]$')"></v-text-field>
+                                <v-text-field label="Dimensions" variant="outlined" v-model="newRef.dimensionS"  placeholder="L*H*P"  :rules="rules2(newRef.dimensionS,'Dimensions','^[0-9]*[*]*[0-9]*[*]*[0-9]$')"></v-text-field>
                             </v-col>
                             <v-col  cols="12"  md="2"  sm="6">
                                 <v-text-field label="Volume" variant="outlined" v-model="newRef.VOLUME" prefix="L" :rules="rules2(newRef.VOLUME,'Volume','^[0-9]*[.,]?[0-9]*$')"></v-text-field>
                             </v-col>
                             <v-col  cols="12" md="2"  sm="6">
-                                <v-text-field  label="Fournisseur" variant="outlined" v-model="newRef.CODE_FOURN" :rules="rules(newRef.CODE_FOURN,'Fournisseur','^[0-9]{6}$')"></v-text-field>
+                                <v-text-field  label="Fournisseur" variant="outlined" v-model="newRef.code_fourn" :rules="rules(newRef.code_fourn,'Fournisseur','^[0-9]{6}$')"></v-text-field>
                             </v-col>
                         </v-row>
                     </v-card>
@@ -687,8 +687,8 @@
             <v-btn v-if="tab!='art'&&tab!='four'&&tab!='five'&&tab!='sixe'&&tab!='seven'" class="ms-auto" text="Ajouter" @click="addArticle()"></v-btn>
             <v-btn v-if="tab=='art'" class="ms-auto" text="Chercher" @click="getArticle()"></v-btn>
             <v-btn v-if="tab=='five'&&tab!='art'" class="ms-auto" text="Créer" @click="chekingArtToAdd('taille')"></v-btn>
-            <v-btn v-if="(tab=='sixe'||tab=='four')&&articleRef.CODE_RAYON!='C'&&tab!='art'" class="ms-auto" text="Créer" @click="chekingArtToAdd('color')"></v-btn>
-            <v-btn v-if="(tab=='sixe'||tab=='four')&&tab!='art'&&tab!='seven'" class="ms-auto" text="Tailles" @click="gotToTailles()"></v-btn>
+            <v-btn v-if="(tab=='sixe'||tab=='four')&&articleRef.code_rayon!='C'&&tab!='art'" class="ms-auto" text="Créer" @click="chekingArtToAdd('color')"></v-btn>
+            <v-btn v-if="(tab=='sixe'||tab=='four')&&tab!='art'&&tab!='seven'" class="ms-auto" text="tailles" @click="gotTotailles()"></v-btn>
             <v-btn v-if="tab=='seven'&&tab!='art'&&!modifRef" class="ms-auto" text="Créer" @click="createReference()"></v-btn>
             <v-btn v-if="tab=='seven'&&tab!='art'&&modifRef" class="ms-auto" text="Valider" @click="validerModifRef()"></v-btn>
         </template>
@@ -770,7 +770,7 @@
         <v-card
           max-width="400"
           prepend-icon="$error"
-          :text="`${articleToDelete.type=='date'?'Vous voulez vraiment supprimer la date '+articleToDelete.art+' ?':(articleToDelete.type=='color'?'Vous voulez vraiment supprimer la couleur '+articleToDelete.art.COULEUR+' ?':'Vous voulez vraiment supprimer la référence '+articleToDelete.art.REFERENCE_Y2+' ?')}`"
+          :text="`${articleToDelete.type=='date'?'Vous voulez vraiment supprimer la date '+articleToDelete.art+' ?':(articleToDelete.type=='color'?'Vous voulez vraiment supprimer la couleur '+articleToDelete.art.couleur+' ?':'Vous voulez vraiment supprimer la référence '+articleToDelete.art.reference_y2+' ?')}`"
           title="Suppression"
         >
           <template v-slot:actions>
@@ -857,7 +857,7 @@
                             <v-col cols="3" v-for="etab in fields">
                                 <v-text-field
                                     :label="etab.code"
-                                    v-model="articleRepart.art.REPART[etab.code]"
+                                    v-model="articleRepart.art.repart[etab.code]"
                                     variant="outlined"
                                     density="compact"
                                     hide-details
@@ -983,7 +983,7 @@
     }
     let marque=ref()
     watch(marque,()=>{
-        store.commit('addMarque',marque.value)
+        store.commit('addmarque',marque.value)
     })
     function validerModifRef(){
         console.log(newRef.value);
@@ -1004,29 +1004,29 @@
                                     ...store.state.articles[store.state.marque][theme][duppliquerArticle.value],
                                     [newCAB.value]:{
                                         ...store.state.articles[store.state.marque][theme][ref][cab],
-                                        "REFERENCE_Y2":duppliquerArticle.value,
-                                        "CODEBARRE":newCAB.value,
-                                        "EAN13_Y2":'',
-                                        "IMAGENAME":'',
-                                        "NEW":'nouveau'
+                                        "reference_y2":duppliquerArticle.value,
+                                        "codebarre":newCAB.value,
+                                        "ean13_y2":'',
+                                        "imagename":'',
+                                        "new":'nouveau'
                                     }
                                 }   
                             }
                             articleToAdd.value=Object.assign({
                                 ...store.state.articles[store.state.marque][theme][ref][cab],
-                                "REFERENCE_Y2":duppliquerArticle.value,
-                                "CODEBARRE":newCAB.value,
-                                "EAN13_Y2":'',
-                                "IMAGENAME":'',
-                                "NEW":'nouveau'
+                                "reference_y2":duppliquerArticle.value,
+                                "codebarre":newCAB.value,
+                                "ean13_y2":'',
+                                "imagename":'',
+                                "new":'nouveau'
                             },dateObject.value)
                             articleToAddTab.value.push(Object.assign({
                                 ...store.state.articles[store.state.marque][theme][rechercherArticle.value][cab],
-                                "REFERENCE_Y2":duppliquerArticle.value,
-                                "CODEBARRE":newCAB.value,
-                                "EAN13_Y2":'',
-                                "IMAGENAME":'',
-                                "NEW":'nouveau'
+                                "reference_y2":duppliquerArticle.value,
+                                "codebarre":newCAB.value,
+                                "ean13_y2":'',
+                                "imagename":'',
+                                "new":'nouveau'
                             },dateObject.value))
                             let val=Number(newCAB.value.substring(3))
                             newCAB.value=`CAB${val+1}`
@@ -1112,7 +1112,7 @@
     //         email:'emailtest',
     //         telephone:'0769',
     //         siteweb:'site',
-    //         reMARQUE:'ReMARQUE'
+    //         remarque:'Remarque'
     //     },
     //     fraisPort:20,
     //     remisePied1:10,
@@ -1123,22 +1123,22 @@
     //             '080-0EMAD013':{
     //                 '1000005926069':
     //                 {
-    //                     REFERENCE_Y2:'080-0EMAD013',
-    //                     CODEBARRE:'1000005926069',
-    //                     CODE_COULEUR:'01',
-    //                     COULEUR:'Noir',
-    //                     EAN13_Y2:'3663779244609',
-    //                     CODE_THEME:'ET90',
-    //                     THEME:'MADRAS',
-    //                     MARQUE:'etrier',
-    //                     DESIGNATION:'Porte-cartes',
-    //                     CODE_RAYON:'F',
-    //                     CODE_SOUSFAMILLE:'F1A',
-    //                     CODE_FAMILLE:'F1',
-    //                     COLLECTION:'E25',
-    //                     CODE_COMPOSITION:'003',
-    //                     VTE_EURO:59,
-    //                     ACHAT_EURO:25,
+    //                     reference_y2:'080-0EMAD013',
+    //                     codebarre:'1000005926069',
+    //                     code_couleur:'01',
+    //                     couleur:'Noir',
+    //                     ean13_y2:'3663779244609',
+    //                     code_theme:'ET90',
+    //                     theme:'MADRAS',
+    //                     marque:'etrier',
+    //                     designation:'Porte-cartes',
+    //                     code_rayon:'F',
+    //                     code_sousfamille:'F1A',
+    //                     code_famille:'F1',
+    //                     collection:'E25',
+    //                     code_composition:'003',
+    //                     vte_euro:59,
+    //                     achat_euro:25,
     //                     "20251013":{qte:0,export:false},
     //                     qte:0
     //                 }
@@ -1152,22 +1152,22 @@
     function setRepart(){
         
         if(articleRepart.value.type=='ref'){
-            for(let cab in store.state.frep.articles[articleRepart.value.art.CODE_THEME][articleRepart.value.art.REFERENCE_Y2]){
-            store.state.frep.articles[articleRepart.value.art.CODE_THEME][articleRepart.value.art.REFERENCE_Y2][cab].REPART=
-            articleRepart.value.art.REPART
+            for(let cab in store.state.frep.articles[articleRepart.value.art.code_theme][articleRepart.value.art.reference_y2]){
+            store.state.frep.articles[articleRepart.value.art.code_theme][articleRepart.value.art.reference_y2][cab].repart=
+            articleRepart.value.art.repart
             }
         }else{
-            for(let cab in store.state.frep.articles[articleRepart.value.art.CODE_THEME][articleRepart.value.art.REFERENCE_Y2]){
-            if(store.state.frep.articles[articleRepart.value.art.CODE_THEME][articleRepart.value.art.REFERENCE_Y2][cab].CODE_COULEUR==articleRepart.value.art.CODE_COULEUR)
+            for(let cab in store.state.frep.articles[articleRepart.value.art.code_theme][articleRepart.value.art.reference_y2]){
+            if(store.state.frep.articles[articleRepart.value.art.code_theme][articleRepart.value.art.reference_y2][cab].code_couleur==articleRepart.value.art.code_couleur)
                 {
-                    store.state.frep.articles[articleRepart.value.art.CODE_THEME][articleRepart.value.art.REFERENCE_Y2][cab].REPART=
-                    articleRepart.value.art.REPART
+                    store.state.frep.articles[articleRepart.value.art.code_theme][articleRepart.value.art.reference_y2][cab].repart=
+                    articleRepart.value.art.repart
                 }
             }
         }
         
     }
-    let itemsMarques=computed(()=>{return store.state.marques})
+    let itemsmarques=computed(()=>{return store.state.marques})
     let valid=ref(true)
     let rules=(value,libelle,reg)=>{
         let regex = new RegExp(reg)
@@ -1228,7 +1228,7 @@
                 email:'emailtest',
                 telephone:'0769',
                 siteweb:'site',
-                reMARQUE:'ReMARQUE'
+                remarque:'Remarque'
             },
             fraisPort:20,
             remisePied1:10,
@@ -1239,23 +1239,23 @@
                     '080-0EMAD013':{
                         '1000005926069':
                         {
-                            REFERENCE_Y2:'080-0EMAD013',
-                            CODEBARRE:'1000005926069',
-                            CODE_COULEUR:'01',
-                            COULEUR:'Noir',
-                            EAN13_Y2:'3663779244609',
-                            CODE_THEME:'ET90',
-                            THEME:'MADRAS',
-                            MARQUE:'etrier',
-                            DESIGNATION:'Porte-cartes',
-                            CODE_RAYON:'F',
-                            CODE_SOUSFAMILLE:'F1A',
-                            CODE_FAMILLE:'F1',
-                            COLLECTION:'E25',
-                            CODE_COMPOSITION:'003',
-                            VTE_EURO:59,
-                            ACHAT_EURO:25,
-                            REPART:{MN01:1,LI02:3},
+                            reference_y2:'080-0EMAD013',
+                            codebarre:'1000005926069',
+                            code_couleur:'01',
+                            couleur:'Noir',
+                            ean13_y2:'3663779244609',
+                            code_theme:'ET90',
+                            theme:'MADRAS',
+                            marque:'etrier',
+                            designation:'Porte-cartes',
+                            code_rayon:'F',
+                            code_sousfamille:'F1A',
+                            code_famille:'F1',
+                            collection:'E25',
+                            code_composition:'003',
+                            vte_euro:59,
+                            achat_euro:25,
+                            repart:{MN01:1,LI02:3},
                             "20251013":{qte:0,export:false},
                             qte:0
                         }
@@ -1324,81 +1324,81 @@
             return count.toString(36).toUpperCase().padStart(3, '0');
         };
     }
-    let newColor=ref({CODE_COULEUR:'',COULEUR:''})
+    let newColor=ref({code_couleur:'',couleur:''})
     function addNewColor(){
-        if(newColor.value.CODE_COULEUR!=''&&newColor.value.COULEUR!=''){
+        if(newColor.value.code_couleur!=''&&newColor.value.couleur!=''){
             colorsToAddTab.value.push(newColor.value)
             colorsToAddTabFilter.value.push(newColor.value)
             colorsToAddTabFilterSelected.value.push(newColor.value)
-            if(articleRef.value.CODE_MARQUE=='969'){
-                maxCouleur.value=newColor.value.CODE_COULEUR
+            if(articleRef.value.code_marque=='969'){
+                maxcouleur.value=newColor.value.code_couleur
                 newColor.value={
-                    CODE_COULEUR:createAlphaCounterFrom(maxCouleur.value)(),
-                    COULEUR:'',
-                    REFERENCE_Y2:articleRef.value.REFERENCE_Y2,
-                    CODEBARRE:articleRef.value.CODEBARRE,
-                    CODE_THEME:articleRef.value.CODE_THEME
+                    code_couleur:createAlphaCounterFrom(maxcouleur.value)(),
+                    couleur:'',
+                    reference_y2:articleRef.value.reference_y2,
+                    codebarre:articleRef.value.codebarre,
+                    code_theme:articleRef.value.code_theme
                 }
             }else if(couleursTab.value.length>0){
-                couleursTab.value.push(newColor.value.CODE_COULEUR)
+                couleursTab.value.push(newColor.value.code_couleur)
                 let couleur=1
-                let codeCouleur=''
-                while(couleursTab.value.find(el=>el==articleRef.value.REFERENCE_Y2.substring(0,3)+couleur.toString().padStart(3, '0'))){
+                let codecouleur=''
+                while(couleursTab.value.find(el=>el==articleRef.value.reference_y2.substring(0,3)+couleur.toString().padStart(3, '0'))){
                     couleur++
-                    codeCouleur=articleRef.value.REFERENCE_Y2.substring(0,3)+couleur.toString().padStart(3, '0')
+                    codecouleur=articleRef.value.reference_y2.substring(0,3)+couleur.toString().padStart(3, '0')
                 }
                 newColor.value={
-                    CODE_COULEUR:codeCouleur,
-                    COULEUR:'',
-                    REFERENCE_Y2:articleRef.value.REFERENCE_Y2,
-                    CODEBARRE:articleRef.value.CODEBARRE,
-                    CODE_THEME:articleRef.value.CODE_THEME
+                    code_couleur:codecouleur,
+                    couleur:'',
+                    reference_y2:articleRef.value.reference_y2,
+                    codebarre:articleRef.value.codebarre,
+                    code_theme:articleRef.value.code_theme
                 }
             }else{
-                maxCouleur.value=newColor.value.CODE_COULEUR
-                newColor.value={CODE_COULEUR:'',COULEUR:''}
+                maxcouleur.value=newColor.value.code_couleur
+                newColor.value={code_couleur:'',couleur:''}
             }
         }
     }
     function deleteNewColor(color){
-        colorsToAddTab.value=colorsToAddTab.value.filter(el=>el.CODE_COULEUR!=color.CODE_COULEUR)
-        colorsToAddTabFilter.value=colorsToAddTab.value.filter(el=>el.CODE_COULEUR!=color.CODE_COULEUR)
-        colorsToAddTabFilterSelected.value=colorsToAddTabFilterSelected.value.filter(el=>el.CODE_COULEUR!=color.CODE_COULEUR)
+        colorsToAddTab.value=colorsToAddTab.value.filter(el=>el.code_couleur!=color.code_couleur)
+        colorsToAddTabFilter.value=colorsToAddTab.value.filter(el=>el.code_couleur!=color.code_couleur)
+        colorsToAddTabFilterSelected.value=colorsToAddTabFilterSelected.value.filter(el=>el.code_couleur!=color.code_couleur)
     }
     let colorsTabFilter=ref([])
     function goToColor(){        
-        if(articleRef.value.CODE_MARQUE=='969'){
+        if(articleRef.value.code_marque=='969'){
             newColor.value={
-                CODE_COULEUR:createAlphaCounterFrom(maxCouleur.value)(),
-                COULEUR:rechercher.value,
-                REFERENCE_Y2:articleRef.value.REFERENCE_Y2,
-                CODEBARRE:articleRef.value.CODEBARRE,
-                CODE_THEME:articleRef.value.CODE_THEME
+                code_couleur:createAlphaCounterFrom(maxcouleur.value)(),
+                couleur:rechercher.value,
+                reference_y2:articleRef.value.reference_y2,
+                codebarre:articleRef.value.codebarre,
+                code_theme:articleRef.value.code_theme
             }
         }else if(colorsTabFilter.value.length>0){
             let couleur=1
-            let codeCouleur=''
-            while(colorsTabFilter.value.find(el=>el&&el===`${articleRef.value.REFERENCE_Y2.substring(0,3)}${couleur.toString().padStart(3, '0')}`)){
+            let codecouleur=''
+            while(colorsTabFilter.value.find(el=>el&&el===`${articleRef.value.reference_y2.substring(0,3)}${couleur.toString().padStart(3, '0')}`)){
                 couleur++
-                codeCouleur=articleRef.value.REFERENCE_Y2.substring(0,3)+couleur.toString().padStart(3, '0')
+                codecouleur=articleRef.value.reference_y2.substring(0,3)+couleur.toString().padStart(3, '0')
 
             }
             newColor.value={
-                CODE_COULEUR:codeCouleur,
-                COULEUR:rechercher.value,
-                REFERENCE_Y2:articleRef.value.REFERENCE_Y2,
-                CODEBARRE:articleRef.value.CODEBARRE,
-                CODE_THEME:articleRef.value.CODE_THEME
+                code_couleur:codecouleur,
+                couleur:rechercher.value,
+                reference_y2:articleRef.value.reference_y2,
+                codebarre:articleRef.value.codebarre,
+                code_theme:articleRef.value.code_theme
             }
         }else{
             let couleur=1
-            let codeCouleur=`${articleRef.value.REFERENCE_Y2.substring(0,3)}${couleur.toString().padStart(3, '0')}`
+            let codecouleur=`${articleRef.value.reference_y2.substring(0,3)}${couleur.toString().padStart(3, '0')}`
             newColor.value={
-                CODE_COULEUR:codeCouleur,
-                COULEUR:rechercher.value,
-                REFERENCE_Y2:articleRef.value.REFERENCE_Y2,
-                CODEBARRE:articleRef.value.CODEBARRE,
-                CODE_THEME:articleRef.value.CODE_THEME
+                code_couleur:codecouleur,
+                couleur:rechercher.value,
+                reference_y2:articleRef.value.reference_y2,
+                codebarre:articleRef.value.codebarre,
+                code_theme:articleRef.value.code_theme
             }
         }
         tab.value='sixe'
@@ -1410,23 +1410,23 @@
         let color=[]
         let taille=[]
         for(let cab in ref){
-            color.push(ref[cab].COULEUR)
-            taille.push(ref[cab].TAILLE)
+            color.push(ref[cab].couleur)
+            taille.push(ref[cab].taille)
         }
         return {color:color.length,taille:taille.length}
     }
-    function trierParCouleurEtTaille(tab) {
+    function trierParcouleurEttaille(tab) {
         return tab.sort((a, b) => {
             // Comparer les couleurs (ordre alphabétique, insensible à la casse)
-            const couleurA = a.COULEUR.toLowerCase();
-            const couleurB = b.COULEUR.toLowerCase();
+            const couleurA = a.couleur.toLowerCase();
+            const couleurB = b.couleur.toLowerCase();
 
             if (couleurA < couleurB) return -1;
             if (couleurA > couleurB) return 1;
 
             // Si couleurs identiques, comparer les tailles
-            const tailleA = isNaN(a.TAILLE) ? a.TAILLE : Number(a.TAILLE);
-            const tailleB = isNaN(b.TAILLE) ? b.TAILLE : Number(b.TAILLE);
+            const tailleA = isNaN(a.taille) ? a.taille : Number(a.taille);
+            const tailleB = isNaN(b.taille) ? b.taille : Number(b.taille);
 
             if (tailleA < tailleB) return -1;
             if (tailleA > tailleB) return 1;
@@ -1438,7 +1438,7 @@
         for(let art in articleToAddTabFilter.value){
             if(calculQteColor(articleToAddTabFilter.value[art]).statut){
                 qteStatut.value=false
-                if(!articleToAddTabFilter.value[art].EAN13_Y2 || articleToAddTabFilter.value[art].EAN13_Y2=='' || checkingEAN13(articleToAddTabFilter.value[art].EAN13_Y2).erreur){
+                if(!articleToAddTabFilter.value[art].ean13_y2 || articleToAddTabFilter.value[art].ean13_y2=='' || checkingEAN13(articleToAddTabFilter.value[art].ean13_y2).erreur){
                     EAN13Choice.value=true
                     ean13Statut.value=true
                     return
@@ -1446,27 +1446,27 @@
                     ean13Statut.value=false
                     if(!checkingEan13(articleToAddTabFilter.value[art]).statut){
                         checkingEan13Statut.value.statut=false
-                        if(!store.state.frep.articles[articleToAddTabFilter.value[art].CODE_THEME]){
+                        if(!store.state.frep.articles[articleToAddTabFilter.value[art].code_theme]){
                             store.state.frep.articles={
                                 ...store.state.frep.articles,
-                                [articleToAddTabFilter.value[art].CODE_THEME]: store.state.frep.articles[articleToAddTabFilter.value[art].CODE_THEME]=
-                                {...store.state.frep.articles[articleToAddTabFilter.value[art].CODE_THEME],
-                                    [articleToAddTabFilter.value[art].REFERENCE_Y2]:{
-                                        [articleToAddTabFilter.value[art].CODEBARRE]:articleToAddTabFilter.value[art]
+                                [articleToAddTabFilter.value[art].code_theme]: store.state.frep.articles[articleToAddTabFilter.value[art].code_theme]=
+                                {...store.state.frep.articles[articleToAddTabFilter.value[art].code_theme],
+                                    [articleToAddTabFilter.value[art].reference_y2]:{
+                                        [articleToAddTabFilter.value[art].codebarre]:articleToAddTabFilter.value[art]
                                     }
                                 }
                             }  
-                        }else if(!store.state.frep.articles[articleToAddTabFilter.value[art].CODE_THEME][articleToAddTabFilter.value[art].REFERENCE_Y2]){               
-                            store.state.frep.articles[articleToAddTabFilter.value[art].CODE_THEME]=
-                            {...store.state.frep.articles[articleToAddTabFilter.value[art].CODE_THEME],
-                                [articleToAddTabFilter.value[art].REFERENCE_Y2]:{
-                                    [articleToAddTabFilter.value[art].CODEBARRE]:articleToAddTabFilter.value[art]
+                        }else if(!store.state.frep.articles[articleToAddTabFilter.value[art].code_theme][articleToAddTabFilter.value[art].reference_y2]){               
+                            store.state.frep.articles[articleToAddTabFilter.value[art].code_theme]=
+                            {...store.state.frep.articles[articleToAddTabFilter.value[art].code_theme],
+                                [articleToAddTabFilter.value[art].reference_y2]:{
+                                    [articleToAddTabFilter.value[art].codebarre]:articleToAddTabFilter.value[art]
                                 }
                             }
-                        }else if(!store.state.frep.articles[articleToAddTabFilter.value[art].CODE_THEME][articleToAddTabFilter.value[art].REFERENCE_Y2][articleToAddTabFilter.value[art].CODEBARRE]){             
-                            store.state.frep.articles[articleToAddTabFilter.value[art].CODE_THEME][articleToAddTabFilter.value[art].REFERENCE_Y2]=
-                            {...store.state.frep.articles[articleToAddTabFilter.value[art].CODE_THEME][articleToAddTabFilter.value[art].REFERENCE_Y2],
-                                [articleToAddTabFilter.value[art].CODEBARRE]:articleToAddTabFilter.value[art]
+                        }else if(!store.state.frep.articles[articleToAddTabFilter.value[art].code_theme][articleToAddTabFilter.value[art].reference_y2][articleToAddTabFilter.value[art].codebarre]){             
+                            store.state.frep.articles[articleToAddTabFilter.value[art].code_theme][articleToAddTabFilter.value[art].reference_y2]=
+                            {...store.state.frep.articles[articleToAddTabFilter.value[art].code_theme][articleToAddTabFilter.value[art].reference_y2],
+                                [articleToAddTabFilter.value[art].codebarre]:articleToAddTabFilter.value[art]
                             }
                         }
                         ean13Tab.value.push(articleToAddTabFilter.value[art])    
@@ -1490,12 +1490,12 @@
     let ean13Statut=ref(false)
     let articleToAddTab=ref([])
     function etatStock(article){
-        if(article.STOCK){
-            if(article.STOCK.DEPO&&article.STOCK.DEPO>=30){
+        if(article.stock){
+            if(article.stock.DEPO&&article.stock.DEPO>=30){
                 return {icon:"$success",color:"success"}
-            }else if(article.STOCK.DEPO&&article.STOCK.DEPO>=10){
+            }else if(article.stock.DEPO&&article.stock.DEPO>=10){
                 return {icon:"$info",color:"primary"}
-            }else if(article.STOCK.DEPO&&article.STOCK.DEPO>=3){
+            }else if(article.stock.DEPO&&article.stock.DEPO>=3){
                 return {icon:"$info",color:"warning"}
             }else{
                 return {icon:"$error",color:"error"}
@@ -1508,7 +1508,7 @@
     }
     function addQte(article){
         for(let art in articleToAddTabFilter.value){
-            if(articleToAddTabFilter.value[art].CODEBARRE==article.CODEBARRE){
+            if(articleToAddTabFilter.value[art].codebarre==article.codebarre){
                 articleToAddTabFilter.value[art].qte=0
                 for(let date in store.state.dateLivraisons)
                 {
@@ -1544,10 +1544,10 @@
     }
     let checkingEan13Statut=ref({statut:false,msg:''})
     function checkingEan13(color){
-        let ean=ean13Tab.value.filter(el=>el.EAN13_Y2==color.EAN13_Y2 && el.CODEBARRE!=color.CODEBARRE)        
+        let ean=ean13Tab.value.filter(el=>el.ean13_y2==color.ean13_y2 && el.codebarre!=color.codebarre)        
         if(ean.length>0){
             checkingEan13Statut.value.statut=true
-            checkingEan13Statut.value.msg=`le EAN13 ${ean[0].EAN13_Y2} est déjà attribué à la référence: ${ean[0].REFERENCE_Y2} couleur: ${ean[0].CODE_COULEUR}-${ean[0].COULEUR}${ean[0].TAILLE?' taille :'+ean[0].TAILLE:''}`
+            checkingEan13Statut.value.msg=`le EAN13 ${ean[0].ean13_y2} est déjà attribué à la référence: ${ean[0].reference_y2} couleur: ${ean[0].code_couleur}-${ean[0].couleur}${ean[0].taille?' taille :'+ean[0].taille:''}`
             return checkingEan13Statut.value
         }
         return {statut:false,msg:''} 
@@ -1571,9 +1571,9 @@
         return ean13+cle.toString()
     }
     function ean13Attribution(color){
-        if(!color.EAN13_Y2 || color.EAN13_Y2==''){
+        if(!color.ean13_y2 || color.ean13_y2==''){
             autoEAN13.value++
-            color.EAN13_Y2=generateEAN13(autoEAN13.value)
+            color.ean13_y2=generateEAN13(autoEAN13.value)
         }
     }
     let articleRef=ref()
@@ -1596,14 +1596,14 @@
             if(!article.NEWREF){
                 newRef.value={...toRaw(articleRef.value)}
             }
-            let regex=new RegExp(`^${articleRef.value.REFERENCE_Y2?articleRef.value.REFERENCE_Y2.substring(0,3):''}`,"i")
+            let regex=new RegExp(`^${articleRef.value.reference_y2?articleRef.value.reference_y2.substring(0,3):''}`,"i")
             colorsTabFilter.value=couleursTab.value.filter(el=>el.match(regex))
         }
         if(codeArticle){
             articleToAddTab.value=[]
             tab.value="one"
             if(!store.state.articles[store.state.marque][theme][codeArticle]){
-                newRef.value.CODEBARRE=newCAB.value
+                newRef.value.codebarre=newCAB.value
                 store.state.articles[store.state.marque][theme]={
                     ...store.state.articles[store.state.marque][theme],
                     [codeArticle]:{
@@ -1612,7 +1612,7 @@
                 }
             }
             for(let art in store.state.articles[store.state.marque][theme][codeArticle]){
-                if(!store.state.articles[store.state.marque][theme][codeArticle][art] || store.state.articles[store.state.marque][theme][codeArticle][art].EAN13_Y2=='' ){
+                if(!store.state.articles[store.state.marque][theme][codeArticle][art] || store.state.articles[store.state.marque][theme][codeArticle][art].ean13_y2=='' ){
                     EAN13Choice.value=true
                 }
                 if(!store.state.frep.articles[theme]){
@@ -1687,12 +1687,12 @@
     async function addReference() {
         if(rechercher.value){
             tab.value='seven'
-            newRef.value.REFERENCE_Y2=`${newRef.value.REFERENCE_Y2.substring(0,3)}-${rechercher.value.trim().toString().padStart(8, '0')}`
-            newRef.value.REF_FOURN=rechercher.value
+            newRef.value.reference_y2=`${newRef.value.reference_y2.substring(0,3)}-${rechercher.value.trim().toString().padStart(8, '0')}`
+            newRef.value.ref_fourn=rechercher.value
         }else{
             tab.value='seven'
-            newRef.value.REFERENCE_Y2=`${newRef.value.REFERENCE_Y2.substring(0,3)}-`
-            newRef.value.REF_FOURN=''
+            newRef.value.reference_y2=`${newRef.value.reference_y2.substring(0,3)}-`
+            newRef.value.ref_fourn=''
         }
     }
     async function addColor(){
@@ -1700,24 +1700,24 @@
         qteStatut.value=false
         let regex = new RegExp(rechercher.value, "i")
         colorsToAddTabFilterSelected.value=[]
-        colorsToAddTabFilter.value=colorsToAddTab.value.sort((a,b)=>{ return a.CODE_COULEUR-b.CODE_COULEUR}).filter(el=>(`${el.CODE_COULEUR}${el.COULEUR}`).match(regex))
-        taillesToAddTabFilter.value=taillesToAddTab.value.sort((a,b)=>{ return a.CODE_TAILLE-b.CODE_TAILLE})
+        colorsToAddTabFilter.value=colorsToAddTab.value.sort((a,b)=>{ return a.code_couleur-b.code_couleur}).filter(el=>(`${el.code_couleur}${el.couleur}`).match(regex))
+        taillesToAddTabFilter.value=taillesToAddTab.value.sort((a,b)=>{ return a.code_taille-b.code_taille})
     }
     let taillesToAddTab=ref([])
     let taillesToAddTabFilter=ref([])
     let taillesToAddTabFilterSelected=ref([])
-    function AddTailles(){
+    function Addtailles(){
         taillesToAddTabFilterSelected.value=[]
         tab.value='five'
         
     }
     function addSelectedColor(color){
-        if(colorsToAddTabFilterSelected.value.filter(el=>el.CODE_COULEUR==color.CODE_COULEUR).length==0){
+        if(colorsToAddTabFilterSelected.value.filter(el=>el.code_couleur==color.code_couleur).length==0){
             colorsToAddTabFilterSelected.value.push(color)
         }
     }
-    function addSelectedTaille(taille){
-        if(taillesToAddTabFilterSelected.value.filter(el=>el.CODE_TAILLE==taille.CODE_TAILLE).length==0){
+    function addSelectedtaille(taille){
+        if(taillesToAddTabFilterSelected.value.filter(el=>el.code_taille==taille.code_taille).length==0){
             taillesToAddTabFilterSelected.value.push(taille)
         }
     }
@@ -1731,7 +1731,7 @@
         }
     })
          
-    function gotToTailles(){
+    function gotTotailles(){
         if(colorsToAddTabFilterSelected.value.length>0){
             tab.value='five'
             chekingArt.value.statut=false
@@ -1743,33 +1743,33 @@
     }
     let refToCreate=ref({msg:'',statut:false})
     function createReference(){
-        for(let ref in store.state.articles[store.state.marque][newRef.value.CODE_THEME]){
-            if(newRef.value.REFERENCE_Y2==ref){
-                refToCreate.value.msg=`La référence ${newRef.value.REFERENCE_Y2} existe déjà`
+        for(let ref in store.state.articles[store.state.marque][newRef.value.code_theme]){
+            if(newRef.value.reference_y2==ref){
+                refToCreate.value.msg=`La référence ${newRef.value.reference_y2} existe déjà`
                 refToCreate.value.statut=true
                 return
             }
         }
         refToCreate.value={msg:'',statut:false}
         articleRef.value.NEWREF=true
-        selectArticle(articleRef.value,newRef.value.CODE_THEME,newRef.value.REFERENCE_Y2)
+        selectArticle(articleRef.value,newRef.value.code_theme,newRef.value.reference_y2)
         tab.value='four'
     }
     let dateObject=ref({})
     let chekingArt=ref({statut:false,msg:''})
     function chekingArtToAdd(type){
-        let artTab=store.state.articles[store.state.marque][articleRef.value.CODE_THEME][articleRef.value.REFERENCE_Y2]
-        if(newRef.value.REFERENCE_Y2!=''){
-            artTab=store.state.articles[store.state.marque][articleRef.value.CODE_THEME][newRef.value.REFERENCE_Y2]
+        let artTab=store.state.articles[store.state.marque][articleRef.value.code_theme][articleRef.value.reference_y2]
+        if(newRef.value.reference_y2!=''){
+            artTab=store.state.articles[store.state.marque][articleRef.value.code_theme][newRef.value.reference_y2]
         }
         
         if(type=='color'){
             if(colorsToAddTabFilterSelected.value.length>0){    
                 for(let art in artTab){
                     for (let color in colorsToAddTabFilterSelected.value){
-                        if(artTab[art].CODE_COULEUR==colorsToAddTabFilterSelected.value[color].CODE_COULEUR){
+                        if(artTab[art].code_couleur==colorsToAddTabFilterSelected.value[color].code_couleur){
                             chekingArt.value.statut=true
-                            chekingArt.value.msg=`la couleur ${colorsToAddTabFilterSelected.value[color].CODE_COULEUR}-${colorsToAddTabFilterSelected.value[color].COULEUR} existe déjà pour la ref ${articleRef.value.REFERENCE_Y2}`
+                            chekingArt.value.msg=`la couleur ${colorsToAddTabFilterSelected.value[color].code_couleur}-${colorsToAddTabFilterSelected.value[color].couleur} existe déjà pour la ref ${articleRef.value.reference_y2}`
                             return 
                         }
                     }
@@ -1784,9 +1784,9 @@
                 for(let art in artTab){
                     for (let color in colorsToAddTabFilterSelected.value){
                         for (let taille in taillesToAddTabFilterSelected.value){
-                            if(artTab[art].CODE_COULEUR==colorsToAddTabFilterSelected.value[color].CODE_COULEUR && artTab[art].CODE_TAILLE==taillesToAddTabFilterSelected.value[taille].CODE_TAILLE){
+                            if(artTab[art].code_couleur==colorsToAddTabFilterSelected.value[color].code_couleur && artTab[art].code_taille==taillesToAddTabFilterSelected.value[taille].code_taille){
                                 chekingArt.value.statut=true
-                                chekingArt.value.msg=`la couleur ${colorsToAddTabFilterSelected.value[color].CODE_COULEUR}-${colorsToAddTabFilterSelected.value[color].COULEUR} et la taille ${taillesToAddTabFilterSelected.value[taille].TAILLE} existent déjà pour la ref ${articleRef.value.REFERENCE_Y2}`
+                                chekingArt.value.msg=`la couleur ${colorsToAddTabFilterSelected.value[color].code_couleur}-${colorsToAddTabFilterSelected.value[color].couleur} et la taille ${taillesToAddTabFilterSelected.value[taille].taille} existent déjà pour la ref ${articleRef.value.reference_y2}`
                                 return 
                             }
                         }
@@ -1806,85 +1806,85 @@
     
     function AddEAN13toNewColor (){
         articleToAddTab.value=[]
-        if(newRef.value.REFERENCE_Y2!=''){
+        if(newRef.value.reference_y2!=''){
             articleRef.value=newRef.value
         }
-        taillesToAddTabFilterSelected.value=taillesToAddTabFilterSelected.value.length>0?taillesToAddTabFilterSelected.value:[{CODE_TAILLE:'',TAILLE:''}]
+        taillesToAddTabFilterSelected.value=taillesToAddTabFilterSelected.value.length>0?taillesToAddTabFilterSelected.value:[{code_taille:'',taille:''}]
         for (let color in colorsToAddTabFilterSelected.value){
             for(let taille in taillesToAddTabFilterSelected.value){
-                if(store.state.articles[store.state.marque][articleRef.value.CODE_THEME][articleRef.value.REFERENCE_Y2]){
-                    store.state.articles[store.state.marque][articleRef.value.CODE_THEME][articleRef.value.REFERENCE_Y2]=
+                if(store.state.articles[store.state.marque][articleRef.value.code_theme][articleRef.value.reference_y2]){
+                    store.state.articles[store.state.marque][articleRef.value.code_theme][articleRef.value.reference_y2]=
                     {
-                        ...store.state.articles[store.state.marque][articleRef.value.CODE_THEME][articleRef.value.REFERENCE_Y2],
+                        ...store.state.articles[store.state.marque][articleRef.value.code_theme][articleRef.value.reference_y2],
                         [newCAB.value]:{
-                            ...store.state.articles[store.state.marque][articleRef.value.CODE_THEME][articleRef.value.REFERENCE_Y2][articleRef.value.CODEBARRE],
-                            "CODEBARRE":newCAB.value,
-                            "CODE_TAILLE":taillesToAddTabFilterSelected.value[taille].CODE_TAILLE,
-                            "TAILLE":taillesToAddTabFilterSelected.value[taille].TAILLE,
-                            "CODE_COULEUR":colorsToAddTabFilterSelected.value[color].CODE_COULEUR,
-                            "COULEUR":colorsToAddTabFilterSelected.value[color].COULEUR,
-                            "EAN13_Y2":'',
-                            "NEW":'nouveau'
+                            ...store.state.articles[store.state.marque][articleRef.value.code_theme][articleRef.value.reference_y2][articleRef.value.codebarre],
+                            "codebarre":newCAB.value,
+                            "code_taille":taillesToAddTabFilterSelected.value[taille].code_taille,
+                            "taille":taillesToAddTabFilterSelected.value[taille].taille,
+                            "code_couleur":colorsToAddTabFilterSelected.value[color].code_couleur,
+                            "couleur":colorsToAddTabFilterSelected.value[color].couleur,
+                            "ean13_y2":'',
+                            "new":'nouveau'
                         }
                     }
                     articleToAdd.value=Object.assign({
-                        ...store.state.articles[store.state.marque][articleRef.value.CODE_THEME][articleRef.value.REFERENCE_Y2][articleRef.value.CODEBARRE],
-                        "CODEBARRE":newCAB.value,
-                        "CODE_TAILLE":taillesToAddTabFilterSelected.value[taille].CODE_TAILLE,
-                        "TAILLE":taillesToAddTabFilterSelected.value[taille].TAILLE,
-                        "CODE_COULEUR":colorsToAddTabFilterSelected.value[color].CODE_COULEUR,
-                        "COULEUR":colorsToAddTabFilterSelected.value[color].COULEUR,
-                        "EAN13_Y2":'',
-                        "NEW":'nouveau'
+                        ...store.state.articles[store.state.marque][articleRef.value.code_theme][articleRef.value.reference_y2][articleRef.value.codebarre],
+                        "codebarre":newCAB.value,
+                        "code_taille":taillesToAddTabFilterSelected.value[taille].code_taille,
+                        "taille":taillesToAddTabFilterSelected.value[taille].taille,
+                        "code_couleur":colorsToAddTabFilterSelected.value[color].code_couleur,
+                        "couleur":colorsToAddTabFilterSelected.value[color].couleur,
+                        "ean13_y2":'',
+                        "new":'nouveau'
                     },dateObject)  
                     articleToAddTab.value.push(Object.assign({
-                        ...store.state.articles[store.state.marque][articleRef.value.CODE_THEME][articleRef.value.REFERENCE_Y2][articleRef.value.CODEBARRE],
-                        "CODEBARRE":newCAB.value,
-                        "CODE_TAILLE":taillesToAddTabFilterSelected.value[taille].CODE_TAILLE,
-                        "TAILLE":taillesToAddTabFilterSelected.value[taille].TAILLE,
-                        "CODE_COULEUR":colorsToAddTabFilterSelected.value[color].CODE_COULEUR,
-                        "COULEUR":colorsToAddTabFilterSelected.value[color].COULEUR,
-                        "EAN13_Y2":'',
-                        "NEW":'nouveau'
+                        ...store.state.articles[store.state.marque][articleRef.value.code_theme][articleRef.value.reference_y2][articleRef.value.codebarre],
+                        "codebarre":newCAB.value,
+                        "code_taille":taillesToAddTabFilterSelected.value[taille].code_taille,
+                        "taille":taillesToAddTabFilterSelected.value[taille].taille,
+                        "code_couleur":colorsToAddTabFilterSelected.value[color].code_couleur,
+                        "couleur":colorsToAddTabFilterSelected.value[color].couleur,
+                        "ean13_y2":'',
+                        "new":'nouveau'
                     },dateObject)
                 )
 
                 }else{
-                    store.state.articles[store.state.marque][articleRef.value.CODE_THEME]={
-                        ...store.state.articles[store.state.marque][articleRef.value.CODE_THEME],
-                        [articleRef.value.REFERENCE_Y2]:{
-                            ...store.state.articles[store.state.marque][articleRef.value.CODE_THEME][articleRef.value.REFERENCE_Y2],
+                    store.state.articles[store.state.marque][articleRef.value.code_theme]={
+                        ...store.state.articles[store.state.marque][articleRef.value.code_theme],
+                        [articleRef.value.reference_y2]:{
+                            ...store.state.articles[store.state.marque][articleRef.value.code_theme][articleRef.value.reference_y2],
                             [newCAB.value]:{
-                                ...store.state.articles[store.state.marque][articleRef.value.CODE_THEME][articleRef.value.REFERENCE_Y2][articleRef.value.CODEBARRE],
-                                "CODEBARRE":newCAB.value,
-                                "CODE_TAILLE":taillesToAddTabFilterSelected.value[taille].CODE_TAILLE,
-                                "TAILLE":taillesToAddTabFilterSelected.value[taille].TAILLE,
-                                "CODE_COULEUR":colorsToAddTabFilterSelected.value[color].CODE_COULEUR,
-                                "COULEUR":colorsToAddTabFilterSelected.value[color].COULEUR,
-                                "EAN13_Y2":'',
-                                "NEW":'nouveau'
+                                ...store.state.articles[store.state.marque][articleRef.value.code_theme][articleRef.value.reference_y2][articleRef.value.codebarre],
+                                "codebarre":newCAB.value,
+                                "code_taille":taillesToAddTabFilterSelected.value[taille].code_taille,
+                                "taille":taillesToAddTabFilterSelected.value[taille].taille,
+                                "code_couleur":colorsToAddTabFilterSelected.value[color].code_couleur,
+                                "couleur":colorsToAddTabFilterSelected.value[color].couleur,
+                                "ean13_y2":'',
+                                "new":'nouveau'
                             }
                         }   
                     }
                     articleToAdd.value=Object.assign({
-                        ...store.state.articles[store.state.marque][articleRef.value.CODE_THEME][articleRef.value.REFERENCE_Y2][articleRef.value.CODEBARRE],
-                        "CODEBARRE":newCAB.value,
-                        "CODE_TAILLE":taillesToAddTabFilterSelected.value[taille].CODE_TAILLE,
-                        "TAILLE":taillesToAddTabFilterSelected.value[taille].TAILLE,
-                        "CODE_COULEUR":colorsToAddTabFilterSelected.value[color].CODE_COULEUR,
-                        "COULEUR":colorsToAddTabFilterSelected.value[color].COULEUR,
-                        "EAN13_Y2":'',
-                        "NEW":'nouveau'
+                        ...store.state.articles[store.state.marque][articleRef.value.code_theme][articleRef.value.reference_y2][articleRef.value.codebarre],
+                        "codebarre":newCAB.value,
+                        "code_taille":taillesToAddTabFilterSelected.value[taille].code_taille,
+                        "taille":taillesToAddTabFilterSelected.value[taille].taille,
+                        "code_couleur":colorsToAddTabFilterSelected.value[color].code_couleur,
+                        "couleur":colorsToAddTabFilterSelected.value[color].couleur,
+                        "ean13_y2":'',
+                        "new":'nouveau'
                     },dateObject)
                     articleToAddTab.value.push(Object.assign({
-                        ...store.state.articles[store.state.marque][articleRef.value.CODE_THEME][articleRef.value.REFERENCE_Y2][articleRef.value.CODEBARRE],
-                        "CODEBARRE":newCAB.value,
-                        "CODE_TAILLE":taillesToAddTabFilterSelected.value[taille].CODE_TAILLE,
-                        "TAILLE":taillesToAddTabFilterSelected.value[taille].TAILLE,
-                        "CODE_COULEUR":colorsToAddTabFilterSelected.value[color].CODE_COULEUR,
-                        "COULEUR":colorsToAddTabFilterSelected.value[color].COULEUR,
-                        "EAN13_Y2":'',
-                        "NEW":'nouveau'
+                        ...store.state.articles[store.state.marque][articleRef.value.code_theme][articleRef.value.reference_y2][articleRef.value.codebarre],
+                        "codebarre":newCAB.value,
+                        "code_taille":taillesToAddTabFilterSelected.value[taille].code_taille,
+                        "taille":taillesToAddTabFilterSelected.value[taille].taille,
+                        "code_couleur":colorsToAddTabFilterSelected.value[color].code_couleur,
+                        "couleur":colorsToAddTabFilterSelected.value[color].couleur,
+                        "ean13_y2":'',
+                        "new":'nouveau'
                     },dateObject))
                 }
                 let val=Number(newCAB.value.substring(3))
@@ -1893,7 +1893,7 @@
         }
         articleToAddTabFilter.value=articleToAddTab.value
         tab.value="one"
-        selectArticle(articleToAdd.value,articleToAdd.value.CODE_THEME,articleToAdd.value.REFERENCE_Y2)
+        selectArticle(articleToAdd.value,articleToAdd.value.code_theme,articleToAdd.value.reference_y2)
         rechercher.value='nouveau'
         colorsToAddTabFilterSelected.value=[]
         taillesToAddTabFilterSelected.value=[]
@@ -1908,23 +1908,23 @@
             }
         }
         else if(articleToDelete.value.type=='color'){
-            if(Object.keys(store.state.frep.articles[articleToDelete.value.art.CODE_THEME][articleToDelete.value.art.REFERENCE_Y2]).length>1){
-            delete store.state.frep.articles[articleToDelete.value.art.CODE_THEME][articleToDelete.value.art.REFERENCE_Y2][articleToDelete.value.art.CODEBARRE];
+            if(Object.keys(store.state.frep.articles[articleToDelete.value.art.code_theme][articleToDelete.value.art.reference_y2]).length>1){
+            delete store.state.frep.articles[articleToDelete.value.art.code_theme][articleToDelete.value.art.reference_y2][articleToDelete.value.art.codebarre];
         }else{
-            if(Object.keys(store.state.frep.articles[articleToDelete.value.art.CODE_THEME]).length>1){
-                delete store.state.frep.articles[articleToDelete.value.art.CODE_THEME][articleToDelete.value.art.REFERENCE_Y2];
+            if(Object.keys(store.state.frep.articles[articleToDelete.value.art.code_theme]).length>1){
+                delete store.state.frep.articles[articleToDelete.value.art.code_theme][articleToDelete.value.art.reference_y2];
             }else{ 
                 if(Object.keys(store.state.frep.articles).length>1){
-                    delete store.state.frep.articles[articleToDelete.value.art.CODE_THEME]
+                    delete store.state.frep.articles[articleToDelete.value.art.code_theme]
                 }
             }
         }
         }else{
-            if(Object.keys(store.state.frep.articles[articleToDelete.value.art.CODE_THEME]).length>1){
-                delete store.state.frep.articles[articleToDelete.value.art.CODE_THEME][articleToDelete.value.art.REFERENCE_Y2];
+            if(Object.keys(store.state.frep.articles[articleToDelete.value.art.code_theme]).length>1){
+                delete store.state.frep.articles[articleToDelete.value.art.code_theme][articleToDelete.value.art.reference_y2];
             }else{ 
                 if(Object.keys(store.state.frep.articles).length>1){
-                    delete store.state.frep.articles[articleToDelete.value.art.CODE_THEME]
+                    delete store.state.frep.articles[articleToDelete.value.art.code_theme]
                 }
             }
         }
@@ -1940,7 +1940,7 @@
     function totaleHt(params) {
         let totale=0
         for (let el in params){
-            totale+=Number(params[el].qte)*params[el].ACHAT_EURO
+            totale+=Number(params[el].qte)*params[el].achat_euro
         }
         return totale.toFixed(2)
     }
@@ -1955,7 +1955,7 @@
                         if(dateToGate==store.state.dateLivraisons[date]){
                             if(params[el][el1][store.state.dateLivraisons[date]]){
                                 qte+=Number(params[el][el1][store.state.dateLivraisons[date]].qte)
-                                totalht+=Number(params[el][el1][store.state.dateLivraisons[date]].qte)*params[el][el1].ACHAT_EURO
+                                totalht+=Number(params[el][el1][store.state.dateLivraisons[date]].qte)*params[el][el1].achat_euro
                             }
                             
                         }
@@ -1963,8 +1963,8 @@
                     else{
                         if(params[el][el1][store.state.dateLivraisons[date]]){
                             qte+=Number(params[el][el1][store.state.dateLivraisons[date]].qte)
-                            totalht+=Number(params[el][el1][store.state.dateLivraisons[date]].qte)*params[el][el1].ACHAT_EURO
-                            totalhtremise+=(1-store.state.frep.remisePied1/100)*Number(params[el][el1][store.state.dateLivraisons[date]].qte)*params[el][el1].ACHAT_EURO
+                            totalht+=Number(params[el][el1][store.state.dateLivraisons[date]].qte)*params[el][el1].achat_euro
+                            totalhtremise+=(1-store.state.frep.remisePied1/100)*Number(params[el][el1][store.state.dateLivraisons[date]].qte)*params[el][el1].achat_euro
                         }
                    }
                 }
@@ -1983,7 +1983,7 @@
                         if(dateToGate==store.state.dateLivraisons[date]){
                             if(params[el1][store.state.dateLivraisons[date]]){
                                 qte+=Number(params[el1][store.state.dateLivraisons[date]].qte)
-                                totalht+=Number(params[el1][store.state.dateLivraisons[date]].qte)*params[el1].ACHAT_EURO
+                                totalht+=Number(params[el1][store.state.dateLivraisons[date]].qte)*params[el1].achat_euro
                             }
                             
                         }
@@ -1991,8 +1991,8 @@
                     else{
                         if(params[el1][store.state.dateLivraisons[date]]){
                         qte+=Number(params[el1][store.state.dateLivraisons[date]].qte)
-                        totalht+=Number(params[el1][store.state.dateLivraisons[date]].qte)*params[el1].ACHAT_EURO
-                        totalhtremise+=(1-store.state.frep.remisePied1/100)*Number(params[el1][store.state.dateLivraisons[date]].qte)*params[el1].ACHAT_EURO
+                        totalht+=Number(params[el1][store.state.dateLivraisons[date]].qte)*params[el1].achat_euro
+                        totalhtremise+=(1-store.state.frep.remisePied1/100)*Number(params[el1][store.state.dateLivraisons[date]].qte)*params[el1].achat_euro
                         }
                     }
                 }
@@ -2004,7 +2004,7 @@
         let totale=0
         for(let el in params){
             for (let el1 in params[el]){
-                totale+=Number(params[el][el1].qte)*params[el][el1].ACHAT_EURO
+                totale+=Number(params[el][el1].qte)*params[el][el1].achat_euro
             }
         }
         return totale.toFixed(2)
@@ -2034,7 +2034,7 @@
                     for(let date in store.state.dateLivraisons){
                         if(params[el][el1][el2][store.state.dateLivraisons[date]]){
                             qte+=Number(params[el][el1][el2][store.state.dateLivraisons[date]].qte)
-                            totalht+=Number(params[el][el1][el2][store.state.dateLivraisons[date]].qte)*params[el][el1][el2].ACHAT_EURO
+                            totalht+=Number(params[el][el1][el2][store.state.dateLivraisons[date]].qte)*params[el][el1][el2].achat_euro
                         }
                     }
                 }
@@ -2062,7 +2062,7 @@
         let qte=0
         let params=store.state.frep.articles
         for(let el in params){
-            tab.push(params[el][Object.keys(params[el])[0]][Object.keys(params[el][Object.keys(params[el])[0]])[0]].THEME)
+            tab.push(params[el][Object.keys(params[el])[0]][Object.keys(params[el][Object.keys(params[el])[0]])[0]].theme)
             
             colorTab.push(colorPalette[i])
             i++
@@ -2087,13 +2087,13 @@
     watch(rechercher,()=>{
         let regex = new RegExp(rechercher.value, "i")
         if(tab.value=='one'){
-            articleToAddTabFilter.value=articleToAddTab.value.filter(el=>(`${el.CODE_COULEUR}${el.COULEUR}${el.CODEBARRE}${el.EAN13_Y2}${el.NEW?el.NEW:''}`).match(regex))
+            articleToAddTabFilter.value=articleToAddTab.value.filter(el=>(`${el.code_couleur}${el.couleur}${el.codebarre}${el.ean13_y2}${el.NEW?el.NEW:''}`).match(regex))
         }else if(tab.value=='four'){
-            colorsToAddTabFilter.value=colorsToAddTab.value.filter(el=>(`${el.CODE_COULEUR}${el.COULEUR}`).match(regex))
+            colorsToAddTabFilter.value=colorsToAddTab.value.filter(el=>(`${el.code_couleur}${el.couleur}`).match(regex))
         }else if(tab.value=='two'){
-            articleToAddTabFilter.value=articleToAddTab.value.filter(el=>(`${el.REFERENCE_Y2}${el.DESIGNATION}${el.REF_FOURN}`).match(regex))
+            articleToAddTabFilter.value=articleToAddTab.value.filter(el=>(`${el.reference_y2}${el.designation}${el.ref_fourn}`).match(regex))
         }else if(tab.value=='three'){
-            articleToAddTabFilter.value=articleToAddTab.value.filter(el=>(`${el.CODE_THEME}${el.THEME}`).match(regex))
+            articleToAddTabFilter.value=articleToAddTab.value.filter(el=>(`${el.code_theme}${el.theme}`).match(regex))
         }  
     })
     // watch(articleToAddTabFilter,()=>{
@@ -2111,7 +2111,7 @@
                     return
                 }
                 for(let cab in store.state.articles[store.state.marque][theme][ref]){
-                    if(cab==rechercherArticle.value || rechercherArticle.value==store.state.articles[store.state.marque][theme][ref][cab].EAN13_Y2){                    
+                    if(cab==rechercherArticle.value || rechercherArticle.value==store.state.articles[store.state.marque][theme][ref][cab].ean13_y2){                    
                         articleToAdd.value={[cab]:
                             {
                             ...store.state.articles[store.state.marque][theme][ref][cab],qte:1
@@ -2137,16 +2137,16 @@
         }
         rechercherArticleStatut.value={statut:true,msg:"L'article n'existe pas!"}
     }
-    function trierObjetParCouleurEtTaille(obj) {
+    function trierObjetParcouleurEttaille(obj) {
         const entries = Object.entries(obj);
         entries.sort(([, a], [, b]) => {
-            const couleurA = a.COULEUR.toLowerCase();
-            const couleurB = b.COULEUR.toLowerCase();
+            const couleurA = a.couleur.toLowerCase();
+            const couleurB = b.couleur.toLowerCase();
 
             if (couleurA < couleurB) return -1;
             if (couleurA > couleurB) return 1;
-            const tailleA = parseInt(a.TAILLE, 10);
-            const tailleB = parseInt(b.TAILLE, 10);
+            const tailleA = parseInt(a.taille, 10);
+            const tailleB = parseInt(b.taille, 10);
 
             return tailleA - tailleB;
         });
@@ -2167,7 +2167,7 @@
         {   
             marques:store.state.marque
         }
-        let url=    `http://localhost:8282/apimyedisac/articles`
+        let url=    `http://vps-7154040e.vps.ovh.net:8282/apimyedisac/articlesdeep`
         let config = {
         method: 'get',
         url: url,
@@ -2180,9 +2180,9 @@
             store.commit('addArticles',response.data.articles) 
             taillesToAddTab.value=response.data.taillesToAddTab
             colorsToAddTab.value=response.data.colorsToAddTab
-            taillesToAddTabFilter.value=response.data.taillesToAddTab.sort((a,b)=>{ return a.CODE_TAILLE-b.CODE_TAILLE})
-            colorsToAddTabFilter.value=response.data.colorsToAddTab.sort((a,b)=>{ return a.COULEUR-b.COULEUR})
-            maxCouleur.value=response.data.maxcouleur
+            taillesToAddTabFilter.value=response.data.taillesToAddTab.sort((a,b)=>{ return a.code_taille-b.code_taille})
+            colorsToAddTabFilter.value=response.data.colorsToAddTab.sort((a,b)=>{ return a.couleur-b.couleur})
+            maxcouleur.value=response.data.maxcouleur
             ean13Tab.value=response.data.ean13Tab
             store.commit('updateWaiting')
         })
@@ -2191,7 +2191,7 @@
         });
         
     }
-    let maxCouleur=ref()
+    let maxcouleur=ref()
     async  function sendImages(){
        if(store.state.frep.signature.exist){
             let data = {
@@ -2201,7 +2201,7 @@
             let config = {
             method: 'post',
             maxBodyLength: Infinity,
-            url: 'http://localhost:8282/apimyedisac/upload',
+            url: 'http://vps-7154040e.vps.ovh.net:8282/apimyedisac/upload',
             headers: { 
                 'Content-Type': 'application/json'
             },
@@ -2221,7 +2221,7 @@
     let numneg=ref()
     async function getCommandeNegoce (numnegtoget){
         store.commit('updateWaiting')
-        let url=    `http://localhost:8282/apimyedisac/frep`
+        let url=    `http://vps-7154040e.vps.ovh.net:8282/apimyedisac/frep`
         let config = {
         method: 'get',
         url: url,
@@ -2243,7 +2243,7 @@
         });
     }
     async function getColors (){
-        let url=    `http://localhost:8282/apimyedisac/colors`
+        let url=    `http://vps-7154040e.vps.ovh.net:8282/apimyedisac/colors`
         let config = {
         method: 'get',
         url: url,
@@ -2260,7 +2260,7 @@
     let familleTab=ref([])
     let sousFamilleTab=ref([])
     async function getClassification (){
-        let url=    `http://localhost:8282/apimyedisac/classificationfripe`
+        let url=    `http://vps-7154040e.vps.ovh.net:8282/apimyedisac/classificationfripe`
         let config = {
         method: 'get',
         url: url,
@@ -2283,7 +2283,7 @@
         let config = {
         method: 'post',
         maxBodyLength: Infinity,
-        url: 'http://localhost:8282/apimyedisac/freparticles',
+        url: 'http://vps-7154040e.vps.ovh.net:8282/apimyedisac/freparticles',
         headers: { 
             'Content-Type': 'application/json'
         },
@@ -2311,7 +2311,7 @@
         console.log('frep',store.state.frep);
         
         getArticles()
-        getColors ()
+        // getColors ()
         getClassification ()
     })
     

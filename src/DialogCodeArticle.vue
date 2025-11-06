@@ -20,11 +20,11 @@
               >
               <v-combobox
                       clearable
-                      label="Marques"
-                      :items="itemsMarques"
+                      label="marques"
+                      :items="itemsmarques"
                       v-model="marque"
                       variant="outlined"
-                      :rules="rules(marque,'Marques','')"
+                      :rules="rules(marque,'marques','')"
                       :style="[marque?{'color':'green'}:{'color':'red'}]"
                   ></v-combobox>
               </v-col>
@@ -83,11 +83,11 @@
               >
               <v-combobox
                       clearable
-                      label="Lib Couleur"
-                      :items="itemsCouleur"
+                      label="Lib couleur"
+                      :items="itemscouleur"
                       v-model="couleur"
                       variant="outlined"
-                      :rules="rules(couleur,'Lib Couleur','')"
+                      :rules="rules(couleur,'Lib couleur','')"
                       :style="[couleur?{'color':'green'}:{'color':'red'}]"
                       
                   >
@@ -222,11 +222,11 @@ const props=defineProps({
   terminer:Boolean
 })
  let disabled=ref()
- let itemsMarques=computed(()=>{return store.state.marques})
+ let itemsmarques=computed(()=>{return store.state.marques})
  let itemsThemes=ref(['FRP-Fripe','PTC-Particulier','LUX-Luxe'])
  let itemsComposition=ref(['03-Cuir','06-Synthétique','44-Textile'])
  let itemsSousFamille=ref(['F1A-sac bandoulière',	'F1B-sac porté épaule',	'F1C-sac porté main',	'F1D-sac banane',	'F1E-sac à dos',	'F1F-sac de cérémomie',	'F1G-sac de soirée',	'F2A-porte-monnaie',	'F2B-portefeuille',	'F2C-porte-chéquier',	'F2D-tout-en-un',	'F2E-porte-clefs',	'F2F-porte-cartes',	'F2G-porte-papiers',	'F2H-étui lunettes',	'F2I-étui cigarettes',	'F2K-étui téléphone',	'F2L-trousse',	'F2M-agenda',	'F2N-étui passeport',	'F3A-gants',	'F3B-parapluie',	'F3C-ceinture',	'F3D-foulard',	'F3E-écharpe',	'F3F-chapeau',	'F3G-porte sac',	'F3H-organiseur de sac',	'F3I-coffret bijoux',	'F3J-coffret cadeau',	'F3K-sac provision à roulettes',	'F3L-sac provision',	'F3M-bijoux',	'F3N-bijoux de sac',	'F3O-bandoulière de sac',	'F3P-bonnet',	'F3Q-étole',	'F3R-masque lavable',	'F3S-Coque téléphone',	'F3T-Casquette',	'F3U-Chaine coque téléphone',	'F3V-Bandoulière coque téléphone',	'F3W-Patch',	'F3X-Adaptateur de telephone'])
- let itemsCouleur=store.state.itemColors
+ let itemscouleur=store.state.itemColors
  let nbre=ref()
  let couleur=ref()
  let sousFamille=ref()
@@ -264,7 +264,7 @@ const props=defineProps({
       composition:  composition.value,
       prixPublicTTC:  prixPVC.value,
       sousFamille:  sousFamille.value,
-      libCouleur:  couleur.value,
+      libcouleur:  couleur.value,
       prixAchatHT:  prixAchat.value,
       qteCommande:  qteCommande.value,
       poidnet:  poids.value,
@@ -406,7 +406,7 @@ const props=defineProps({
       composition:  composition.value,
       prixPublicTTC:  prixPVC.value,
       sousFamille:  sousFamille.value,
-      libCouleur:  couleur.value,
+      libcouleur:  couleur.value,
       prixAchatHT:  prixAchat.value,
       qteCommande:  qteCommande.value,
       poidnet:  poids.value,

@@ -18,11 +18,11 @@
               >
               <v-combobox
                       clearable
-                      label="Marques"
-                      :items="itemsMarques"
+                      label="marques"
+                      :items="itemsmarques"
                       v-model="marque"
                       variant="outlined"
-                      :rules="rules(marque,'Marques')"
+                      :rules="rules(marque,'marques')"
                   ></v-combobox>
               </v-col>
               <v-col
@@ -89,11 +89,11 @@
               >
               <v-combobox
                       clearable
-                      label="Lib Couleur"
-                      :items="itemsCouleur"
+                      label="Lib couleur"
+                      :items="itemscouleur"
                       v-model="couleur"
                       variant="outlined"
-                      :rules="rules(couleur,'Lib Couleur')"
+                      :rules="rules(couleur,'Lib couleur')"
                   ></v-combobox>
               </v-col>
 
@@ -216,14 +216,14 @@ let editDialog=defineModel()
 const modifier=()=>{
         store.commit('editRowArticlePopUp',props.itemtoEdit)
     }
-let itemsMarques=computed(()=>{return store.state.marques})
+let itemsmarques=computed(()=>{return store.state.marques})
 let itemsThemes=ref(['FRP-Fripe','PTC-Particulier','LUX-Luxe'])
 let itemsComposition=ref(['03-Cuir','06-Synthétique','44-Textile'])
 
 let itemsSousFamille=computed(()=>{
   let arr=store.state.familles.map(el=>el=el.split('|')[2])
   return arr.filter((x, i) => arr.indexOf(x) === i)})
- let itemsCouleur=ref(['black','red','green'])
+ let itemscouleur=ref(['black','red','green'])
  let marque=ref()
  let theme=ref()
  let composition=ref()
@@ -256,7 +256,7 @@ let rules=(value,libelle)=>{
 //  let marque=ref(props.itemtoEdit.marque)
 //  let theme=ref(props.itemtoEdit.theme)
 //  let composition=ref(props.itemtoEdit.composition)
-//  let couleur=ref(props.itemtoEdit.libCouleur)
+//  let couleur=ref(props.itemtoEdit.libcouleur)
 //  let sousFamille=ref(props.itemtoEdit.sousFamille)
 //  let prixPVC=ref(props.itemtoEdit.prixPublicTTC)
 //  let prixAchat=ref(props.itemtoEdit.prixAchatHT)

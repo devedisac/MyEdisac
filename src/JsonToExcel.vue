@@ -97,13 +97,13 @@ function  downloadFile (type) {
                 for(let ref in store.state.articles[marque][theme]){
                     for(let cab in store.state.articles[marque][theme][ref]){
                       if(type=='articles'){
-                        data.push({...store.state.articles[marque][theme][ref][cab],REPART:'',STOCK:'',ACHAT_EURO:''})
+                        data.push({...store.state.articles[marque][theme][ref][cab],repart:'',stock:'',achat_euro:''})
                         fileName=`ARTICLE_${date}_M.BENHAMADA`
                       }else if(type=='promo'){
-                        data.push({...store.state.articles[marque][theme][ref][cab],	TYPE_PROMO:codePromo.value, PROMO:promo.value,PRIX_PROMO:(promo.value?store.state.articles[marque][theme][ref][cab].VTE_EURO*(1-(promo.value*0.01)):''),REPART:'',STOCK:'',ACHAT_EURO:''})
-                        fileName=`PROMO_${store.state.articles[marque][theme][ref][cab].TYPE_PROMO}_${date}_M.BENHAMADA`
+                        data.push({...store.state.articles[marque][theme][ref][cab],	type_promo:codePromo.value, PROMO:promo.value,prix_promo:(promo.value?store.state.articles[marque][theme][ref][cab].vte_euro*(1-(promo.value*0.01)):''),repart:'',stock:'',achat_euro:''})
+                        fileName=`PROMO_${store.state.articles[marque][theme][ref][cab].type_promo}_${date}_M.BENHAMADA`
                       }
-                        // data.push({...store.state.articles[marque][theme][ref][cab],REPART:'',STOCK:'',ACHAT_EURO:''})
+                        // data.push({...store.state.articles[marque][theme][ref][cab],repart:'',stock:'',achat_euro:''})
                     }
                 }
             }

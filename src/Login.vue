@@ -104,7 +104,7 @@ const logIn=()=>{
     let config = {
         method: 'post',
         maxBodyLength: Infinity,
-        url: 'http://localhost:8282/apimyedisac/login',
+        url: 'http://vps-7154040e.vps.ovh.net:8282/apimyedisac/login',
         headers: { 
             'Content-Type': 'application/json'
         },

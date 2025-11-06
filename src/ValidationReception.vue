@@ -81,16 +81,16 @@
                                                     <v-text-field v-model="reception.numeroBon" label="Numéro" disabled></v-text-field>
                                                 </v-col> 
                                                 <v-col cols="12"  md="2">
-                                                    <v-text-field  v-model="reception.date" label="Date" disabled></v-text-field> 
+                                                    <v-text-field  :value="reception.date.split('T')[0]" label="Date" disabled></v-text-field> 
                                                 </v-col> 
                                                 <v-col cols="12" md="2">
                                                     <v-text-field  v-model="reception.vendeur" label="Vendeuse/Vendeur" disabled></v-text-field>
                                                 </v-col> 
                                                 <v-col cols="12" md="2">
-                                                    <v-combobox  v-model="reception.etat" label="Status" :items="itemsStatus" :disabled="reception&&termine=='true'"></v-combobox>
+                                                    <v-combobox  v-model="reception.etat" label="Status" :items="itemsStatus" :disabled="reception&&termine"></v-combobox>
                                                 </v-col> 
                                                 <v-col cols="12"  md="3">
-                                                    <v-text-field v-model="reception.informations" label="Motif" :disabled="reception&&termine=='true'||!reception.etat.match(/refus/gmi)"
+                                                    <v-text-field v-model="reception.informations" label="Motif" :disabled="reception&&termine||!reception.etat.match(/refus/gmi)"
                                                     
                                                     ></v-text-field>
                                                 </v-col>
@@ -150,7 +150,7 @@
                                                     <td>{{ item.composition }}</td>
                                                     <td>€<input type="text"  :value="item.prixPublicTTC!=0?item.prixPublicTTC:''" :style="[item.prixPublicTTC!=0?{'text-align': 'center' ,'size':3}:{'background-color':'pink','text-align': 'center' ,'size':3}]" style="text-align: center;" size="3" @change="modifier($event.target.value,title,item.id,'prixPublicTTC')"></td>
                                                     <td>{{ item.sousFamille }}</td>
-                                                    <td>{{ item.libCouleur }}</td>
+                                                    <td>{{ item.libcouleur }}</td>
                                                     <td >€{{ item.prixAchatHT }}</td>
                                                     <td>€{{ item.prixAchatOrigine }}</td>
                                                     <td><input type="text"  :value="item.qteCommande" style="text-align: center;" size="2" @change="modifier($event.target.value,title,item.id,'qteCommande')"> </td>
@@ -338,7 +338,7 @@ const modifier=(value,title,id,champs)=>{
 }
 let etat=()=>{
 
-    return (reception.value&&(reception.value.etat.match(/cours/gmi)||(reception.value.etat.match(/proposition/gmi)&&articles.value[0].prixAchatHT==0)||(reception.value.etat.match(/valid/gmi)&&reception.value.ticket.match(/non/gmi))||termine.value=='true'||(!reception.value.etat.match(/REFUS_CLIENT/gmi)&&reception.value.etat.match(/refus/gmi)&&(reception.value.informations==''||reception.value.informations==null))))?true:false
+    return (reception.value&&(reception.value.etat.match(/cours/gmi)||(reception.value.etat.match(/proposition/gmi)&&articles.value[0].prixAchatHT==0)||(reception.value.etat.match(/valid/gmi)&&reception.value.ticket.match(/non/gmi))||termine.value||(!reception.value.etat.match(/REFUS_CLIENT/gmi)&&reception.value.etat.match(/refus/gmi)&&(reception.value.informations==''||reception.value.informations==null))))?true:false
 }
 let dialogEmail=ref(false)
 let groupe=ref(['A','B'])
@@ -352,21 +352,21 @@ let title=ref()
 let mdpSaisie=ref()
 
 let headers=ref([
-    { key: 'marque',title: 'MARQUE'},
-    { key: 'theme', title: 'THEME' },
+    { key: 'marque',title: 'marque'},
+    { key: 'theme', title: 'theme' },
     { key: 'grade', title: 'GRADE' },
-    { key: 'refFourn', title: 'REF_FOURN' },
+    { key: 'refFourn', title: 'ref_fourn' },
     { key: 'composition', title: 'COMPOSITION' },
     { key: 'prixPublicTTC', title: 'PRIX_TTC' },
     { key: 'sousFamille', title: 'SOUS_FAMILLE' },
-    { key: 'libCouleur', title: 'COULEUR' },
+    { key: 'libcouleur', title: 'couleur' },
     { key: 'prixAchatHT', title: 'PRIX_REPRISE' },
     { key: 'prixAchatOrigine', title: 'PRIX_ORIGINE' },
     { key: 'qteCommande', title: 'QTE' },
     { key: 'accessoires', title: 'ACCESSOIRES' },
-    { key: 'poidnet', title: 'POIDNET_Kg' },
+    { key: 'poidnet', title: 'poidsnet' },
     { key: 'dimensions', title: 'DIMENSIONS_L*H*P' },
-    { key: 'remarque', title: 'REMARQUE_ACHETEUR' },
+    { key: 'remarque', title: 'REmarque_acheteur' },
     { key: 'totalBrut', title: 'TOTAL_BRUT' } 
     ]) 
 let photos=ref()
@@ -413,7 +413,7 @@ const getReception=(item,i)=>{
 }
 function getReceptions(){  
     store.commit('updateWaiting')  
-    let url=    `http://localhost:8282/apimyedisac/receptions`
+    let url=    `http://vps-7154040e.vps.ovh.net:8282/apimyedisac/receptions`
     let config = {
     method: 'get',
     url: url,
@@ -436,7 +436,7 @@ const getPhotos=(el)=>{
     let config = {
     method: 'get',
     maxBodyLength: Infinity,
-    url: 'http://localhost:8282/apimyedisac/getphoto',
+    url: 'http://vps-7154040e.vps.ovh.net:8282/apimyedisac/getphoto',
     headers: { 
         'Content-Type': 'application/json'
     },
@@ -455,14 +455,14 @@ const getPhotos=(el)=>{
 
 async  function validerReception(){
 
-    termine.value='true'
+    termine.value=true
     let data = {...bonReception.value,termine:termine.value}
     store.commit('terminerReception',data)
         
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
-    url: 'http://localhost:8282/apimyedisac/receptions',
+    url: 'http://vps-7154040e.vps.ovh.net:8282/apimyedisac/recordsfripe',
     headers: { 
         'Content-Type': 'application/json'
     },
@@ -483,7 +483,7 @@ async  function validerReception(){
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
-    url: 'http://localhost:8282/apimyedisac/resendemail',
+    url: 'http://vps-7154040e.vps.ovh.net:8282/apimyedisac/resendemail',
     headers: { 
         'Content-Type': 'application/json'
     },

@@ -42,7 +42,7 @@
                             <p>Tel : +33 (0)3 28 42 56 94</p>
                         </td>
                         <td style="border: 1;" width="300">
-                            <div><h6>Distributeur de la MARQUE</h6>
+                            <div><h6>Distributeur de la marque</h6>
                                 </div>   
                             <div><img src="https://www.edisac.com/images/article_la/etrier_negoce.png" alt="" width="300"></div> 
                         </td>
@@ -132,7 +132,7 @@
                         <td colspan="3" ><input size="6" type="text" :disabled="authorized" v-model="negoce.client.adresseFac"></td>
                     </tr>
                     <tr >
-                        <th >CONSIGNES / REMARQUES :</th>
+                        <th >CONSIGNES / REmarqueS :</th>
                         <td colspan="3"><input type="text" size="6" :disabled="authorized" v-model="negoce.fournisseur.remarque"></td>
                     </tr>
                 </tbody>
@@ -148,11 +148,11 @@
                 <table  style="border: 0.1em  solid">
                     <thead >
                         <tr >   
-                            <th width="100" style="border: 0.1em  solid">THEME</th> 
+                            <th width="100" style="border: 0.1em  solid">theme</th> 
                             <th width="100" style="border: 0.1em  solid;">Réf.</th>
                             <th width="100" style="border: 0.1em  solid;">Dés.</th>
-                            <th width="100" style="border: 0.1em  solid;">Couleur</th>
-                            <th width="100" style="border: 0.1em  solid;">Taille</th>
+                            <th width="100" style="border: 0.1em  solid;">couleur</th>
+                            <th width="100" style="border: 0.1em  solid;">taille</th>
                             <th width="100" style="border: 0.1em  solid;" @click="rechercherArticleStatut={statut:false,msg:''};rechercherArticle='';dialogaAjout=true;tab='art'" class="iconAdd"><v-icon class="iconAdd" icon="mdi-store-search" ></v-icon></th>
                             <th width="100" style="border: 0.1em  solid;">Statut</th>
                             <th width="100" style="border: 0.1em  solid;"></th>
@@ -166,18 +166,18 @@
             </div>
         
            <div  v-for="theme in negoce.articles"><span><v-icon class="iconAdd" icon="mdi-plus" @click="dialogaAjout=true;selectArticle()"></v-icon></span>
-            {{theme[Object.keys(theme)[0]][Object.keys(theme[Object.keys(theme)[0]])[0]].THEME}}
+            {{theme[Object.keys(theme)[0]][Object.keys(theme[Object.keys(theme)[0]])[0]].theme}}
             
                 <div  v-for="refs in theme" >
                     <table  >
                         <tbody style="border: 0.1em  solid;">
                             <tr >
                                 <th width="100" rowspan="30" valign="top">
-                                    <img style="border: 1px solid grey;padding: 1px;" @click="imageDialog=true;srcImage=`https://www.edisac.com/images/article_la/${refs[Object.keys(refs)[0]].IMAGENAME}`" v-if="refs[Object.keys(refs)[0]].IMAGENAME" :src="`https://www.edisac.com/images/article_la/${refs[Object.keys(refs)[0]].IMAGENAME}`"  width="100px" height="70px">
+                                    <img style="border: 1px solid grey;padding: 1px;" @click="imageDialog=true;srcImage=`https://www.edisac.com/images/article_la/${refs[Object.keys(refs)[0]].imagename}`" v-if="refs[Object.keys(refs)[0]].imagename" :src="`https://www.edisac.com/images/article_la/${refs[Object.keys(refs)[0]].imagename}`"  width="100px" height="70px">
                                 </th>
-                                <th width="100" ><v-icon @click="dialogaAjout=true;selectArticle(refs[Object.keys(refs)[0]].CODE_THEME)" v-if="refs[Object.keys(refs)[0]].REFERENCE_Y2==theme[Object.keys(theme)[0]][Object.keys(theme[Object.keys(theme)[0]])[0]].REFERENCE_Y2" class="iconAdd" icon="mdi-plus" ></v-icon><span @dblclick="deleteDialog=true;articleToDelete={type:'ref',art:refs[Object.keys(refs)[0]]}">{{ refs[Object.keys(refs)[0]].REFERENCE_Y2 }}</span></th>
-                                <th width="100" >{{ refs[Object.keys(refs)[0]].DESIGNATION }}</th>
-                                <th width="100" class="iconAdd"><v-icon class="iconAdd" icon="mdi-plus" @click="dialogaAjout=true;selectArticle(refs[Object.keys(refs)[0]].CODE_THEME,refs[Object.keys(refs)[0]].REFERENCE_Y2)"></v-icon></th>
+                                <th width="100" ><v-icon @click="dialogaAjout=true;selectArticle(refs[Object.keys(refs)[0]].code_theme)" v-if="refs[Object.keys(refs)[0]].reference_y2==theme[Object.keys(theme)[0]][Object.keys(theme[Object.keys(theme)[0]])[0]].reference_y2" class="iconAdd" icon="mdi-plus" ></v-icon><span @dblclick="deleteDialog=true;articleToDelete={type:'ref',art:refs[Object.keys(refs)[0]]}">{{ refs[Object.keys(refs)[0]].reference_y2 }}</span></th>
+                                <th width="100" >{{ refs[Object.keys(refs)[0]].designation }}</th>
+                                <th width="100" class="iconAdd"><v-icon class="iconAdd" icon="mdi-plus" @click="dialogaAjout=true;selectArticle(refs[Object.keys(refs)[0]].code_theme,refs[Object.keys(refs)[0]].reference_y2)"></v-icon></th>
                                 <th colspan="8" ></th>
                                  
                             </tr>
@@ -186,15 +186,15 @@
                                 <!-- <td width="100" ></td> -->
                                 <td width="100" ></td>
                                 <td width="100" ></td>
-                                <td width="100"  ><span @dblclick="deleteDialog=true;articleToDelete={type:'color',art:article}">{{`${article.CODE_COULEUR}-${article.COULEUR}`}}</span></td>
-                                <td width="100"  >{{article.TAILLE}}</td>
+                                <td width="100"  ><span @dblclick="deleteDialog=true;articleToDelete={type:'color',art:article}">{{`${article.code_couleur}-${article.couleur}`}}</span></td>
+                                <td width="100"  >{{article.taille}}</td>
                                 <td width="100" ></td>
                                 <td width="100" ><v-icon :icon="etatStock(article).icon" size="small" :color="etatStock(article).color"></v-icon></td>
                                 <td width="100" ></td>
                                 <td width="100" style="border: 0.1em  solid;"><input min="0" size="6" style="width: 90%;" type="number" v-model="article.qte"></td>
-                                <td width="100" style="border: 0.1em  solid;"><input min="0" size="6" style="width: 70%;" type="number" v-model="article.VTE_NEGOCE"><span >€</span></td>
-                                <td width="100" style="border: 0.1em  solid;"><input min="0" size="6" style="width: 70%;" type="number" v-model="article.VTE_EURO"><span >€</span></td>
-                                <td width="100" style="border: 0.1em  solid;"><input min="0" size="6" style="width: 70%;" type="number" :value="(article.VTE_NEGOCE*article.qte).toFixed(2)" disabled><span > €</span></td>
+                                <td width="100" style="border: 0.1em  solid;"><input min="0" size="6" style="width: 70%;" type="number" v-model="article.vte_negoce"><span >€</span></td>
+                                <td width="100" style="border: 0.1em  solid;"><input min="0" size="6" style="width: 70%;" type="number" v-model="article.vte_euro"><span >€</span></td>
+                                <td width="100" style="border: 0.1em  solid;"><input min="0" size="6" style="width: 70%;" type="number" :value="(article.vte_negoce*article.qte).toFixed(2)" disabled><span > €</span></td>
                             </tr>
                         </tbody>
                     </table>
@@ -443,16 +443,16 @@
                                     <td  >
                                         
                                         <div class="input-group input-group-sm mb-3">
-                                            <button style="width: 150px;" @click="color.qte++" class="btn btn-outline-secondary" type="button" id="button-addon1">{{ `${color.TAILLE?color.CODE_COULEUR+"-"+color.COULEUR+"-"+color.TAILLE:color.CODE_COULEUR+"-"+color.COULEUR}` }}</button>
-                                            <!-- <span @click="color.qte++" class="input-group-text" id="inputGroup-sizing-sm">{{ `${color.TAILLE?color.COULEUR+"-"+color.TAILLE:color.COULEUR}` }}</span> -->
-                                            <!-- <span style="width: 200px;" @click="color.qte++" class="input-group-text" >{{ color.EAN13_Y2 }}</span> -->
-                                             <input  v-if="EAN13Choice" :style="[gererateEAN13(color.EAN13_Y2).erreur?{'color':'red','width': '120px'}:{'color':'green','width': '120px'}]" v-model="color.EAN13_Y2"  class="form-control form-control-sm" type="text" ></input>
+                                            <button style="width: 150px;" @click="color.qte++" class="btn btn-outline-secondary" type="button" id="button-addon1">{{ `${color.taille?color.code_couleur+"-"+color.couleur+"-"+color.taille:color.code_couleur+"-"+color.couleur}` }}</button>
+                                            <!-- <span @click="color.qte++" class="input-group-text" id="inputGroup-sizing-sm">{{ `${color.taille?color.couleur+"-"+color.taille:color.couleur}` }}</span> -->
+                                            <!-- <span style="width: 200px;" @click="color.qte++" class="input-group-text" >{{ color.ean13_y2 }}</span> -->
+                                             <input  v-if="EAN13Choice" :style="[gererateEAN13(color.ean13_y2).erreur?{'color':'red','width': '120px'}:{'color':'green','width': '120px'}]" v-model="color.ean13_y2"  class="form-control form-control-sm" type="text" ></input>
                                             <input  style="width: 70px;" v-model="color.qte"  min="0" class="form-control form-control-sm" type="number" ></input>
                                             <span ><v-icon style="margin-top: 8px;margin-left: 8px;" :icon="etatStock(color).icon" size="small" :color="etatStock(color).color"></v-icon></span>
                                             
                                         </div>
                                         <!-- <div style="" > -->
-                                            <p  v-if="EAN13Choice&&gererateEAN13(color.EAN13_Y2).erreur" style="color:red;height: 2px;text-align: center;">Vérifiez le code ean13</p>  
+                                            <p  v-if="EAN13Choice&&gererateEAN13(color.ean13_y2).erreur" style="color:red;height: 2px;text-align: center;">Vérifiez le code ean13</p>  
                                         <!-- </div> -->
                                              
                                     </td>
@@ -510,7 +510,7 @@
         <v-card
           max-width="400"
           prepend-icon="$error"
-          :text="`${articleToDelete.type=='color'?'Vous voulez vraiment supprimer la couleur '+articleToDelete.art.COULEUR+' ?':'Vous voulez vraiment supprimer la référence '+articleToDelete.art.REFERENCE_Y2+' ?'}`"
+          :text="`${articleToDelete.type=='color'?'Vous voulez vraiment supprimer la couleur '+articleToDelete.art.couleur+' ?':'Vous voulez vraiment supprimer la référence '+articleToDelete.art.reference_y2+' ?'}`"
           title="Suppression"
         >
           <template v-slot:actions>
@@ -620,7 +620,7 @@
             email:'emailtest',
             telephone:'0769',
             siteweb:'site',
-            reMARQUE:'ReMARQUE'
+            remarque:'Remarque'
         },
         fraisPort:20,
         articles:{
@@ -629,17 +629,17 @@
                 '080-0EMAD013':{
                     '1000005926069':
                     {
-                        REFERENCE_Y2:'080-0EMAD013',
-                        CODEBARRE:'1000005926069',
-                        CODE_COULEUR:'01',
-                        COULEUR:'Noir',
-                        CODEBARRE:'3663779244609',
-                        EAN13_Y2:'',CODE_THEME:'ET90',
-                        THEME:'MADRAS',
-                        MARQUE:'etrier',
-                        DESIGNATION:'Porte-cartes',
-                        VTE_EURO:59,
-                        VTE_NEGOCE:25,
+                        reference_y2:'080-0EMAD013',
+                        codebarre:'1000005926069',
+                        code_couleur:'01',
+                        couleur:'Noir',
+                        codebarre:'3663779244609',
+                        ean13_y2:'',code_theme:'ET90',
+                        theme:'MADRAS',
+                        marque:'etrier',
+                        designation:'Porte-cartes',
+                        vte_euro:59,
+                        vte_negoce:25,
                         qte:0
                     }
                 }
@@ -647,72 +647,72 @@
         },
         //             '1000000000002':
         //             {
-        //                 REFERENCE_Y2:'080-0EMAD013',
-        //                 CODE_COULEUR:'002',
-        //                 COULEUR:'Rouge',
-        //                 CODEBARRE:'1000000000002',
-        //                 EAN13_Y2:'',CODE_THEME:'ET90',
-        //                 THEME:'SOSOMAO',
-        //                 MARQUE:'etrier',
-        //                 DESIGNATION:'Sac à dos',
-        //                 VTE_EURO:59,
-        //                 VTE_NEGOCE:25,
+        //                 reference_y2:'080-0EMAD013',
+        //                 code_couleur:'002',
+        //                 couleur:'Rouge',
+        //                 codebarre:'1000000000002',
+        //                 ean13_y2:'',code_theme:'ET90',
+        //                 theme:'SOSOMAO',
+        //                 marque:'etrier',
+        //                 designation:'Sac à dos',
+        //                 vte_euro:59,
+        //                 vte_negoce:25,
         //                 qte:2
         //             },
         //             '1000000000003': {
-        //                 REFERENCE_Y2:'080-0EMAD013',
-        //                 CODE_COULEUR:'003',
-        //                 COULEUR:'Beige',
-        //                 CODEBARRE:'1000000000003',
-        //                 EAN13_Y2:'',CODE_THEME:'ET90',
-        //                 THEME:'SOSOMAO',
-        //                 MARQUE:'etrier',
-        //                 DESIGNATION:'Sac à dos',
-        //                 VTE_EURO:59,
-        //                 VTE_NEGOCE:25,
+        //                 reference_y2:'080-0EMAD013',
+        //                 code_couleur:'003',
+        //                 couleur:'Beige',
+        //                 codebarre:'1000000000003',
+        //                 ean13_y2:'',code_theme:'ET90',
+        //                 theme:'SOSOMAO',
+        //                 marque:'etrier',
+        //                 designation:'Sac à dos',
+        //                 vte_euro:59,
+        //                 vte_negoce:25,
         //                 qte:4
         //             }
         //         },
         //         '080-0EMAD011':{
         //             '1000000000001':
         //             {
-        //                 REFERENCE_Y2:'080-0EMAD011',
-        //                 CODE_COULEUR:'001',
-        //                 COULEUR:'Noir',
-        //                 CODEBARRE:'',
-        //                 EAN13_Y2:'',CODE_THEME:'ET90',
-        //                 THEME:'SOSOMAO',
-        //                 MARQUE:'etrier',
-        //                 DESIGNATION:'Sac à dos',
-        //                 VTE_EURO:59,
-        //                 VTE_NEGOCE:25,
+        //                 reference_y2:'080-0EMAD011',
+        //                 code_couleur:'001',
+        //                 couleur:'Noir',
+        //                 codebarre:'',
+        //                 ean13_y2:'',code_theme:'ET90',
+        //                 theme:'SOSOMAO',
+        //                 marque:'etrier',
+        //                 designation:'Sac à dos',
+        //                 vte_euro:59,
+        //                 vte_negoce:25,
         //                 qte:0
         //             },
         //             '1000000000002':
         //             {
-        //                 REFERENCE_Y2:'080-0EMAD011',
-        //                 CODE_COULEUR:'002',
-        //                 COULEUR:'Rouge',
-        //                 CODEBARRE:'',
-        //                 EAN13_Y2:'',CODE_THEME:'ET90',
-        //                 THEME:'SOSOMAO',
-        //                 MARQUE:'etrier',
-        //                 DESIGNATION:'Sac à dos',
-        //                 VTE_EURO:59,
-        //                 VTE_NEGOCE:25,
+        //                 reference_y2:'080-0EMAD011',
+        //                 code_couleur:'002',
+        //                 couleur:'Rouge',
+        //                 codebarre:'',
+        //                 ean13_y2:'',code_theme:'ET90',
+        //                 theme:'SOSOMAO',
+        //                 marque:'etrier',
+        //                 designation:'Sac à dos',
+        //                 vte_euro:59,
+        //                 vte_negoce:25,
         //                 qte:2
         //             },
         //             '1000000000003': {
-        //                 REFERENCE_Y2:'080-0EMAD011',
-        //                 CODE_COULEUR:'003',
-        //                 COULEUR:'Beige',
-        //                 CODEBARRE:'1000000000003',
-        //                 EAN13_Y2:'',CODE_THEME:'ET90',
-        //                 THEME:'SOSOMAO',
-        //                 MARQUE:'etrier',
-        //                 DESIGNATION:'Sac à dos',
-        //                 VTE_EURO:59,
-        //                 VTE_NEGOCE:25,
+        //                 reference_y2:'080-0EMAD011',
+        //                 code_couleur:'003',
+        //                 couleur:'Beige',
+        //                 codebarre:'1000000000003',
+        //                 ean13_y2:'',code_theme:'ET90',
+        //                 theme:'SOSOMAO',
+        //                 marque:'etrier',
+        //                 designation:'Sac à dos',
+        //                 vte_euro:59,
+        //                 vte_negoce:25,
         //                 qte:4
         //             }
         //         }
@@ -722,43 +722,43 @@
         //         '709-ETRA004S':{
         //             '1000000000001':
         //             {
-        //                 REFERENCE_Y2:'709-ETRA004S',
-        //                 CODE_COULEUR:'001',
-        //                 COULEUR:'Noir',
-        //                 CODEBARRE:'1000000000001',
-        //                 EAN13_Y2:'',CODE_THEME:'ET102',
-        //                 THEME:'SOSOMA3',
-        //                 MARQUE:'etrier',
-        //                 DESIGNATION:'Sac à dos',
-        //                 VTE_EURO:59,
-        //                 VTE_NEGOCE:25,
+        //                 reference_y2:'709-ETRA004S',
+        //                 code_couleur:'001',
+        //                 couleur:'Noir',
+        //                 codebarre:'1000000000001',
+        //                 ean13_y2:'',code_theme:'ET102',
+        //                 theme:'SOSOMA3',
+        //                 marque:'etrier',
+        //                 designation:'Sac à dos',
+        //                 vte_euro:59,
+        //                 vte_negoce:25,
         //                 qte:0
         //             },
         //             '1000000000002':
         //             {
-        //                 REFERENCE_Y2:'709-ETRA004S',
-        //                 CODE_COULEUR:'002',
-        //                 COULEUR:'Rouge',
-        //                 CODEBARRE:'1000000000001',
-        //                 EAN13_Y2:'',CODE_THEME:'ET102',
-        //                 THEME:'SOSOMA3',
-        //                 MARQUE:'etrier',
-        //                 DESIGNATION:'Sac à dos',
-        //                 VTE_EURO:59,
-        //                 VTE_NEGOCE:25,
+        //                 reference_y2:'709-ETRA004S',
+        //                 code_couleur:'002',
+        //                 couleur:'Rouge',
+        //                 codebarre:'1000000000001',
+        //                 ean13_y2:'',code_theme:'ET102',
+        //                 theme:'SOSOMA3',
+        //                 marque:'etrier',
+        //                 designation:'Sac à dos',
+        //                 vte_euro:59,
+        //                 vte_negoce:25,
         //                 qte:2
         //             },
         //             '1000000000003': {
-        //                 REFERENCE_Y2:'709-ETRA004S',
-        //                 CODE_COULEUR:'003',
-        //                 COULEUR:'Beige',
-        //                 CODEBARRE:'1000000000003',
-        //                 EAN13_Y2:'',CODE_THEME:'ET102',
-        //                 THEME:'SOSOMA3',
-        //                 MARQUE:'etrier',
-        //                 DESIGNATION:'Sac à dos',
-        //                 VTE_EURO:59,
-        //                 VTE_NEGOCE:25,
+        //                 reference_y2:'709-ETRA004S',
+        //                 code_couleur:'003',
+        //                 couleur:'Beige',
+        //                 codebarre:'1000000000003',
+        //                 ean13_y2:'',code_theme:'ET102',
+        //                 theme:'SOSOMA3',
+        //                 marque:'etrier',
+        //                 designation:'Sac à dos',
+        //                 vte_euro:59,
+        //                 vte_negoce:25,
         //                 qte:4
         //             }
         //         },
@@ -766,43 +766,43 @@
         //         '709-ETRA022L':{
         //             '1000000000001':
         //             {
-        //                 REFERENCE_Y2:'709-ETRA022L',
-        //                 CODE_COULEUR:'001',
-        //                 COULEUR:'Noir',
-        //                 CODEBARRE:'1000000000001',
-        //                 EAN13_Y2:'',CODE_THEME:'ET102',
-        //                 THEME:'SOSOMA3',
-        //                 MARQUE:'etrier',
-        //                 DESIGNATION:'Sac à dos',
-        //                 VTE_EURO:59,
-        //                 VTE_NEGOCE:25,
+        //                 reference_y2:'709-ETRA022L',
+        //                 code_couleur:'001',
+        //                 couleur:'Noir',
+        //                 codebarre:'1000000000001',
+        //                 ean13_y2:'',code_theme:'ET102',
+        //                 theme:'SOSOMA3',
+        //                 marque:'etrier',
+        //                 designation:'Sac à dos',
+        //                 vte_euro:59,
+        //                 vte_negoce:25,
         //                 qte:0
         //             },
         //             '1000000000002':
         //             {
-        //                 REFERENCE_Y2:'709-ETRA022L',
-        //                 CODE_COULEUR:'002',
-        //                 COULEUR:'Rouge',
-        //                 CODEBARRE:'1000000000001',
-        //                 EAN13_Y2:'',CODE_THEME:'ET102',
-        //                 THEME:'SOSOMA3',
-        //                 MARQUE:'etrier',
-        //                 DESIGNATION:'Sac à dos',
-        //                 VTE_EURO:59,
-        //                 VTE_NEGOCE:25,
+        //                 reference_y2:'709-ETRA022L',
+        //                 code_couleur:'002',
+        //                 couleur:'Rouge',
+        //                 codebarre:'1000000000001',
+        //                 ean13_y2:'',code_theme:'ET102',
+        //                 theme:'SOSOMA3',
+        //                 marque:'etrier',
+        //                 designation:'Sac à dos',
+        //                 vte_euro:59,
+        //                 vte_negoce:25,
         //                 qte:2
         //             },
         //             '1000000000003': {
-        //                 REFERENCE_Y2:'709-ETRA022L',
-        //                 CODE_COULEUR:'003',
-        //                 COULEUR:'Beige',
-        //                 CODEBARRE:'1000000000003',
-        //                 EAN13_Y2:'',CODE_THEME:'ET102',
-        //                 THEME:'SOSOMA3',
-        //                 MARQUE:'etrier',
-        //                 DESIGNATION:'Sac à dos',
-        //                 VTE_EURO:59,
-        //                 VTE_NEGOCE:25,
+        //                 reference_y2:'709-ETRA022L',
+        //                 code_couleur:'003',
+        //                 couleur:'Beige',
+        //                 codebarre:'1000000000003',
+        //                 ean13_y2:'',code_theme:'ET102',
+        //                 theme:'SOSOMA3',
+        //                 marque:'etrier',
+        //                 designation:'Sac à dos',
+        //                 vte_euro:59,
+        //                 vte_negoce:25,
         //                 qte:4
         //             }
         //         }
@@ -838,7 +838,7 @@
             email:'emailtest',
             telephone:'0769',
             siteweb:'site',
-            reMARQUE:'ReMARQUE'
+            remarque:'Remarque'
         },
         fraisPort:20,
         articles:{
@@ -847,17 +847,17 @@
                 '080-0EMAD013':{
                     '1000005926069':
                     {
-                        REFERENCE_Y2:'080-0EMAD013',
-                        CODEBARRE:'1000005926069',
-                        CODE_COULEUR:'01',
-                        COULEUR:'Noir',
-                        CODEBARRE:'3663779244609',
-                        EAN13_Y2:'',CODE_THEME:'ET90',
-                        THEME:'MADRAS',
-                        MARQUE:'etrier',
-                        DESIGNATION:'Porte-cartes',
-                        VTE_EURO:59,
-                        VTE_NEGOCE:25,
+                        reference_y2:'080-0EMAD013',
+                        codebarre:'1000005926069',
+                        code_couleur:'01',
+                        couleur:'Noir',
+                        codebarre:'3663779244609',
+                        ean13_y2:'',code_theme:'ET90',
+                        theme:'MADRAS',
+                        marque:'etrier',
+                        designation:'Porte-cartes',
+                        vte_euro:59,
+                        vte_negoce:25,
                         qte:0
                     }
                 }
@@ -918,7 +918,7 @@
                     return
                 }
                 for(let cab in store.state.articles[731][theme][ref]){
-                    if(cab==rechercherArticle.value || rechercherArticle.value==store.state.articles[731][theme][ref][cab].EAN13_Y2){                    
+                    if(cab==rechercherArticle.value || rechercherArticle.value==store.state.articles[731][theme][ref][cab].ean13_y2){                    
                         articleToAdd.value={[cab]:
                             {
                             ...store.state.articles['731'][theme][ref][cab],qte:1
@@ -941,29 +941,29 @@
     function addArticle(){
       for(let art in articleToAdd.value){
         if(articleToAdd.value[art].qte){
-            if(!negoce.value.articles[articleToAdd.value[art].CODE_THEME]){
+            if(!negoce.value.articles[articleToAdd.value[art].code_theme]){
                 negoce.value.articles={
                     ...negoce.value.articles,
-                    [articleToAdd.value[art].CODE_THEME]: negoce.value.articles[articleToAdd.value[art].CODE_THEME]=
-                    {...negoce.value.articles[articleToAdd.value[art].CODE_THEME],
-                        [articleToAdd.value[art].REFERENCE_Y2]:{
-                            [articleToAdd.value[art].CODEBARRE]:articleToAdd.value[art]
+                    [articleToAdd.value[art].code_theme]: negoce.value.articles[articleToAdd.value[art].code_theme]=
+                    {...negoce.value.articles[articleToAdd.value[art].code_theme],
+                        [articleToAdd.value[art].reference_y2]:{
+                            [articleToAdd.value[art].codebarre]:articleToAdd.value[art]
                         }
                     }
                 }
                 
             }
-            else if(!negoce.value.articles[articleToAdd.value[art].CODE_THEME][articleToAdd.value[art].REFERENCE_Y2]){               
-                negoce.value.articles[articleToAdd.value[art].CODE_THEME]=
-                {...negoce.value.articles[articleToAdd.value[art].CODE_THEME],
-                    [articleToAdd.value[art].REFERENCE_Y2]:{
-                        [articleToAdd.value[art].CODEBARRE]:articleToAdd.value[art]
+            else if(!negoce.value.articles[articleToAdd.value[art].code_theme][articleToAdd.value[art].reference_y2]){               
+                negoce.value.articles[articleToAdd.value[art].code_theme]=
+                {...negoce.value.articles[articleToAdd.value[art].code_theme],
+                    [articleToAdd.value[art].reference_y2]:{
+                        [articleToAdd.value[art].codebarre]:articleToAdd.value[art]
                     }
                 }
-            }else if(!negoce.value.articles[articleToAdd.value[art].CODE_THEME][articleToAdd.value[art].REFERENCE_Y2][articleToAdd.value[art].CODEBARRE]){             
-                negoce.value.articles[articleToAdd.value[art].CODE_THEME][articleToAdd.value[art].REFERENCE_Y2]=
-                {...negoce.value.articles[articleToAdd.value[art].CODE_THEME][articleToAdd.value[art].REFERENCE_Y2],
-                    [articleToAdd.value[art].CODEBARRE]:articleToAdd.value[art]
+            }else if(!negoce.value.articles[articleToAdd.value[art].code_theme][articleToAdd.value[art].reference_y2][articleToAdd.value[art].codebarre]){             
+                negoce.value.articles[articleToAdd.value[art].code_theme][articleToAdd.value[art].reference_y2]=
+                {...negoce.value.articles[articleToAdd.value[art].code_theme][articleToAdd.value[art].reference_y2],
+                    [articleToAdd.value[art].codebarre]:articleToAdd.value[art]
                 }
             }
         }
@@ -972,12 +972,12 @@
     }
     let articleToAddTab=ref([])
     function etatStock(article){
-        if(article.STOCK){
-            if(article.STOCK.NEGO&&article.STOCK.NEGO>=30){
+        if(article.stock){
+            if(article.stock.NEGO&&article.stock.NEGO>=30){
                 return {icon:"$success",color:"success"}
-            }else if(article.STOCK.NEGO&&article.STOCK.NEGO>=10){
+            }else if(article.stock.NEGO&&article.stock.NEGO>=10){
                 return {icon:"$info",color:"primary"}
-            }else if(article.STOCK.NEGO&&article.STOCK.NEGO>=3){
+            }else if(article.stock.NEGO&&article.stock.NEGO>=3){
                 return {icon:"$info",color:"warning"}
             }else{
                 return {icon:"$error",color:"error"}
@@ -1053,10 +1053,10 @@
                 articleToAdd.value= store.state.articles['731'][theme]
                 for(let ref in store.state.articles['731'][theme]  ){
                     if(!negoce.value.articles[theme]){
-                        articleToAddTab.value.push({code:ref,libelle:store.state.articles['731'][theme][ref][Object.keys(store.state.articles['731'][theme][ref])[0]].DESIGNATION,theme:store.state.articles['731'][theme][ref][Object.keys(store.state.articles['731'][theme][ref])[0]].CODE_THEME})
+                        articleToAddTab.value.push({code:ref,libelle:store.state.articles['731'][theme][ref][Object.keys(store.state.articles['731'][theme][ref])[0]].designation,theme:store.state.articles['731'][theme][ref][Object.keys(store.state.articles['731'][theme][ref])[0]].code_theme})
                     }else{
                         if(!negoce.value.articles[theme][ref]){
-                          articleToAddTab.value.push({code:ref,libelle:store.state.articles['731'][theme][ref][Object.keys(store.state.articles['731'][theme][ref])[0]].DESIGNATION,theme:store.state.articles['731'][theme][ref][Object.keys(store.state.articles['731'][theme][ref])[0]].CODE_THEME})  
+                          articleToAddTab.value.push({code:ref,libelle:store.state.articles['731'][theme][ref][Object.keys(store.state.articles['731'][theme][ref])[0]].designation,theme:store.state.articles['731'][theme][ref][Object.keys(store.state.articles['731'][theme][ref])[0]].code_theme})  
                         }
                     }
                 }
@@ -1069,7 +1069,7 @@
                 articleToAdd.value= store.state.articles['731']
                 for(let th in store.state.articles['731'] ){
                     if(!negoce.value.articles[th]){
-                        articleToAddTab.value.push({code:th,libelle:store.state.articles['731'][th][Object.keys(store.state.articles['731'][th])[0]][Object.keys(store.state.articles['731'][th][Object.keys(store.state.articles['731'][th])[0]])[0]].THEME})
+                        articleToAddTab.value.push({code:th,libelle:store.state.articles['731'][th][Object.keys(store.state.articles['731'][th])[0]][Object.keys(store.state.articles['731'][th][Object.keys(store.state.articles['731'][th])[0]])[0]].theme})
                     }
                 }
                 articleToAddTabFilter.value=articleToAddTab.value
@@ -1080,23 +1080,23 @@
     let articleToDelete=ref()
     function supprimer(){
         if(articleToDelete.value.type=='color'){
-            if(Object.keys(negoce.value.articles[articleToDelete.value.art.CODE_THEME][articleToDelete.value.art.REFERENCE_Y2]).length>1){
-            delete negoce.value.articles[articleToDelete.value.art.CODE_THEME][articleToDelete.value.art.REFERENCE_Y2][articleToDelete.value.art.CODEBARRE];
+            if(Object.keys(negoce.value.articles[articleToDelete.value.art.code_theme][articleToDelete.value.art.reference_y2]).length>1){
+            delete negoce.value.articles[articleToDelete.value.art.code_theme][articleToDelete.value.art.reference_y2][articleToDelete.value.art.codebarre];
         }else{
-            if(Object.keys(negoce.value.articles[articleToDelete.value.art.CODE_THEME]).length>1){
-                delete negoce.value.articles[articleToDelete.value.art.CODE_THEME][articleToDelete.value.art.REFERENCE_Y2];
+            if(Object.keys(negoce.value.articles[articleToDelete.value.art.code_theme]).length>1){
+                delete negoce.value.articles[articleToDelete.value.art.code_theme][articleToDelete.value.art.reference_y2];
             }else{ 
                 if(Object.keys(negoce.value.articles).length>1){
-                    delete negoce.value.articles[articleToDelete.value.art.CODE_THEME]
+                    delete negoce.value.articles[articleToDelete.value.art.code_theme]
                 }
             }
         }
         }else{
-            if(Object.keys(negoce.value.articles[articleToDelete.value.art.CODE_THEME]).length>1){
-                delete negoce.value.articles[articleToDelete.value.art.CODE_THEME][articleToDelete.value.art.REFERENCE_Y2];
+            if(Object.keys(negoce.value.articles[articleToDelete.value.art.code_theme]).length>1){
+                delete negoce.value.articles[articleToDelete.value.art.code_theme][articleToDelete.value.art.reference_y2];
             }else{ 
                 if(Object.keys(negoce.value.articles).length>1){
-                    delete negoce.value.articles[articleToDelete.value.art.CODE_THEME]
+                    delete negoce.value.articles[articleToDelete.value.art.code_theme]
                 }
             }
         }
@@ -1113,7 +1113,7 @@
     function totaleHt(params) {
         let totale=0
         for (let el in params){
-            totale+=Number(params[el].qte)*params[el].VTE_NEGOCE
+            totale+=Number(params[el].qte)*params[el].vte_negoce
         }
         return totale.toFixed(2)
     }
@@ -1130,7 +1130,7 @@
         let totale=0
         for(let el in params){
             for (let el1 in params[el]){
-                totale+=Number(params[el][el1].qte)*params[el][el1].VTE_NEGOCE
+                totale+=Number(params[el][el1].qte)*params[el][el1].vte_negoce
             }
         }
         return totale.toFixed(2)
@@ -1141,7 +1141,7 @@
         for(let el in params){
             for (let el1 in params[el]){
                 for(let el2 in params[el][el1]){
-                    totale+=Number(params[el][el1][el2].qte)*params[el][el1][el2].VTE_NEGOCE
+                    totale+=Number(params[el][el1][el2].qte)*params[el][el1][el2].vte_negoce
                     qte+=params[el][el1][el2].qte
                 }
                 
@@ -1168,7 +1168,7 @@
         let qte=0
         let params=negoce.value.articles
         for(let el in params){
-            tab.push(params[el][Object.keys(params[el])[0]][Object.keys(params[el][Object.keys(params[el])[0]])[0]].THEME)
+            tab.push(params[el][Object.keys(params[el])[0]][Object.keys(params[el][Object.keys(params[el])[0]])[0]].theme)
             
             colorTab.push(colorPalette[i])
             i++
@@ -1205,7 +1205,7 @@
     watch(rechercher,()=>{
         let regex = new RegExp(rechercher.value, "i")
         if(tab.value=='one'){
-            articleToAddTabFilter.value=articleToAddTab.value.filter(el=>(`${el.CODE_COULEUR}${el.COULEUR}${el.CODEBARRE}${el.EAN13_Y2}`).match(regex))
+            articleToAddTabFilter.value=articleToAddTab.value.filter(el=>(`${el.code_couleur}${el.couleur}${el.codebarre}${el.ean13_y2}`).match(regex))
         }else{
             articleToAddTabFilter.value=articleToAddTab.value.filter(el=>(`${el.code}${el.libelle}`).match(regex))
         } 
@@ -1217,7 +1217,7 @@
             marques:'731',
             collections:'H25,E25,E24,H24'
         }
-        let url=    `http://my.edisac.com:8282/apimyedisac/articles`
+        let url=    `http://my.edisac.com:8282/apimyedisac/articlesdeep`
         let config = {
         method: 'get',
         url: url,
@@ -1243,7 +1243,7 @@
             let config = {
             method: 'post',
             maxBodyLength: Infinity,
-            url: 'http://localhost:8282/apimyedisac/upload',
+            url: 'http://vps-7154040e.vps.ovh.net:8282/apimyedisac/upload',
             headers: { 
                 'Content-Type': 'application/json'
             },
@@ -1263,7 +1263,7 @@
     let numneg=ref()
     async function getCommandeNegoce (numnegtoget){
         store.commit('updateWaiting')
-        let url=    `http://localhost:8282/apimyedisac/negoce`
+        let url=    `http://vps-7154040e.vps.ovh.net:8282/apimyedisac/negoce`
         let config = {
         method: 'get',
         url: url,
@@ -1291,7 +1291,7 @@
         let config = {
         method: 'post',
         maxBodyLength: Infinity,
-        url: 'http://localhost:8282/apimyedisac/negoce',
+        url: 'http://vps-7154040e.vps.ovh.net:8282/apimyedisac/negoce',
         headers: { 
             'Content-Type': 'application/json'
         },

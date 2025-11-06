@@ -26,9 +26,9 @@
             </tr>
             <tr>
             <td   width="100" >image</td>
-            <td>{{ references[Object.keys(references)[0]].REFERENCE_Y2 }}</td>
-            <td>{{ references[Object.keys(references)[0]].REF_FOURN }}</td>
-            <td>{{ references[Object.keys(references)[0]].DESIGNATION }}</td>
+            <td>{{ references[Object.keys(references)[0]].reference_y2 }}</td>
+            <td>{{ references[Object.keys(references)[0]].ref_fourn }}</td>
+            <td>{{ references[Object.keys(references)[0]].designation }}</td>
             <td> 
                 <select name="collections" id="collections" v-model="collectionRef">
                     <option  v-for="key in collections">{{key}}</option>
@@ -36,11 +36,11 @@
             </td>
             <td></td>
             <td></td>
-            <td> <input type="text" id="name" name="name"  :value="references[Object.keys(references)[0]].VTE_EURO" size="2"  />  €</td>
+            <td> <input type="text" id="name" name="name"  :value="references[Object.keys(references)[0]].vte_euro" size="2"  />  €</td>
             </tr>
             <tr>
             <td width="100" ></td>
-            <td colspan="20">{{references[Object.keys(references)[0]].DIMENSION}}/{{references[Object.keys(references)[0]].POIDSNET}} </td>
+            <td colspan="20">{{references[Object.keys(references)[0]].dimension}}/{{references[Object.keys(references)[0]].poidsnet}} </td>
             <td colspan="20"></td>
             </tr>
             </tbody>

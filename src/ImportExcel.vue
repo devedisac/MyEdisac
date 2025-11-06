@@ -3,7 +3,7 @@
   <div class="excel-comparator">
     <!-- Section d'import Excel -->
      <div  class="input-group input-group-sm mb-3">
-        <button style="width: 150px;" @click="getArticles()" class="btn btn-outline-secondary" type="button" id="button-addon1">getMarque</button>
+        <button style="width: 150px;" @click="getArticles()" class="btn btn-outline-secondary" type="button" id="button-addon1">getmarque</button>
         <input v-model="marque"  class="form-control form-control-sm" type="text" >
     </div>
     <div  class="input-group input-group-sm mb-3">
@@ -102,28 +102,28 @@
               <table>
                 <thead>
                   <tr>
-                    <th>CODEBARRE</th>
-                    <th>REFERENCE_Y2</th>
-                    <th>DESIGNATION</th>
-                    <th>CODE_TAILLE</th>
-                    <th>CODE_COULEUR</th>
-                    <th>COULEUR</th>
+                    <th>codebarre</th>
+                    <th>reference_y2</th>
+                    <th>designation</th>
+                    <th>code_taille</th>
+                    <th>code_couleur</th>
+                    <th>couleur</th>
                     <th>EAN13</th>
-                    <th>CODE_THEME</th>
-                    <th>CODE_MARQUE</th>
+                    <th>code_theme</th>
+                    <th>code_marque</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr v-for="article in allArticles" :key="article.EAN13">
-                    <td>{{ article.CODEBARRE }}</td>
-                    <td>{{ article.REFERENCE_Y2 }}</td>
-                    <td>{{ article.DESIGNATION }}</td>
-                    <td>{{ article.CODE_TAILLE }}</td>
-                    <td>{{ article.CODE_COULEUR }}</td>
-                    <td>{{ article.COULEUR }}</td>
+                    <td>{{ article.codebarre }}</td>
+                    <td>{{ article.reference_y2 }}</td>
+                    <td>{{ article.designation }}</td>
+                    <td>{{ article.code_taille }}</td>
+                    <td>{{ article.code_couleur }}</td>
+                    <td>{{ article.couleur }}</td>
                     <td>{{ article.EAN13 }}</td>
-                    <td>{{ article.CODE_THEME }}</td>
-                    <td>{{ article.CODE_MARQUE }}</td>
+                    <td>{{ article.code_theme }}</td>
+                    <td>{{ article.code_marque }}</td>
                   </tr>
                 </tbody>
               </table>
@@ -137,12 +137,12 @@
               <table>
                 <thead>
                   <tr>
-                    <th>CODEBARRE</th>
-                    <th>REFERENCE_Y2</th>
-                    <th>DESIGNATION</th>
-                    <th>CODE_TAILLE</th>
-                    <th>CODE_COULEUR</th>
-                    <th>COULEUR</th>
+                    <th>codebarre</th>
+                    <th>reference_y2</th>
+                    <th>designation</th>
+                    <th>code_taille</th>
+                    <th>code_couleur</th>
+                    <th>couleur</th>
                     <th>EAN13</th>
                     <th>DATE_LIVRAISON</th>
                     <th>Statut</th>
@@ -156,12 +156,12 @@
                     :key="article.key"
                     class="matching-row"
                   >
-                    <td>{{ article.frepMatch.CODEBARRE }}</td>
-                    <td>{{ article.frepMatch.REFERENCE_Y2 }}</td>
-                    <td>{{ article.frepMatch.DESIGNATION }}</td>
-                    <td>{{ article.frepMatch.CODE_TAILLE }}</td>
-                    <td>{{ article.frepMatch.CODE_COULEUR }}</td>
-                    <td>{{ article.frepMatch.COULEUR }}</td>
+                    <td>{{ article.frepMatch.codebarre }}</td>
+                    <td>{{ article.frepMatch.reference_y2 }}</td>
+                    <td>{{ article.frepMatch.designation }}</td>
+                    <td>{{ article.frepMatch.code_taille }}</td>
+                    <td>{{ article.frepMatch.code_couleur }}</td>
+                    <td>{{ article.frepMatch.couleur }}</td>
                     <td>{{ article.frepMatch.EAN13 }}</td>
                     <td>{{ article.frepMatch.DATE_LIVRAISON }}</td>
                     
@@ -179,15 +179,15 @@
               <table>
                 <thead>
                   <tr>
-                    <th>CODEBARRE</th>
-                    <th>REFERENCE_Y2</th>
-                    <th>DESIGNATION</th>
-                    <th>CODE_TAILLE</th>
-                    <th>CODE_COULEUR</th>
-                    <th>COULEUR</th>
+                    <th>codebarre</th>
+                    <th>reference_y2</th>
+                    <th>designation</th>
+                    <th>code_taille</th>
+                    <th>code_couleur</th>
+                    <th>couleur</th>
                     <th>EAN13</th>
-                    <th>CODE_THEME</th>
-                    <th>CODE_MARQUE</th>
+                    <th>code_theme</th>
+                    <th>code_marque</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -196,15 +196,15 @@
                     :key="article.EAN13"
                     class="non-matching-row"
                   >
-                    <td>{{ article.CODEBARRE }}</td>
-                    <td>{{ article.REFERENCE_Y2 }}</td>
-                    <td>{{ article.DESIGNATION }}</td>
-                    <td>{{ article.CODE_TAILLE }}</td>
-                    <td>{{ article.CODE_COULEUR }}</td>
-                    <td>{{ article.COULEUR }}</td>
+                    <td>{{ article.codebarre }}</td>
+                    <td>{{ article.reference_y2 }}</td>
+                    <td>{{ article.designation }}</td>
+                    <td>{{ article.code_taille }}</td>
+                    <td>{{ article.code_couleur }}</td>
+                    <td>{{ article.couleur }}</td>
                     <td>{{ article.EAN13 }}</td>
-                    <td>{{ article.CODE_THEME }}</td>
-                    <td>{{ article.CODE_MARQUE }}</td>
+                    <td>{{ article.code_theme }}</td>
+                    <td>{{ article.code_marque }}</td>
                     
                   </tr>
                 </tbody>
@@ -216,21 +216,21 @@
           <!-- <div v-if="activeTab === 'frep'">
             <h4>Structure Frep :</h4>
             <div class="frep-structure">
-              <div v-for="(marqueData, codeMarque) in Frep" :key="codeMarque" class="frep-level">
-                <h5>CODE_MARQUE: {{ codeMarque }}</h5>
+              <div v-for="(marqueData, codemarque) in Frep" :key="codemarque" class="frep-level">
+                <h5>code_marque: {{ codemarque }}</h5>
                 <div v-for="(themeData, codeTheme) in marqueData" :key="codeTheme" class="frep-level">
-                  <h6>CODE_THEME: {{ codeTheme }}</h6>
+                  <h6>code_theme: {{ codeTheme }}</h6>
                   <div v-for="(refData, refAdInt) in themeData" :key="refAdInt" class="frep-level">
-                    <h6>REFERENCE_Y2: {{ refAdInt }}</h6>
+                    <h6>reference_y2: {{ refAdInt }}</h6>
                     <div class="frep-articles">
                       <div v-for="(article, codebarre) in refData" :key="codebarre" class="frep-article">
                         <strong>{{ codebarre }}</strong>:
                         <ul>
-                          <li>REFERENCE_Y2: {{ article.REFERENCE_Y2 }}</li>
-                          <li>DESIGNATION: {{ article.DESIGNATION }}</li>
-                          <li>CODE_TAILLE: {{ article.CODE_TAILLE }}</li>
-                          <li>CODE_COULEUR: {{ article.CODE_COULEUR }}</li>
-                          <li>COULEUR: {{ article.COULEUR }}</li>
+                          <li>reference_y2: {{ article.reference_y2 }}</li>
+                          <li>designation: {{ article.designation }}</li>
+                          <li>code_taille: {{ article.code_taille }}</li>
+                          <li>code_couleur: {{ article.code_couleur }}</li>
+                          <li>couleur: {{ article.couleur }}</li>
                           <li>EAN13: {{ article.EAN13 }}</li>
                         </ul>
                       </div>
@@ -270,60 +270,60 @@ const Frep = ref({
     "CHAU1": {
       "39D-014950GT": {
         "CAB1": {
-          "REFERENCE_Y2": "39D-014950GT",
-          "DESIGNATION": "CHUNKY COMBAT CHELSEA MG MTR",
-          "CODE_TAILLE": "36",
+          "reference_y2": "39D-014950GT",
+          "designation": "CHUNKY COMBAT CHELSEA MG MTR",
+          "code_taille": "36",
           "EAN13": "8720109966572",
-          "CODE_COULEUR": "0GT",
-          "COULEUR": "Triple Black",
-          "CODE_THEME": "CHAU1",
-          "CODE_MARQUE": "217"
+          "code_couleur": "0GT",
+          "couleur": "Triple Black",
+          "code_theme": "CHAU1",
+          "code_marque": "217"
         },
         "CAB2": {
-          "REFERENCE_Y2": "39D-014950GT",
-          "DESIGNATION": "CHUNKY COMBAT CHELSEA MG MTR",
-          "CODE_TAILLE": "37",
+          "reference_y2": "39D-014950GT",
+          "designation": "CHUNKY COMBAT CHELSEA MG MTR",
+          "code_taille": "37",
           "EAN13": "8720109967524",
-          "CODE_COULEUR": "0GT",
-          "COULEUR": "Triple Black",
-          "CODE_THEME": "CHAU1",
-          "CODE_MARQUE": "217"
+          "code_couleur": "0GT",
+          "couleur": "Triple Black",
+          "code_theme": "CHAU1",
+          "code_marque": "217"
         },
         "CAB3": {
-          "REFERENCE_Y2": "39D-014950GT",
-          "DESIGNATION": "CHUNKY COMBAT CHELSEA MG MTR",
-          "CODE_TAILLE": "38",
+          "reference_y2": "39D-014950GT",
+          "designation": "CHUNKY COMBAT CHELSEA MG MTR",
+          "code_taille": "38",
           "EAN13": "8720109967586",
-          "CODE_COULEUR": "0GT",
-          "COULEUR": "Triple Black",
-          "CODE_THEME": "CHAU1",
-          "CODE_MARQUE": "217"
+          "code_couleur": "0GT",
+          "couleur": "Triple Black",
+          "code_theme": "CHAU1",
+          "code_marque": "217"
         }
       },
       "39D-014890GE": {
         "CAB8": {
-          "REFERENCE_Y2": "39D-014890GE",
-          "DESIGNATION": "BASKET CUPSOLE HIGH MIX ML MTR",
-          "CODE_TAILLE": "36",
+          "reference_y2": "39D-014890GE",
+          "designation": "BASKET CUPSOLE HIGH MIX ML MTR",
+          "code_taille": "36",
           "EAN13": "8720109964370",
-          "CODE_COULEUR": "0GE",
-          "COULEUR": "Creamy White/Eggshell/Whisper Pink",
-          "CODE_THEME": "CHAU1",
-          "CODE_MARQUE": "217"
+          "code_couleur": "0GE",
+          "couleur": "Creamy White/Eggshell/Whisper Pink",
+          "code_theme": "CHAU1",
+          "code_marque": "217"
         }
       }
     },
     "CHAU2": {
       "39D-0086401W": {
         "CAB28": {
-          "REFERENCE_Y2": "39D-0086401W",
-          "DESIGNATION": "CLASSIC CUPSOLE LOW LACEUP LTH",
-          "CODE_TAILLE": "40",
+          "reference_y2": "39D-0086401W",
+          "designation": "CLASSIC CUPSOLE LOW LACEUP LTH",
+          "code_taille": "40",
           "EAN13": "8720109078848",
-          "CODE_COULEUR": "01W",
-          "COULEUR": "Bright White/Black",
-          "CODE_THEME": "CHAU2",
-          "CODE_MARQUE": "217"
+          "code_couleur": "01W",
+          "couleur": "Bright White/Black",
+          "code_theme": "CHAU2",
+          "code_marque": "217"
         }
       }
     }
@@ -331,7 +331,7 @@ const Frep = ref({
 });
 let marque=ref()
 watch(marque,()=>{
-    store.commit('addMarque',marque.value)
+    store.commit('addmarque',marque.value)
 })
 
 // Computed properties
@@ -347,7 +347,7 @@ const totalArticles = computed(() => {
 const totalReferences = computed(() => {
   const refs = new Set();
   allArticles.value.forEach(article => {
-    refs.add(article.REFERENCE_Y2);
+    refs.add(article.reference_y2);
   });
   return refs.size;
 });
@@ -359,7 +359,7 @@ const totalFrepArticles = computed(() => {
 const totalFrepReferences = computed(() => {
   const refs = new Set();
   flattenFrepArticles.value.forEach(article => {
-    refs.add(article.REFERENCE_Y2);
+    refs.add(article.reference_y2);
   });
   return refs.size;
 });
@@ -371,8 +371,8 @@ const flattenFrepArticles = computed(() => {
   const processLevel = (obj) => {
     if (!obj || typeof obj !== 'object') return;
     
-    // Si l'objet a REFERENCE_Y2, c'est un article
-    if (obj.REFERENCE_Y2) {
+    // Si l'objet a reference_y2, c'est un article
+    if (obj.reference_y2) {
       articles.push(obj);
     } else {
       // Sinon, parcourir les propriétés
@@ -399,7 +399,7 @@ const nonMatchingArticles = computed(() => {
 const uniqueMatchingReferences = computed(() => {
   const refs = new Set();
   matchingArticles.value.forEach(article => {
-    refs.add(article.REFERENCE_Y2);
+    refs.add(article.reference_y2);
   });
   return Array.from(refs);
 });
@@ -429,10 +429,10 @@ const findMatchingArticles = (artExcelData, frepData) => {
     const match = frepArticles.find(frepArticle => {
         // frepArticle.
       return (
-        (frepArticle.REFERENCE_Y2 == excelArticle.REFERENCE_Y2  
-        && String(frepArticle.TAILLE) == String(excelArticle.TAILLE) 
-        && (frepArticle.CODE_COULEUR == excelArticle.CODE_COULEUR || frepArticle.COULEUR == excelArticle.COULEUR))
-        ||frepArticle.EAN13_Y2 == excelArticle.EAN13_Y2 
+        (frepArticle.reference_y2 == excelArticle.reference_y2  
+        && String(frepArticle.taille) == String(excelArticle.taille) 
+        && (frepArticle.code_couleur == excelArticle.code_couleur || frepArticle.couleur == excelArticle.couleur))
+        ||frepArticle.ean13_y2 == excelArticle.ean13_y2 
       );
     });
     let datetab=store.state.dateLivraisons
@@ -443,21 +443,21 @@ const findMatchingArticles = (artExcelData, frepData) => {
 
     if (match) {
         matches.push({
-        key: `${excelArticle.REFERENCE_Y2}`,
+        key: `${excelArticle.reference_y2}`,
         ...excelArticle,
         frepMatch: match
         })
         artObj.value.push( {...match,
             [excelArticle.DATE_LIVRAISON]:{qte:excelArticle.QTE_COMMANDE,export:false},
-            REPART:parseChaineVersObjet(excelArticle.REPART),
+            repart:parseChaineVersObjet(excelArticle.repart),
             STATUT:'old' 
         });
     }else{
         artObj.value.push( {...match,
             ...excelArticle,
             [excelArticle.DATE_LIVRAISON]:{qte:excelArticle.QTE_COMMANDE,export:false},
-            CODEBARRE:excelArticle.EAN13_Y2,
-            REPART:parseChaineVersObjet(excelArticle.REPART),
+            codebarre:excelArticle.ean13_y2,
+            repart:parseChaineVersObjet(excelArticle.repart),
             STATUT:'new' 
         })
     }
@@ -498,29 +498,29 @@ function convertTabToStructuredJSON(tab) {
     
     tab.forEach(item => {
         const {
-            CODE_MARQUE,
-            CODE_THEME,
-            REFERENCE_Y2,
-            CODEBARRE
+            code_marque,
+            code_theme,
+            reference_y2,
+            codebarre
         } = item;
         
-        // Initialiser CODE_MARQUE si n'existe pas
-        if (!result[CODE_MARQUE]) {
-            result[CODE_MARQUE] = {};
+        // Initialiser code_marque si n'existe pas
+        if (!result[code_marque]) {
+            result[code_marque] = {};
         }
         
-        // Initialiser CODE_THEME si n'existe pas
-        if (!result[CODE_MARQUE][CODE_THEME]) {
-            result[CODE_MARQUE][CODE_THEME] = {};
+        // Initialiser code_theme si n'existe pas
+        if (!result[code_marque][code_theme]) {
+            result[code_marque][code_theme] = {};
         }
         
-        // Initialiser REFERENCE_Y2 si n'existe pas
-        if (!result[CODE_MARQUE][CODE_THEME][REFERENCE_Y2]) {
-            result[CODE_MARQUE][CODE_THEME][REFERENCE_Y2] = {};
+        // Initialiser reference_y2 si n'existe pas
+        if (!result[code_marque][code_theme][reference_y2]) {
+            result[code_marque][code_theme][reference_y2] = {};
         }
         
-        // Ajouter l'article avec CODEBARRE comme clé
-        result[CODE_MARQUE][CODE_THEME][REFERENCE_Y2][CODEBARRE] = { ...item };
+        // Ajouter l'article avec codebarre comme clé
+        result[code_marque][code_theme][reference_y2][codebarre] = { ...item };
     });
     
     return result;
@@ -571,22 +571,22 @@ const convertToArtExcelFormat = (excelData) => {
 
   excelData.forEach(row => {
     const {
-        ACHETEUR,
-        CODE_FOURN,
-        CODE_MARQUE,
-        MARQUE,
-        THEME,
-        CODE_THEME,
-        THEME_AD_INT,
-        REF_FOURN,
+        acheteur,
+        code_fourn,
+        code_marque,
+        marque,
+        theme,
+        code_theme,
+        theme_AD_INT,
+        ref_fourn,
         REF_AD_INT,
-        CODE_COULEUR,
-        LIB_COULEUR,
-        TAILLE_AD_INT,
-        TAILLE_FOURN,
+        code_couleur,
+        LIB_couleur,
+        taille_AD_INT,
+        taille_FOURN,
         ORIGINEFAB,
         EAN13,
-        POIDNET_Kg,
+        poidsnet,
         SAISON,
         PRIX_ACHAT_$,
         PRIX_ACHAT_HT,
@@ -594,66 +594,66 @@ const convertToArtExcelFormat = (excelData) => {
         REMISE_PIED1,
         REMISE_PIED2,
         PRIX_PUBLIC_TTC,
-        TYPE_PROMO ,
-        PRIX_PROMO,
+        type_promo ,
+        prix_promo,
         PRIX_NEGOCE,
         COMPOSITION,
-        CODE_RAYON,
-        CODE_FAMILLE,
+        code_rayon,
+        code_famille,
         CODE_SOUS_FAMILLE,
-        DESIGNATION_FR,
+        designation_FR,
         TYPE_MARCHANDISE,
-        POLE,
+        pole,
         NOM_PRODUIT,
-        DIMENSIONS_LxHxP ,
-        REPARTITION,
+        dimensionS_LxHxP ,
+        repartITION,
         DATE_LIVRAISON,
         QTE_COMMANDE,
         CATDOUANIE
 
     } = row;
 
-    // Utiliser CODEBARRE comme clé principale
+    // Utiliser codebarre comme clé principale
     result[EAN13] = {
-        ACHETEUR:ACHETEUR || '',
-        CODE_FOURN:CODE_FOURN || '',
-        CODE_MARQUE:CODE_MARQUE || '',
-        MARQUE:MARQUE || '',
-        THEME:THEME || '',
-        CODE_THEME:CODE_THEME || '',
-        THEME:THEME_AD_INT || '',
-        REF_FOURN:REF_FOURN || '',
-        REFERENCE_Y2:REF_AD_INT || '',
-        CODE_COULEUR:CODE_COULEUR || '',
-        COULEUR:LIB_COULEUR || '',
-        TAILLE:TAILLE_AD_INT || '',
-        CODE_TAILLE:TAILLE_FOURN || '',
-        CODE_PAYSORIGINE:ORIGINEFAB || '',
-        EAN13_Y2:EAN13 || '',
-        POIDSNET:POIDNET_Kg || '',
-        COLLECTION:SAISON || '',
-        ACHAT_EURO:PRIX_ACHAT_$ || '',
-        ACHAT_EURO:PRIX_ACHAT_HT || '',
+        acheteur:acheteur || '',
+        code_fourn:code_fourn || '',
+        code_marque:code_marque || '',
+        marque:marque || '',
+        theme:theme || '',
+        code_theme:code_theme || '',
+        theme:theme_AD_INT || '',
+        ref_fourn:ref_fourn || '',
+        reference_y2:REF_AD_INT || '',
+        code_couleur:code_couleur || '',
+        couleur:LIB_couleur || '',
+        taille:taille_AD_INT || '',
+        code_taille:taille_FOURN || '',
+        code_paysorigine:ORIGINEFAB || '',
+        ean13_y2:EAN13 || '',
+        POIDSNET:poidsnet || '',
+        collection:SAISON || '',
+        achat_euro:PRIX_ACHAT_$ || '',
+        achat_euro:PRIX_ACHAT_HT || '',
         REMISE_LIGNE:REMISE_LIGNE || '',
         REMISE_PIED1:REMISE_PIED1 || '',
         REMISE_PIED2:REMISE_PIED2 || '',
-        VTE_EURO:PRIX_PUBLIC_TTC || '',
-        TYPE_PROMO: TYPE_PROMO  || '',
-        PRIX_PROMO:PRIX_PROMO || '',
-        VTE_NEGOCE:PRIX_NEGOCE || '',
-        CODE_COMPOSITION:COMPOSITION || '',
-        CODE_RAYON:CODE_RAYON || '',
-        CODE_FAMILLE:CODE_FAMILLE || '',
-        CODE_SOUSFAMILLE:CODE_SOUS_FAMILLE || '',
-        DESIGNATION:DESIGNATION_FR || '',
+        vte_euro:PRIX_PUBLIC_TTC || '',
+        type_promo: type_promo  || '',
+        prix_promo:prix_promo || '',
+        vte_negoce:PRIX_NEGOCE || '',
+        code_composition:COMPOSITION || '',
+        code_rayon:code_rayon || '',
+        code_famille:code_famille || '',
+        code_sousfamille:CODE_SOUS_FAMILLE || '',
+        designation:designation_FR || '',
         GA_COMPTAARTICLE:TYPE_MARCHANDISE || '',
-        CODE_POLE:POLE || '',
-        REF_FOURN:NOM_PRODUIT || '',
-        DIMENSION: DIMENSIONS_LxHxP  || '',
-        REPART:REPARTITION  || '',
+        code_pole:pole || '',
+        ref_fourn:NOM_PRODUIT || '',
+        dimension: dimensionS_LxHxP  || '',
+        repart:repartITION  || '',
         DATE_LIVRAISON:DATE_LIVRAISON  || '',
         QTE_COMMANDE:QTE_COMMANDE  || '',
-        CODE_CATDOUANIE:CATDOUANIE  || ''
+        code_catdouanie:CATDOUANIE  || ''
 
     };
   });
@@ -723,7 +723,7 @@ async function getArticles(){
         {   
             marques:store.state.marque
         }
-        let url=    `http://localhost:8282/apimyedisac/articles`
+        let url=    `http://vps-7154040e.vps.ovh.net:8282/apimyedisac/articlesdeep`
         let config = {
         method: 'get',
         url: url,
@@ -736,9 +736,9 @@ async function getArticles(){
             // store.commit('addArticles',response.data.articles) 
             // taillesToAddTab.value=response.data.taillesToAddTab
             // colorsToAddTab.value=response.data.colorsToAddTab
-            // taillesToAddTabFilter.value=response.data.taillesToAddTab.sort((a,b)=>{ return a.CODE_TAILLE-b.CODE_TAILLE})
-            // colorsToAddTabFilter.value=response.data.colorsToAddTab.sort((a,b)=>{ return a.COULEUR-b.COULEUR})
-            // maxCouleur.value=response.data.maxcouleur
+            // taillesToAddTabFilter.value=response.data.taillesToAddTab.sort((a,b)=>{ return a.code_taille-b.code_taille})
+            // colorsToAddTabFilter.value=response.data.colorsToAddTab.sort((a,b)=>{ return a.couleur-b.couleur})
+            // maxcouleur.value=response.data.maxcouleur
             // ean13Tab.value=response.data.ean13Tab
             // store.commit('updateWaiting')
         })

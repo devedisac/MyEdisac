@@ -43,7 +43,7 @@
                         <td>{{ item.grade }}</td>
                         <td>{{ item.composition }}</td>
                         <td>{{ item.sousFamille }}</td>
-                        <td>{{ item.libCouleur }}</td>
+                        <td>{{ item.libcouleur }}</td>
                         <td>€{{ item.prixAchatHT }}</td>
                         <td>€{{ item.prixAchatOrigine }}</td>
                         <td><input type="text" :disabled="terminer" :value="item.qteCommande" style="text-align: center;" size="2" @change="modifier($event.target.value,item.id,'qteCommande')"> </td>
@@ -434,7 +434,7 @@ let headers=ref([
     { key: 'grade', title: 'GRADE' },
     { key: 'composition', title: 'COMPOSITION' },
     { key: 'sousFamille', title: 'SOUS_FAMILLE' },
-    { key: 'libCouleur', title: 'COULEUR' },
+    { key: 'libcouleur', title: 'COULEUR' },
     { key: 'prixAchatHT', title: 'PRIX_REPRISE' },
     { key: 'prixAchatOrigine', title: 'PRIX_ORIGINE' },
     { key: 'qteCommande', title: 'QTE' },
@@ -583,7 +583,7 @@ async  function validerArticles(){
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
-    url: 'http://localhost:8282/apimyedisac/recordsfripe',
+    url: 'http://vps-7154040e.vps.ovh.net:8282/apimyedisac/recordsfripe',
     headers: { 
         'Content-Type': 'application/json'
     },
@@ -613,7 +613,7 @@ async  function validerArticles(){
         let chcodepostal=codePostal.value?'&codepostal='+codePostal.value:''
         let chville=ville.value?'&ville='+ville.value:''
         let chpays='&pays='
-        let url=    `http://localhost:8282/apimyedisac/clients`+`?${tiers.value?'tiers='+tiers.value:''}`+`${chlibelle.replace('libelle=,','libelle=').trim()}`+`${chprenom.replace('prenom=,','prenom=').trim()}`+`${chetablissement.replace('etablissement=,','etablissement=').trim()}`+`${chemail.replace('email=,','email=').trim()}`+`${chtelephone.replace('telephone=,','telephone=').trim()}`+`${chcodepostal.replace('codepostal=,','codepostal=').trim()}`+`${chville.replace('ville=,','ville=').trim()}` +`${chpays.replace('pays=,','pays=').trim()}`
+        let url=    `http://vps-7154040e.vps.ovh.net:8282/apimyedisac/clients`+`?${tiers.value?'tiers='+tiers.value:''}`+`${chlibelle.replace('libelle=,','libelle=').trim()}`+`${chprenom.replace('prenom=,','prenom=').trim()}`+`${chetablissement.replace('etablissement=,','etablissement=').trim()}`+`${chemail.replace('email=,','email=').trim()}`+`${chtelephone.replace('telephone=,','telephone=').trim()}`+`${chcodepostal.replace('codepostal=,','codepostal=').trim()}`+`${chville.replace('ville=,','ville=').trim()}` +`${chpays.replace('pays=,','pays=').trim()}`
         // console.log(url);
         
         let config = {
@@ -643,7 +643,7 @@ async  function validerArticles(){
         let config = {
         method: 'post',
         maxBodyLength: Infinity,
-        url: 'http://localhost:8282/apimyedisac/upload',
+        url: 'http://vps-7154040e.vps.ovh.net:8282/apimyedisac/upload',
         headers: { 
             'Content-Type': 'application/json'
         },
@@ -664,7 +664,7 @@ async  function validerArticles(){
         let config = {
         method: 'post',
         maxBodyLength: Infinity,
-        url: 'http://localhost:8282/apimyedisac/uploadphotos',
+        url: 'http://vps-7154040e.vps.ovh.net:8282/apimyedisac/uploadphotos',
         headers: { 
             'Content-Type': 'multipart/form-data'
         },
@@ -682,7 +682,7 @@ async  function validerArticles(){
     }
 
     function getReceptions(){  
-    let url=    `http://localhost:8282/apimyedisac/receptions`
+    let url=    `http://vps-7154040e.vps.ovh.net:8282/apimyedisac/receptions`
     console.log(magasin.value)
     let config = {
     method: 'get',
@@ -725,7 +725,7 @@ const addClient=()=>{
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
-    url: 'http://localhost:8282/apimyedisac/clients',
+    url: 'http://vps-7154040e.vps.ovh.net:8282/apimyedisac/clients',
     headers: { 
         'Content-Type': 'application/json'
     },
@@ -743,7 +743,7 @@ const addClient=()=>{
 }
 
 function getNumBon(){  
-    let url=    `http://localhost:8282/apimyedisac/numbon`
+    let url=    `http://vps-7154040e.vps.ovh.net:8282/apimyedisac/numbon`
     let config = {
     method: 'get',
     url: url
@@ -765,7 +765,7 @@ const getPhotos=(el)=>{
     let config = {
     method: 'get',
     maxBodyLength: Infinity,
-    url: 'http://localhost:8282/apimyedisac/getphoto',
+    url: 'http://vps-7154040e.vps.ovh.net:8282/apimyedisac/getphoto',
     headers: { 
         'Content-Type': 'application/json'
     },

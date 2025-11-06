@@ -1,63 +1,63 @@
 <template>
     <tr style="border-bottom: 0.1em  solid;border-color:lightgrey ;">
         <td  width="100" style="background-color: antiquewhite;">
-            <span >{{ codebarre.CODE_COULEUR }}/{{ codebarre.COULEUR }}</span><br><span>{{codebarre.EAN13_Y2&&!cab?codebarre.EAN13_Y2:codebarre.CODEBARRE}}</span>
+            <span >{{ codebarre.code_couleur }}/{{ codebarre.couleur }}</span><br><span>{{codebarre.ean13_y2&&!cab?codebarre.ean13_y2:codebarre.codebarre}}</span>
         </td>
-        <td>{{ codebarre.TAILLE }}</td>
-        <td>€<input type="text" :value="codebarre.VTE_EURO" size="1" @change.prevent="updatePrix($event.target.value)"/></td>
+        <td>{{ codebarre.taille }}</td>
+        <td>€<input type="text" :value="codebarre.vte_euro" size="1" @change.prevent="updatePrix($event.target.value)"/></td>
         <td class="iconplus" width="50" v-if="!visible&&!visiblefunction" @click="visible=true"><v-icon class="iconplus" icon="mdi-plus" ></v-icon></td>
         <td class="iconplus" width="50" v-if="(visible||visiblefunction)&&remise==0" @click="visible=false"></td>
-        <td class="promo" :style="[codebarre.TYPE_PROMO=='PBG'?typePromoPBG:typePromo]" v-if="(visible||visiblefunction)&&remise!=0">{{ remise }}</td>
+        <td class="promo" :style="[codebarre.type_promo=='PBG'?typePromoPBG:typePromo]" v-if="(visible||visiblefunction)&&remise!=0">{{ remise }}</td>
         <td class="promo" v-if="visible||visiblefunction" >
-        <select class="promo" :style="[codebarre.TYPE_PROMO=='PBG'?typePromoPBG:typePromo]" @change="addTypePromo($event.target.value)" width="100%">
-            <option >{{codebarre.TYPE_PROMO}}</option>
+        <select class="promo" :style="[codebarre.type_promo=='PBG'?typePromoPBG:typePromo]" @change="addTypePromo($event.target.value)" width="100%">
+            <option >{{codebarre.type_promo}}</option>
             <option v-if="typesPromo.length>1" v-for="key in typesPromo">{{key}}</option>
         </select>
         </td >
-        <td v-if="visible||visiblefunction" class="promo" :style="[codebarre.TYPE_PROMO=='PBG'?typePromoPBG:typePromo]"><span v-if="codebarre.PRIX_PROMO">€</span><input class="promo"  :style="[codebarre.TYPE_PROMO=='PBG'?typePromoPBG:typePromo]" type="text" :disabled="codebarre.TYPE_PROMO==''?true:false" :value="codebarre.PRIX_PROMO?Number(codebarre.PRIX_PROMO).toFixed(1):''" size="2" @change="addPromo($event.target.value)"/></td>
+        <td v-if="visible||visiblefunction" class="promo" :style="[codebarre.type_promo=='PBG'?typePromoPBG:typePromo]"><span v-if="codebarre.prix_promo">€</span><input class="promo"  :style="[codebarre.type_promo=='PBG'?typePromoPBG:typePromo]" type="text" :disabled="codebarre.type_promo==''?true:false" :value="codebarre.prix_promo?Number(codebarre.prix_promo).toFixed(1):''" size="2" @change="addPromo($event.target.value)"/></td>
         <td>
             <select name="collections" id="collections" @change="updateCollection($event.target.value)"  >
-                <option >{{codebarre.COLLECTION}}</option>
+                <option >{{codebarre.collection}}</option>
                 <option  v-for="key in collections">{{key}}</option>
             </select>
         </td>
-        <td  class="filiale"  v-for="el in etabDEPO.etabliss " :key="el" > {{ codebarre.STOCK[el]?codebarre.STOCK[el]:'' }}</td>
+        <td  class="filiale"  v-for="el in etabDEPO.etabliss " :key="el" > {{ codebarre.stock[el]?codebarre.stock[el]:'' }}</td>
         <td class="filiale"><span>{{ sumStock(etabEdiFrNord.etabliss)+sumStock(etabEdiPDC.etabliss)!=0&&!repart?sumStock(etabEdiFrNord.etabliss)+sumStock(etabEdiPDC.etabliss):'' }}</span></td>
-        <td class="etabclass" :style="[filiale(codebarre.REPART[el],codebarre.STOCK[el],codebarre.STOCK['DEPO'])?etabclass2:'' ]"  v-if="col.edisacFranceCol" v-for="el in etabEdiFrNord.etabliss " :key="el"> 
-            <span v-if="!repart">{{ codebarre.STOCK[el]?codebarre.STOCK[el]:'' }}</span>
-            <span v-else><input type="text" :value="codebarre.REPART[el]&&codebarre.REPART[el]!=0?codebarre.REPART[el]:''" size="1" @change.prevent="updateRepart(el,$event.target.value)"/></span>        
+        <td class="etabclass" :style="[filiale(codebarre.repart[el],codebarre.stock[el],codebarre.stock['DEPO'])?etabclass2:'' ]"  v-if="col.edisacFranceCol" v-for="el in etabEdiFrNord.etabliss " :key="el"> 
+            <span v-if="!repart">{{ codebarre.stock[el]?codebarre.stock[el]:'' }}</span>
+            <span v-else><input type="text" :value="codebarre.repart[el]&&codebarre.repart[el]!=0?codebarre.repart[el]:''" size="1" @change.prevent="updateRepart(el,$event.target.value)"/></span>        
         </td>
         <td class="etabclass"  v-if="col.edisacFranceCol"   v-for="el in etabEdiPDC.etabliss " :key="el">
-            <span v-if="!repart">{{ codebarre.STOCK[el]?codebarre.STOCK[el]:'' }}</span>
-            <span v-else><input type="text" :value="codebarre.REPART[el]&&codebarre.REPART[el]!=0?codebarre.REPART[el]:''" size="1" @change.prevent="updateRepart(el,$event.target.value)"/></span>
+            <span v-if="!repart">{{ codebarre.stock[el]?codebarre.stock[el]:'' }}</span>
+            <span v-else><input type="text" :value="codebarre.repart[el]&&codebarre.repart[el]!=0?codebarre.repart[el]:''" size="1" @change.prevent="updateRepart(el,$event.target.value)"/></span>
         </td>
 
         <td class="filiale"><span>{{ sumStock(etabEdiBE.etabliss)!=0&&!repart?sumStock(etabEdiBE.etabliss):'' }}</span></td>
 
         <td  class="etabclass" v-if="col.edisacBelgiqueCol"   v-for="el in etabEdiBE.etabliss " :key="el">
-            <span v-if="!repart">{{ codebarre.STOCK[el]?codebarre.STOCK[el]:'' }}</span>
-            <span v-else><input type="text" :value="codebarre.REPART[el]&&codebarre.REPART[el]!=0?codebarre.REPART[el]:''" size="1" @change.prevent="updateRepart(el,$event.target.value)"/></span>
+            <span v-if="!repart">{{ codebarre.stock[el]?codebarre.stock[el]:'' }}</span>
+            <span v-else><input type="text" :value="codebarre.repart[el]&&codebarre.repart[el]!=0?codebarre.repart[el]:''" size="1" @change.prevent="updateRepart(el,$event.target.value)"/></span>
         </td>
         <td class="filiale"><span>{{ sumStock(etabLc.etabliss)!=0&&!repart?sumStock(etabLc.etabliss):'' }}</span></td>
         <td class="etabclass" v-if="col.etabLcCol"  v-for="el in etabLc.etabliss " :key="el" > 
-            <span v-if="!repart">{{ codebarre.STOCK[el]?codebarre.STOCK[el]:'' }}</span>
-            <span v-else><input type="text" :value="codebarre.REPART[el]&&codebarre.REPART[el]!=0?codebarre.REPART[el]:''" size="1" @change.prevent="updateRepart(el,$event.target.value)"/></span>
+            <span v-if="!repart">{{ codebarre.stock[el]?codebarre.stock[el]:'' }}</span>
+            <span v-else><input type="text" :value="codebarre.repart[el]&&codebarre.repart[el]!=0?codebarre.repart[el]:''" size="1" @change.prevent="updateRepart(el,$event.target.value)"/></span>
         </td>
         <td class="filiale"><span>{{ sumStock(etabEtrier.etabliss)!=0&&!repart?sumStock(etabEtrier.etabliss):'' }}</span></td>
         <td class="etabclass"  v-if="col.etabEtrierCol"  v-for="el in etabEtrier.etabliss " :key="el" >
-            <span v-if="!repart">{{ codebarre.STOCK[el]?codebarre.STOCK[el]:'' }}</span>
-            <span v-else><input type="text" :value="codebarre.REPART[el]&&codebarre.REPART[el]!=0?codebarre.REPART[el]:''" size="1" @change.prevent="updateRepart(el,$event.target.value)"/></span>
+            <span v-if="!repart">{{ codebarre.stock[el]?codebarre.stock[el]:'' }}</span>
+            <span v-else><input type="text" :value="codebarre.repart[el]&&codebarre.repart[el]!=0?codebarre.repart[el]:''" size="1" @change.prevent="updateRepart(el,$event.target.value)"/></span>
         </td>
         <td class="filiale"><span>{{ sumStock(etabReflex.etabliss)!=0&&!repart?sumStock(etabReflex.etabliss):'' }}</span></td>
         <td class="etabclass"  v-if="col.etabReflexCol"  v-for="el in etabReflex.etabliss " :key="el" > 
-            <span v-if="!repart">{{ codebarre.STOCK[el]?codebarre.STOCK[el]:'' }}</span>
-            <span v-else><input type="text" :value="codebarre.REPART[el]&&codebarre.REPART[el]!=0?codebarre.REPART[el]:''" size="1" @change.prevent="updateRepart(el,$event.target.value)"/></span>
+            <span v-if="!repart">{{ codebarre.stock[el]?codebarre.stock[el]:'' }}</span>
+            <span v-else><input type="text" :value="codebarre.repart[el]&&codebarre.repart[el]!=0?codebarre.repart[el]:''" size="1" @change.prevent="updateRepart(el,$event.target.value)"/></span>
         </td>
         <td v-if="localChangedCol.ficheArticle||localChangedCol.repart||localChangedCol.prixBase">
             <v-icon color="success" @click="validerArticles()" title="exporter les changements" icon="mdi-check-circle" class="exporter"></v-icon>
         </td>
         <td v-if="toDelete">
-            <v-icon color="red" @click="codebarre.TYPE_PROMO.match(/sol/gmi)?dialogSolde=true:deletePromo()" title="Suprrimer la promo" icon="mdi-delete-forever" class="exporter"></v-icon>
+            <v-icon color="red" @click="codebarre.type_promo.match(/sol/gmi)?dialogSolde=true:deletePromo()" title="Suprrimer la promo" icon="mdi-delete-forever" class="exporter"></v-icon>
         </td>
     </tr>
     <div  >
@@ -109,7 +109,7 @@
           title="Ajout soldes"
           >
           <template v-slot:actions>
-              <v-btn color="warning" text="Non" @click="allColors = false;codebarre.TYPE_PROMO.match(/sol/gmi)?dialogAjoutSolde=true:false"></v-btn>
+              <v-btn color="warning" text="Non" @click="allColors = false;codebarre.type_promo.match(/sol/gmi)?dialogAjoutSolde=true:false"></v-btn>
               <v-btn color="green" text="Oui" @click="allColorsAdd();allColors = false"></v-btn>
           </template>
           </v-card>
@@ -149,7 +149,7 @@
         return props.article
     })
     let remise=computed(()=>{
-        return codebarre.value.TYPE_PROMO&&codebarre.value.VTE_EURO!=0?`${100*(1-(codebarre.value.PRIX_PROMO/codebarre.value.VTE_EURO)).toFixed(1)}%`:''})
+        return codebarre.value.type_promo&&codebarre.value.vte_euro!=0?`${100*(1-(codebarre.value.prix_promo/codebarre.value.vte_euro)).toFixed(1)}%`:''})
     const etabDEPO=ref({'filliale':'DEPOT', 'etabliss':['DEPO','DWEB']})
     const etabAD=ref({'filliale':'AD', 'etabliss':['DEFEC','DEPAD','LITIG','NEGO','PHOTO','RECEP','TRANS']})
     const etabReflex=ref({'filliale':'Reflex', 'etabliss':['WEDI','WEBE','WENL','WETR','WOOM','WCAM','WAMZ']})
@@ -159,9 +159,9 @@
     const etabEdiPDC=ref({'filliale':'Edisac PDC', 'etabliss':['AR09','CO18','HB21']})
     const etabLc=ref({'filliale':'Lonchamp', 'etabliss':['LO07']})
     let collectionColor=computed(()=>{
-        return codebarre.value.COLLECTION})
+        return codebarre.value.collection})
     let typesPromo=computed(()=>{
-        return codebarre.value.TYPE_PROMO?[codebarre.value.TYPE_PROMO]:['PBG','OUTLET','BF','SOLD1','SOLD2','SOLD3']})
+        return codebarre.value.type_promo?[codebarre.value.type_promo]:['PBG','OUTLET','BF','SOLD1','SOLD2','SOLD3']})
     let collections=ref(['E23','E24','E25','H23','H24','H25','R23','R24','R25'])
     const updateCollection=(value)=>{
         // store.commit('updateIsChangedCol',{key:'ficheArticle',value:true})
@@ -169,9 +169,9 @@
         let newcol=value
         let oldcol=value
         let referenceCol=codebarre.value
-        let articlesTab=store.state.articles[codebarre.value.CODE_MARQUE][codebarre.value.CODE_THEME][codebarre.value.REFERENCE_Y2]
+        let articlesTab=store.state.articles[codebarre.value.code_marque][codebarre.value.code_theme][codebarre.value.reference_y2]
         for(let key in articlesTab){
-            if(store.state.articles[codebarre.value.CODE_MARQUE][codebarre.value.CODE_THEME][codebarre.value.REFERENCE_Y2][key].CODE_COULEUR==codebarre.value.CODE_COULEUR){
+            if(store.state.articles[codebarre.value.code_marque][codebarre.value.code_theme][codebarre.value.reference_y2][key].code_couleur==codebarre.value.code_couleur){
                 store.commit('updateCollectionColor',{'referenceCol':referenceCol,'key':key,'collection':{newcol,oldcol}})  
             }
         }  
@@ -197,7 +197,7 @@
     const sumStock = (obj) => {
         let sum=0
         for(let keys=0;keys<obj.length;keys++){
-            sum=sum+(codebarre.value.STOCK[obj[keys]]?Number(codebarre.value.STOCK[obj[keys]]):0)
+            sum=sum+(codebarre.value.stock[obj[keys]]?Number(codebarre.value.stock[obj[keys]]):0)
         }
         return sum
     }
@@ -237,16 +237,16 @@
         let oldPrix=value
         let newPrix=value
         let newRemise=remise.value
-        store.commit('updatePrix',{'referenceCol':referenceCol,'key':referenceCol.CODEBARRE,'prix':{oldPrix,newPrix,newRemise}})
-        remise=codebarre.value.TYPE_PROMO&&codebarre.value.VTE_EURO!=0?`${100*(1-(codebarre.value.PRIX_PROMO/codebarre.value.VTE_EURO)).toFixed(1)}%`:''
+        store.commit('updatePrix',{'referenceCol':referenceCol,'key':referenceCol.codebarre,'prix':{oldPrix,newPrix,newRemise}})
+        remise=codebarre.value.type_promo&&codebarre.value.vte_euro!=0?`${100*(1-(codebarre.value.prix_promo/codebarre.value.vte_euro)).toFixed(1)}%`:''
     }
     const addPromo=(value)=>{
         store.commit('updateIsChangedCol',{key:'promo',value:true})
         let referenceCol=codebarre.value
         let oldPrix=value
         let newPrix=value
-        store.commit('updatePromo',{'referenceCol':referenceCol,'key':referenceCol.CODEBARRE,'prix':{oldPrix,newPrix}})
-        remise=codebarre.value.TYPE_PROMO&&codebarre.value.VTE_EURO!=0?`${100*(1-(codebarre.value.PRIX_PROMO/codebarre.value.VTE_EURO)).toFixed(1)}%`:''
+        store.commit('updatePromo',{'referenceCol':referenceCol,'key':referenceCol.codebarre,'prix':{oldPrix,newPrix}})
+        remise=codebarre.value.type_promo&&codebarre.value.vte_euro!=0?`${100*(1-(codebarre.value.prix_promo/codebarre.value.vte_euro)).toFixed(1)}%`:''
         if(remise=='0%'){
             toDelete.value=true
         }else{
@@ -257,18 +257,18 @@
         let referenceCol=codebarre.value
         let oldPrix=remise.match(/%/)?remise:Number(remise.slice(0,a.length-1))
         let newPrix=remise.match(/%/)?remise:Number(remise.slice(0,a.length-1))
-        let articlesTab=store.state.articles[codebarre.value.CODE_MARQUE][codebarre.value.CODE_THEME][codebarre.value.REFERENCE_Y2]
+        let articlesTab=store.state.articles[codebarre.value.code_marque][codebarre.value.code_theme][codebarre.value.reference_y2]
         for(let key in articlesTab){
             store.commit('updatePromo',{'referenceCol':referenceCol,'key':key,'prix':{oldPrix,newPrix}})
         }
-        if(codebarre.value.TYPE_PROMO.match(/sol/gmi)){
+        if(codebarre.value.type_promo.match(/sol/gmi)){
             dialogAjoutSolde.value=true
         }  
     }
     const addPromoSolde=()=>{
         let referenceCol=codebarre.value
         for ( let i in demarque.value){
-            referenceCol={...referenceCol,TYPE_PROMO:i,PRIX_PROMO:codebarre.value.VTE_EURO*(1-demarque.value[i]/100).toFixed(1)}
+            referenceCol={...referenceCol,type_promo:i,prix_promo:codebarre.value.vte_euro*(1-demarque.value[i]/100).toFixed(1)}
              
         }  
         console.log(referenceCol); 
@@ -278,7 +278,7 @@
         let referenceCol=codebarre.value
         let oldType=value
         let newType=value
-        let articlesTab=store.state.articles[codebarre.value.CODE_MARQUE][codebarre.value.CODE_THEME][codebarre.value.REFERENCE_Y2]
+        let articlesTab=store.state.articles[codebarre.value.code_marque][codebarre.value.code_theme][codebarre.value.reference_y2]
         for(let key in articlesTab){
             store.commit('addTypePromo',{'referenceCol':referenceCol,'key':key,'prix':{oldType,newType}})
         }  
@@ -287,16 +287,16 @@
     const updateRepart=(mag,newRepart)=>{
         localChangedCol.value.repart=true
         let referenceCol=codebarre.value
-        store.commit('updateRepart',{'referenceCol':referenceCol,'key':referenceCol.CODEBARRE,'repart':{mag,newRepart}})
+        store.commit('updateRepart',{'referenceCol':referenceCol,'key':referenceCol.codebarre,'repart':{mag,newRepart}})
     }
 
     const validerArticles=()=>{
         let referenceCol=codebarre.value
-        let data = {articles:{[referenceCol.CODEBARRE]:store.state.articles[referenceCol.CODE_MARQUE][referenceCol.CODE_THEME][referenceCol.REFERENCE_Y2][referenceCol.CODEBARRE]},isChanged:localChangedCol.value}
+        let data = {articles:{[referenceCol.codebarre]:store.state.articles[referenceCol.code_marque][referenceCol.code_theme][referenceCol.reference_y2][referenceCol.codebarre]},isChanged:localChangedCol.value}
         let config = {
         method: 'post',
         maxBodyLength: Infinity,
-        url: 'http://my.edisac.com:8282/apimyedisac/articles',
+        url: 'http://my.edisac.com:8282/apimyedisac/articlesdeep',
         headers: { 
             'Content-Type': 'application/json'
         },

@@ -68,8 +68,8 @@
                     <v-toolbar color="primary" height="30"><v-toolbar-title>Article</v-toolbar-title></v-toolbar>
                     <v-card-text>
                         <v-row>
-                            <v-col><h3> Marque/Modèle:</h3></v-col>
-                            <v-col><h3>Marque/Modèle</h3></v-col>
+                            <v-col><h3> marque/Modèle:</h3></v-col>
+                            <v-col><h3>marque/Modèle</h3></v-col>
                         </v-row>
                         <v-row>
                             <v-col><h3>Acessoires</h3></v-col>

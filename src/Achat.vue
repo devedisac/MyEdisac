@@ -37,7 +37,7 @@
                             <p>Tel : +33 (0)3 28 42 56 94</p>
                         </td>
                         <td style="border: 1;" width="300">
-                            <div><h6>Distributeur de la MARQUE</h6>
+                            <div><h6>Distributeur de la marque</h6>
                                 </div>   
                             <div><img src="C:/etlMyedisacData/woomen.png" alt="" width="300"></div> 
                         </td>
@@ -112,7 +112,7 @@
                         <td colspan="3" ><input size="6" type="text" :disabled="authorized" v-model="achat.client.adresseFac"></td>
                     </tr>
                     <tr >
-                        <th >CONSIGNES / REMARQUES :</th>
+                        <th >CONSIGNES / REmarqueS :</th>
                         <td colspan="3"><input type="text" size="6" :disabled="authorized" v-model="achat.fournisseur.remarque"></td>
                     </tr>
                 </tbody>
@@ -120,26 +120,26 @@
         </v-expansion-panel-text>
       </v-expansion-panel> -->
 
-      <v-expansion-panel v-for="(fabricant, CODE_FOURNISSEUR) in achat.articles" :key="CODE_FOURNISSEUR">
-        <v-expansion-panel-title style="background-color:whitesmoke"> {{ getLibelleFournisseur(fabricant,2).ACHETEUR }}   {{ CODE_FOURNISSEUR}} - {{ getLibelleFournisseur(fabricant,2).FOURNISSEUR  }} </v-expansion-panel-title>
+      <v-expansion-panel v-for="(fabricant, code_fournisseur) in achat.articles" :key="code_fournisseur">
+        <v-expansion-panel-title style="background-color:whitesmoke"> {{ getLibelleFournisseur(fabricant,2).acheteur }}   {{ code_fournisseur}} - {{ getLibelleFournisseur(fabricant,2).FOURNISSEUR  }} </v-expansion-panel-title>
         <v-expansion-panel-text >
             <v-card class="glass-card pa-4" elevation="16">  
                 <div style="overflow-y: auto;max-height: 700px;min-height: 300px;" class="container">
-                    <div v-for="(marque,CODE_MARQUE) in fabricant " :key="CODE_MARQUE" class="upload-card">  
+                    <div v-for="(marque,code_marque) in fabricant " :key="code_marque" class="upload-card">  
                         <v-card >
                             <div >
                                 <table>
                                     <tbody>
-                                        <tr><th width="100" style="background-color:#FFF4D7">Marque :</th>
-                                            <th width="200" style="background-color:#FFF4D7">{{getLibelleFournisseur(fabricant,2).MARQUE  }}</th>
-                                            <th width="100" style="background-color:#FFF4D7">Code Marque :</th>
-                                            <th width="100" style="background-color:#FFF4D7">{{ getLibelleFournisseur(fabricant,2).CODE_MARQUE }}</th>
-                                            <th width="100" style="background-color:#FFF4D7">Qté Marque :</th>
-                                            <th width="100" style="background-color:#FFF4D7">{{totalMarque(marque).qte }}</th>
-                                            <th width="100" style="background-color:#FFF4D7">Total HT Marque :</th>
-                                            <th width="100" style="background-color:#FFF4D7">{{totalMarque(marque).totalht}} €</th>
-                                            <th width="200" style="background-color:#FFF4D7">Total HT Remisé Marque :</th>
-                                            <th width="100" style="background-color:#FFF4D7">{{totalMarque(marque).totalhtremise}} €</th>
+                                        <tr><th width="100" style="background-color:#FFF4D7">marque :</th>
+                                            <th width="200" style="background-color:#FFF4D7">{{getLibelleFournisseur(fabricant,2).marque  }}</th>
+                                            <th width="100" style="background-color:#FFF4D7">Code marque :</th>
+                                            <th width="100" style="background-color:#FFF4D7">{{ getLibelleFournisseur(fabricant,2).code_marque }}</th>
+                                            <th width="100" style="background-color:#FFF4D7">Qté marque :</th>
+                                            <th width="100" style="background-color:#FFF4D7">{{totalmarque(marque).qte }}</th>
+                                            <th width="100" style="background-color:#FFF4D7">Total HT marque :</th>
+                                            <th width="100" style="background-color:#FFF4D7">{{totalmarque(marque).totalht}} €</th>
+                                            <th width="200" style="background-color:#FFF4D7">Total HT Remisé marque :</th>
+                                            <th width="100" style="background-color:#FFF4D7">{{totalmarque(marque).totalhtremise}} €</th>
                                             
                                         </tr>
                                     </tbody>
@@ -152,9 +152,9 @@
                                     <tbody>
                                         <tr>
                                             <th width="100" style="background-color:#FFF4D7">Thème : </th>
-                                            <th width="200" style="background-color:#FFF4D7">{{theme[Object.keys(theme)[0]][Object.keys(theme[Object.keys(theme)[0]])[0]].THEME}} </th>
+                                            <th width="200" style="background-color:#FFF4D7">{{theme[Object.keys(theme)[0]][Object.keys(theme[Object.keys(theme)[0]])[0]].theme}} </th>
                                             <th width="100" style="background-color:#FFF4D7">Code Thème :</th>
-                                            <th width="100" style="background-color:#FFF4D7">{{theme[Object.keys(theme)[0]][Object.keys(theme[Object.keys(theme)[0]])[0]].CODE_THEME}}</th>
+                                            <th width="100" style="background-color:#FFF4D7">{{theme[Object.keys(theme)[0]][Object.keys(theme[Object.keys(theme)[0]])[0]].code_theme}}</th>
                                             <th width="100" style="background-color:#FFF4D7">Qté Thème :</th>
                                             <th width="100" style="background-color:#FFF4D7">{{ totalTheme(theme).qte  }}</th>
                                             <th width="100" style="background-color:#FFF4D7">Total HT Thème : </th>
@@ -185,42 +185,42 @@
                                             
                                         </tr>
                                         <tr> 
-                                            <th width="100" style="border: 0.1em   solid;background-color:#DDE2ED;" >{{refs[Object.keys(refs)[0]].REF_FOURN}}</th>
-                                            <th width="100" colspan="1" style="border: 0.1em  solid;background-color:#DDE2ED;">{{refs[Object.keys(refs)[0]].CODEARTICLE  }}</th>
-                                            <th width="50" style="border: 0.1em  solid;background-color:#DDE2ED;">{{ refs[Object.keys(refs)[0]].CODE_RAYON }}
+                                            <th width="100" style="border: 0.1em   solid;background-color:#DDE2ED;" >{{refs[Object.keys(refs)[0]].ref_fourn}}</th>
+                                            <th width="100" colspan="1" style="border: 0.1em  solid;background-color:#DDE2ED;">{{refs[Object.keys(refs)[0]].codearticle  }}</th>
+                                            <th width="50" style="border: 0.1em  solid;background-color:#DDE2ED;">{{ refs[Object.keys(refs)[0]].code_rayon }}
                                             </th>
-                                            <th width="50" style="border: 0.1em  solid;background-color:#DDE2ED;">{{ refs[Object.keys(refs)[0]].CODE_SOUSFAMILLE }}
+                                            <th width="50" style="border: 0.1em  solid;background-color:#DDE2ED;">{{ refs[Object.keys(refs)[0]].code_sousfamille }}
                                             </th>
                                             <th width="50" style="border: 0.1em  solid;background-color:#DDE2ED;">
                                                 <select name="collections" id="collections" v-model="refs[Object.keys(refs)[0]].SAISON" >
                                                     <option  v-for="key in collections">{{key}}</option>
                                                 </select>    
                                             </th>
-                                            <th :colspan="store.state.dateLivraisons.length+1" style="border: 0.1em  solid;background-color:#DDE2ED;max-width: 200;" width="50"><input v-model="refs[Object.keys(refs)[0]].DESIGNATION"></th>
+                                            <th :colspan="store.state.dateLivraisons.length+1" style="border: 0.1em  solid;background-color:#DDE2ED;max-width: 200;" width="50"><input v-model="refs[Object.keys(refs)[0]].designation"></th>
                                             <th width="100"  style="max-width: 100px; ;border: 0.1em  solid;background-color:#DDE2ED; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"  colspan="2" @click="repartDialog=true;articleRepart={type:'ref',art:refs[Object.keys(refs)[0]]}">
                                                 <table border="1">
                                                     <tbody>
                                                         <tr>
                                                             <td style="max-width: 200px; padding: 0;">
                                                             <div style="overflow-x: auto; white-space: nowrap; max-width: 200px;">
-                                                            {{ repartLigne(refs[Object.keys(refs)[0]].REPART) }}
+                                                            {{ repartLigne(refs[Object.keys(refs)[0]].repart) }}
                                                             </div>
                                                             </td>
                                                         </tr>
                                                     </tbody>
                                                 </table>
                                             </th>
-                                            <th width="100" style="border: 0.1em  solid;background-color:#DDE2ED;">{{ refs[Object.keys(refs)[0]].CODE_FOURNISSEUR }}</th>
-                                            <th width="100" style="border: 0.1em  solid;background-color:#DDE2ED;">{{ refs[Object.keys(refs)[0]].COMPOSITION }}</th>
-                                            <th width="100" colspan="2" style="border: 0.1em  solid;background-color:#DDE2ED;">{{ refs[Object.keys(refs)[0]].DESIGNATION }}</th>
-                                            <!-- <th width="100" style="border: 0.1em  solid;background-color:#DDE2ED;">{{ refs[Object.keys(refs)[0]].DESIGNATION }}</th> -->
+                                            <th width="100" style="border: 0.1em  solid;background-color:#DDE2ED;">{{ refs[Object.keys(refs)[0]].code_fournisseur }}</th>
+                                            <th width="100" style="border: 0.1em  solid;background-color:#DDE2ED;">{{ refs[Object.keys(refs)[0]].composition }}</th>
+                                            <th width="100" colspan="2" style="border: 0.1em  solid;background-color:#DDE2ED;">{{ refs[Object.keys(refs)[0]].designation }}</th>
+                                            <!-- <th width="100" style="border: 0.1em  solid;background-color:#DDE2ED;">{{ refs[Object.keys(refs)[0]].designation }}</th> -->
                                         </tr>
                                         <tr>
                                             <th width="100"  style="border: 0.1em solid; background-color:#E6F3E6;">Image
                                             </th>
-                                            <th width="50" :colspan="refs[Object.keys(refs)[0]].TAILLE?0:3"  style="border: 0.1em  solid; background-color:#E6F3E6;" class="iconAdd">Couleur </th>
-                                            <th v-if="refs[Object.keys(refs)[0]].TAILLE" width="50" style="border: 0.1em  solid; background-color:#E6F3E6;">Taille</th>
-                                            <th v-if="refs[Object.keys(refs)[0]].TAILLE" width="50" style="border: 0.1em  solid; background-color:#E6F3E6;">T. Fourn</th>
+                                            <th width="50" :colspan="refs[Object.keys(refs)[0]].taille?0:3"  style="border: 0.1em  solid; background-color:#E6F3E6;" class="iconAdd">couleur </th>
+                                            <th v-if="refs[Object.keys(refs)[0]].taille" width="50" style="border: 0.1em  solid; background-color:#E6F3E6;">taille</th>
+                                            <th v-if="refs[Object.keys(refs)[0]].taille" width="50" style="border: 0.1em  solid; background-color:#E6F3E6;">T. Fourn</th>
                                             <th width="50" style="border: 0.1em  solid; background-color:#E6F3E6;">Repart</th>
                                             <th width="50" style="border: 0.1em  solid; background-color:#E6F3E6;">Stock DEPO</th>
                                             <th width="50" style="border: 0.1em  solid; background-color:#E6F3E6;">Qte</th>
@@ -233,34 +233,34 @@
                                         </tr>
                                         <tr >
                                             <th  :rowspan="Object.keys(refs).length+2" valign="top" style="border: 0.1em  solid;background-color:#B0C4E9;" width="100">
-                                                <img style="border: 1px solid grey;padding: 1px;" @click="imageDialog=true;srcImage=`https://www.edisac.com/images/article_la/${refs[Object.keys(refs)[0]].IMAGENAME}`" v-if="refs[Object.keys(refs)[0]].IMAGENAME" :src="`https://www.edisac.com/images/article_la/${refs[Object.keys(refs)[0]].IMAGENAME}`"  width="100px" height="70px">
+                                                <img style="border: 1px solid grey;padding: 1px;" @click="imageDialog=true;srcImage=`https://www.edisac.com/images/article_la/${refs[Object.keys(refs)[0]].imagename}`" v-if="refs[Object.keys(refs)[0]].imagename" :src="`https://www.edisac.com/images/article_la/${refs[Object.keys(refs)[0]].imagename}`"  width="100px" height="70px">
                                             </th>
-                                            <th :colspan="refs[Object.keys(refs)[0]].TAILLE?'':3" width="100"  style="background-color:#B0C4E9;max-height: 10px;" >{{ getColorNumber(refs).color }}</th>
-                                            <th v-if="refs[Object.keys(refs)[0]].TAILLE" width="50" style="border: 0.1em  solid;background-color:#B0C4E9;">{{getColorNumber(refs).taille}}</th>
-                                            <th v-if="refs[Object.keys(refs)[0]].TAILLE" width="50" style="border: 0.1em  solid;background-color:#B0C4E9;">T. Fourn</th>
+                                            <th :colspan="refs[Object.keys(refs)[0]].taille?'':3" width="100"  style="background-color:#B0C4E9;max-height: 10px;" >{{ getColorNumber(refs).color }}</th>
+                                            <th v-if="refs[Object.keys(refs)[0]].taille" width="50" style="border: 0.1em  solid;background-color:#B0C4E9;">{{getColorNumber(refs).taille}}</th>
+                                            <th v-if="refs[Object.keys(refs)[0]].taille" width="50" style="border: 0.1em  solid;background-color:#B0C4E9;">T. Fourn</th>
                                             <th width="50" style="border: 0.1em  solid; background-color:#B0C4E9;">Repart</th>
                                             <th width="50" style="border: 0.1em  solid;background-color:#B0C4E9;">{{ totalRef(refs).qteStock }}</th>
                                             <th width="50" style="border: 0.1em  solid;background-color:#B0C4E9;">{{ totalRef(refs).qte }}</th>
-                                            <td width="100" style="border: 0.1em  solid;background-color:#B0C4E9;"><input :disabled="refs[Object.keys(refs)[0]].TERMINE" size="6" v-model="refs[Object.keys(refs)[0]].ACHAT_EURO"></td>
-                                            <td width="100" style="border: 0.1em  solid;background-color:#B0C4E9;"><input :disabled="refs[Object.keys(refs)[0]].TERMINE" size="6" v-model="refs[Object.keys(refs)[0]].REMISE"><span >%</span></td>
-                                            <td width="100" style="border: 0.1em  solid;background-color:#B0C4E9;">{{((1-refs[Object.keys(refs)[0]].REMISE_PIED/100)*(1-refs[Object.keys(refs)[0]].REMISE_LIGNE/100)*refs[Object.keys(refs)[0]].ACHAT_EURO).toFixed(2) }}</td>
-                                            <td width="100" style="border: 0.1em  solid;background-color:#B0C4E9;"><input :disabled="refs[Object.keys(refs)[0]].TERMINE" size="6" v-model="refs[Object.keys(refs)[0]].VTE_EURO"></td>
-                                            <td width="100" style="border: 0.1em  solid;background-color:#B0C4E9;"><input :disabled="refs[Object.keys(refs)[0]].TERMINE" size="6" v-model="refs[Object.keys(refs)[0]].PROMO.promo"></td>
+                                            <td width="100" style="border: 0.1em  solid;background-color:#B0C4E9;"><input :disabled="refs[Object.keys(refs)[0]].termine" size="6" v-model="refs[Object.keys(refs)[0]].achat_euro"></td>
+                                            <td width="100" style="border: 0.1em  solid;background-color:#B0C4E9;"><input :disabled="refs[Object.keys(refs)[0]].termine" size="6" v-model="refs[Object.keys(refs)[0]].remise"><span >%</span></td>
+                                            <td width="100" style="border: 0.1em  solid;background-color:#B0C4E9;">{{((1-refs[Object.keys(refs)[0]].remise_pied/100)*(1-refs[Object.keys(refs)[0]].remise_ligne/100)*refs[Object.keys(refs)[0]].achat_euro).toFixed(2) }}</td>
+                                            <td width="100" style="border: 0.1em  solid;background-color:#B0C4E9;"><input :disabled="refs[Object.keys(refs)[0]].termine" size="6" v-model="refs[Object.keys(refs)[0]].vte_euro"></td>
+                                            <td width="100" style="border: 0.1em  solid;background-color:#B0C4E9;"><input :disabled="refs[Object.keys(refs)[0]].termine" size="6" v-model="refs[Object.keys(refs)[0]].promo.promo"></td>
                                             <td width="100" style="border: 0.1em  solid;background-color:#B0C4E9;">{{ totalRef(refs).totalhtremise }}</td>
                                         </tr>
                                         <tr v-for="article in refs" >
-                                            <td width="100"  :colspan="refs[Object.keys(refs)[0]].TAILLE?0:3" style="border: 0.1em  solid;"><span>{{`${article.CODE_COULEUR}-${article.COULEUR}`}}</span></td>
-                                            <td v-if="refs[Object.keys(refs)[0]].TAILLE" width="50"  style="border: 0.1em  solid;" >{{article.TAILLE}}</td>
-                                            <td v-if="refs[Object.keys(refs)[0]].TAILLE" width="50" style="border: 0.1em  solid;" >{{article.TAILLE}}</td>
+                                            <td width="100"  :colspan="refs[Object.keys(refs)[0]].taille?0:3" style="border: 0.1em  solid;"><span>{{`${article.code_couleur}-${article.couleur}`}}</span></td>
+                                            <td v-if="refs[Object.keys(refs)[0]].taille" width="50"  style="border: 0.1em  solid;" >{{article.taille}}</td>
+                                            <td v-if="refs[Object.keys(refs)[0]].taille" width="50" style="border: 0.1em  solid;" >{{article.taille}}</td>
                                             <td width="50" class="iconAdd" style="border: 0.1em  solid;" @click="repartDialog=true;articleRepart={type:'color',art:article}">Repart</td>
-                                            <td width="50" class="iconAdd" style="border: 0.1em  solid;" @click="stockDialog=true;articleStock={art:article}">{{ article.STOCK_DEPO }}</td>
-                                            <td width="50" style="border: 0.1em  solid;"><input :disabled="article.TERMINE" min="0" size="6" style="width: 70%;" type="number" v-model="article.QTE_COMMANDE"></td>
-                                            <td widtd="100" style="border: 0.1em  solid;"><input :disabled="article.TERMINE" min="0" size="6" style="width: 70%;" type="number" v-model="article.ACHAT_EURO"><span >€</span></td>
-                                            <td widtd="100" style="border: 0.1em  solid;"><input :disabled="article.TERMINE" min="0" size="6" style="width: 70%;" type="number" v-model="article.REMISE_LIGNE"><span >%</span></td>
-                                            <td widtd="100" style="border: 0.1em  solid;">{{ ((article.FRAIS_PORT&&totalCommande(fabricant).qte!=0?article.FRAIS_PORT/totalMarque(marque).qte:0)+(1-article.REMISE_PIED/100)*(1-article.REMISE_LIGNE/100)*article.ACHAT_EURO).toFixed(2) }}</td>
-                                            <td widtd="100" style="border: 0.1em  solid;"><input :disabled="article.TERMINE" min="0" size="6" style="width: 70%;" type="number" v-model="article.VTE_EURO"><span >€</span></td>
-                                            <td width="100" style="border: 0.1em  solid;"><input :disabled="article.TERMINE" min="0" size="6" style="width: 70%;" type="number" v-model="article.PROMO.promo"><span >€</span></td>
-                                            <td width="100" style="border: 0.1em  solid;"><input :disabled="article.TERMINE" min="0" step="2" size="6" disabled style="width: 70%;" type="number" :value="((1-article.REMISE_LIGNE/100)*article.QTE_COMMANDE*article.ACHAT_EURO).toFixed(2)"><span >€</span></td>
+                                            <td width="50" class="iconAdd" style="border: 0.1em  solid;" @click="stockDialog=true;articleStock={art:article}">{{ article.stock_DEPO }}</td>
+                                            <td width="50" style="border: 0.1em  solid;"><input :disabled="article.termine" min="0" size="6" style="width: 70%;" type="number" v-model="article.qte_commande"></td>
+                                            <td widtd="100" style="border: 0.1em  solid;"><input :disabled="article.termine" min="0" size="6" style="width: 70%;" type="number" v-model="article.achat_euro"><span >€</span></td>
+                                            <td widtd="100" style="border: 0.1em  solid;"><input :disabled="article.termine" min="0" size="6" style="width: 70%;" type="number" v-model="article.remise_ligne"><span >%</span></td>
+                                            <td widtd="100" style="border: 0.1em  solid;">{{ ((article.frais_port&&totalCommande(fabricant).qte!=0?article.frais_port/totalmarque(marque).qte:0)+(1-article.remise_pied/100)*(1-article.remise_ligne/100)*article.achat_euro).toFixed(2) }}</td>
+                                            <td widtd="100" style="border: 0.1em  solid;"><input :disabled="article.termine" min="0" size="6" style="width: 70%;" type="number" v-model="article.vte_euro"><span >€</span></td>
+                                            <td width="100" style="border: 0.1em  solid;"><input :disabled="article.termine" min="0" size="6" style="width: 70%;" type="number" v-model="article.promo.promo"><span >€</span></td>
+                                            <td width="100" style="border: 0.1em  solid;"><input :disabled="article.termine" min="0" step="2" size="6" disabled style="width: 70%;" type="number" :value="((1-article.remise_ligne/100)*article.qte_commande*article.achat_euro).toFixed(2)"><span >€</span></td>
                                         </tr>
                                     </tbody>
                                 </table>
@@ -295,7 +295,7 @@
                                     <td><strong>Total CDE HT:</strong></td>
                                     <td class="text-end">
                                         <div class="input-group input-group-sm w-75">
-                                        <input :disabled="getLibelleFournisseur(fabricant,2).TERMINE"
+                                        <input :disabled="getLibelleFournisseur(fabricant,2).termine"
                                             type="number"
                                             class="form-control fs-6 text-end"
                                             v-model.number="totalCommande(fabricant).totalht"
@@ -309,11 +309,11 @@
                                     <td class="text-end">
                                         <div class="input-group input-group-sm w-75">
                                         <input
-                                            :disabled="getLibelleFournisseur(fabricant,2).TERMINE"
+                                            :disabled="getLibelleFournisseur(fabricant,2).termine"
                                             type="number"
                                             class="form-control fs-6 text-end"
                                             placeholder="0"
-                                            @change="updateFraisPortRemise(fabricant, $event, 'FRAIS_PORT')"
+                                            @change="updateFraisPortRemise(fabricant, $event, 'frais_port')"
                                         />
                                         <span class="input-group-text">€</span>
                                         </div>
@@ -325,11 +325,11 @@
                                     <td class="text-end">
                                         <div class="input-group input-group-sm w-75">
                                         <input 
-                                            :disabled="getLibelleFournisseur(fabricant,2).TERMINE"
+                                            :disabled="getLibelleFournisseur(fabricant,2).termine"
                                             type="number"
                                             class="form-control fs-6 text-end"
                                             placeholder="0"
-                                            @change="updateFraisPortRemise(fabricant, $event, 'REMISE_PIED')"
+                                            @change="updateFraisPortRemise(fabricant, $event, 'remise_pied')"
                                         />
                                         <span class="input-group-text">%</span>
                                         </div>
@@ -362,7 +362,7 @@
                 <v-card class="actions-card">
                     <v-card-actions class="justify-center">
                         <v-btn color="success" size="large"  
-                        :disabled="getLibelleFournisseur(fabricant,2).TERMINE"
+                        :disabled="getLibelleFournisseur(fabricant,2).termine"
                         :loading="loading" 
                         @click="fabricantToValidate=fabricant;authentification=true" 
                         >
@@ -406,7 +406,7 @@
                             <v-col cols="3" v-for="etab in fields">
                                 <v-text-field
                                     :label="etab.code"
-                                    v-model="articleRepart.art.REPART[etab.code]"
+                                    v-model="articleRepart.art.repart[etab.code]"
                                     variant="outlined"
                                     density="compact"
                                     hide-details
@@ -457,8 +457,9 @@
                         <v-row dense>
                             <v-col cols="3" v-for="etab in fieldsStock">
                                 <v-text-field 
+                                    :style="[articleStock.art.stock[etab.code]>0?{'color':'green'}:'']"
                                     :label="etab.code"
-                                    v-model="articleStock.art.STOCK[etab.code]"
+                                    v-model="articleStock.art.stock[etab.code]"
                                     variant="outlined"
                                     density="compact"
                                     hide-details
@@ -638,7 +639,7 @@
     }
     let marque=ref()
     watch(marque,()=>{
-        store.commit('addMarque',marque.value)
+        store.commit('addmarque',marque.value)
     })
     function validerModifRef(){
         console.log(newRef.value);
@@ -659,29 +660,29 @@
                                     ...store.state.articles[store.state.marque][theme][duppliquerArticle.value],
                                     [newCAB.value]:{
                                         ...store.state.articles[store.state.marque][theme][ref][cab],
-                                        "CODEARTICLE":duppliquerArticle.value,
-                                        "CODEBARRE":newCAB.value,
-                                        "EAN13_Y2":'',
-                                        "IMAGENAME":'',
-                                        "NEW":'nouveau'
+                                        "codearticle":duppliquerArticle.value,
+                                        "codebarre":newCAB.value,
+                                        "ean13_y2":'',
+                                        "imagename":'',
+                                        "new":'nouveau'
                                     }
                                 }   
                             }
                             articleToAdd.value=Object.assign({
                                 ...store.state.articles[store.state.marque][theme][ref][cab],
-                                "CODEARTICLE":duppliquerArticle.value,
-                                "CODEBARRE":newCAB.value,
-                                "EAN13_Y2":'',
-                                "IMAGENAME":'',
-                                "NEW":'nouveau'
+                                "codearticle":duppliquerArticle.value,
+                                "codebarre":newCAB.value,
+                                "ean13_y2":'',
+                                "imagename":'',
+                                "new":'nouveau'
                             },dateObject.value)
                             articleToAddTab.value.push(Object.assign({
                                 ...store.state.articles[store.state.marque][theme][rechercherArticle.value][cab],
-                                "CODEARTICLE":duppliquerArticle.value,
-                                "CODEBARRE":newCAB.value,
-                                "EAN13_Y2":'',
-                                "IMAGENAME":'',
-                                "NEW":'nouveau'
+                                "codearticle":duppliquerArticle.value,
+                                "codebarre":newCAB.value,
+                                "ean13_y2":'',
+                                "imagename":'',
+                                "new":'nouveau'
                             },dateObject.value))
                             let val=Number(newCAB.value.substring(3))
                             newCAB.value=`CAB${val+1}`
@@ -789,7 +790,7 @@
             email:'emailtest',
             telephone:'0769',
             siteweb:'site',
-            reMARQUE:'ReMARQUE'
+            remarque:'Remarque'
         },
         fraisPort:20,
         remisePied1:10,
@@ -803,71 +804,71 @@
                         "ETABLISSEMENT": "DEPO",
                         "SAISON": "PRP",
                         "TYPE_COMMANDE": "ATT",
-                        "CODEPOLE": "BUS",
-                        "POLE": "Pôle Business",
-                        "ACHETEUR": "JASPER",
-                        "CODE_MARQUE": "231",
-                        "MARQUE": "ARTHUR & ASTON",
+                        "CODEpole": "BUS",
+                        "pole": "Pôle Business",
+                        "acheteur": "JASPER",
+                        "code_marque": "231",
+                        "marque": "ARTHUR & ASTON",
                         "CODERAYON": "H",
                         "RAYON": "HOMME",
                         "CODEFAMILLE": "H2",
                         "FAMILLE": "PETITE MAROQUINERIE",
                         "SOUSFAMILLE": "PORTEFEUILLE",
-                        "CODETHEME": "AA060",
-                        "THEME": "MARCO",
-                        "CODEARTICLE": "350-2158-424",
-                        "DESIGNATION": "Portefeuille",
+                        "CODEtheme": "AA060",
+                        "theme": "MARCO",
+                        "codearticle": "350-2158-424",
+                        "designation": "Portefeuille",
                         "CODEFOURN": "2158-424",
-                        "CODECOULEUR": "1RI",
-                        "COULEUR": "CHATAIGNE",
-                        "CODETAILLE": "",
-                        "TAILLE": "",
+                        "CODEcouleur": "1RI",
+                        "couleur": "CHATAIGNE",
+                        "CODEtaille": "",
+                        "taille": "",
                         "CODEABARRE": "1000006315640",
                         "EAN13": "3555030176081",
-                        "CODE_FOURNISSEUR": "903060",
+                        "code_fournisseur": "903060",
                         "FOURNISSEUR": "LIBELLE_903060",
                         "QUANTITEPROP": "20",
-                        "ACHAT_EURO": "30.5",
-                        "PROMO": {base: 0, promo: 0, code: ''},
-                        "REMISE_PIED":0,
-                        "REMISE_LIGNE":0,
-                        "STOCK_DEPO":0,
-                        "FRAIS_PORT": 5
+                        "achat_euro": "30.5",
+                        "promo": {base: 0, promo: 0, code: ''},
+                        "remise_pied":0,
+                        "remise_ligne":0,
+                        "stock_DEPO":0,
+                        "frais_port": 5
                       },
                       "1000006315626": {
                         "ETABLISSEMENT": "DEPO",
                         "SAISON": "PRP",
                         "TYPE_COMMANDE": "ATT",
-                        "CODEPOLE": "BUS",
-                        "POLE": "Pôle Business",
-                        "ACHETEUR": "JASPER",
-                        "CODE_MARQUE": "231",
-                        "MARQUE": "ARTHUR & ASTON",
+                        "CODEpole": "BUS",
+                        "pole": "Pôle Business",
+                        "acheteur": "JASPER",
+                        "code_marque": "231",
+                        "marque": "ARTHUR & ASTON",
                         "CODERAYON": "H",
                         "RAYON": "HOMME",
                         "CODEFAMILLE": "H2",
                         "FAMILLE": "PETITE MAROQUINERIE",
                         "SOUSFAMILLE": "PORTEFEUILLE",
-                        "CODETHEME": "AA060",
-                        "THEME": "MARCO",
-                        "CODEARTICLE": "350-2158-424",
-                        "DESIGNATION": "Portefeuille",
+                        "CODEtheme": "AA060",
+                        "theme": "MARCO",
+                        "codearticle": "350-2158-424",
+                        "designation": "Portefeuille",
                         "CODEFOURN": "2158-424",
-                        "CODECOULEUR": "01C",
-                        "COULEUR": "noir",
-                        "CODETAILLE": "",
-                        "TAILLE": "",
+                        "CODEcouleur": "01C",
+                        "couleur": "noir",
+                        "CODEtaille": "",
+                        "taille": "",
                         "CODEABARRE": "1000006315626",
                         "EAN13": "3555030176067",
-                        "CODE_FOURNISSEUR": "903060",
+                        "code_fournisseur": "903060",
                         "FOURNISSEUR": "LIBELLE_903060",
                         "QUANTITEPROP": "20",
-                        "ACHAT_EURO": "30.5",
-                        "PROMO": {base: 0, promo: 0, code: ''},
-                        "REMISE_PIED":0,
-                        "REMISE_LIGNE":0,
-                        "STOCK_DEPO":0,
-                        "FRAIS_PORT": 5
+                        "achat_euro": "30.5",
+                        "promo": {base: 0, promo: 0, code: ''},
+                        "remise_pied":0,
+                        "remise_ligne":0,
+                        "stock_DEPO":0,
+                        "frais_port": 5
                       }
                     },
                     "350-2158-126": {
@@ -875,36 +876,36 @@
                         "ETABLISSEMENT": "DEPO",
                         "SAISON": "PRP",
                         "TYPE_COMMANDE": "ATT",
-                        "CODEPOLE": "BUS",
-                        "POLE": "Pôle Business",
+                        "CODEpole": "BUS",
+                        "pole": "Pôle Business",
                         "ACHATEUR": "JASPER",
-                        "CODE_MARQUE": "231",
-                        "MARQUE": "ARTHUR & ASTON",
+                        "code_marque": "231",
+                        "marque": "ARTHUR & ASTON",
                         "CODERAYON": "H",
                         "RAYON": "HOMME",
                         "CODEFAMILLE": "H2",
                         "FAMILLE": "PETITE MAROQUINERIE",
                         "SOUSFAMILLE": "PORTEFEUILLE",
-                        "CODETHEME": "AA060",
-                        "THEME": "MARCO",
-                        "CODEARTICLE": "350-2158-126",
-                        "DESIGNATION": "Portefeuille",
+                        "CODEtheme": "AA060",
+                        "theme": "MARCO",
+                        "codearticle": "350-2158-126",
+                        "designation": "Portefeuille",
                         "CODEFOURN": "2158-126",
-                        "CODECOULEUR": "1RI",
-                        "COULEUR": "CHATAIGNE",
-                        "CODETAILLE": "",
-                        "TAILLE": "",
+                        "CODEcouleur": "1RI",
+                        "couleur": "CHATAIGNE",
+                        "CODEtaille": "",
+                        "taille": "",
                         "CODEABARRE": "1000006315589",
                         "EAN13": "3555030176029",
-                        "CODE_FOURNISSEUR": "903060",
+                        "code_fournisseur": "903060",
                         "FOURNISSEUR": "LIBELLE_903060",
                         "QUANTITEPROP": "20",
-                        "ACHAT_EURO": "30.5",
-                        "PROMO": {base: 0, promo: 0, code: ''},
-                        "REMISE_PIED":0,
-                        "REMISE_LIGNE":0,
-                        "STOCK_DEPO":0,
-                        "FRAIS_PORT": 5
+                        "achat_euro": "30.5",
+                        "promo": {base: 0, promo: 0, code: ''},
+                        "remise_pied":0,
+                        "remise_ligne":0,
+                        "stock_DEPO":0,
+                        "frais_port": 5
                       }
                     }
                   }
@@ -921,17 +922,17 @@
         // console.log(articleRepart.value.art);
         
         if(articleRepart.value.type=='ref'){
-            for(let cab in achat.value.articles[articleRepart.value.art.CODE_FOURNISSEUR][articleRepart.value.art.CODE_MARQUE][articleRepart.value.art.CODE_THEME][articleRepart.value.art.CODEARTICLE]){
-            achat.value.articles[articleRepart.value.art.CODE_FOURNISSEUR][articleRepart.value.art.CODE_MARQUE][articleRepart.value.art.CODE_THEME][articleRepart.value.art.CODEARTICLE][cab].REPART=
-            articleRepart.value.art.REPART
+            for(let cab in achat.value.articles[articleRepart.value.art.code_fournisseur][articleRepart.value.art.code_marque][articleRepart.value.art.code_theme][articleRepart.value.art.codearticle]){
+            achat.value.articles[articleRepart.value.art.code_fournisseur][articleRepart.value.art.code_marque][articleRepart.value.art.code_theme][articleRepart.value.art.codearticle][cab].repart=
+            articleRepart.value.art.repart
             repartEdited.value.push(articleRepart.value.art)
             }
         }else{
-            for(let cab in achat.value.articles[articleRepart.value.art.CODE_FOURNISSEUR][articleRepart.value.art.CODE_MARQUE][articleRepart.value.art.CODE_THEME][articleRepart.value.art.CODEARTICLE]){
-            if(achat.value.articles[articleRepart.value.art.CODE_FOURNISSEUR][articleRepart.value.art.CODE_MARQUE][articleRepart.value.art.CODE_THEME][articleRepart.value.art.CODEARTICLE][cab].CODE_COULEUR==articleRepart.value.art.CODE_COULEUR)
+            for(let cab in achat.value.articles[articleRepart.value.art.code_fournisseur][articleRepart.value.art.code_marque][articleRepart.value.art.code_theme][articleRepart.value.art.codearticle]){
+            if(achat.value.articles[articleRepart.value.art.code_fournisseur][articleRepart.value.art.code_marque][articleRepart.value.art.code_theme][articleRepart.value.art.codearticle][cab].code_couleur==articleRepart.value.art.code_couleur)
                 {
-                    achat.value.articles[articleRepart.value.art.CODE_FOURNISSEUR][articleRepart.value.art.CODE_MARQUE][articleRepart.value.art.CODE_THEME][articleRepart.value.art.CODEARTICLE][cab].REPART=
-                    articleRepart.value.art.REPART
+                    achat.value.articles[articleRepart.value.art.code_fournisseur][articleRepart.value.art.code_marque][articleRepart.value.art.code_theme][articleRepart.value.art.codearticle][cab].repart=
+                    articleRepart.value.art.repart
                     repartEdited.value.push(articleRepart.value.art)
                 }
             }
@@ -953,7 +954,7 @@
              return niv==1?niveau5:niveau4;
     //   return niveau4
     }
-    let itemsMarques=computed(()=>{return store.state.marques})
+    let itemsmarques=computed(()=>{return store.state.marques})
     let valid=ref(true)
     let rules=(value,libelle,reg)=>{
         let regex = new RegExp(reg)
@@ -991,11 +992,11 @@
       const rows = [];
 
     //   for (const fournisseur in data) {
-        for (const codeMarque in data) {
-          for (const codeTheme in data[codeMarque]) {
-            for (const codeArticle in data[codeMarque][codeTheme]) {
-              for (const codeAbarre in data[codeMarque][codeTheme][codeArticle]) {
-                const article = data[codeMarque][codeTheme][codeArticle][codeAbarre];
+        for (const codemarque in data) {
+          for (const codeTheme in data[codemarque]) {
+            for (const codeArticle in data[codemarque][codeTheme]) {
+              for (const codeAbarre in data[codemarque][codeTheme][codeArticle]) {
+                const article = data[codemarque][codeTheme][codeArticle][codeAbarre];
                 rows.push(article);
               }
             }
@@ -1019,10 +1020,10 @@
       const worksheet = XLSX.utils.json_to_sheet(flatData);
       const workbook = XLSX.utils.book_new();
       
-      XLSX.utils.book_append_sheet(workbook, worksheet, `${getLibelleFournisseur(fabricant,2).SAISON}_${getLibelleFournisseur(fabricant,2).CODE_FOURNISSEUR}_${getLibelleFournisseur(fabricant,2).CODE_MARQUE}`);
+      XLSX.utils.book_append_sheet(workbook, worksheet, `${getLibelleFournisseur(fabricant,2).SAISON}_${getLibelleFournisseur(fabricant,2).code_fournisseur}_${getLibelleFournisseur(fabricant,2).code_marque}`);
 
       // Télécharger le fichier
-      XLSX.writeFile(workbook, `${getLibelleFournisseur(fabricant,2).SAISON}_${getLibelleFournisseur(fabricant,2).CODE_FOURNISSEUR}_${getLibelleFournisseur(fabricant,2).CODE_MARQUE}_${getCurrentDateYYYYMMDD()}.xlsx`);
+      XLSX.writeFile(workbook, `${getLibelleFournisseur(fabricant,2).SAISON}_${getLibelleFournisseur(fabricant,2).code_fournisseur}_${getLibelleFournisseur(fabricant,2).code_marque}_${getCurrentDateYYYYMMDD()}.xlsx`);
     };
     
 
@@ -1055,7 +1056,7 @@
                 email:'emailtest',
                 telephone:'0769',
                 siteweb:'site',
-                reMARQUE:'ReMARQUE'
+                remarque:'Remarque'
             },
             fraisPort:20,
             remisePied1:10,
@@ -1066,23 +1067,23 @@
                     '080-0EMAD013':{
                         '1000005926069':
                         {
-                            CODEARTICLE:'080-0EMAD013',
-                            CODEBARRE:'1000005926069',
-                            CODE_COULEUR:'01',
-                            COULEUR:'Noir',
-                            EAN13_Y2:'3663779244609',
-                            CODE_THEME:'ET90',
-                            THEME:'MADRAS',
-                            MARQUE:'etrier',
-                            DESIGNATION:'Porte-cartes',
-                            CODE_RAYON:'F',
-                            CODE_SOUSFAMILLE:'F1A',
-                            CODE_FAMILLE:'F1',
-                            COLLECTION:'E25',
-                            CODE_COMPOSITION:'003',
-                            VTE_EURO:59,
-                            ACHAT_EURO:25,
-                            REPART:{MN01:1,LI02:3},
+                            codearticle:'080-0EMAD013',
+                            codebarre:'1000005926069',
+                            code_couleur:'01',
+                            couleur:'Noir',
+                            ean13_y2:'3663779244609',
+                            code_theme:'ET90',
+                            theme:'MADRAS',
+                            marque:'etrier',
+                            designation:'Porte-cartes',
+                            code_rayon:'F',
+                            code_sousfamille:'F1A',
+                            code_famille:'F1',
+                            collection:'E25',
+                            code_composition:'003',
+                            vte_euro:59,
+                            achat_euro:25,
+                            repart:{MN01:1,LI02:3},
                             "20251013":{qte:0,export:false},
                             qte:0
                         }
@@ -1172,81 +1173,81 @@
             return count.toString(36).toUpperCase().padStart(3, '0');
         };
     }
-    let newColor=ref({CODE_COULEUR:'',COULEUR:''})
+    let newColor=ref({code_couleur:'',couleur:''})
     function addNewColor(){
-        if(newColor.value.CODE_COULEUR!=''&&newColor.value.COULEUR!=''){
+        if(newColor.value.code_couleur!=''&&newColor.value.couleur!=''){
             colorsToAddTab.value.push(newColor.value)
             colorsToAddTabFilter.value.push(newColor.value)
             colorsToAddTabFilterSelected.value.push(newColor.value)
-            if(articleRef.value.CODE_MARQUE=='969'){
-                maxCouleur.value=newColor.value.CODE_COULEUR
+            if(articleRef.value.code_marque=='969'){
+                maxcouleur.value=newColor.value.code_couleur
                 newColor.value={
-                    CODE_COULEUR:createAlphaCounterFrom(maxCouleur.value)(),
-                    COULEUR:'',
-                    CODEARTICLE:articleRef.value.CODEARTICLE,
-                    CODEBARRE:articleRef.value.CODEBARRE,
-                    CODE_THEME:articleRef.value.CODE_THEME
+                    code_couleur:createAlphaCounterFrom(maxcouleur.value)(),
+                    couleur:'',
+                    codearticle:articleRef.value.codearticle,
+                    codebarre:articleRef.value.codebarre,
+                    code_theme:articleRef.value.code_theme
                 }
             }else if(couleursTab.value.length>0){
-                couleursTab.value.push(newColor.value.CODE_COULEUR)
+                couleursTab.value.push(newColor.value.code_couleur)
                 let couleur=1
-                let codeCouleur=''
-                while(couleursTab.value.find(el=>el==articleRef.value.CODEARTICLE.substring(0,3)+couleur.toString().padStart(3, '0'))){
+                let codecouleur=''
+                while(couleursTab.value.find(el=>el==articleRef.value.codearticle.substring(0,3)+couleur.toString().padStart(3, '0'))){
                     couleur++
-                    codeCouleur=articleRef.value.CODEARTICLE.substring(0,3)+couleur.toString().padStart(3, '0')
+                    codecouleur=articleRef.value.codearticle.substring(0,3)+couleur.toString().padStart(3, '0')
                 }
                 newColor.value={
-                    CODE_COULEUR:codeCouleur,
-                    COULEUR:'',
-                    CODEARTICLE:articleRef.value.CODEARTICLE,
-                    CODEBARRE:articleRef.value.CODEBARRE,
-                    CODE_THEME:articleRef.value.CODE_THEME
+                    code_couleur:codecouleur,
+                    couleur:'',
+                    codearticle:articleRef.value.codearticle,
+                    codebarre:articleRef.value.codebarre,
+                    code_theme:articleRef.value.code_theme
                 }
             }else{
-                maxCouleur.value=newColor.value.CODE_COULEUR
-                newColor.value={CODE_COULEUR:'',COULEUR:''}
+                maxcouleur.value=newColor.value.code_couleur
+                newColor.value={code_couleur:'',couleur:''}
             }
         }
     }
     function deleteNewColor(color){
-        colorsToAddTab.value=colorsToAddTab.value.filter(el=>el.CODE_COULEUR!=color.CODE_COULEUR)
-        colorsToAddTabFilter.value=colorsToAddTab.value.filter(el=>el.CODE_COULEUR!=color.CODE_COULEUR)
-        colorsToAddTabFilterSelected.value=colorsToAddTabFilterSelected.value.filter(el=>el.CODE_COULEUR!=color.CODE_COULEUR)
+        colorsToAddTab.value=colorsToAddTab.value.filter(el=>el.code_couleur!=color.code_couleur)
+        colorsToAddTabFilter.value=colorsToAddTab.value.filter(el=>el.code_couleur!=color.code_couleur)
+        colorsToAddTabFilterSelected.value=colorsToAddTabFilterSelected.value.filter(el=>el.code_couleur!=color.code_couleur)
     }
     let colorsTabFilter=ref([])
     function goToColor(){        
-        if(articleRef.value.CODE_MARQUE=='969'){
+        if(articleRef.value.code_marque=='969'){
             newColor.value={
-                CODE_COULEUR:createAlphaCounterFrom(maxCouleur.value)(),
-                COULEUR:rechercher.value,
-                CODEARTICLE:articleRef.value.CODEARTICLE,
-                CODEBARRE:articleRef.value.CODEBARRE,
-                CODE_THEME:articleRef.value.CODE_THEME
+                code_couleur:createAlphaCounterFrom(maxcouleur.value)(),
+                couleur:rechercher.value,
+                codearticle:articleRef.value.codearticle,
+                codebarre:articleRef.value.codebarre,
+                code_theme:articleRef.value.code_theme
             }
         }else if(colorsTabFilter.value.length>0){
             let couleur=1
-            let codeCouleur=''
-            while(colorsTabFilter.value.find(el=>el&&el===`${articleRef.value.CODEARTICLE.substring(0,3)}${couleur.toString().padStart(3, '0')}`)){
+            let codecouleur=''
+            while(colorsTabFilter.value.find(el=>el&&el===`${articleRef.value.codearticle.substring(0,3)}${couleur.toString().padStart(3, '0')}`)){
                 couleur++
-                codeCouleur=articleRef.value.CODEARTICLE.substring(0,3)+couleur.toString().padStart(3, '0')
+                codecouleur=articleRef.value.codearticle.substring(0,3)+couleur.toString().padStart(3, '0')
 
             }
             newColor.value={
-                CODE_COULEUR:codeCouleur,
-                COULEUR:rechercher.value,
-                CODEARTICLE:articleRef.value.CODEARTICLE,
-                CODEBARRE:articleRef.value.CODEBARRE,
-                CODE_THEME:articleRef.value.CODE_THEME
+                code_couleur:codecouleur,
+                couleur:rechercher.value,
+                codearticle:articleRef.value.codearticle,
+                codebarre:articleRef.value.codebarre,
+                code_theme:articleRef.value.code_theme
             }
         }else{
             let couleur=1
-            let codeCouleur=`${articleRef.value.CODEARTICLE.substring(0,3)}${couleur.toString().padStart(3, '0')}`
+            let codecouleur=`${articleRef.value.codearticle.substring(0,3)}${couleur.toString().padStart(3, '0')}`
             newColor.value={
-                CODE_COULEUR:codeCouleur,
-                COULEUR:rechercher.value,
-                CODEARTICLE:articleRef.value.CODEARTICLE,
-                CODEBARRE:articleRef.value.CODEBARRE,
-                CODE_THEME:articleRef.value.CODE_THEME
+                code_couleur:codecouleur,
+                couleur:rechercher.value,
+                codearticle:articleRef.value.codearticle,
+                codebarre:articleRef.value.codebarre,
+                code_theme:articleRef.value.code_theme
             }
         }
         tab.value='sixe'
@@ -1258,8 +1259,8 @@
         let color=[]
         let taille=[]
         for(let cab in ref){
-            color.push(ref[cab].COULEUR)
-            taille.push(ref[cab].TAILLE)
+            color.push(ref[cab].couleur)
+            taille.push(ref[cab].taille)
         }
         return {color:color.length,taille:taille.length}
     }
@@ -1269,7 +1270,7 @@
         for(let art in articleToAddTabFilter.value){
             if(calculQteColor(articleToAddTabFilter.value[art]).statut){
                 qteStatut.value=false
-                if(!articleToAddTabFilter.value[art].EAN13_Y2 || articleToAddTabFilter.value[art].EAN13_Y2=='' || checkingEAN13(articleToAddTabFilter.value[art].EAN13_Y2).erreur){
+                if(!articleToAddTabFilter.value[art].ean13_y2 || articleToAddTabFilter.value[art].ean13_y2=='' || checkingEAN13(articleToAddTabFilter.value[art].ean13_y2).erreur){
                     EAN13Choice.value=true
                     ean13Statut.value=true
                     return
@@ -1277,27 +1278,27 @@
                     ean13Statut.value=false
                     if(!checkingEan13(articleToAddTabFilter.value[art]).statut){
                         checkingEan13Statut.value.statut=false
-                        if(!achat.articles[articleToAddTabFilter.value[art].CODE_THEME]){
+                        if(!achat.articles[articleToAddTabFilter.value[art].code_theme]){
                             achat.articles={
                                 ...achat.articles,
-                                [articleToAddTabFilter.value[art].CODE_THEME]: achat.articles[articleToAddTabFilter.value[art].CODE_THEME]=
-                                {...achat.articles[articleToAddTabFilter.value[art].CODE_THEME],
-                                    [articleToAddTabFilter.value[art].CODEARTICLE]:{
-                                        [articleToAddTabFilter.value[art].CODEBARRE]:articleToAddTabFilter.value[art]
+                                [articleToAddTabFilter.value[art].code_theme]: achat.articles[articleToAddTabFilter.value[art].code_theme]=
+                                {...achat.articles[articleToAddTabFilter.value[art].code_theme],
+                                    [articleToAddTabFilter.value[art].codearticle]:{
+                                        [articleToAddTabFilter.value[art].codebarre]:articleToAddTabFilter.value[art]
                                     }
                                 }
                             }  
-                        }else if(!achat.articles[articleToAddTabFilter.value[art].CODE_THEME][articleToAddTabFilter.value[art].CODEARTICLE]){               
-                            achat.articles[articleToAddTabFilter.value[art].CODE_THEME]=
-                            {...achat.articles[articleToAddTabFilter.value[art].CODE_THEME],
-                                [articleToAddTabFilter.value[art].CODEARTICLE]:{
-                                    [articleToAddTabFilter.value[art].CODEBARRE]:articleToAddTabFilter.value[art]
+                        }else if(!achat.articles[articleToAddTabFilter.value[art].code_theme][articleToAddTabFilter.value[art].codearticle]){               
+                            achat.articles[articleToAddTabFilter.value[art].code_theme]=
+                            {...achat.articles[articleToAddTabFilter.value[art].code_theme],
+                                [articleToAddTabFilter.value[art].codearticle]:{
+                                    [articleToAddTabFilter.value[art].codebarre]:articleToAddTabFilter.value[art]
                                 }
                             }
-                        }else if(!achat.articles[articleToAddTabFilter.value[art].CODE_THEME][articleToAddTabFilter.value[art].CODEARTICLE][articleToAddTabFilter.value[art].CODEBARRE]){             
-                            achat.articles[articleToAddTabFilter.value[art].CODE_THEME][articleToAddTabFilter.value[art].CODEARTICLE]=
-                            {...achat.articles[articleToAddTabFilter.value[art].CODE_THEME][articleToAddTabFilter.value[art].CODEARTICLE],
-                                [articleToAddTabFilter.value[art].CODEBARRE]:articleToAddTabFilter.value[art]
+                        }else if(!achat.articles[articleToAddTabFilter.value[art].code_theme][articleToAddTabFilter.value[art].codearticle][articleToAddTabFilter.value[art].codebarre]){             
+                            achat.articles[articleToAddTabFilter.value[art].code_theme][articleToAddTabFilter.value[art].codearticle]=
+                            {...achat.articles[articleToAddTabFilter.value[art].code_theme][articleToAddTabFilter.value[art].codearticle],
+                                [articleToAddTabFilter.value[art].codebarre]:articleToAddTabFilter.value[art]
                             }
                         }
                         ean13Tab.value.push(articleToAddTabFilter.value[art])    
@@ -1321,12 +1322,12 @@
     let ean13Statut=ref(false)
     let articleToAddTab=ref([])
     function etatStock(article){
-        if(article.STOCK){
-            if(article.STOCK.DEPO&&article.STOCK.DEPO>=30){
+        if(article.stock){
+            if(article.stock.DEPO&&article.stock.DEPO>=30){
                 return {icon:"$success",color:"success"}
-            }else if(article.STOCK.DEPO&&article.STOCK.DEPO>=10){
+            }else if(article.stock.DEPO&&article.stock.DEPO>=10){
                 return {icon:"$info",color:"primary"}
-            }else if(article.STOCK.DEPO&&article.STOCK.DEPO>=3){
+            }else if(article.stock.DEPO&&article.stock.DEPO>=3){
                 return {icon:"$info",color:"warning"}
             }else{
                 return {icon:"$error",color:"error"}
@@ -1339,7 +1340,7 @@
     }
     function addQte(article){
         for(let art in articleToAddTabFilter.value){
-            if(articleToAddTabFilter.value[art].CODEBARRE==article.CODEBARRE){
+            if(articleToAddTabFilter.value[art].codebarre==article.codebarre){
                 articleToAddTabFilter.value[art].qte=0
                 for(let date in store.state.dateLivraisons)
                 {
@@ -1375,10 +1376,10 @@
     }
     let checkingEan13Statut=ref({statut:false,msg:''})
     function checkingEan13(color){
-        let ean=ean13Tab.value.filter(el=>el.EAN13_Y2==color.EAN13_Y2 && el.CODEBARRE!=color.CODEBARRE)        
+        let ean=ean13Tab.value.filter(el=>el.ean13_y2==color.ean13_y2 && el.codebarre!=color.codebarre)        
         if(ean.length>0){
             checkingEan13Statut.value.statut=true
-            checkingEan13Statut.value.msg=`le EAN13 ${ean[0].EAN13_Y2} est déjà attribué à la référence: ${ean[0].CODEARTICLE} couleur: ${ean[0].CODE_COULEUR}-${ean[0].COULEUR}${ean[0].TAILLE?' taille :'+ean[0].TAILLE:''}`
+            checkingEan13Statut.value.msg=`le EAN13 ${ean[0].ean13_y2} est déjà attribué à la référence: ${ean[0].codearticle} couleur: ${ean[0].code_couleur}-${ean[0].couleur}${ean[0].taille?' taille :'+ean[0].taille:''}`
             return checkingEan13Statut.value
         }
         return {statut:false,msg:''} 
@@ -1402,9 +1403,9 @@
         return ean13+cle.toString()
     }
     function ean13Attribution(color){
-        if(!color.EAN13_Y2 || color.EAN13_Y2==''){
+        if(!color.ean13_y2 || color.ean13_y2==''){
             autoEAN13.value++
-            color.EAN13_Y2=generateEAN13(autoEAN13.value)
+            color.ean13_y2=generateEAN13(autoEAN13.value)
         }
     }
     let articleRef=ref()
@@ -1427,14 +1428,14 @@
             if(!article.NEWREF){
                 newRef.value={...toRaw(articleRef.value)}
             }
-            let regex=new RegExp(`^${articleRef.value.CODEARTICLE?articleRef.value.CODEARTICLE.substring(0,3):''}`,"i")
+            let regex=new RegExp(`^${articleRef.value.codearticle?articleRef.value.codearticle.substring(0,3):''}`,"i")
             colorsTabFilter.value=couleursTab.value.filter(el=>el.match(regex))
         }
         if(codeArticle){
             articleToAddTab.value=[]
             tab.value="one"
             if(!store.state.articles[store.state.marque][theme][codeArticle]){
-                newRef.value.CODEBARRE=newCAB.value
+                newRef.value.codebarre=newCAB.value
                 store.state.articles[store.state.marque][theme]={
                     ...store.state.articles[store.state.marque][theme],
                     [codeArticle]:{
@@ -1443,7 +1444,7 @@
                 }
             }
             for(let art in store.state.articles[store.state.marque][theme][codeArticle]){
-                if(!store.state.articles[store.state.marque][theme][codeArticle][art] || store.state.articles[store.state.marque][theme][codeArticle][art].EAN13_Y2=='' ){
+                if(!store.state.articles[store.state.marque][theme][codeArticle][art] || store.state.articles[store.state.marque][theme][codeArticle][art].ean13_y2=='' ){
                     EAN13Choice.value=true
                 }
                 if(!achat.articles[theme]){
@@ -1518,12 +1519,12 @@
     async function addReference() {
         if(rechercher.value){
             tab.value='seven'
-            newRef.value.CODEARTICLE=`${newRef.value.CODEARTICLE.substring(0,3)}-${rechercher.value.trim().toString().padStart(8, '0')}`
-            newRef.value.REF_FOURN=rechercher.value
+            newRef.value.codearticle=`${newRef.value.codearticle.substring(0,3)}-${rechercher.value.trim().toString().padStart(8, '0')}`
+            newRef.value.ref_fourn=rechercher.value
         }else{
             tab.value='seven'
-            newRef.value.CODEARTICLE=`${newRef.value.CODEARTICLE.substring(0,3)}-`
-            newRef.value.REF_FOURN=''
+            newRef.value.codearticle=`${newRef.value.codearticle.substring(0,3)}-`
+            newRef.value.ref_fourn=''
         }
     }
     async function addColor(){
@@ -1531,24 +1532,24 @@
         qteStatut.value=false
         let regex = new RegExp(rechercher.value, "i")
         colorsToAddTabFilterSelected.value=[]
-        colorsToAddTabFilter.value=colorsToAddTab.value.sort((a,b)=>{ return a.CODE_COULEUR-b.CODE_COULEUR}).filter(el=>(`${el.CODE_COULEUR}${el.COULEUR}`).match(regex))
-        taillesToAddTabFilter.value=taillesToAddTab.value.sort((a,b)=>{ return a.CODE_TAILLE-b.CODE_TAILLE})
+        colorsToAddTabFilter.value=colorsToAddTab.value.sort((a,b)=>{ return a.code_couleur-b.code_couleur}).filter(el=>(`${el.code_couleur}${el.couleur}`).match(regex))
+        taillesToAddTabFilter.value=taillesToAddTab.value.sort((a,b)=>{ return a.code_taille-b.code_taille})
     }
     let taillesToAddTab=ref([])
     let taillesToAddTabFilter=ref([])
     let taillesToAddTabFilterSelected=ref([])
-    function AddTailles(){
+    function Addtailles(){
         taillesToAddTabFilterSelected.value=[]
         tab.value='five'
         
     }
     function addSelectedColor(color){
-        if(colorsToAddTabFilterSelected.value.filter(el=>el.CODE_COULEUR==color.CODE_COULEUR).length==0){
+        if(colorsToAddTabFilterSelected.value.filter(el=>el.code_couleur==color.code_couleur).length==0){
             colorsToAddTabFilterSelected.value.push(color)
         }
     }
-    function addSelectedTaille(taille){
-        if(taillesToAddTabFilterSelected.value.filter(el=>el.CODE_TAILLE==taille.CODE_TAILLE).length==0){
+    function addSelectedtaille(taille){
+        if(taillesToAddTabFilterSelected.value.filter(el=>el.code_taille==taille.code_taille).length==0){
             taillesToAddTabFilterSelected.value.push(taille)
         }
     }
@@ -1562,7 +1563,7 @@
         }
     })
          
-    function gotToTailles(){
+    function gotTotailles(){
         if(colorsToAddTabFilterSelected.value.length>0){
             tab.value='five'
             chekingArt.value.statut=false
@@ -1574,33 +1575,33 @@
     }
     let refToCreate=ref({msg:'',statut:false})
     function createReference(){
-        for(let ref in store.state.articles[store.state.marque][newRef.value.CODE_THEME]){
-            if(newRef.value.CODEARTICLE==ref){
-                refToCreate.value.msg=`La référence ${newRef.value.CODEARTICLE} existe déjà`
+        for(let ref in store.state.articles[store.state.marque][newRef.value.code_theme]){
+            if(newRef.value.codearticle==ref){
+                refToCreate.value.msg=`La référence ${newRef.value.codearticle} existe déjà`
                 refToCreate.value.statut=true
                 return
             }
         }
         refToCreate.value={msg:'',statut:false}
         articleRef.value.NEWREF=true
-        selectArticle(articleRef.value,newRef.value.CODE_THEME,newRef.value.CODEARTICLE)
+        selectArticle(articleRef.value,newRef.value.code_theme,newRef.value.codearticle)
         tab.value='four'
     }
     let dateObject=ref({})
     let chekingArt=ref({statut:false,msg:''})
     function chekingArtToAdd(type){
-        let artTab=store.state.articles[store.state.marque][articleRef.value.CODE_THEME][articleRef.value.CODEARTICLE]
-        if(newRef.value.CODEARTICLE!=''){
-            artTab=store.state.articles[store.state.marque][articleRef.value.CODE_THEME][newRef.value.CODEARTICLE]
+        let artTab=store.state.articles[store.state.marque][articleRef.value.code_theme][articleRef.value.codearticle]
+        if(newRef.value.codearticle!=''){
+            artTab=store.state.articles[store.state.marque][articleRef.value.code_theme][newRef.value.codearticle]
         }
         
         if(type=='color'){
             if(colorsToAddTabFilterSelected.value.length>0){    
                 for(let art in artTab){
                     for (let color in colorsToAddTabFilterSelected.value){
-                        if(artTab[art].CODE_COULEUR==colorsToAddTabFilterSelected.value[color].CODE_COULEUR){
+                        if(artTab[art].code_couleur==colorsToAddTabFilterSelected.value[color].code_couleur){
                             chekingArt.value.statut=true
-                            chekingArt.value.msg=`la couleur ${colorsToAddTabFilterSelected.value[color].CODE_COULEUR}-${colorsToAddTabFilterSelected.value[color].COULEUR} existe déjà pour la ref ${articleRef.value.CODEARTICLE}`
+                            chekingArt.value.msg=`la couleur ${colorsToAddTabFilterSelected.value[color].code_couleur}-${colorsToAddTabFilterSelected.value[color].couleur} existe déjà pour la ref ${articleRef.value.codearticle}`
                             return 
                         }
                     }
@@ -1615,9 +1616,9 @@
                 for(let art in artTab){
                     for (let color in colorsToAddTabFilterSelected.value){
                         for (let taille in taillesToAddTabFilterSelected.value){
-                            if(artTab[art].CODE_COULEUR==colorsToAddTabFilterSelected.value[color].CODE_COULEUR && artTab[art].CODE_TAILLE==taillesToAddTabFilterSelected.value[taille].CODE_TAILLE){
+                            if(artTab[art].code_couleur==colorsToAddTabFilterSelected.value[color].code_couleur && artTab[art].code_taille==taillesToAddTabFilterSelected.value[taille].code_taille){
                                 chekingArt.value.statut=true
-                                chekingArt.value.msg=`la couleur ${colorsToAddTabFilterSelected.value[color].CODE_COULEUR}-${colorsToAddTabFilterSelected.value[color].COULEUR} et la taille ${taillesToAddTabFilterSelected.value[taille].TAILLE} existent déjà pour la ref ${articleRef.value.CODEARTICLE}`
+                                chekingArt.value.msg=`la couleur ${colorsToAddTabFilterSelected.value[color].code_couleur}-${colorsToAddTabFilterSelected.value[color].couleur} et la taille ${taillesToAddTabFilterSelected.value[taille].taille} existent déjà pour la ref ${articleRef.value.codearticle}`
                                 return 
                             }
                         }
@@ -1637,85 +1638,85 @@
     
     function AddEAN13toNewColor (){
         articleToAddTab.value=[]
-        if(newRef.value.CODEARTICLE!=''){
+        if(newRef.value.codearticle!=''){
             articleRef.value=newRef.value
         }
-        taillesToAddTabFilterSelected.value=taillesToAddTabFilterSelected.value.length>0?taillesToAddTabFilterSelected.value:[{CODE_TAILLE:'',TAILLE:''}]
+        taillesToAddTabFilterSelected.value=taillesToAddTabFilterSelected.value.length>0?taillesToAddTabFilterSelected.value:[{code_taille:'',taille:''}]
         for (let color in colorsToAddTabFilterSelected.value){
             for(let taille in taillesToAddTabFilterSelected.value){
-                if(store.state.articles[store.state.marque][articleRef.value.CODE_THEME][articleRef.value.CODEARTICLE]){
-                    store.state.articles[store.state.marque][articleRef.value.CODE_THEME][articleRef.value.CODEARTICLE]=
+                if(store.state.articles[store.state.marque][articleRef.value.code_theme][articleRef.value.codearticle]){
+                    store.state.articles[store.state.marque][articleRef.value.code_theme][articleRef.value.codearticle]=
                     {
-                        ...store.state.articles[store.state.marque][articleRef.value.CODE_THEME][articleRef.value.CODEARTICLE],
+                        ...store.state.articles[store.state.marque][articleRef.value.code_theme][articleRef.value.codearticle],
                         [newCAB.value]:{
-                            ...store.state.articles[store.state.marque][articleRef.value.CODE_THEME][articleRef.value.CODEARTICLE][articleRef.value.CODEBARRE],
-                            "CODEBARRE":newCAB.value,
-                            "CODE_TAILLE":taillesToAddTabFilterSelected.value[taille].CODE_TAILLE,
-                            "TAILLE":taillesToAddTabFilterSelected.value[taille].TAILLE,
-                            "CODE_COULEUR":colorsToAddTabFilterSelected.value[color].CODE_COULEUR,
-                            "COULEUR":colorsToAddTabFilterSelected.value[color].COULEUR,
-                            "EAN13_Y2":'',
-                            "NEW":'nouveau'
+                            ...store.state.articles[store.state.marque][articleRef.value.code_theme][articleRef.value.codearticle][articleRef.value.codebarre],
+                            "codebarre":newCAB.value,
+                            "code_taille":taillesToAddTabFilterSelected.value[taille].code_taille,
+                            "taille":taillesToAddTabFilterSelected.value[taille].taille,
+                            "code_couleur":colorsToAddTabFilterSelected.value[color].code_couleur,
+                            "couleur":colorsToAddTabFilterSelected.value[color].couleur,
+                            "ean13_y2":'',
+                            "new":'nouveau'
                         }
                     }
                     articleToAdd.value=Object.assign({
-                        ...store.state.articles[store.state.marque][articleRef.value.CODE_THEME][articleRef.value.CODEARTICLE][articleRef.value.CODEBARRE],
-                        "CODEBARRE":newCAB.value,
-                        "CODE_TAILLE":taillesToAddTabFilterSelected.value[taille].CODE_TAILLE,
-                        "TAILLE":taillesToAddTabFilterSelected.value[taille].TAILLE,
-                        "CODE_COULEUR":colorsToAddTabFilterSelected.value[color].CODE_COULEUR,
-                        "COULEUR":colorsToAddTabFilterSelected.value[color].COULEUR,
-                        "EAN13_Y2":'',
-                        "NEW":'nouveau'
+                        ...store.state.articles[store.state.marque][articleRef.value.code_theme][articleRef.value.codearticle][articleRef.value.codebarre],
+                        "codebarre":newCAB.value,
+                        "code_taille":taillesToAddTabFilterSelected.value[taille].code_taille,
+                        "taille":taillesToAddTabFilterSelected.value[taille].taille,
+                        "code_couleur":colorsToAddTabFilterSelected.value[color].code_couleur,
+                        "couleur":colorsToAddTabFilterSelected.value[color].couleur,
+                        "ean13_y2":'',
+                        "new":'nouveau'
                     },dateObject)  
                     articleToAddTab.value.push(Object.assign({
-                        ...store.state.articles[store.state.marque][articleRef.value.CODE_THEME][articleRef.value.CODEARTICLE][articleRef.value.CODEBARRE],
-                        "CODEBARRE":newCAB.value,
-                        "CODE_TAILLE":taillesToAddTabFilterSelected.value[taille].CODE_TAILLE,
-                        "TAILLE":taillesToAddTabFilterSelected.value[taille].TAILLE,
-                        "CODE_COULEUR":colorsToAddTabFilterSelected.value[color].CODE_COULEUR,
-                        "COULEUR":colorsToAddTabFilterSelected.value[color].COULEUR,
-                        "EAN13_Y2":'',
-                        "NEW":'nouveau'
+                        ...store.state.articles[store.state.marque][articleRef.value.code_theme][articleRef.value.codearticle][articleRef.value.codebarre],
+                        "codebarre":newCAB.value,
+                        "code_taille":taillesToAddTabFilterSelected.value[taille].code_taille,
+                        "taille":taillesToAddTabFilterSelected.value[taille].taille,
+                        "code_couleur":colorsToAddTabFilterSelected.value[color].code_couleur,
+                        "couleur":colorsToAddTabFilterSelected.value[color].couleur,
+                        "ean13_y2":'',
+                        "new":'nouveau'
                     },dateObject)
                 )
 
                 }else{
-                    store.state.articles[store.state.marque][articleRef.value.CODE_THEME]={
-                        ...store.state.articles[store.state.marque][articleRef.value.CODE_THEME],
-                        [articleRef.value.CODEARTICLE]:{
-                            ...store.state.articles[store.state.marque][articleRef.value.CODE_THEME][articleRef.value.CODEARTICLE],
+                    store.state.articles[store.state.marque][articleRef.value.code_theme]={
+                        ...store.state.articles[store.state.marque][articleRef.value.code_theme],
+                        [articleRef.value.codearticle]:{
+                            ...store.state.articles[store.state.marque][articleRef.value.code_theme][articleRef.value.codearticle],
                             [newCAB.value]:{
-                                ...store.state.articles[store.state.marque][articleRef.value.CODE_THEME][articleRef.value.CODEARTICLE][articleRef.value.CODEBARRE],
-                                "CODEBARRE":newCAB.value,
-                                "CODE_TAILLE":taillesToAddTabFilterSelected.value[taille].CODE_TAILLE,
-                                "TAILLE":taillesToAddTabFilterSelected.value[taille].TAILLE,
-                                "CODE_COULEUR":colorsToAddTabFilterSelected.value[color].CODE_COULEUR,
-                                "COULEUR":colorsToAddTabFilterSelected.value[color].COULEUR,
-                                "EAN13_Y2":'',
-                                "NEW":'nouveau'
+                                ...store.state.articles[store.state.marque][articleRef.value.code_theme][articleRef.value.codearticle][articleRef.value.codebarre],
+                                "codebarre":newCAB.value,
+                                "code_taille":taillesToAddTabFilterSelected.value[taille].code_taille,
+                                "taille":taillesToAddTabFilterSelected.value[taille].taille,
+                                "code_couleur":colorsToAddTabFilterSelected.value[color].code_couleur,
+                                "couleur":colorsToAddTabFilterSelected.value[color].couleur,
+                                "ean13_y2":'',
+                                "new":'nouveau'
                             }
                         }   
                     }
                     articleToAdd.value=Object.assign({
-                        ...store.state.articles[store.state.marque][articleRef.value.CODE_THEME][articleRef.value.CODEARTICLE][articleRef.value.CODEBARRE],
-                        "CODEBARRE":newCAB.value,
-                        "CODE_TAILLE":taillesToAddTabFilterSelected.value[taille].CODE_TAILLE,
-                        "TAILLE":taillesToAddTabFilterSelected.value[taille].TAILLE,
-                        "CODE_COULEUR":colorsToAddTabFilterSelected.value[color].CODE_COULEUR,
-                        "COULEUR":colorsToAddTabFilterSelected.value[color].COULEUR,
-                        "EAN13_Y2":'',
-                        "NEW":'nouveau'
+                        ...store.state.articles[store.state.marque][articleRef.value.code_theme][articleRef.value.codearticle][articleRef.value.codebarre],
+                        "codebarre":newCAB.value,
+                        "code_taille":taillesToAddTabFilterSelected.value[taille].code_taille,
+                        "taille":taillesToAddTabFilterSelected.value[taille].taille,
+                        "code_couleur":colorsToAddTabFilterSelected.value[color].code_couleur,
+                        "couleur":colorsToAddTabFilterSelected.value[color].couleur,
+                        "ean13_y2":'',
+                        "new":'nouveau'
                     },dateObject)
                     articleToAddTab.value.push(Object.assign({
-                        ...store.state.articles[store.state.marque][articleRef.value.CODE_THEME][articleRef.value.CODEARTICLE][articleRef.value.CODEBARRE],
-                        "CODEBARRE":newCAB.value,
-                        "CODE_TAILLE":taillesToAddTabFilterSelected.value[taille].CODE_TAILLE,
-                        "TAILLE":taillesToAddTabFilterSelected.value[taille].TAILLE,
-                        "CODE_COULEUR":colorsToAddTabFilterSelected.value[color].CODE_COULEUR,
-                        "COULEUR":colorsToAddTabFilterSelected.value[color].COULEUR,
-                        "EAN13_Y2":'',
-                        "NEW":'nouveau'
+                        ...store.state.articles[store.state.marque][articleRef.value.code_theme][articleRef.value.codearticle][articleRef.value.codebarre],
+                        "codebarre":newCAB.value,
+                        "code_taille":taillesToAddTabFilterSelected.value[taille].code_taille,
+                        "taille":taillesToAddTabFilterSelected.value[taille].taille,
+                        "code_couleur":colorsToAddTabFilterSelected.value[color].code_couleur,
+                        "couleur":colorsToAddTabFilterSelected.value[color].couleur,
+                        "ean13_y2":'',
+                        "new":'nouveau'
                     },dateObject))
                 }
                 let val=Number(newCAB.value.substring(3))
@@ -1724,7 +1725,7 @@
         }
         articleToAddTabFilter.value=articleToAddTab.value
         tab.value="one"
-        selectArticle(articleToAdd.value,articleToAdd.value.CODE_THEME,articleToAdd.value.CODEARTICLE)
+        selectArticle(articleToAdd.value,articleToAdd.value.code_theme,articleToAdd.value.codearticle)
         rechercher.value='nouveau'
         colorsToAddTabFilterSelected.value=[]
         taillesToAddTabFilterSelected.value=[]
@@ -1739,23 +1740,23 @@
             }
         }
         else if(articleToDelete.value.type=='color'){
-            if(Object.keys(achat.articles[articleToDelete.value.art.CODE_THEME][articleToDelete.value.art.CODEARTICLE]).length>1){
-            delete achat.articles[articleToDelete.value.art.CODE_THEME][articleToDelete.value.art.CODEARTICLE][articleToDelete.value.art.CODEBARRE];
+            if(Object.keys(achat.articles[articleToDelete.value.art.code_theme][articleToDelete.value.art.codearticle]).length>1){
+            delete achat.articles[articleToDelete.value.art.code_theme][articleToDelete.value.art.codearticle][articleToDelete.value.art.codebarre];
         }else{
-            if(Object.keys(achat.articles[articleToDelete.value.art.CODE_THEME]).length>1){
-                delete achat.articles[articleToDelete.value.art.CODE_THEME][articleToDelete.value.art.CODEARTICLE];
+            if(Object.keys(achat.articles[articleToDelete.value.art.code_theme]).length>1){
+                delete achat.articles[articleToDelete.value.art.code_theme][articleToDelete.value.art.codearticle];
             }else{ 
                 if(Object.keys(achat.articles).length>1){
-                    delete achat.articles[articleToDelete.value.art.CODE_THEME]
+                    delete achat.articles[articleToDelete.value.art.code_theme]
                 }
             }
         }
         }else{
-            if(Object.keys(achat.articles[articleToDelete.value.art.CODE_THEME]).length>1){
-                delete achat.articles[articleToDelete.value.art.CODE_THEME][articleToDelete.value.art.CODEARTICLE];
+            if(Object.keys(achat.articles[articleToDelete.value.art.code_theme]).length>1){
+                delete achat.articles[articleToDelete.value.art.code_theme][articleToDelete.value.art.codearticle];
             }else{ 
                 if(Object.keys(achat.articles).length>1){
-                    delete achat.articles[articleToDelete.value.art.CODE_THEME]
+                    delete achat.articles[articleToDelete.value.art.code_theme]
                 }
             }
         }
@@ -1771,7 +1772,7 @@
     function totaleHt(params) {
         let totale=0
         for (let el in params){
-            totale+=Number(params[el].qte)*params[el].ACHAT_EURO
+            totale+=Number(params[el].qte)*params[el].achat_euro
         }
         return totale.toFixed(2)
     }
@@ -1781,24 +1782,24 @@
         let totalhtremise=0
         for(let el in params){
             for (let el1 in params[el]){
-                qte+=Number(params[el][el1].QTE_COMMANDE)
-                totalht+=Number(params[el][el1].QTE_COMMANDE)*params[el][el1].ACHAT_EURO
-                totalhtremise+=(1-Number(params[el][el1].REMISE_LIGNE)/100)*Number(params[el][el1].QTE_COMMANDE)*params[el][el1].ACHAT_EURO      
+                qte+=Number(params[el][el1].qte_commande)
+                totalht+=Number(params[el][el1].qte_commande)*params[el][el1].achat_euro
+                totalhtremise+=(1-Number(params[el][el1].remise_ligne)/100)*Number(params[el][el1].qte_commande)*params[el][el1].achat_euro      
             }
         }
         return {qte:qte,totalht:totalht.toFixed(2),totalhtremise:totalhtremise.toFixed(2)}
     }
-    function totalMarque(params) {
+    function totalmarque(params) {
         let qte=0
         let totalht=0
         let totalhtremise=0
         for(let el in params){
             for (let el1 in params[el]){
-                // (1-params[el1].REMISE_PIED/100)*(1-params[el1].REMISE_LIGNE/100)*
+                // (1-params[el1].remise_pied/100)*(1-params[el1].remise_ligne/100)*
                 for (let el2 in params[el][el1]){
-                    qte+=Number(params[el][el1][el2].QTE_COMMANDE)
-                    totalht+=Number(params[el][el1][el2].QTE_COMMANDE)*params[el][el1][el2].ACHAT_EURO
-                    totalhtremise+=(1-Number(params[el][el1][el2].REMISE_LIGNE)/100)*Number(params[el][el1][el2].QTE_COMMANDE)*params[el][el1][el2].ACHAT_EURO      
+                    qte+=Number(params[el][el1][el2].qte_commande)
+                    totalht+=Number(params[el][el1][el2].qte_commande)*params[el][el1][el2].achat_euro
+                    totalhtremise+=(1-Number(params[el][el1][el2].remise_ligne)/100)*Number(params[el][el1][el2].qte_commande)*params[el][el1][el2].achat_euro      
                 }
             }
         }
@@ -1810,11 +1811,11 @@
         let totalht=0
         let totalhtremise=0
             for (let el1 in params){
-                qteStock+=Number(params[el1].STOCK_DEPO)
-                qte+=Number(params[el1].QTE_COMMANDE)
-                totalht+=Number(params[el1].QTE_COMMANDE)*params[el1].ACHAT_EURO
-                // (1-params[el1].REMISE_PIED/100)*(1-params[el1].REMISE_LIGNE/100)*
-                totalhtremise+=(1-params[el1].REMISE_LIGNE/100)*Number(params[el1].QTE_COMMANDE)*params[el1].ACHAT_EURO
+                qteStock+=Number(params[el1].stock_DEPO)
+                qte+=Number(params[el1].qte_commande)
+                totalht+=Number(params[el1].qte_commande)*params[el1].achat_euro
+                // (1-params[el1].remise_pied/100)*(1-params[el1].remise_ligne/100)*
+                totalhtremise+=(1-params[el1].remise_ligne/100)*Number(params[el1].qte_commande)*params[el1].achat_euro
                             
             }
         return {qte:Number(qte),totalht:totalht.toFixed(2),totalhtremise:totalhtremise.toFixed(2),qteStock:qteStock}
@@ -1823,7 +1824,7 @@
         let totale=0
         for(let el in params){
             for (let el1 in params[el]){
-                totale+=Number(params[el][el1].qte)*params[el][el1].ACHAT_EURO
+                totale+=Number(params[el][el1].qte)*params[el][el1].achat_euro
             }
         }
         return totale.toFixed(2)
@@ -1833,7 +1834,7 @@
             for(let el1 in params[el]){
                 for(let el2 in params[el][el1]){
                     for (let el3 in params[el][el1][el2]){
-                        params[el][el1][el2][el3].TERMINE=true
+                        params[el][el1][el2][el3].termine=true
                     }
                 }
             }
@@ -1847,16 +1848,16 @@
             for(let el1 in params[el]){
                 for(let el2 in params[el][el1]){
                     for (let el3 in params[el][el1][el2]){
-                        if(params[el][el1][el2][el3].QTE_COMMANDE){
-                            qte+=Number(params[el][el1][el2][el3].QTE_COMMANDE)
-                            totalht+=Number(params[el][el1][el2][el3].QTE_COMMANDE)*params[el][el1][el2][el3].ACHAT_EURO
-                            totalhtremise+=(1-params[el][el1][el2][el3].REMISE_PIED/100)*(1-params[el][el1][el2][el3].REMISE_LIGNE/100)*Number(params[el][el1][el2][el3].QTE_COMMANDE)*params[el][el1][el2][el3].ACHAT_EURO
+                        if(params[el][el1][el2][el3].qte_commande){
+                            qte+=Number(params[el][el1][el2][el3].qte_commande)
+                            totalht+=Number(params[el][el1][el2][el3].qte_commande)*params[el][el1][el2][el3].achat_euro
+                            totalhtremise+=(1-params[el][el1][el2][el3].remise_pied/100)*(1-params[el][el1][el2][el3].remise_ligne/100)*Number(params[el][el1][el2][el3].qte_commande)*params[el][el1][el2][el3].achat_euro
                         }
                     }
                 }
             }
         }
-        totalhtremise=getLibelleFournisseur(params,2).FRAIS_PORT?totalhtremise+Number(getLibelleFournisseur(params,2).FRAIS_PORT):totalhtremise
+        totalhtremise=getLibelleFournisseur(params,2).frais_port?totalhtremise+Number(getLibelleFournisseur(params,2).frais_port):totalhtremise
         return {
             totalht:totalht.toFixed(2),
             qte:qte,
@@ -1892,13 +1893,13 @@
         let qte=0
         let params=marque
         for(let el in params){
-            tab.push(params[el][Object.keys(params[el])[0]][Object.keys(params[el][Object.keys(params[el])[0]])[0]].THEME)
+            tab.push(params[el][Object.keys(params[el])[0]][Object.keys(params[el][Object.keys(params[el])[0]])[0]].theme)
             
             colorTab.push(colorPalette[i])
             i++
             for (let el1 in params[el]){
                 for(let el2 in params[el][el1]){
-                    qte=qte+Number(params[el][el1][el2].QTE_COMMANDE)
+                    qte=qte+Number(params[el][el1][el2].qte_commande)
                 } 
             }
             tabQte.push(qte),
@@ -1925,7 +1926,7 @@
                     return
                 }
                 for(let cab in store.state.articles[store.state.marque][theme][ref]){
-                    if(cab==rechercherArticle.value || rechercherArticle.value==store.state.articles[store.state.marque][theme][ref][cab].EAN13_Y2){                    
+                    if(cab==rechercherArticle.value || rechercherArticle.value==store.state.articles[store.state.marque][theme][ref][cab].ean13_y2){                    
                         articleToAdd.value={[cab]:
                             {
                             ...store.state.articles[store.state.marque][theme][ref][cab],qte:1
@@ -1951,16 +1952,16 @@
         }
         rechercherArticleStatut.value={statut:true,msg:"L'article n'existe pas!"}
     }
-    function trierObjetParCouleurEtTaille(obj) {
+    function trierObjetParcouleurEttaille(obj) {
         const entries = Object.entries(obj);
         entries.sort(([, a], [, b]) => {
-            const couleurA = a.COULEUR.toLowerCase();
-            const couleurB = b.COULEUR.toLowerCase();
+            const couleurA = a.couleur.toLowerCase();
+            const couleurB = b.couleur.toLowerCase();
 
             if (couleurA < couleurB) return -1;
             if (couleurA > couleurB) return 1;
-            const tailleA = parseInt(a.TAILLE, 10);
-            const tailleB = parseInt(b.TAILLE, 10);
+            const tailleA = parseInt(a.taille, 10);
+            const tailleB = parseInt(b.taille, 10);
 
             return tailleA - tailleB;
         });
@@ -1982,7 +1983,7 @@
         {   
             marques:marque
         }
-        let url=    `http://localhost:8282/apimyedisac/articles`
+        let url=    `http://vps-7154040e.vps.ovh.net:8282/apimyedisac/articlesdeep`
         let config = {
         method: 'get',
         url: url,
@@ -1995,9 +1996,9 @@
             store.commit('addArticles',response.data.articles) 
             taillesToAddTab.value=response.data.taillesToAddTab
             colorsToAddTab.value=response.data.colorsToAddTab
-            taillesToAddTabFilter.value=response.data.taillesToAddTab.sort((a,b)=>{ return a.CODE_TAILLE-b.CODE_TAILLE})
-            colorsToAddTabFilter.value=response.data.colorsToAddTab.sort((a,b)=>{ return a.COULEUR-b.COULEUR})
-            maxCouleur.value=response.data.maxcouleur
+            taillesToAddTabFilter.value=response.data.taillesToAddTab.sort((a,b)=>{ return a.code_taille-b.code_taille})
+            colorsToAddTabFilter.value=response.data.colorsToAddTab.sort((a,b)=>{ return a.couleur-b.couleur})
+            maxcouleur.value=response.data.maxcouleur
             ean13Tab.value=response.data.ean13Tab
             store.commit('updateWaiting')
         })
@@ -2006,7 +2007,7 @@
         });
         
     }
-    let maxCouleur=ref()
+    let maxcouleur=ref()
     // async  function sendImages(){
     //    if(achat.signature.exist){
     //         let data = {
@@ -2016,7 +2017,7 @@
     //         let config = {
     //         method: 'post',
     //         maxBodyLength: Infinity,
-    //         url: 'http://localhost:8282/apimyedisac/upload',
+    //         url: 'http://vps-7154040e.vps.ovh.net:8282/apimyedisac/upload',
     //         headers: { 
     //             'Content-Type': 'application/json'
     //         },
@@ -2037,7 +2038,7 @@
     let fabricantToValidate=ref()
     // async function getCommandeNegoce (numnegtoget){
     //     store.commit('updateWaiting')
-    //     let url=    `http://localhost:8282/apimyedisac/achat`
+    //     let url=    `http://vps-7154040e.vps.ovh.net:8282/apimyedisac/achat`
     //     let config = {
     //     method: 'get',
     //     url: url,
@@ -2059,7 +2060,7 @@
     //     });
     // }
     async function getColors (){
-        let url=    `http://localhost:8282/apimyedisac/colors`
+        let url=    `http://vps-7154040e.vps.ovh.net:8282/apimyedisac/colors`
         let config = {
         method: 'get',
         url: url,
@@ -2097,7 +2098,7 @@
         });
     }
     async function getAchat (){
-        let url=    `http://localhost:8282/apimyedisac/getachat`
+        let url=    `http://vps-7154040e.vps.ovh.net:8282/apimyedisac/getachat`
         let config = {
         method: 'get',
         url: url,
@@ -2120,7 +2121,7 @@
         let config = {
         method: 'post',
         maxBodyLength: Infinity,
-        url: 'http://localhost:8282/apimyedisac/getachat',
+        url: 'http://vps-7154040e.vps.ovh.net:8282/apimyedisac/getachat',
         headers: { 
             'Content-Type': 'application/json'
         },
@@ -2145,7 +2146,7 @@
         let config = {
         method: 'post',
         maxBodyLength: Infinity,
-        url: 'http://localhost:8282/apimyedisac/achatarticles',
+        url: 'http://vps-7154040e.vps.ovh.net:8282/apimyedisac/achatarticles',
         headers: { 
             'Content-Type': 'application/json'
         },
@@ -2173,7 +2174,7 @@
     let config = {
         method: 'post',
         maxBodyLength: Infinity,
-        url: 'http://localhost:8282/apimyedisac/login',
+        url: 'http://vps-7154040e.vps.ovh.net:8282/apimyedisac/login',
         headers: { 
             'Content-Type': 'application/json'
         },

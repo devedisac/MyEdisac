@@ -119,9 +119,9 @@ const generatePDF = async () => {
         <tr>
           <th style="border: 0.5px solid #000; padding: 2px; text-align: left;">THÈME</th>
           <th style="border: 0.5px solid #000; padding: 2px; text-align: left;">CODE ARTICLE</th>
-          <th style="border: 0.5px solid #000; padding: 2px; text-align: left;">COULEUR</th>
-          <th style="border: 0.5px solid #000; padding: 2px; text-align: left;">TAILLE</th>
-          <th style="border: 0.5px solid #000; padding: 2px; text-align: left;">DESIGNATION</th>
+          <th style="border: 0.5px solid #000; padding: 2px; text-align: left;">couleur</th>
+          <th style="border: 0.5px solid #000; padding: 2px; text-align: left;">taille</th>
+          <th style="border: 0.5px solid #000; padding: 2px; text-align: left;">designation</th>
           <th style="border: 0.5px solid #000; padding: 2px; text-align: left;">CODE EAN</th>
           <th style="border: 0.5px solid #000; padding: 2px; text-align: left;">COMPOSITION</th>
           <th style="border: 0.5px solid #000; padding: 2px; text-align: center;">QTE</th>

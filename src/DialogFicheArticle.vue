@@ -15,13 +15,13 @@
               <v-col cols="12"  md="4" sm="6">
                 <v-text-field
                   label="Acheteur"
-                  :value="props.references[Object.keys(props.references)[0]].ACHETEUR" 
+                  :value="props.references[Object.keys(props.references)[0]].acheteur" 
                   v-model="acheteur"
                 ></v-text-field>
               </v-col>
               <v-col  cols="12"  md="4"  sm="6"
               >
-                <v-text-field  label="Pôle"  :value="props.references[Object.keys(props.references)[0]].POLE"   v-model="pole"
+                <v-text-field  label="Pôle"  :value="props.references[Object.keys(props.references)[0]].pole"   v-model="pole"
                 ></v-text-field>
               </v-col>
   
@@ -29,7 +29,7 @@
               >
                 <v-text-field
                   label="Code dounier"
-                  :value="props.references[Object.keys(props.references)[0]].CODE_CATDOUANIE" 
+                  :value="props.references[Object.keys(props.references)[0]].code_catdouanie" 
                   v-model="douanier"
                 ></v-text-field>
               </v-col>
@@ -38,7 +38,7 @@
               >
                 <v-text-field
                   label="Composition"
-                  :value="props.references[Object.keys(props.references)[0]].CODE_COMPOSITION" 
+                  :value="props.references[Object.keys(props.references)[0]].code_composition" 
                   v-model="composition"
                 ></v-text-field>
               </v-col>
@@ -47,7 +47,7 @@
               >
                 <v-text-field
                   label="Pays"
-                  :value="props.references[Object.keys(props.references)[0]].CODE_PAYSORIGINE" 
+                  :value="props.references[Object.keys(props.references)[0]].code_paysorigine" 
                   v-model="pays"
                 ></v-text-field>
               </v-col>
@@ -56,7 +56,7 @@
               >
                 <v-text-field
                   label="Fournisseur"
-                  :value="props.references[Object.keys(props.references)[0]].CODE_FOURN" 
+                  :value="props.references[Object.keys(props.references)[0]].code_fourn" 
                   v-model="fournisseur"
                 ></v-text-field>
               </v-col>
@@ -65,7 +65,7 @@
               >
               <v-text-field
                   label="Code Thème"
-                  :value="props.references[Object.keys(props.references)[0]].CODE_THEME" 
+                  :value="props.references[Object.keys(props.references)[0]].code_theme" 
                   v-model="codeTheme"
                 ></v-text-field>
               </v-col>
@@ -73,9 +73,9 @@
               <v-col cols="12" md="4"  sm="6"
               >
               <v-text-field
-                  label="Code Marque"
-                  :value="props.references[Object.keys(props.references)[0]].CODE_MARQUE" 
-                  v-model="codeMarque"
+                  label="Code marque"
+                  :value="props.references[Object.keys(props.references)[0]].code_marque" 
+                  v-model="codemarque"
               ></v-text-field>
               
               </v-col>
@@ -106,7 +106,7 @@
         <v-dialog v-model="dialogFinale" width="auto"
         >
           <v-card max-width="400" prepend-icon="$error"
-          :text="`La référence ${props.references[Object.keys(props.references)[0]].REFERENCE_Y2} a été supprimé de la promotion ${props.references[Object.keys(props.references)[0]].TYPE_PROMO}`"
+          :text="`La référence ${props.references[Object.keys(props.references)[0]].reference_y2} a été supprimé de la promotion ${props.references[Object.keys(props.references)[0]].type_promo}`"
           title="Vérification en cours"
           >
           <template v-slot:actions>
@@ -129,18 +129,18 @@ const props= defineProps({
 
 
     const dialog=props.dialog
-    const acheteur=ref(props.references[Object.keys(props.references)[0]].ACHETEUR)
-    const pole=ref(props.references[Object.keys(props.references)[0]].POLE)
-    const douanier=ref(props.references[Object.keys(props.references)[0]].CODE_CATDOUANIE)
-    const codeTheme=ref(props.references[Object.keys(props.references)[0]].CODE_THEME)
-    const pays=ref(props.references[Object.keys(props.references)[0]].CODE_PAYSORIGINE)
-    const composition=ref(props.references[Object.keys(props.references)[0]].CODE_COMPOSITION)
-    const fournisseur=ref(props.references[Object.keys(props.references)[0]].CODE_FOURN)
-    const codeMarque=ref(props.references[Object.keys(props.references)[0]].CODE_MARQUE)
+    const acheteur=ref(props.references[Object.keys(props.references)[0]].acheteur)
+    const pole=ref(props.references[Object.keys(props.references)[0]].pole)
+    const douanier=ref(props.references[Object.keys(props.references)[0]].code_catdouanie)
+    const codeTheme=ref(props.references[Object.keys(props.references)[0]].code_theme)
+    const pays=ref(props.references[Object.keys(props.references)[0]].code_paysorigine)
+    const composition=ref(props.references[Object.keys(props.references)[0]].code_composition)
+    const fournisseur=ref(props.references[Object.keys(props.references)[0]].code_fourn)
+    const codemarque=ref(props.references[Object.keys(props.references)[0]].code_marque)
     const PrixAchat=ref('')
     const deletePromo=()=>{
-      // console.log(props.references.CODE_MARQUE);
-      store.commit('deletePromo',{marque:props.references[Object.keys(props.references)[0]].CODE_MARQUE,theme:props.references[Object.keys(props.references)[0]].CODE_THEME,reference:props.references[Object.keys(props.references)[0]].REFERENCE_Y2})
+      // console.log(props.references.code_marque);
+      store.commit('deletePromo',{marque:props.references[Object.keys(props.references)[0]].code_marque,theme:props.references[Object.keys(props.references)[0]].code_theme,reference:props.references[Object.keys(props.references)[0]].reference_y2})
          
       let data = {articles:props.references}
       let config = {
