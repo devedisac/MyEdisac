@@ -82,14 +82,25 @@
                      
                 </div>
                 <v-card v-if="store.state.photoLinks.exist" >
-                    <ul>
+                    <!-- <ul>
                         <div  v-for="el in store.state.photoLinks.id" >
                             <v-icon  icon="$error"  color="error" @click="supprimerPhoto(el)"></v-icon>
-                            <span class="photo" @click="getPhotos(el)">{{ el }}</span>
+                            <span class="photo" @click="imageDialog=true;getPhotos(el)">{{ el }}</span>
+                            
                         </div>
                         
-                    </ul>
-                    <img  v-if="store.state.photoLinks.exist&&store.state.photoLinks.id.length>0" :src="photo" class="fit-picture"></img>
+                    </ul> -->
+                    <table style="margin-bottom: 5px;" >
+                        <tbody>
+                            <tr> 
+                                <td v-for="(el, index) in store.state.photoLinks.id">
+                                    <v-icon style="margin-left: 5px;"  icon="$error"  color="error" @click="supprimerPhoto(el)"></v-icon>
+                                    <button @click="imageDialog=true;getPhotos(el)" type="button" class="btn btn-outline-secondary btn-sm">Photo {{ index+1 }}</button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table> 
+                    <!-- <img  v-if="store.state.photoLinks.exist&&store.state.photoLinks.id.length>0" :src="photo" class="fit-picture"></img> -->
                 </v-card>
             </v-card>
         </v-sheet>
@@ -350,6 +361,17 @@
         <!-- <Pdf id="element-to-convert" :vendeur :magasin v-if="recap"></Pdf> -->
     </v-container>
   </v-form>
+    <div class="text-center pa-4">
+      <v-dialog v-model="imageDialog" width="600">
+        <v-card width="600">
+            <v-img
+                width="600"
+                cover
+                :src="srcImage"
+            ></v-img>
+        </v-card>
+      </v-dialog>
+    </div>
 </template>
 <script setup>
 import { onMounted, ref} from 'vue'
@@ -364,6 +386,8 @@ let dialogFinale=ref(false)
 let dialogReceptions=ref(false)
 let dialogNewReception=ref(false)
 let receptions=ref()
+let srcImage=ref()
+let imageDialog=ref(false)
 const date = new Date(Date.now()).toLocaleString().split(' ')[0];
 let terminer=ref(false)
 let photo=ref(false)
@@ -664,7 +688,7 @@ async  function validerArticles(){
         let config = {
         method: 'post',
         maxBodyLength: Infinity,
-        url: 'http://vps-7154040e.vps.ovh.net:8282/apimyedisac/uploadphotos',
+        url: 'http://localhost:8282/apimyedisac/uploadphotos',
         headers: { 
             'Content-Type': 'multipart/form-data'
         },
@@ -672,7 +696,8 @@ async  function validerArticles(){
         }
         return axios.request(config)
         .then((response) => { 
-            // console.log(response);
+            console.log(response);
+
             store.commit('addPhotos',{exist:true,link:response.data.file,id:response.data.file})
             
         })
@@ -765,7 +790,7 @@ const getPhotos=(el)=>{
     let config = {
     method: 'get',
     maxBodyLength: Infinity,
-    url: 'http://vps-7154040e.vps.ovh.net:8282/apimyedisac/getphoto',
+    url: 'http://localhost:8282/apimyedisac/getphoto',
     headers: { 
         'Content-Type': 'application/json'
     },
@@ -774,7 +799,7 @@ const getPhotos=(el)=>{
 
     return axios.request(config)
     .then((response) => { 
-        photo.value=response.data
+        srcImage.value=response.data
         
     })
     .catch((error) => {

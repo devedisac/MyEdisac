@@ -22,7 +22,9 @@
             <v-tab v-if="['A','D'].find(el=>el==store.state.user.groupe)" text="Achat12" value="achat12" @click="goTo('/achat12')"></v-tab>
             <v-tab v-if="['A','D'].find(el=>el==store.state.user.groupe)" text="Test" value="test" @click="goTo('/test')"></v-tab>
           </v-tabs>
-          <JsonToExcel></JsonToExcel>
+          <!-- <JsonToExcel></JsonToExcel> -->
+          <v-btn v-if="['A','D'].find(el=>el==store.state.user.groupe)" @click="exportToExcel()" color="success" ><v-icon icon="mdi-file-excel"></v-icon></v-btn> 
+          
       </v-app-bar>
       <v-main class="d-flex align-center justify-center" style="min-height: 300px;">
         <RouterView/>
@@ -37,7 +39,7 @@ import {onBeforeMount, onMounted, onUpdated, ref} from 'vue'
 import store from './store'
 import router from './router'
 import JsonToExcel from './JsonToExcel.vue';
-
+import * as XLSX from 'xlsx';
 
 let navBar=ref(false)
 // let groupe=ref(['A','',''])
@@ -62,6 +64,26 @@ const getArticles=()=>{
     console.log(error);
     });
   }
+    const exportToExcel = () => {
+      // const flatData = flattenArticles(fabricant);
+      // console.log(store.state.listeReceptions.data);
+      const worksheet = XLSX.utils.json_to_sheet(store.state.listeReceptions.data);
+      
+      
+      const workbook = XLSX.utils.book_new();
+      
+      XLSX.utils.book_append_sheet(workbook, worksheet, `EXPORT_FRIPE`);
+
+      // Télécharger le fichier
+      XLSX.writeFile(workbook, `export_secondLife_${getCurrentDateYYYYMMDD()}.xlsx`);
+    };
+    function getCurrentDateYYYYMMDD() {
+        const today = new Date();
+        const year = today.getFullYear();
+        const month = String(today.getMonth() + 1).padStart(2, '0'); // Mois commence à 0
+        const day = String(today.getDate()).padStart(2, '0');
+        return `${year}${month}${day}`;
+    }
 
   const getRecherche=()=>{
         let themes=[]

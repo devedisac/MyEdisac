@@ -484,7 +484,7 @@
         </v-card>
       </v-dialog>
     </div>
-        <div class="text-center pa-4">
+    <div class="text-center pa-4">
       <v-dialog
         v-model="imageDialog"
         width="600"

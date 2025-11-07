@@ -56,7 +56,16 @@
                                         color="primary"
                                         variant="plain"
                                         @click="getReception(item,i);selected=true"
-                                    >{{ `${item.title}${item.reception.informations?'-'+item.reception.informations:''}`}}</v-list-item>
+                                    >
+                                    <button type="button" class="btn btn-outline-secondary btn-sm" style="width: 200px;">
+                                        <span>{{ item.title}}</span><br>
+
+                                        <span v-if="item.reception.informations" :style="[item.reception.informations.match(/ref/gmi)?{'color':'red'}:{'color':'green'}]">
+                                            {{ `${item.reception.informations?''+item.reception.informations:''}`}}
+                                        </span> 
+                                    </button>
+                                    
+                                </v-list-item>
                                 </v-list>
                             </v-card> 
                         </v-navigation-drawer>
@@ -171,15 +180,17 @@
                                                 </tr>
                                             </tbody>
                                         </v-table>
-                                        <v-card v-if="photos.photos" >
-                                            <ul>
-                                                <li class="photo" v-for="el in photos.photos" @click="getPhotos(el)">
-                                                {{ el }}
-                                                </li>
-                                            </ul>
-                                            <img v-if="photo" :src="photo" class="fit-picture"></img>
-                                        </v-card>
-                                        <Supprimer v-model="deleteDialog" :itemtoDelete></Supprimer>
+                                        <div v-if="photos.photos">
+                                            <table>
+                                                <tbody>
+                                                    <tr> 
+                                                        <td>
+                                                            <button style="margin-left: 5px;" v-for="(el, index) in photos.photos" @click="imageDialog=true;getPhotos(el)" type="button" class="btn btn-outline-secondary btn-sm">Photo {{ index+1 }}</button>
+                                                        </td>
+                                                    </tr>
+                                                </tbody>
+                                            </table> 
+                                        </div>
                                     </v-expansion-panel-text>
                                 </v-expansion-panel>
 
@@ -319,6 +330,17 @@
             </tbody>
         </v-table>
     </v-layout>
+    <div class="text-center pa-4">
+      <v-dialog v-model="imageDialog" width="600">
+        <v-card width="600">
+            <v-img
+                width="600"
+                cover
+                :src="srcImage"
+            ></v-img>
+        </v-card>
+      </v-dialog>
+    </div>
 </template>
 <script setup>
 import Supprimer from './Supprimer.vue'
@@ -328,10 +350,10 @@ import { onMounted } from 'vue';
 import axios from 'axios';
 
 let rechercher=ref()
-let listeReceptions=ref(store.state.listeReceptions.sort((a,b)=>{return b.reception.numeroBon-a.reception.numeroBon}))
+let listeReceptions=ref(store.state.listeReceptions.receptions.sort((a,b)=>{return b.reception.numeroBon-a.reception.numeroBon}))
 watch(rechercher,()=>{
     let regex = new RegExp(rechercher.value, "i")
-     listeReceptions.value=store.state.listeReceptions.filter(el=>(`${el.title}${el.reception.informations?'-'+el.reception.informations:''}`).match(regex)).sort((a,b)=>{return b.reception.numeroBon-a.reception.numeroBon})
+     listeReceptions.value=store.state.listeReceptions.receptions.filter(el=>(`${el.title}${el.reception.informations?'-'+el.reception.informations:''}`).match(regex)).sort((a,b)=>{return b.reception.numeroBon-a.reception.numeroBon})
 })
 const modifier=(value,title,id,champs)=>{
     store.commit('editRowArticleReception',{'value':value,'title':title,'id':id,'champs':champs})
@@ -344,6 +366,8 @@ let dialogEmail=ref(false)
 let groupe=ref(['A','B'])
 let panel=ref( [0, 1])
 let itemtoDelete=ref()
+let imageDialog=ref(false)
+let srcImage=ref()
 let itemsGrade=ref(['A','B','C'])
 let articles=ref()
 let itemsStatus=ref(['En cours','Refusé','Validé','Proposition'])
@@ -422,7 +446,7 @@ function getReceptions(){
     return   axios.request(config)
     .then((response) => {
         store.commit('addListeReceptions',response.data)
-        listeReceptions.value=store.state.listeReceptions.sort((a,b)=>{return b.reception.numeroBon-a.reception.numeroBon})
+        listeReceptions.value=store.state.listeReceptions.receptions.sort((a,b)=>{return b.reception.numeroBon-a.reception.numeroBon})
         store.commit('updateWaiting')  
 
     })
@@ -431,7 +455,7 @@ function getReceptions(){
     });
 }
 
-const getPhotos=(el)=>{
+async  function getPhotos (el){
 
     let config = {
     method: 'get',
@@ -445,7 +469,7 @@ const getPhotos=(el)=>{
 
     return axios.request(config)
     .then((response) => { 
-        photo.value=response.data
+        srcImage.value=response.data
         
     })
     .catch((error) => {
@@ -457,8 +481,7 @@ async  function validerReception(){
 
     termine.value=true
     let data = {...bonReception.value,termine:termine.value}
-    store.commit('terminerReception',data)
-        
+    store.commit('terminerReception',data)   
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
