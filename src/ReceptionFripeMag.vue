@@ -688,7 +688,7 @@ async  function validerArticles(){
         let config = {
         method: 'post',
         maxBodyLength: Infinity,
-        url: 'http://localhost:8282/apimyedisac/uploadphotos',
+        url: 'http://vps-7154040e.vps.ovh.ne:8282/apimyedisac/uploadphotos',
         headers: { 
             'Content-Type': 'multipart/form-data'
         },
@@ -790,7 +790,7 @@ const getPhotos=(el)=>{
     let config = {
     method: 'get',
     maxBodyLength: Infinity,
-    url: 'http://localhost:8282/apimyedisac/getphoto',
+    url: 'http://vps-7154040e.vps.ovh.ne:8282/apimyedisac/getphoto',
     headers: { 
         'Content-Type': 'application/json'
     },
