@@ -173,7 +173,7 @@
                 chSoufamilles=chSoufamilles+','+checkedSousFamilles.value[i].split('|')[3].trim()
             }
         }
-        // let url=    `http://my.edisac.com:8282/apimyedisac/articlesdeep`+`?${article.value?'reference='+article.value:''}`+`${chmarques.replace('marques=,','marques=').trim()}`+`${chThemes.replace('themes=,','themes=').trim()}`+`${chRayons.replace('rayons=,','rayons=').trim()}`+`${chFamilles.replace('familles=,','familles=').trim()}`+`${chSoufamilles.replace('sousfamilles=,','sousfamilles=').trim()}`+`${chCollections.replace('collections=,','collections=').trim()}`+`${chStock.replace('stock=,','stock=').trim()}` +`${chMonStock.replace('monStock=,','monStock=').trim()}`
+        // let url=    `http://vps-7154040e.vps.ovh.net:8282/apimyedisac/articlesdeep`+`?${article.value?'reference='+article.value:''}`+`${chmarques.replace('marques=,','marques=').trim()}`+`${chThemes.replace('themes=,','themes=').trim()}`+`${chRayons.replace('rayons=,','rayons=').trim()}`+`${chFamilles.replace('familles=,','familles=').trim()}`+`${chSoufamilles.replace('sousfamilles=,','sousfamilles=').trim()}`+`${chCollections.replace('collections=,','collections=').trim()}`+`${chStock.replace('stock=,','stock=').trim()}` +`${chMonStock.replace('monStock=,','monStock=').trim()}`
         let url=    `http://vps-7154040e.vps.ovh.net:8282/apimyedisac/articlesdeep`
         // console.log(url);
         let params={

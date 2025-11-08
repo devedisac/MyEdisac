@@ -136,7 +136,7 @@ const sendEmail=()=>{
     let config = {
         method: 'post',
         maxBodyLength: Infinity,
-        url: 'http://my.edisac.com:8282/apimyedisac/mdp',
+        url: 'http://vps-7154040e.vps.ovh.net:8282/apimyedisac/mdp',
         headers: { 
             'Content-Type': 'application/json'
         },

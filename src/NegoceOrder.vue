@@ -1217,7 +1217,7 @@
             marques:'731',
             collections:'H25,E25,E24,H24'
         }
-        let url=    `http://my.edisac.com:8282/apimyedisac/articlesdeep`
+        let url=    `http://vps-7154040e.vps.ovh.net:8282/apimyedisac/articlesdeep`
         let config = {
         method: 'get',
         url: url,

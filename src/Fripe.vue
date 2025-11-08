@@ -301,7 +301,7 @@ let editDialog=ref(false)
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
-    url: 'http://my.edisac.com:8282/apimyedisac/receptions',
+    url: 'http://vps-7154040e.vps.ovh.net:8282/apimyedisac/receptions',
     headers: { 
         'Content-Type': 'application/json'
     },
@@ -341,7 +341,7 @@ let editDialog=ref(false)
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
-    url: 'http://my.edisac.com:8282/apimyedisac/exportreception',
+    url: 'http://vps-7154040e.vps.ovh.net:8282/apimyedisac/exportreception',
     headers: { 
         'Content-Type': 'application/json'
     },
@@ -357,7 +357,7 @@ let editDialog=ref(false)
 
 
  function getNumBon(){  
-    let url=    `http://my.edisac.com:8282/apimyedisac/numbon`
+    let url=    `http://vps-7154040e.vps.ovh.net:8282/apimyedisac/numbon`
     let config = {
     method: 'get',
     url: url
@@ -379,7 +379,7 @@ let editDialog=ref(false)
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
-    url: 'http://my.edisac.com:8282/apimyedisac/numbon',
+    url: 'http://vps-7154040e.vps.ovh.net:8282/apimyedisac/numbon',
     headers: { 
         'Content-Type': 'application/json'
     },
@@ -395,7 +395,7 @@ let editDialog=ref(false)
 
   function getSingleReception(){  
     store.commit('updateComponent',router.currentRoute.value.name)
-    let url=    `http://my.edisac.com:8282/apimyedisac/singlereception`
+    let url=    `http://vps-7154040e.vps.ovh.net:8282/apimyedisac/singlereception`
     let config = {
     method: 'get',
     url: url,
@@ -422,7 +422,7 @@ let editDialog=ref(false)
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
-    url: 'http://my.edisac.com:8282/apimyedisac/getArticle',
+    url: 'http://vps-7154040e.vps.ovh.net:8282/apimyedisac/getArticle',
     headers: { 
         'Content-Type': 'application/json'
     },

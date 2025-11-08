@@ -353,7 +353,7 @@ const props=defineProps({
   // cab=''
  }
  function getID(){  
-    let url=    `http://my.edisac.com:8282/apimyedisac/getID`
+    let url=    `http://vps-7154040e.vps.ovh.net:8282/apimyedisac/getID`
     // console.log(url)
     let config = {
     method: 'get',
@@ -376,7 +376,7 @@ const props=defineProps({
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
-    url: 'http://my.edisac.com:8282/apimyedisac/getID',
+    url: 'http://vps-7154040e.vps.ovh.net:8282/apimyedisac/getID',
     headers: { 
         'Content-Type': 'application/json'
     },
@@ -424,7 +424,7 @@ const props=defineProps({
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
-    url: 'http://my.edisac.com:8282/apimyedisac/getArticle',
+    url: 'http://vps-7154040e.vps.ovh.net:8282/apimyedisac/getArticle',
     headers: { 
         'Content-Type': 'application/json'
     },
@@ -457,7 +457,7 @@ const props=defineProps({
   }
 
   function getCAB(){  
-    let url=    `http://my.edisac.com:8282/apimyedisac/cab`
+    let url=    `http://vps-7154040e.vps.ovh.net:8282/apimyedisac/cab`
     // console.log(url)
     let config = {
     method: 'get',
@@ -479,7 +479,7 @@ const props=defineProps({
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
-    url: 'http://my.edisac.com:8282/apimyedisac/cab',
+    url: 'http://vps-7154040e.vps.ovh.net:8282/apimyedisac/cab',
     headers: { 
         'Content-Type': 'application/json'
     },

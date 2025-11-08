@@ -52,7 +52,7 @@ const getArticles=()=>{
   // store.commit('updateWaiting')  
     let config = {
     method: 'get',
-    url: 'http://my.edisac.com:8282/apimyedisac/theme'
+    url: 'http://vps-7154040e.vps.ovh.net:8282/apimyedisac/theme'
     };
     return   axios.request(config)
     .then((response) => {
@@ -90,7 +90,7 @@ const getArticles=()=>{
         // store.commit('updateWaiting')
         let config = {
         method: 'get',
-        url: 'http://my.edisac.com:8282/apimyedisac/recherche'
+        url: 'http://vps-7154040e.vps.ovh.net:8282/apimyedisac/recherche'
         };
         return   axios.request(config)
         .then((response) => {
@@ -118,7 +118,7 @@ const getArticles=()=>{
       let sousFamilles=[]
         let config = {
         method: 'get',
-        url: 'http://my.edisac.com:8282/apimyedisac/classification'
+        url: 'http://vps-7154040e.vps.ovh.net:8282/apimyedisac/classification'
         };
         return   axios.request(config)
         .then((response) => {
@@ -172,7 +172,7 @@ const getArticles=()=>{
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
-    url: 'http://my.edisac.com:8282/apimyedisac/getID',
+    url: 'http://vps-7154040e.vps.ovh.net:8282/apimyedisac/getID',
     headers: { 
         'Content-Type': 'application/json'
     },

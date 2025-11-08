@@ -281,7 +281,7 @@
         let config = {
         method: 'post',
         maxBodyLength: Infinity,
-        url: 'http://my.edisac.com:8282/apimyedisac/getArticle',
+        url: 'http://vps-7154040e.vps.ovh.net:8282/apimyedisac/getArticle',
         headers: { 
             'Content-Type': 'application/json'
         },

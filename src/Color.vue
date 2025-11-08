@@ -210,7 +210,7 @@
       let config = {
       method: 'post',
       maxBodyLength: Infinity,
-      url: 'http://my.edisac.com:8282/apimyedisac/deletepromo',
+      url: 'http://vps-7154040e.vps.ovh.net:8282/apimyedisac/deletepromo',
       headers: { 
         'Content-Type': 'application/json'
       },
@@ -296,7 +296,7 @@
         let config = {
         method: 'post',
         maxBodyLength: Infinity,
-        url: 'http://my.edisac.com:8282/apimyedisac/articlesdeep',
+        url: 'http://vps-7154040e.vps.ovh.net:8282/apimyedisac/articlesdeep',
         headers: { 
             'Content-Type': 'application/json'
         },
