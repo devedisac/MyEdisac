@@ -1225,7 +1225,7 @@
         };
         return   axios.request(config)
         .then((response) => {
-            store.commit('addArticles',response.data) 
+            store.commit('addArticles',response.data.articles) 
             store.commit('updateWaiting')    
         })
         .catch((error) => {

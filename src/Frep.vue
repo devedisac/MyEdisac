@@ -2279,7 +2279,8 @@
     }
     async function sendCommandeFrep(){
         await sendImages()
-        let data = store.state.frep.articles 
+        
+        let data = {...store.state.frep, dateLivraisons:store.state.dateLivraisons} 
         let config = {
         method: 'post',
         maxBodyLength: Infinity,
