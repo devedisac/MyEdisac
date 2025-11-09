@@ -192,7 +192,7 @@
                                             <th width="50" style="border: 0.1em  solid;background-color:#DDE2ED;">{{ refs[Object.keys(refs)[0]].code_sousfamille }}
                                             </th>
                                             <th width="50" style="border: 0.1em  solid;background-color:#DDE2ED;">
-                                                <select name="collections" id="collections" v-model="refs[Object.keys(refs)[0]].SAISON" >
+                                                <select name="collections" id="collections" v-model="refs[Object.keys(refs)[0]].saison" >
                                                     <option  v-for="key in collections">{{key}}</option>
                                                 </select>    
                                             </th>
