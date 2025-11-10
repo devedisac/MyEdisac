@@ -23,7 +23,7 @@
                     chips
                     multiple
                     label="marques"
-                    :items="itemsmarques"
+                    :items="store.state.marques"
                     v-model="checkedmarques"
                     variant="outlined"
                 ></v-combobox>

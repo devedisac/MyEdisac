@@ -60,7 +60,7 @@
                                     <button type="button" class="btn btn-outline-secondary btn-sm" style="width: 200px;">
                                         <span>{{ item.title}}</span><br>
 
-                                        <span v-if="item.reception.informations" :style="[item.reception.informations.match(/ref/gmi)?{'color':'red'}:{'color':'green'}]">
+                                        <span v-if="item.reception.informations" :style="[(item.reception.informations.match(/ref/gmi)||item.reception.etat.match(/ref/gmi))?{'color':'red'}:{'color':'green'}]">
                                             {{ `${item.reception.informations?''+item.reception.informations:''}`}}
                                         </span> 
                                     </button>

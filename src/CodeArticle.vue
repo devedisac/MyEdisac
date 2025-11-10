@@ -48,9 +48,8 @@
         </tr>
         <tr>
         </tr>
-        <!-- <div>"http://intranet.edisac.com/images/nopic2.gif"</div> -->
         <tr >
-          <td width="100" ><img style="border: 1px solid grey;padding: 1px;" @click="imageDialog=true;srcImage=`https://www.edisac.com/images/article_la/${props.references[Object.keys(props.references)[0]].imagename}`"  :src="`${props.references[Object.keys(props.references)[0]].imagename?'https://www.edisac.com/images/article_la/'+props.references[Object.keys(props.references)[0]].imagename:'http://intranet.edisac.com/images/nopic2.gif'}`" alt="Italian Trulli" width="100%" height="100%"> </td>
+          <td width="100" ><img style="border: 1px solid grey;padding: 1px;" @click="imageDialog=true;srcImage=`https://www.edisac.com/images/article_la/${props.references[Object.keys(props.references)[0]].imagename}`"  :src="`${props.references[Object.keys(props.references)[0]].imagename?'https://www.edisac.com/images/article_la/'+props.references[Object.keys(props.references)[0]].imagename:'https://www.edisac.com/images/article_la/nopic2.gif'}`" alt="Italian Trulli" width="100%" height="100%"> </td>
           <td colspan="20">
             <table>
               <tbody class="tableArticle">

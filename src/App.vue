@@ -150,6 +150,8 @@ const getArticles=()=>{
         };
         return   axios.request(config)
         .then((response) => {
+          // console.log(response.data);
+          
           store.commit('addThemes',response.data.recherche.themesList) 
           store.commit('addmarques',response.data.recherche.marquesList) //Object.keys(response.data).map((x) => x +" - " +response.data[x][Object.keys(response.data[x])[0]].marque));
           store.commit('addRayons',response.data.classification.rayons)
