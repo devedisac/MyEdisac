@@ -607,7 +607,7 @@ async  function validerArticles(){
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
-    url: 'http://vps-7154040e.vps.ovh.net:8282/apimyedisac/recordsfripe',
+    url: '/api/recordsfripe',
     headers: { 
         'Content-Type': 'application/json'
     },
@@ -637,7 +637,7 @@ async  function validerArticles(){
         let chcodepostal=codePostal.value?'&codepostal='+codePostal.value:''
         let chville=ville.value?'&ville='+ville.value:''
         let chpays='&pays='
-        let url=    `http://vps-7154040e.vps.ovh.net:8282/apimyedisac/clients`+`?${tiers.value?'tiers='+tiers.value:''}`+`${chlibelle.replace('libelle=,','libelle=').trim()}`+`${chprenom.replace('prenom=,','prenom=').trim()}`+`${chetablissement.replace('etablissement=,','etablissement=').trim()}`+`${chemail.replace('email=,','email=').trim()}`+`${chtelephone.replace('telephone=,','telephone=').trim()}`+`${chcodepostal.replace('codepostal=,','codepostal=').trim()}`+`${chville.replace('ville=,','ville=').trim()}` +`${chpays.replace('pays=,','pays=').trim()}`
+        let url=    `/api/clients`+`?${tiers.value?'tiers='+tiers.value:''}`+`${chlibelle.replace('libelle=,','libelle=').trim()}`+`${chprenom.replace('prenom=,','prenom=').trim()}`+`${chetablissement.replace('etablissement=,','etablissement=').trim()}`+`${chemail.replace('email=,','email=').trim()}`+`${chtelephone.replace('telephone=,','telephone=').trim()}`+`${chcodepostal.replace('codepostal=,','codepostal=').trim()}`+`${chville.replace('ville=,','ville=').trim()}` +`${chpays.replace('pays=,','pays=').trim()}`
         // console.log(url);
         
         let config = {
@@ -667,7 +667,7 @@ async  function validerArticles(){
         let config = {
         method: 'post',
         maxBodyLength: Infinity,
-        url: 'http://vps-7154040e.vps.ovh.net:8282/apimyedisac/upload',
+        url: '/api/upload',
         headers: { 
             'Content-Type': 'application/json'
         },
@@ -688,7 +688,7 @@ async  function validerArticles(){
         let config = {
         method: 'post',
         maxBodyLength: Infinity,
-        url: 'http://vps-7154040e.vps.ovh.net:8282/apimyedisac/uploadphotos',
+        url: '/api/uploadphotos',
         headers: { 
             'Content-Type': 'multipart/form-data'
         },
@@ -707,7 +707,7 @@ async  function validerArticles(){
     }
 
     function getReceptions(){  
-    let url=    `http://vps-7154040e.vps.ovh.net:8282/apimyedisac/receptions`
+    let url=    `/api/receptions`
     console.log(magasin.value)
     let config = {
     method: 'get',
@@ -750,7 +750,7 @@ const addClient=()=>{
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
-    url: 'http://vps-7154040e.vps.ovh.net:8282/apimyedisac/clients',
+    url: '/api/clients',
     headers: { 
         'Content-Type': 'application/json'
     },
@@ -768,7 +768,7 @@ const addClient=()=>{
 }
 
 function getNumBon(){  
-    let url=    `http://vps-7154040e.vps.ovh.net:8282/apimyedisac/numbon`
+    let url=    `/api/numbon`
     let config = {
     method: 'get',
     url: url
@@ -790,7 +790,7 @@ const getPhotos=(el)=>{
     let config = {
     method: 'get',
     maxBodyLength: Infinity,
-    url: 'http://vps-7154040e.vps.ovh.net:8282/apimyedisac/getphoto',
+    url: '/api/getphoto',
     headers: { 
         'Content-Type': 'application/json'
     },

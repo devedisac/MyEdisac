@@ -433,7 +433,7 @@
     }
 
     function getID(){  
-    let url=    `http://vps-7154040e.vps.ovh.net:8282/apimyedisac/getID`
+    let url=    `/api/getID`
     // console.log(url)
     let config = {
     method: 'get',
@@ -453,7 +453,7 @@
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
-    url: 'http://vps-7154040e.vps.ovh.net:8282/apimyedisac/getID',
+    url: '/api/getID',
     headers: { 
         'Content-Type': 'application/json'
     },
@@ -477,7 +477,7 @@
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
-    url: 'http://vps-7154040e.vps.ovh.net:8282/apimyedisac/getArticle',
+    url: '/api/getArticle',
     headers: { 
         'Content-Type': 'application/json'
     },
@@ -499,7 +499,7 @@
   
 
   function getCAB(){  
-    let url=    `http://vps-7154040e.vps.ovh.net:8282/apimyedisac/cab`
+    let url=    `/api/cab`
     // console.log(url)
     let config = {
     method: 'get',
@@ -520,7 +520,7 @@
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
-    url: 'http://vps-7154040e.vps.ovh.net:8282/apimyedisac/cab',
+    url: '/api/cab',
     headers: { 
         'Content-Type': 'application/json'
     },

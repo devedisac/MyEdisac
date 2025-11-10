@@ -51,7 +51,7 @@ watch(decodedText,()=>{
 
 function getArticles(article){   
         store.commit('updateWaiting')
-        let url=    `http://vps-7154040e.vps.ovh.net:8282/apimyedisac/articlesdeep?reference=${article}`
+        let url=    `/api/articlesdeep?reference=${article}`
         console.log(url);
         
         let config = {

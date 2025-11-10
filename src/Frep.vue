@@ -2167,7 +2167,7 @@
         {   
             marques:store.state.marque
         }
-        let url=    `http://vps-7154040e.vps.ovh.net:8282/apimyedisac/articlesdeep`
+        let url=    `/api/articlesdeep`
         let config = {
         method: 'get',
         url: url,
@@ -2201,7 +2201,7 @@
             let config = {
             method: 'post',
             maxBodyLength: Infinity,
-            url: 'http://vps-7154040e.vps.ovh.net:8282/apimyedisac/upload',
+            url: '/api/upload',
             headers: { 
                 'Content-Type': 'application/json'
             },
@@ -2221,7 +2221,7 @@
     let numneg=ref()
     async function getCommandeNegoce (numnegtoget){
         store.commit('updateWaiting')
-        let url=    `http://vps-7154040e.vps.ovh.net:8282/apimyedisac/frep`
+        let url=    `/api/frep`
         let config = {
         method: 'get',
         url: url,
@@ -2243,7 +2243,7 @@
         });
     }
     async function getColors (){
-        let url=    `http://vps-7154040e.vps.ovh.net:8282/apimyedisac/colors`
+        let url=    `/api/colors`
         let config = {
         method: 'get',
         url: url,
@@ -2260,7 +2260,7 @@
     let familleTab=ref([])
     let sousFamilleTab=ref([])
     async function getClassification (){
-        let url=    `http://vps-7154040e.vps.ovh.net:8282/apimyedisac/classificationfripe`
+        let url=    `/api/classificationfripe`
         let config = {
         method: 'get',
         url: url,
@@ -2284,7 +2284,7 @@
         let config = {
         method: 'post',
         maxBodyLength: Infinity,
-        url: 'http://vps-7154040e.vps.ovh.net:8282/apimyedisac/freparticles',
+        url: '/api/freparticles',
         headers: { 
             'Content-Type': 'application/json'
         },

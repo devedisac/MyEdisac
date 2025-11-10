@@ -437,7 +437,7 @@ const getReception=(item,i)=>{
 }
 function getReceptions(){  
     store.commit('updateWaiting')  
-    let url=    `http://vps-7154040e.vps.ovh.net:8282/apimyedisac/receptions`
+    let url=    `/api/receptions`
     let config = {
     method: 'get',
     url: url,
@@ -460,7 +460,7 @@ async  function getPhotos (el){
     let config = {
     method: 'get',
     maxBodyLength: Infinity,
-    url: 'http://vps-7154040e.vps.ovh.net:8282/apimyedisac/getphoto',
+    url: '/api/getphoto',
     headers: { 
         'Content-Type': 'application/json'
     },
@@ -485,7 +485,7 @@ async  function validerReception(){
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
-    url: 'http://vps-7154040e.vps.ovh.net:8282/apimyedisac/recordsfripe',
+    url: '/api/recordsfripe',
     headers: { 
         'Content-Type': 'application/json'
     },
@@ -506,7 +506,7 @@ async  function validerReception(){
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
-    url: 'http://vps-7154040e.vps.ovh.net:8282/apimyedisac/resendemail',
+    url: '/api/resendemail',
     headers: { 
         'Content-Type': 'application/json'
     },

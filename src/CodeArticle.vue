@@ -388,7 +388,7 @@
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
-    url: 'http://vps-7154040e.vps.ovh.net:8282/apimyedisac/articlesdeep',
+    url: '/api/articlesdeep',
     headers: { 
         'Content-Type': 'application/json'
     },
@@ -436,7 +436,7 @@
       let config = {
       method: 'post',
       maxBodyLength: Infinity,
-      url: 'http://vps-7154040e.vps.ovh.net:8282/apimyedisac/deletepromo',
+      url: '/api/deletepromo',
       headers: { 
         'Content-Type': 'application/json'
       },

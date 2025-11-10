@@ -1217,7 +1217,7 @@
             marques:'731',
             collections:'H25,E25,E24,H24'
         }
-        let url=    `http://vps-7154040e.vps.ovh.net:8282/apimyedisac/articlesdeep`
+        let url=    `/api/articlesdeep`
         let config = {
         method: 'get',
         url: url,
@@ -1243,7 +1243,7 @@
             let config = {
             method: 'post',
             maxBodyLength: Infinity,
-            url: 'http://vps-7154040e.vps.ovh.net:8282/apimyedisac/upload',
+            url: '/api/upload',
             headers: { 
                 'Content-Type': 'application/json'
             },
@@ -1263,7 +1263,7 @@
     let numneg=ref()
     async function getCommandeNegoce (numnegtoget){
         store.commit('updateWaiting')
-        let url=    `http://vps-7154040e.vps.ovh.net:8282/apimyedisac/negoce`
+        let url=    `/api/negoce`
         let config = {
         method: 'get',
         url: url,
@@ -1291,7 +1291,7 @@
         let config = {
         method: 'post',
         maxBodyLength: Infinity,
-        url: 'http://vps-7154040e.vps.ovh.net:8282/apimyedisac/negoce',
+        url: '/api/negoce',
         headers: { 
             'Content-Type': 'application/json'
         },

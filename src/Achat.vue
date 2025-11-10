@@ -1983,7 +1983,7 @@
         {   
             marques:marque
         }
-        let url=    `http://vps-7154040e.vps.ovh.net:8282/apimyedisac/articlesdeep`
+        let url=    `/api/articlesdeep`
         let config = {
         method: 'get',
         url: url,
@@ -2017,7 +2017,7 @@
     //         let config = {
     //         method: 'post',
     //         maxBodyLength: Infinity,
-    //         url: 'http://vps-7154040e.vps.ovh.net:8282/apimyedisac/upload',
+    //         url: '/api/upload',
     //         headers: { 
     //             'Content-Type': 'application/json'
     //         },
@@ -2038,7 +2038,7 @@
     let fabricantToValidate=ref()
     // async function getCommandeNegoce (numnegtoget){
     //     store.commit('updateWaiting')
-    //     let url=    `http://vps-7154040e.vps.ovh.net:8282/apimyedisac/achat`
+    //     let url=    `/api/achat`
     //     let config = {
     //     method: 'get',
     //     url: url,
@@ -2060,7 +2060,7 @@
     //     });
     // }
     async function getColors (){
-        let url=    `http://vps-7154040e.vps.ovh.net:8282/apimyedisac/colors`
+        let url=    `/api/colors`
         let config = {
         method: 'get',
         url: url,
@@ -2098,7 +2098,7 @@
         });
     }
     async function getAchat (){
-        let url=    `http://vps-7154040e.vps.ovh.net:8282/apimyedisac/getachat`
+        let url=    `/api/getachat`
         let config = {
         method: 'get',
         url: url,
@@ -2121,7 +2121,7 @@
         let config = {
         method: 'post',
         maxBodyLength: Infinity,
-        url: 'http://vps-7154040e.vps.ovh.net:8282/apimyedisac/getachat',
+        url: '/api/getachat',
         headers: { 
             'Content-Type': 'application/json'
         },
@@ -2146,7 +2146,7 @@
         let config = {
         method: 'post',
         maxBodyLength: Infinity,
-        url: 'http://vps-7154040e.vps.ovh.net:8282/apimyedisac/achatarticles',
+        url: '/api/achatarticles',
         headers: { 
             'Content-Type': 'application/json'
         },
@@ -2174,7 +2174,7 @@
     let config = {
         method: 'post',
         maxBodyLength: Infinity,
-        url: 'http://vps-7154040e.vps.ovh.net:8282/apimyedisac/login',
+        url: '/api/login',
         headers: { 
             'Content-Type': 'application/json'
         },

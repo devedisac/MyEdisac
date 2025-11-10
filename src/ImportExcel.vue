@@ -723,7 +723,7 @@ async function getArticles(){
         {   
             marques:store.state.marque
         }
-        let url=    `http://vps-7154040e.vps.ovh.net:8282/apimyedisac/articlesdeep`
+        let url=    `/api/articlesdeep`
         let config = {
         method: 'get',
         url: url,
