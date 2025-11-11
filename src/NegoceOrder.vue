@@ -582,6 +582,7 @@
     ArcElement,
     } from 'chart.js'
     import { Pie } from 'vue-chartjs'
+    import { useRoute, onBeforeRouteUpdate } from 'vue-router'
     let deleteDialog=ref(false)
     let srcImage=ref()
     let imageDialog=ref(false)
@@ -594,6 +595,31 @@
         zoom.value = (zoom.value + 10) || 100
     }
     let EAN13Choice=ref(false)
+    //
+    const route = useRoute()
+    const id = ref(null)
+    const num = ref(null)
+    const currentUrl = ref('')
+    const error = ref('')
+
+    const loadParams = () => {
+    try {
+        id.value = route.params.id
+        num.value = route.params.num
+        currentUrl.value = window.location.href
+        
+        console.log('Params reçus:', { id: id.value, num: num.value })
+        // if(router.currentRoute.value.params.id&&router.currentRoute.value.params.num){
+            getCommandeNegoce (num.value,id.value)
+        // }
+        if (!id.value || !num.value) {
+        error.value = 'Paramètres manquants'
+        }
+    } catch (err) {
+        error.value = err.message
+    }
+    }
+        //
     let negoce=ref({
         title:{
             libelle:'BON DE COMMANDE',
@@ -1313,13 +1339,16 @@
         console.log(error);
         });
     }
+
+    onBeforeRouteUpdate((to, from) => {
+        loadParams()
+    })
     onMounted(()=>{
         getArticles()
+        loadParams()
         console.log(router.currentRoute.value);
         
-        if(router.currentRoute.value.params.id&&router.currentRoute.value.params.num){
-            getCommandeNegoce (router.currentRoute.value.params.num,router.currentRoute.value.params.id)
-        }
+        
         
     })
     
