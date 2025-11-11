@@ -2167,7 +2167,7 @@
         {   
             marques:store.state.marque
         }
-        let url=    `/api/articlesdeep`
+        let url=    `/api/apimyedisac/articlesdeep`
         let config = {
         method: 'get',
         url: url,
@@ -2201,7 +2201,7 @@
             let config = {
             method: 'post',
             maxBodyLength: Infinity,
-            url: '/api/upload',
+            url: '/api/apimyedisac/upload',
             headers: { 
                 'Content-Type': 'application/json'
             },
@@ -2221,7 +2221,7 @@
     let numneg=ref()
     async function getCommandeNegoce (numnegtoget){
         store.commit('updateWaiting')
-        let url=    `/api/frep`
+        let url=    `/api/apimyedisac/frep`
         let config = {
         method: 'get',
         url: url,
@@ -2243,7 +2243,7 @@
         });
     }
     async function getColors (){
-        let url=    `/api/colors`
+        let url=    `/api/apimyedisac/colors`
         let config = {
         method: 'get',
         url: url,
@@ -2260,7 +2260,7 @@
     let familleTab=ref([])
     let sousFamilleTab=ref([])
     async function getClassification (){
-        let url=    `/api/classificationfripe`
+        let url=    `/api/apimyedisac/classificationfripe`
         let config = {
         method: 'get',
         url: url,
@@ -2284,7 +2284,7 @@
         let config = {
         method: 'post',
         maxBodyLength: Infinity,
-        url: '/api/freparticles',
+        url: '/api/apimyedisac/freparticles',
         headers: { 
             'Content-Type': 'application/json'
         },

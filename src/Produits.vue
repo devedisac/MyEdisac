@@ -33,7 +33,7 @@ const getArticles=()=>{
   store.commit('updateWaiting')   
     let config = {
     method: 'get',
-    url: 'https://vps-7154040e.vps.ovh.net:8080/api/theme'
+    url: 'https://vps-7154040e.vps.ovh.net:8080/api/apimyedisac/theme'
     };
     return   axios.request(config)
     .then((response) => {

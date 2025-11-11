@@ -104,7 +104,7 @@ const logIn=()=>{
     let config = {
         method: 'post',
         maxBodyLength: Infinity,
-        url: '/api/login',
+        url: '/api/apimyedisac/login',
         headers: { 
             'Content-Type': 'application/json'
         },
@@ -136,7 +136,7 @@ const sendEmail=()=>{
     let config = {
         method: 'post',
         maxBodyLength: Infinity,
-        url: '/api/mdp',
+        url: '/api/apimyedisac/mdp',
         headers: { 
             'Content-Type': 'application/json'
         },

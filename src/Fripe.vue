@@ -301,7 +301,7 @@ let editDialog=ref(false)
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
-    url: '/api/receptions',
+    url: '/api/apimyedisac/receptions',
     headers: { 
         'Content-Type': 'application/json'
     },
@@ -341,7 +341,7 @@ let editDialog=ref(false)
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
-    url: '/api/exportreception',
+    url: '/api/apimyedisac/exportreception',
     headers: { 
         'Content-Type': 'application/json'
     },
@@ -357,7 +357,7 @@ let editDialog=ref(false)
 
 
  function getNumBon(){  
-    let url=    `/api/numbon`
+    let url=    `/api/apimyedisac/numbon`
     let config = {
     method: 'get',
     url: url
@@ -379,7 +379,7 @@ let editDialog=ref(false)
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
-    url: '/api/numbon',
+    url: '/api/apimyedisac/numbon',
     headers: { 
         'Content-Type': 'application/json'
     },
@@ -395,7 +395,7 @@ let editDialog=ref(false)
 
   function getSingleReception(){  
     store.commit('updateComponent',router.currentRoute.value.name)
-    let url=    `/api/singlereception`
+    let url=    `/api/apimyedisac/singlereception`
     let config = {
     method: 'get',
     url: url,
@@ -422,7 +422,7 @@ let editDialog=ref(false)
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
-    url: '/api/getArticle',
+    url: '/api/apimyedisac/getArticle',
     headers: { 
         'Content-Type': 'application/json'
     },

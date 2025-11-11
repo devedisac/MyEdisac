@@ -437,7 +437,7 @@ const getReception=(item,i)=>{
 }
 function getReceptions(){  
     store.commit('updateWaiting')  
-    let url=    `/api/receptions`
+    let url=    `/api/apimyedisac/receptions`
     let config = {
     method: 'get',
     url: url,
@@ -460,7 +460,7 @@ async  function getPhotos (el){
     let config = {
     method: 'get',
     maxBodyLength: Infinity,
-    url: '/api/getphoto',
+    url: '/api/apimyedisac/getphoto',
     headers: { 
         'Content-Type': 'application/json'
     },
@@ -485,7 +485,7 @@ async  function validerReception(){
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
-    url: '/api/recordsfripe',
+    url: '/api/apimyedisac/recordsfripe',
     headers: { 
         'Content-Type': 'application/json'
     },
@@ -506,7 +506,7 @@ async  function validerReception(){
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
-    url: '/api/resendemail',
+    url: '/api/apimyedisac/resendemail',
     headers: { 
         'Content-Type': 'application/json'
     },

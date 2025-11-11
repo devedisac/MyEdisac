@@ -573,6 +573,7 @@
     import { reactive, onMounted, ref, computed, watch } from 'vue'
     import axios from 'axios'
     import store from './store'
+    import router from './router'
     import {
     Chart as ChartJS,
     Title,
@@ -1217,7 +1218,7 @@
             marques:'731',
             collections:'H25,E25,E24,H24'
         }
-        let url=    `/api/articlesdeep`
+        let url=    `/api/apimyedisac/articlesdeep`
         let config = {
         method: 'get',
         url: url,
@@ -1243,7 +1244,7 @@
             let config = {
             method: 'post',
             maxBodyLength: Infinity,
-            url: '/api/upload',
+            url: '/api/apimyedisac/upload',
             headers: { 
                 'Content-Type': 'application/json'
             },
@@ -1263,7 +1264,7 @@
     let numneg=ref()
     async function getCommandeNegoce (numnegtoget){
         store.commit('updateWaiting')
-        let url=    `/api/negoce`
+        let url=    `/api/apimyedisac/negoce`
         let config = {
         method: 'get',
         url: url,
@@ -1286,18 +1287,18 @@
     }
     
     async  function sendCommandeNegoce(){
-        await sendImages()
+        // await sendImages()
         let data = negoce.value 
         let config = {
         method: 'post',
         maxBodyLength: Infinity,
-        url: '/api/negoce',
+        url: '/api/apimyedisac/negoce',
         headers: { 
             'Content-Type': 'application/json'
         },
         data : data
         }
-        console.log(data);
+        // console.log(data);
         
         return axios.request(config)
         .then((response) => { 
@@ -1311,6 +1312,12 @@
     }
     onMounted(()=>{
         getArticles()
+        // console.log(router.currentRoute.value);
+        
+        if(router.currentRoute.value.params.id){
+            getCommandeNegoce (router.currentRoute.value.params.id)
+        }
+        
     })
     
 </script>

@@ -281,7 +281,7 @@
         let config = {
         method: 'post',
         maxBodyLength: Infinity,
-        url: '/api/getArticle',
+        url: '/api/apimyedisac/getArticle',
         headers: { 
             'Content-Type': 'application/json'
         },
