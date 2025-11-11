@@ -1983,7 +1983,7 @@
         {   
             marques:marque
         }
-        let url=    `/api/apimyedisac/articlesdeep`
+        let url=    `/api/articlesdeep`
         let config = {
         method: 'get',
         url: url,
@@ -2017,7 +2017,7 @@
     //         let config = {
     //         method: 'post',
     //         maxBodyLength: Infinity,
-    //         url: '/api/apimyedisac/upload',
+    //         url: '/api/upload',
     //         headers: { 
     //             'Content-Type': 'application/json'
     //         },
@@ -2038,7 +2038,7 @@
     let fabricantToValidate=ref()
     // async function getCommandeNegoce (numnegtoget){
     //     store.commit('updateWaiting')
-    //     let url=    `/api/apimyedisac/achat`
+    //     let url=    `/api/achat`
     //     let config = {
     //     method: 'get',
     //     url: url,
@@ -2060,7 +2060,7 @@
     //     });
     // }
     async function getColors (){
-        let url=    `/api/apimyedisac/colors`
+        let url=    `/api/colors`
         let config = {
         method: 'get',
         url: url,
@@ -2074,7 +2074,7 @@
         });
     }
     async function getCurrencyRates(){
-        let url=    "https://currencyapi.net/api/apimyedisac/v1/rates"
+        let url=    "https://currencyapi.net/api/v1/rates"
         let params = {
             "key": "18705f65c7b2ca18b60a68541aa202286cd5",
             "base": "USD",
@@ -2098,7 +2098,7 @@
         });
     }
     async function getAchat (){
-        let url=    `/api/apimyedisac/getachat`
+        let url=    `/api/getachat`
         let config = {
         method: 'get',
         url: url,
@@ -2121,7 +2121,7 @@
         let config = {
         method: 'post',
         maxBodyLength: Infinity,
-        url: '/api/apimyedisac/getachat',
+        url: '/api/getachat',
         headers: { 
             'Content-Type': 'application/json'
         },
@@ -2146,7 +2146,7 @@
         let config = {
         method: 'post',
         maxBodyLength: Infinity,
-        url: '/api/apimyedisac/achatarticles',
+        url: '/api/achatarticles',
         headers: { 
             'Content-Type': 'application/json'
         },
@@ -2174,7 +2174,7 @@
     let config = {
         method: 'post',
         maxBodyLength: Infinity,
-        url: '/api/apimyedisac/login',
+        url: '/api/login',
         headers: { 
             'Content-Type': 'application/json'
         },

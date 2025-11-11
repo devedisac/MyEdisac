@@ -14,7 +14,7 @@
             <v-tab v-if="['A','D'].find(el=>el==store.state.user.groupe)" text="Fripe" value="Fripe" @click="goTo('/fripe')"></v-tab>
             <v-tab v-if="['A','B','C','D'].find(el=>el==store.state.user.groupe)" text="Reception" value="Reception" @click="goTo('/reception')"></v-tab>
             <v-tab v-if="['A','B','D'].find(el=>el==store.state.user.groupe)" text="Validation" value="Validation" @click="goTo('/validation')"></v-tab>
-            <v-tab v-if="['A','D'].find(el=>el==store.state.user.groupe)" text="Negoce" value="Negoce" @click="goTo('/negoce')"></v-tab>
+            <v-tab v-if="['A','D','N'].find(el=>el==store.state.user.groupe)" text="Negoce" value="Negoce" @click="goTo('/negoce')"></v-tab>
             <v-tab v-if="['A','D'].find(el=>el==store.state.user.groupe)" text="Frep" value="Frep" @click="goTo('/frep')"></v-tab>
             <v-tab v-if="['A','D'].find(el=>el==store.state.user.groupe)" text="Import" value="Import" @click="goTo('/import')"></v-tab>
             <v-tab v-if="['A','D'].find(el=>el==store.state.user.groupe)" text="Importxt" value="Importxt" @click="goTo('/importxt')"></v-tab>
@@ -52,7 +52,7 @@ const getArticles=()=>{
   // store.commit('updateWaiting')  
     let config = {
     method: 'get',
-    url: '/api/apimyedisac/theme'
+    url: '/api/theme'
     };
     return   axios.request(config)
     .then((response) => {
@@ -90,7 +90,7 @@ const getArticles=()=>{
         // store.commit('updateWaiting')
         let config = {
         method: 'get',
-        url: '/api/apimyedisac/recherche'
+        url: '/api/recherche'
         };
         return   axios.request(config)
         .then((response) => {
@@ -118,7 +118,7 @@ const getArticles=()=>{
       let sousFamilles=[]
         let config = {
         method: 'get',
-        url: '/api/apimyedisac/classification'
+        url: '/api/classification'
         };
         return   axios.request(config)
         .then((response) => {
@@ -146,7 +146,7 @@ const getArticles=()=>{
     async function getClassifications () {
         let config = {
         method: 'get',
-        url: '/api/apimyedisac/classifications'
+        url: '/api/classifications'
         };
         return   axios.request(config)
         .then((response) => {
@@ -174,7 +174,7 @@ const getArticles=()=>{
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
-    url: '/api/apimyedisac/getID',
+    url: '/api/getID',
     headers: { 
         'Content-Type': 'application/json'
     },

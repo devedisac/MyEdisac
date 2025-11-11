@@ -1218,7 +1218,7 @@
             marques:'731',
             collections:'H25,E25,E24,H24'
         }
-        let url=    `/api/apimyedisac/articlesdeep`
+        let url=    `/api/articlesdeep`
         let config = {
         method: 'get',
         url: url,
@@ -1244,7 +1244,7 @@
             let config = {
             method: 'post',
             maxBodyLength: Infinity,
-            url: '/api/apimyedisac/upload',
+            url: '/api/upload',
             headers: { 
                 'Content-Type': 'application/json'
             },
@@ -1262,22 +1262,25 @@
         
     }
     let numneg=ref()
-    async function getCommandeNegoce (numnegtoget){
+    async function getCommandeNegoce (numnegtoget,id){
         store.commit('updateWaiting')
-        let url=    `/api/apimyedisac/negoce`
+        let url=    `/api/negoce`
         let config = {
         method: 'get',
         url: url,
-        params:{numero:numnegtoget}
+        params:{
+            id:id,
+            numero:numnegtoget}
         };
         return   axios.request(config)
         .then((response) => {
             store.commit('updateWaiting')
             if(response.data.exist){
-                
+                store.commit('addUser',{groupe:response.data.groupe})
                 negoce.value=response.data
                 commandeNotExist.value={exist:true,numero:numnegtoget,new:'old'}
             }else{
+                router.replace({ path: '/login' }) 
                 commandeNotExist.value={exist:true,numero:numnegtoget,new:'rien'}
             }
         })
@@ -1292,7 +1295,7 @@
         let config = {
         method: 'post',
         maxBodyLength: Infinity,
-        url: '/api/apimyedisac/negoce',
+        url: '/api/negoce',
         headers: { 
             'Content-Type': 'application/json'
         },
@@ -1312,10 +1315,10 @@
     }
     onMounted(()=>{
         getArticles()
-        // console.log(router.currentRoute.value);
+        console.log(router.currentRoute.value);
         
-        if(router.currentRoute.value.params.id){
-            getCommandeNegoce (router.currentRoute.value.params.id)
+        if(router.currentRoute.value.params.id&&router.currentRoute.value.params.num){
+            getCommandeNegoce (router.currentRoute.value.params.num,router.currentRoute.value.params.id)
         }
         
     })

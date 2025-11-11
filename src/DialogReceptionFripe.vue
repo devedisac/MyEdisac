@@ -434,7 +434,7 @@
     }
 
     function getID(){  
-    let url=    `/api/apimyedisac/getID`
+    let url=    `/api/getID`
     // console.log(url)
     let config = {
     method: 'get',
@@ -454,7 +454,7 @@
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
-    url: '/api/apimyedisac/getID',
+    url: '/api/getID',
     headers: { 
         'Content-Type': 'application/json'
     },
@@ -478,7 +478,7 @@
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
-    url: '/api/apimyedisac/getArticle',
+    url: '/api/getArticle',
     headers: { 
         'Content-Type': 'application/json'
     },
@@ -500,7 +500,7 @@
   
 
   function getCAB(){  
-    let url=    `/api/apimyedisac/cab`
+    let url=    `/api/cab`
     // console.log(url)
     let config = {
     method: 'get',
@@ -521,7 +521,7 @@
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
-    url: '/api/apimyedisac/cab',
+    url: '/api/cab',
     headers: { 
         'Content-Type': 'application/json'
     },
