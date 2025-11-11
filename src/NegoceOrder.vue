@@ -601,7 +601,10 @@
     const num = ref(null)
     const currentUrl = ref('')
     const error = ref('')
-
+    defineProps({
+        id: String,
+        num: [String, Number],
+    })
     const loadParams = () => {
     try {
         id.value = route.params.id
