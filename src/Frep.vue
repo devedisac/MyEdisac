@@ -1,6 +1,6 @@
 <template>
     
-  <div class="container" width="400">
+  <div class="container" width="400" v-if="['A','D'].find(el=>el==store.state.user.groupe)">
 
         <h4 style="text-align: center;">{{store.state.frep.title.libelle}}</h4>
         <h4 style="text-align: center;">{{ store.state.frep.title.saison }}</h4>
@@ -351,7 +351,7 @@
                             <td colspan="7" height="20">  </td> 
                         </tr>
                         <tr >   
-                            <td width="100"></td>
+                            <td width="400"></td>
                             <th width="100">TOTAL QUANTITES :</th>
                             <th width="100">{{ totalCommande(store.state.frep.articles).qte}}</th>
                             <th width="200" style="text-align: right; ">TOTAL CDE HT :</th>

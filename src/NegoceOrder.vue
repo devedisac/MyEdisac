@@ -1,6 +1,6 @@
 <template>
     
-  <div class="container" width="400">
+  <div class="container" width="400" v-if="['A','D','N'].find(el=>el==store.state.user.groupe)">
     <!-- <v-card> -->
         <h4 style="text-align: center;">{{negoce.title.libelle}}</h4>
         <h4 style="text-align: center;">{{ negoce.title.saison }}</h4>
@@ -175,9 +175,9 @@
                                 <th width="100" rowspan="30" valign="top">
                                     <img style="border: 1px solid grey;padding: 1px;" @click="imageDialog=true;srcImage=`https://www.edisac.com/images/article_la/${refs[Object.keys(refs)[0]].imagename}`" v-if="refs[Object.keys(refs)[0]].imagename" :src="`https://www.edisac.com/images/article_la/${refs[Object.keys(refs)[0]].imagename}`"  width="100px" height="70px">
                                 </th>
-                                <th width="100" ><v-icon @click="dialogaAjout=true;selectArticle(refs[Object.keys(refs)[0]].code_theme)" v-if="refs[Object.keys(refs)[0]].reference_y2==theme[Object.keys(theme)[0]][Object.keys(theme[Object.keys(theme)[0]])[0]].reference_y2" class="iconAdd" icon="mdi-plus" ></v-icon><span @dblclick="deleteDialog=true;articleToDelete={type:'ref',art:refs[Object.keys(refs)[0]]}">{{ refs[Object.keys(refs)[0]].reference_y2 }}</span></th>
+                                <th width="100" :disabled="authorized"><v-icon @click="dialogaAjout=true;selectArticle(refs[Object.keys(refs)[0]].code_theme)" v-if="refs[Object.keys(refs)[0]].reference_y2==theme[Object.keys(theme)[0]][Object.keys(theme[Object.keys(theme)[0]])[0]].reference_y2" class="iconAdd" icon="mdi-plus" ></v-icon><span @dblclick="deleteDialog=true;articleToDelete={type:'ref',art:refs[Object.keys(refs)[0]]}">{{ refs[Object.keys(refs)[0]].reference_y2 }}</span></th>
                                 <th width="100" >{{ refs[Object.keys(refs)[0]].designation }}</th>
-                                <th width="100" class="iconAdd"><v-icon class="iconAdd" icon="mdi-plus" @click="dialogaAjout=true;selectArticle(refs[Object.keys(refs)[0]].code_theme,refs[Object.keys(refs)[0]].reference_y2)"></v-icon></th>
+                                <th width="100" :disabled="authorized" class="iconAdd"><v-icon class="iconAdd" icon="mdi-plus" @click="dialogaAjout=true;selectArticle(refs[Object.keys(refs)[0]].code_theme,refs[Object.keys(refs)[0]].reference_y2)"></v-icon></th>
                                 <th colspan="8" ></th>
                                  
                             </tr>
@@ -192,8 +192,8 @@
                                 <td width="100" ><v-icon :icon="etatStock(article).icon" size="small" :color="etatStock(article).color"></v-icon></td>
                                 <td width="100" ></td>
                                 <td width="100" style="border: 0.1em  solid;"><input min="0" size="6" style="width: 90%;" type="number" v-model="article.qte"></td>
-                                <td width="100" style="border: 0.1em  solid;"><input min="0" size="6" style="width: 70%;" type="number" v-model="article.vte_negoce"><span >€</span></td>
-                                <td width="100" style="border: 0.1em  solid;"><input min="0" size="6" style="width: 70%;" type="number" v-model="article.vte_euro"><span >€</span></td>
+                                <td width="100" style="border: 0.1em  solid;"><input :disabled="authorized" min="0" size="6" style="width: 70%;" type="number" v-model="article.vte_negoce"><span >€</span></td>
+                                <td width="100" style="border: 0.1em  solid;"><input :disabled="authorized" min="0" size="6" style="width: 70%;" type="number" v-model="article.vte_euro"><span >€</span></td>
                                 <td width="100" style="border: 0.1em  solid;"><input min="0" size="6" style="width: 70%;" type="number" :value="(article.vte_negoce*article.qte).toFixed(2)" disabled><span > €</span></td>
                             </tr>
                         </tbody>
@@ -261,6 +261,92 @@
             <!-- </div> -->
              </div>
             <div>
+                <v-card class="transparent-component">
+                            <div class="card p-3 shadow-sm" >
+                            <div class="row">
+                            <div class="col-12 col-md-8 mb-4" >
+                                <div class="chart-container border rounded p-3 bg-light" @click="dataChart=chartData(marque);statDialog=true">
+                                    <Pie   :data="chartData" :options="chartOptions" />
+                                </div>
+                            </div>
+                            <div class="col-12 col-md-" >
+                                <table class="table table-sm align-middle">
+                                <tbody>
+                                    <tr class="table-active">
+                                    <td><strong>Total Quantités:</strong></td>
+                                    <td class="text-end" >
+                                        <input 
+                                            disabled
+                                            type="number"
+                                            class="form-control form-control-sm fs-6 w-75 text-end"
+                                            v-model.number="totaleHtCde2(negoce.articles).qte"
+                                        />
+                                    </td>
+                                    </tr>
+                                    <tr>
+                                    <td><strong>Total CDE HT:</strong></td>
+                                    <td class="text-end">
+                                        <div class="input-group input-group-sm w-75">
+                                        <input
+                                            type="number"
+                                            class="form-control fs-6 text-end"
+                                            v-model.number="totaleHtCde2(negoce.articles).totalht"
+                                        />
+                                        <span class="input-group-text">€</span>
+                                        </div>
+                                    </td>
+                                    </tr>
+                                    <tr>
+                                    <td><strong>Frais de Port:</strong></td>
+                                    <td class="text-end">
+                                        <div class="input-group input-group-sm w-75">
+                                        <input
+                                            type="number"
+                                            class="form-control fs-6 text-end"
+                                            placeholder="0"
+                                        />
+                                        <!-- @change="updateFraisPortRemise(fabricant, $event, 'frais_port')" -->
+                                        <span class="input-group-text">€</span>
+                                        </div>
+                                    </td>
+                                    </tr>
+
+                                    <tr>
+                                    <td><strong>Remise Pied 1:</strong></td>
+                                    <td class="text-end">
+                                        <div class="input-group input-group-sm w-75">
+                                        <input 
+                                            type="number"
+                                            class="form-control fs-6 text-end"
+                                            placeholder="0"
+                                        />
+                                        <!-- @change="updateFraisPortRemise(fabricant, $event, 'remise_pied')" -->
+                                        <span class="input-group-text">%</span>
+                                        </div>
+                                    </td>
+                                    </tr>
+
+                                    <tr class="table-active">
+                                    <td><strong>Total Final:</strong></td>
+                                    <td class="text-end">
+                                        <div class="input-group input-group-sm w-75">
+                                        <input
+                                            disabled
+                                            type="number"
+                                            class="form-control fs-6 text-end"
+                                            
+                                        />
+                                        <!-- v-model.number="totalCommande(fabricant).totalhtremise" -->
+                                        <span class="input-group-text">€</span>
+                                        </div>
+                                    </td>
+                                    </tr>
+                                </tbody>
+                                </table>
+                            </div>
+                            </div>
+                        </div>
+                    </v-card>
                 <table  cellspacing="0" cellpadding="10">
                     <tbody style="border: 0.1em  solid;">
                         <tr>
@@ -274,7 +360,7 @@
                             <!-- <td width="100"></td> -->
                             <!-- <td width="100"></td> -->
                             <!-- <td width="600" rowspan="5" colspan="6" style="border: 0.1em  solid;">Conditions de commande</td> -->
-                            <td width="100"></td>
+                            <td width="400"></td>
                             <th width="100">TOTAL QUANTITES :</th>
                             <th width="100">{{ totaleHtCde2(negoce.articles).qte}}</th>
                             <th width="200" style="text-align: right; ">TOTAL CDE HT :</th>
@@ -397,8 +483,8 @@
       </v-expansion-panel>
     </v-expansion-panels>
   </div>
-  <div class="text-center" >
-      <v-dialog v-model="dialogaAjout" width="auto" >
+  <div v-if="!authorized" class="text-center" >
+      <v-dialog  v-model="dialogaAjout" width="auto" >
         <v-card  prepend-icon="mdi-plus" 
         :text="tab=='art'?`Veulliez saisir l'article à ajouter`:(tab=='three'?`Veulliez choisir le thème à ajouter`:(tab=='two'?`Veulliez choisir la référence à ajouter`:`Veuillez saisir la qté de chaque couleur`))"
         title="Ajout Articles"
@@ -606,21 +692,23 @@
         num: [String, Number],
     })
     const loadParams = () => {
-    try {
-        id.value = route.params.id
-        num.value = route.params.num
-        currentUrl.value = window.location.href
-        
-        console.log('Params reçus:', { id: id.value, num: num.value })
-        // if(router.currentRoute.value.params.id&&router.currentRoute.value.params.num){
-            getCommandeNegoce (num.value,id.value)
-        // }
-        if (!id.value || !num.value) {
-        error.value = 'Paramètres manquants'
+        if(route.params.id&&route.params.num){
+            try {
+                id.value = route.params.id
+                num.value = route.params.num
+                currentUrl.value = window.location.href
+                
+                console.log('Params reçus:', { id: id.value, num: num.value })
+                // if(router.currentRoute.value.params.id&&router.currentRoute.value.params.num){
+                    getCommandeNegoce (num.value,id.value)
+                // }
+                if (!id.value || !num.value) {
+                error.value = 'Paramètres manquants'
+                }
+            } catch (err) {
+                error.value = err.message
+            }
         }
-    } catch (err) {
-        error.value = err.message
-    }
     }
         //
     let negoce=ref({
@@ -931,7 +1019,10 @@
      
     const signature1 = ref(null)
     let colorFilter=ref()
-    let authorized=ref(false)
+    let authorized=computed(()=>{
+        return  store.state.user.groupe=='N'?true:false
+    })
+    ref(false)
     let tab=ref()
     let dialogaAjout=ref(false)
     const panel = ref([0, 1])

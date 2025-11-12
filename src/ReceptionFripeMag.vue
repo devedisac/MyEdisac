@@ -43,7 +43,7 @@
                         <td>{{ item.grade }}</td>
                         <td>{{ item.composition }}</td>
                         <td>{{ item.sousFamille }}</td>
-                        <td>{{ item.libcouleur }}</td>
+                        <td>{{ item.libCouleur }}</td>
                         <td>€{{ item.prixAchatHT }}</td>
                         <td>€{{ item.prixAchatOrigine }}</td>
                         <td><input type="text" :disabled="terminer" :value="item.qteCommande" style="text-align: center;" size="2" @change="modifier($event.target.value,item.id,'qteCommande')"> </td>
@@ -458,7 +458,7 @@ let headers=ref([
     { key: 'grade', title: 'GRADE' },
     { key: 'composition', title: 'COMPOSITION' },
     { key: 'sousFamille', title: 'SOUS_FAMILLE' },
-    { key: 'libcouleur', title: 'COULEUR' },
+    { key: 'libCouleur', title: 'COULEUR' },
     { key: 'prixAchatHT', title: 'PRIX_REPRISE' },
     { key: 'prixAchatOrigine', title: 'PRIX_ORIGINE' },
     { key: 'qteCommande', title: 'QTE' },

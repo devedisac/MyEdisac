@@ -256,7 +256,7 @@ let rules=(value,libelle)=>{
 //  let marque=ref(props.itemtoEdit.marque)
 //  let theme=ref(props.itemtoEdit.theme)
 //  let composition=ref(props.itemtoEdit.composition)
-//  let couleur=ref(props.itemtoEdit.libcouleur)
+//  let couleur=ref(props.itemtoEdit.libCouleur)
 //  let sousFamille=ref(props.itemtoEdit.sousFamille)
 //  let prixPVC=ref(props.itemtoEdit.prixPublicTTC)
 //  let prixAchat=ref(props.itemtoEdit.prixAchatHT)

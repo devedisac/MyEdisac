@@ -45,9 +45,9 @@
             <td>{{ item.composition }}</td>
             <td>€<input type="text" :value="item.prixPublicTTC" size="2" @change="modifier($event.target.value,item.id,'prixPublicTTC')"> </td>
             <td>{{ item.sousFamille }}</td>
-            <td>{{ item.libcouleur }}
-              <!-- <select @change="modifier($event.target.value,item.id,'libcouleur')"> 
-                  <option > {{ item.libcouleur }}
+            <td>{{ item.libCouleur }}
+              <!-- <select @change="modifier($event.target.value,item.id,'libCouleur')"> 
+                  <option > {{ item.libCouleur }}
                   </option>
                   <option v-for="el in itemsColor" :style="getColor(el)">{{ el }}
                   </option>
@@ -180,7 +180,7 @@ const supprimer=(item)=>{
     itemtoDelete=item
 }
 const modifierPopUp=(item)=>{
-    itemtoEdit.value={...item,oldId:item.id,oldcouleur:item.libcouleur} 
+    itemtoEdit.value={...item,oldId:item.id,oldcouleur:item.libCouleur} 
 }
 let sum=(object,value)=>{
   let sum=0
@@ -239,7 +239,7 @@ let editDialog=ref(false)
     { key: 'composition', title: 'COMPOSITION' },
     { key: 'prixPublicTTC', title: 'PRIX_PUBLIC_TTC' },
     { key: 'sousFamille', title: 'SOUS_FAMILLE' },
-    { key: 'libcouleur', title: 'LIB_couleur' },
+    { key: 'libCouleur', title: 'LIB_couleur' },
     { key: 'prixAchatHT', title: 'PRIX_ACHAT_HT' },
     { key: 'qteCommande', title: 'QTE_COMMANDE' },
     { key: 'poidnet', title: 'poidsnet' },

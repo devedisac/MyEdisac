@@ -216,7 +216,7 @@ import {createStore}  from 'vuex'
           for(let item in state.articlesFripe){
             if(state.articlesFripe[item].id==payload.id){
               state.articlesFripe[item][payload.champs]=payload.value
-              state.articlesFripe[item].id=state.articlesFripe[item].id.substring(0,10)+state.articlesFripe[item].libcouleur.substring(0,2)
+              state.articlesFripe[item].id=state.articlesFripe[item].id.substring(0,10)+state.articlesFripe[item].libCouleur.substring(0,2)
               state.articlesFripe[item].refFourn=state.articlesFripe[item].prixPublicTTC+state.articlesFripe[item].refFourn.substring(state.articlesFripe[item].refFourn.length-5)
               state.articlesFripe[item].nomProduit=state.articlesFripe[item].refFourn
               state.articlesFripe[item].totalBrut=state.articlesFripe[item].qteCommande*state.articlesFripe[item].prixAchatHT,

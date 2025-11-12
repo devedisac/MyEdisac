@@ -1,6 +1,6 @@
 <template>
     
-  <div class="container" style="margin-top: 50px;">
+  <div class="container" style="margin-top: 50px;" v-if="['A','D'].find(el=>el==store.state.user.groupe)">
 
         <!-- <h4 style="text-align: center;">{{achat.title.libelle}}</h4>
         <h4 style="text-align: center;">{{ achat.title.saison }}</h4>
@@ -2206,7 +2206,7 @@
         // achat.articles=achat
         // console.log('achat',achat);
         getAchat()
-        getCurrencyRates()
+        // getCurrencyRates()
         // getArticles()
         // getColors ()
         // getClassification ()

@@ -159,7 +159,7 @@
                                                     <td>{{ item.composition }}</td>
                                                     <td>€<input type="text"  :value="item.prixPublicTTC!=0?item.prixPublicTTC:''" :style="[item.prixPublicTTC!=0?{'text-align': 'center' ,'size':3}:{'background-color':'pink','text-align': 'center' ,'size':3}]" style="text-align: center;" size="3" @change="modifier($event.target.value,title,item.id,'prixPublicTTC')"></td>
                                                     <td>{{ item.sousFamille }}</td>
-                                                    <td>{{ item.libcouleur }}</td>
+                                                    <td>{{ item.libCouleur }}</td>
                                                     <td >€{{ item.prixAchatHT }}</td>
                                                     <td>€{{ item.prixAchatOrigine }}</td>
                                                     <td><input type="text"  :value="item.qteCommande" style="text-align: center;" size="2" @change="modifier($event.target.value,title,item.id,'qteCommande')"> </td>
@@ -383,7 +383,7 @@ let headers=ref([
     { key: 'composition', title: 'COMPOSITION' },
     { key: 'prixPublicTTC', title: 'PRIX_TTC' },
     { key: 'sousFamille', title: 'SOUS_FAMILLE' },
-    { key: 'libcouleur', title: 'couleur' },
+    { key: 'libCouleur', title: 'couleur' },
     { key: 'prixAchatHT', title: 'PRIX_REPRISE' },
     { key: 'prixAchatOrigine', title: 'PRIX_ORIGINE' },
     { key: 'qteCommande', title: 'QTE' },

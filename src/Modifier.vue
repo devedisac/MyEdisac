@@ -92,9 +92,9 @@
                             clearable
                             label="Lib couleur"
                             :items="itemscouleur"
-                            v-model="props.itemtoEdit.libcouleur"
+                            v-model="props.itemtoEdit.libCouleur"
                             variant="outlined"
-                            :rules="rules(props.itemtoEdit.libcouleur)"
+                            :rules="rules(props.itemtoEdit.libCouleur)"
                         ></v-combobox>
                     </v-col>
     
@@ -263,7 +263,7 @@
         composition:  props.itemtoEdit.composition,
         prixPublicTTC:  props.itemtoEdit.prixPublicTTC,
         sousFamille:  props.itemtoEdit.sousFamille,
-        libcouleur:  props.itemtoEdit.libcouleur,
+        libCouleur:  props.itemtoEdit.libCouleur,
         prixAchatHT:  props.itemtoEdit.prixAchatHT,
         qteCommande:  props.itemtoEdit.qteCommande,
         poidnet:  props.itemtoEdit.poids,
@@ -287,7 +287,7 @@
         },
         data : data
         }
-        if(props.itemtoEdit.oldcouleur!=props.itemtoEdit.libcouleur){
+        if(props.itemtoEdit.oldcouleur!=props.itemtoEdit.libCouleur){
             return axios.request(config)
         .then((response) => { 
             store.commit('editRowArticleFripe',response.data[0])
