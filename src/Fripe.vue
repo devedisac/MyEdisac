@@ -301,7 +301,7 @@ let editDialog=ref(false)
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
-    url: '/api/receptions',
+    url: '/api/recordsfripe',
     headers: { 
         'Content-Type': 'application/json'
     },
