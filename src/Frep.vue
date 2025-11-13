@@ -1,6 +1,6 @@
 <template>
     
-  <div class="container" width="400" v-if="['A','D'].find(el=>el==store.state.user.groupe)">
+  <div class="container" width="400" v-if="['A'].find(el=>el==store.state.user.groupe)">
 
         <h4 style="text-align: center;">{{store.state.frep.title.libelle}}</h4>
         <h4 style="text-align: center;">{{ store.state.frep.title.saison }}</h4>
