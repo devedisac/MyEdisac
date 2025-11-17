@@ -51,7 +51,7 @@ const getArticles=()=>{
   // store.commit('updateWaiting')  
     let config = {
     method: 'get',
-    url: '/api/theme'
+    url: 'https://my.edisac.com/api/theme'
     };
     return   axios.request(config)
     .then((response) => {
@@ -89,7 +89,7 @@ const getArticles=()=>{
         // store.commit('updateWaiting')
         let config = {
         method: 'get',
-        url: '/api/recherche'
+        url: 'https://my.edisac.com/api/recherche'
         };
         return   axios.request(config)
         .then((response) => {
@@ -117,7 +117,7 @@ const getArticles=()=>{
       let sousFamilles=[]
         let config = {
         method: 'get',
-        url: '/api/classification'
+        url: 'https://my.edisac.com/api/classification'
         };
         return   axios.request(config)
         .then((response) => {
@@ -145,7 +145,7 @@ const getArticles=()=>{
     async function getClassifications () {
         let config = {
         method: 'get',
-        url: '/api/classifications'
+        url: 'https://my.edisac.com/api/classifications'
         };
         return   axios.request(config)
         .then((response) => {
@@ -173,7 +173,7 @@ const getArticles=()=>{
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
-    url: '/api/getID',
+    url: 'https://my.edisac.com/api/getID',
     headers: { 
         'Content-Type': 'application/json'
     },

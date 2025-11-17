@@ -600,14 +600,15 @@ async  function validerArticles(){
             // signature:'',
             // photos:''
         },
-        termine:false
+        termine:false,
+        token:store.state.user.token
         
     }
         
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
-    url: '/api/recordsfripe',
+    url: 'https://my.edisac.com/api/recordsfripe',
     headers: { 
         'Content-Type': 'application/json'
     },
@@ -637,7 +638,7 @@ async  function validerArticles(){
         let chcodepostal=codePostal.value?'&codepostal='+codePostal.value:''
         let chville=ville.value?'&ville='+ville.value:''
         let chpays='&pays='
-        let url=    `/api/clients`+`?${tiers.value?'tiers='+tiers.value:''}`+`${chlibelle.replace('libelle=,','libelle=').trim()}`+`${chprenom.replace('prenom=,','prenom=').trim()}`+`${chetablissement.replace('etablissement=,','etablissement=').trim()}`+`${chemail.replace('email=,','email=').trim()}`+`${chtelephone.replace('telephone=,','telephone=').trim()}`+`${chcodepostal.replace('codepostal=,','codepostal=').trim()}`+`${chville.replace('ville=,','ville=').trim()}` +`${chpays.replace('pays=,','pays=').trim()}`
+        let url=    `https://my.edisac.com/api/clients`+`?${tiers.value?'tiers='+tiers.value:''}`+`${chlibelle.replace('libelle=,','libelle=').trim()}`+`${chprenom.replace('prenom=,','prenom=').trim()}`+`${chetablissement.replace('etablissement=,','etablissement=').trim()}`+`${chemail.replace('email=,','email=').trim()}`+`${chtelephone.replace('telephone=,','telephone=').trim()}`+`${chcodepostal.replace('codepostal=,','codepostal=').trim()}`+`${chville.replace('ville=,','ville=').trim()}` +`${chpays.replace('pays=,','pays=').trim()}`
         // console.log(url);
         
         let config = {
@@ -667,7 +668,7 @@ async  function validerArticles(){
         let config = {
         method: 'post',
         maxBodyLength: Infinity,
-        url: '/api/upload',
+        url: 'https://my.edisac.com/api/upload',
         headers: { 
             'Content-Type': 'application/json'
         },
@@ -688,7 +689,7 @@ async  function validerArticles(){
         let config = {
         method: 'post',
         maxBodyLength: Infinity,
-        url: '/api/uploadphotos',
+        url: 'https://my.edisac.com/api/uploadphotos',
         headers: { 
             'Content-Type': 'multipart/form-data'
         },
@@ -707,7 +708,7 @@ async  function validerArticles(){
     }
 
     function getReceptions(){  
-    let url=    `/api/receptions`
+    let url=    `https://my.edisac.com/api/receptions`
     console.log(magasin.value)
     let config = {
     method: 'get',
@@ -750,7 +751,7 @@ const addClient=()=>{
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
-    url: '/api/clients',
+    url: 'https://my.edisac.com/api/clients',
     headers: { 
         'Content-Type': 'application/json'
     },
@@ -768,7 +769,7 @@ const addClient=()=>{
 }
 
 function getNumBon(){  
-    let url=    `/api/numbon`
+    let url=    `https://my.edisac.com/api/numbon`
     let config = {
     method: 'get',
     url: url
@@ -790,7 +791,7 @@ const getPhotos=(el)=>{
     let config = {
     method: 'get',
     maxBodyLength: Infinity,
-    url: '/api/getphoto',
+    url: 'https://my.edisac.com/api/getphoto',
     headers: { 
         'Content-Type': 'application/json'
     },

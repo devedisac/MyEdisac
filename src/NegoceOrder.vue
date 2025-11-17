@@ -364,7 +364,19 @@
                             <th width="100">TOTAL QUANTITES :</th>
                             <th width="100">{{ totaleHtCde2(negoce.articles).qte}}</th>
                             <th width="200" style="text-align: right; ">TOTAL CDE HT :</th>
-                            <th width="100"><input min="0" disabled size="6" style="width: 70px;" type="number" :value="totaleHtCde2(negoce.articles).totale"><span >   €</span></th>
+                            <th width="100">
+                                <div class="input-group input-group-sm w-75">
+                                    <input
+                                        type="number"
+                                        class="form-control fs-6 text-end"
+                                        placeholder="0"
+                                        :value="totaleHtCde2(negoce.articles).totale"
+                                    />
+                                    <!-- @change="updateFraisPortRemise(fabricant, $event, 'frais_port')" -->
+                                    <span class="input-group-text">€</span>
+                                </div>
+                                <!-- <input min="0" disabled size="6" style="width: 70px;" type="number" :value="totaleHtCde2(negoce.articles).totale"><span >   €</span> -->
+                            </th>
                         </tr>
                         <tr >   
                             <!-- <td width="500" colspan="6" style="border: 0.1em  solid;">Conditions de commande</td> -->
@@ -372,7 +384,20 @@
                             <th width="100"></th>
                             <th width="100"></th>
                             <th width="200" style="text-align: right; ">FRAIS DE PORT:</th>
-                            <th width="100" ><input min="0"  size="6" style="width: 70px;" type="number" v-model="negoce.fraisPort">€</th>
+                            <th width="100" >
+                                <!-- <input min="0"  size="6" style="width: 70px;" type="number" v-model="negoce.fraisPort">€ -->
+                                <div class="currency-input-container">
+                                <input type="text" 
+                                        id="currency-input" 
+                                        name="amount" 
+                                        placeholder="0,00"
+                                        inputmode="decimal"
+                                        class="modern-currency-input"
+                                        v-model="negoce.fraisPort"
+                                        data-currency="EUR">
+                                <span class="currency-symbol">€</span>
+                                </div>
+                            </th>
                         </tr>
                         <tr >   
                             <!-- <td width="600"  colspan="6" style="border: 0.1em  solid;">Conditions de commande</td> -->
@@ -1338,7 +1363,7 @@
             marques:'731',
             collections:'H25,E25,E24,H24'
         }
-        let url=    `/api/articlesdeep`
+        let url=    `https://my.edisac.com/api/articlesdeep`
         let config = {
         method: 'get',
         url: url,
@@ -1364,7 +1389,7 @@
             let config = {
             method: 'post',
             maxBodyLength: Infinity,
-            url: '/api/upload',
+            url: 'https://my.edisac.com/api/upload',
             headers: { 
                 'Content-Type': 'application/json'
             },
@@ -1384,7 +1409,7 @@
     let numneg=ref()
     async function getCommandeNegoce (numnegtoget,id){
         store.commit('updateWaiting')
-        let url=    `/api/negoce`
+        let url=    `https://my.edisac.com/api/negoce`
         let config = {
         method: 'get',
         url: url,
@@ -1415,7 +1440,7 @@
         let config = {
         method: 'post',
         maxBodyLength: Infinity,
-        url: '/api/negoce',
+        url: 'https://my.edisac.com/api/negoce',
         headers: { 
             'Content-Type': 'application/json'
         },
@@ -1475,4 +1500,70 @@ background-color: orange;
   background-color: white;
   z-index: 2;
 }
+
+/*  */
+.currency-input-container {
+  position: relative;
+  display: inline-block;
+  max-width: 300px;
+  width: 100%;
+}
+
+.modern-currency-input {
+  width: 100%;
+  padding: 1px 45px 1px 20px;
+  border: 2px solid #e1e8ed;
+  border-radius: 12px;
+  font-size: 18px;
+  font-weight: 500;
+  background-color: #ffffff;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  text-align: right;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  color: #1a1a1a;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.modern-currency-input:focus {
+  outline: none;
+  border-color: #0066ff;
+  box-shadow: 0 4px 16px rgba(0, 102, 255, 0.15);
+  transform: translateY(-1px);
+}
+
+.modern-currency-input:hover {
+  border-color: #b3c7d9;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.modern-currency-input::placeholder {
+  color: #9aa6b8;
+  font-weight: 400;
+}
+
+.currency-symbol {
+  position: absolute;
+  right: 20px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-weight: 600;
+  color: #66758a;
+  font-size: 18px;
+  pointer-events: none;
+  transition: color 0.3s ease;
+}
+
+.modern-currency-input:focus + .currency-symbol {
+  color: #0066ff;
+}
+
+/* États de validation */
+.modern-currency-input:valid {
+  border-color: #00c853;
+}
+
+.modern-currency-input:invalid:not(:placeholder-shown) {
+  border-color: #ff4444;
+}
+/*  */
 </style>

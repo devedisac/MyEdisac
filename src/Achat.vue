@@ -23,102 +23,7 @@
       v-model="panel"
       multiple
     >
-        <!-- <v-expansion-panel>
-        <v-expansion-panel-title >ENTETE</v-expansion-panel-title>
-        <v-expansion-panel-text>
-            <table border="1" cellspacing="0" cellpadding="5">
-                <tbody>
-                    <tr >
-                        <td style="border: 1;" width="300"><img src="C:/etlMyedisacData/adint.png" alt=""></td>
-                        <td style="border: 1;" width="600" >
-                            <h6>AD INTERNATIONAL</h6>
-                            <p>Parc d'activité de la verte rue  52 Allée des Prêles</p>
-                            <p>59270 Bailleul - FRANCE</p><p>TVA : FR-14-419-363-916</p>
-                            <p>Tel : +33 (0)3 28 42 56 94</p>
-                        </td>
-                        <td style="border: 1;" width="300">
-                            <div><h6>Distributeur de la marque</h6>
-                                </div>   
-                            <div><img src="C:/etlMyedisacData/woomen.png" alt="" width="300"></div> 
-                        </td>
-                    </tr>
-                    
-                </tbody>
-            </table>  
-        </v-expansion-panel-text>
-        </v-expansion-panel>  -->
-      <!-- <v-expansion-panel>
-        <v-expansion-panel-title>Fourisseur</v-expansion-panel-title>
-        <v-expansion-panel-text>
-            <table border="1" cellspacing="0" cellpadding="5">
-                <tbody>
-                    <tr >
-                        <th width="300">DATE :</th>
-                        <td width="300"><input type="date" :disabled="authorized" v-model="achat.fournisseur.date"></td>
-                        <th width="300">NOM CLIENT</th>
-                        <td width="300"><input type="text" :disabled="authorized" v-model="achat.fournisseur.nomClient"></td>
-                    </tr>
-                    <tr >
-                        <th >CODE CLIENT :</th>
-                        <td > <input type="text" :disabled="authorized" v-model="achat.fournisseur.codeClient"></td>
-                        <th >CODE AGENT </th>
-                        <td ><input type="text" :disabled="authorized" v-model="achat.fournisseur.codeAgent"></td>
-                    </tr>
-                    <tr >
-                        <th >AGENT :</th>
-                        <td ><input type="text" :disabled="authorized" v-model="achat.fournisseur.agent"></td>
-                        <th >LIB COMMANDE :</th>
-                        <td ><input type="text" :disabled="authorized" v-model="achat.fournisseur.libCommande"></td>
-                    </tr> 
-                </tbody>
-            </table>
-        </v-expansion-panel-text>
-      </v-expansion-panel> -->
-      <!-- <v-expansion-panel>
-        <v-expansion-panel-title>Client</v-expansion-panel-title>
-        <v-expansion-panel-text>
-            <table border="1" cellspacing="0" cellpadding="5">
-                <tbody>
-                    <tr >
-                        <th width="300">ENSEIGNE :</th>
-                        <td width="300"><input type="text" :disabled="authorized" v-model="achat.client.enseigne"></td>
-                        <th width="300">CONTACT :</th>
-                        <td width="300"><input type="text" :disabled="authorized" v-model="achat.client.contact"></td>
-                    </tr>
-                    <tr >
-                        <th >RAISON SOCIALE :</th>
-                        <td ><input type="text" :disabled="authorized" v-model="achat.client.raisonSociale"></td>
-                        <th >EMAIL</th>
-                        <td ><input type="email" :disabled="authorized" v-model="achat.client.email"></td>
-                    </tr>
-                    <tr >
-                        <th >TVA OU SIRET :</th>
-                        <td ><input type="text" :disabled="authorized" v-model="achat.client.tvaSiret"></td>
-                        <th >TELEPHONE</th>
-                        <td ><input type="tel" :disabled="authorized" v-model="achat.client.telephone"></td>
-                    </tr>
-                    <tr >
-                        <th >DATE DE LIVRASION :</th>
-                        <td ><input  type="date" :disabled="authorized" v-model="achat.client.dateLivraison"></td>
-                        <th >SITE INTERNET :</th>
-                        <td ><input type="text" :disabled="authorized" v-model="achat.client.siteweb"></td>
-                    </tr>
-                    <tr >
-                        <th >ADRESSE DE LIVRAISON * :</th>
-                        <td colspan="3" ><input size="6" type="text" :disabled="authorized" v-model="achat.client.adresseLiv"></td>
-                    </tr>
-                    <tr >
-                        <th >ADRESSE DE FACTURATION :</th>
-                        <td colspan="3" ><input size="6" type="text" :disabled="authorized" v-model="achat.client.adresseFac"></td>
-                    </tr>
-                    <tr >
-                        <th >CONSIGNES / REmarqueS :</th>
-                        <td colspan="3"><input type="text" size="6" :disabled="authorized" v-model="achat.fournisseur.remarque"></td>
-                    </tr>
-                </tbody>
-            </table>
-        </v-expansion-panel-text>
-      </v-expansion-panel> -->
+        
 
       <v-expansion-panel v-for="(fabricant, code_fournisseur) in achat.articles" :key="code_fournisseur">
         <v-expansion-panel-title style="background-color:whitesmoke"> {{ getLibelleFournisseur(fabricant,2).acheteur }}   {{ code_fournisseur}} - {{ getLibelleFournisseur(fabricant,2).FOURNISSEUR  }} </v-expansion-panel-title>
@@ -130,7 +35,8 @@
                             <div >
                                 <table>
                                     <tbody>
-                                        <tr><th width="100" style="background-color:#FFF4D7">marque :</th>
+                                        <tr>
+                                            <th width="100" style="background-color:#FFF4D7">marque :</th>
                                             <th width="200" style="background-color:#FFF4D7">{{getLibelleFournisseur(fabricant,2).marque  }}</th>
                                             <th width="100" style="background-color:#FFF4D7">Code marque :</th>
                                             <th width="100" style="background-color:#FFF4D7">{{ getLibelleFournisseur(fabricant,2).code_marque }}</th>
@@ -140,7 +46,6 @@
                                             <th width="100" style="background-color:#FFF4D7">{{totalmarque(marque).totalht}} €</th>
                                             <th width="200" style="background-color:#FFF4D7">Total HT Remisé marque :</th>
                                             <th width="100" style="background-color:#FFF4D7">{{totalmarque(marque).totalhtremise}} €</th>
-                                            
                                         </tr>
                                     </tbody>
                                 </table>
@@ -1983,7 +1888,7 @@
         {   
             marques:marque
         }
-        let url=    `/api/articlesdeep`
+        let url=    `https://my.edisac.com/api/articlesdeep`
         let config = {
         method: 'get',
         url: url,
@@ -2017,7 +1922,7 @@
     //         let config = {
     //         method: 'post',
     //         maxBodyLength: Infinity,
-    //         url: '/api/upload',
+    //         url: 'https://my.edisac.com/api/upload',
     //         headers: { 
     //             'Content-Type': 'application/json'
     //         },
@@ -2038,7 +1943,7 @@
     let fabricantToValidate=ref()
     // async function getCommandeNegoce (numnegtoget){
     //     store.commit('updateWaiting')
-    //     let url=    `/api/achat`
+    //     let url=    `https://my.edisac.com/api/achat`
     //     let config = {
     //     method: 'get',
     //     url: url,
@@ -2060,7 +1965,7 @@
     //     });
     // }
     async function getColors (){
-        let url=    `/api/colors`
+        let url=    `https://my.edisac.com/api/colors`
         let config = {
         method: 'get',
         url: url,
@@ -2074,7 +1979,7 @@
         });
     }
     async function getCurrencyRates(){
-        let url=    "https://currencyapi.net/api/v1/rates"
+        let url=    "https://currencyapi.nethttps://my.edisac.com/api/v1/rates"
         let params = {
             "key": "18705f65c7b2ca18b60a68541aa202286cd5",
             "base": "USD",
@@ -2098,7 +2003,7 @@
         });
     }
     async function getAchat (){
-        let url=    `/api/getachat`
+        let url=    `https://my.edisac.com/api/getachat`
         let config = {
         method: 'get',
         url: url,
@@ -2121,7 +2026,7 @@
         let config = {
         method: 'post',
         maxBodyLength: Infinity,
-        url: '/api/getachat',
+        url: 'https://my.edisac.com/api/getachat',
         headers: { 
             'Content-Type': 'application/json'
         },
@@ -2146,7 +2051,7 @@
         let config = {
         method: 'post',
         maxBodyLength: Infinity,
-        url: '/api/achatarticles',
+        url: 'https://my.edisac.com/api/achatarticles',
         headers: { 
             'Content-Type': 'application/json'
         },
@@ -2174,7 +2079,7 @@
     let config = {
         method: 'post',
         maxBodyLength: Infinity,
-        url: '/api/login',
+        url: 'https://my.edisac.com/api/login',
         headers: { 
             'Content-Type': 'application/json'
         },

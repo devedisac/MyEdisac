@@ -8,31 +8,6 @@
                             <v-card>
                                 <v-overlay v-model="store.state.waiting"></v-overlay>
                                 <v-list-item title="Liste de réceptions" subtitle="Vuetify"></v-list-item>
-                                <!-- <table border="1" rowspan="0" colspan="0"> -->
-                                <!-- <fieldset>
-                                    <legend >Choose your monster's features:</legend> -->
-                                <!-- <table style="margin-left: 7px;">
-                                    <tbody >
-                                        <tr>
-                                            <td @change="ticket=true;sticket=false;getReceptions()"><input class="form-check-input" type="checkbox"  label="Avec"  v-model="ticket" ><label for="ticket">Avec Ticket</label></td>
-                                            <td @change="sticket=true;ticket=false;getReceptions()"><input class="form-check-input" type="checkbox" label="Sans"  v-model="sticket" ><label for="sticket">Sans Ticket</label></td>
-                                        </tr>
-                                        <tr  v-if="ticket||sticket">
-                                            <td @change="finished=false;getReceptions()"><input class="form-check-input" type="checkbox" label="Encours" v-model="inProgress" ><label for="Encours">Encours</label></td>
-                                            <td @change="inProgress=false;accepted=false;denied=false;getReceptions()"><input class="form-check-input" type="checkbox" label="Termine" v-model="finished" ><label for="Termine">Terminé</label></td> 
-                                        </tr>
-                                        <tr v-if="inProgress">
-                                            <td @change="finished=false;accepted=false;denied=false;getReceptions();"><input class="form-check-input" type="checkbox" label="ATT" v-model="attente" ><label for="ATT">Attente</label></td>
-                                            <td @change="finished=false;attente=false;denied=false;getReceptions()"><input class="form-check-input" type="checkbox" label="OK" v-model="accepted" ><label for="OK">Accepté</label></td>
-                                            <td @change="finished=false;attente=false;accepted=false;getReceptions()"><input class="form-check-input" type="checkbox" label="KO" v-model="denied" ><label for="KO">Refusé</label></td>
-                                        </tr>
-                                    </tbody>
-                                </table> -->
-                                <!-- </fieldset> -->
-                                <!-- <v-row>
-                                    <v-checkbox label="Avec" v-model="ticket" @change="sticket=false;getReceptions()" style="margin-left: 1em;"></v-checkbox>
-                                    <v-checkbox label="Sans" v-model="sticket" @change="ticket=false;getReceptions()"></v-checkbox> 
-                                </v-row> -->
                                 <v-row >
                                     <v-checkbox label="Encours" v-model="inProgress" @change="finished=false;getReceptions()" style="margin-left: 1em;"></v-checkbox>
                                     <v-checkbox label="Terminé" v-model="finished" @change="inProgress=false;accepted=false;denied=false;getReceptions()"></v-checkbox> 
@@ -46,7 +21,6 @@
                                     v-model="rechercher"
                                     label="Rechercher"
                                 ></v-text-field>
-                                
                                 <v-list>
                                     <v-divider></v-divider>
                                     <v-list-item 
@@ -59,12 +33,10 @@
                                     >
                                     <button type="button" class="btn btn-outline-secondary btn-sm" style="width: 200px;">
                                         <span>{{ item.title}}</span><br>
-
                                         <span v-if="item.reception.informations" :style="[(item.reception.informations.match(/ref/gmi)||item.reception.etat.match(/ref/gmi))?{'color':'red'}:{'color':'green'}]">
                                             {{ `${item.reception.informations?''+item.reception.informations:''}`}}
                                         </span> 
                                     </button>
-                                    
                                 </v-list-item>
                                 </v-list>
                             </v-card> 
@@ -72,7 +44,7 @@
                     </td>
                     <td  >
                         <v-main  >
-                            <div >
+                            <div class="container" style="margin-top: 50px;min-width: 1200px;" >
                             <v-expansion-panels
                             v-model="panel"
                             :disabled="disabled"
@@ -90,7 +62,7 @@
                                                     <v-text-field v-model="reception.numeroBon" label="Numéro" disabled></v-text-field>
                                                 </v-col> 
                                                 <v-col cols="12"  md="2">
-                                                    <v-text-field  :value="reception.date.split('T')[0]" label="Date" disabled></v-text-field> 
+                                                    <v-text-field  v-model="reception.date.split('T')[0]" label="Date" disabled></v-text-field> 
                                                 </v-col> 
                                                 <v-col cols="12" md="2">
                                                     <v-text-field  v-model="reception.vendeur" label="Vendeuse/Vendeur" disabled></v-text-field>
@@ -126,7 +98,7 @@
                                         <v-table v-if="selected">
                                             <thead >
                                                     <tr >
-                                                        <th>Action</th>
+                                                        <!-- <th>Action</th> -->
                                                         <th v-for="item in headers"
                                                             :key="item.name">{{ item.title }}
                                                         </th>
@@ -137,14 +109,14 @@
                                                     v-for="item in articles"
                                                             :key="item"
                                                 >
-                                                    <td>
+                                                    <!-- <td>
                                                         <v-btn-group
                                                         color="#b2d7ef"
                                                         density="comfortable">
                                                         <v-icon style="margin-top: 1em;" icon="$error"  color="error" @click="deleteDialog=true;supprimer(item)" ></v-icon><span> </span>
                                                         </v-btn-group>
                                                     
-                                                    </td>
+                                                    </td> -->
                                                     <td>{{ item.marque }}</td> 
                                                     <td>{{ item.theme }}</td>
                                                     <td>
@@ -155,7 +127,7 @@
                                                             </option>
                                                         </select>
                                                     </td>
-                                                    <td>{{ item.refFourn }}</td>
+                                                    <!-- <td>{{ item.refFourn }}</td> -->
                                                     <td>{{ item.composition }}</td>
                                                     <td>€<input type="text"  :value="item.prixPublicTTC!=0?item.prixPublicTTC:''" :style="[item.prixPublicTTC!=0?{'text-align': 'center' ,'size':3}:{'background-color':'pink','text-align': 'center' ,'size':3}]" style="text-align: center;" size="3" @change="modifier($event.target.value,title,item.id,'prixPublicTTC')"></td>
                                                     <td>{{ item.sousFamille }}</td>
@@ -167,15 +139,15 @@
                                                     <td>{{ item.poidnet }}</td>
                                                     <td>{{ item.dimensions }}</td>
                                                     <td>{{ item.remarque }}</td>
-                                                    <td style="text-align: center;" size="2">€ {{ item.totalBrut }}</td>
+                                                    <!-- <td style="text-align: center;" size="2">€ {{ item.totalBrut }}</td> -->
                                                 </tr>
-                                                <tr>
+                                                <!-- <tr>
                                                     <td><h6>Total</h6> </td>
-                                                    <td v-for="i in 15"
+                                                    <td v-for="i in 14"
                                                         :key="i">
                                                     </td>
                                                     <td><h6>€ {{sum(articles,"totalBrut")}}</h6></td>
-                                                </tr>
+                                                </tr> -->
                                                 <tr>
                                                 </tr>
                                             </tbody>
@@ -185,7 +157,7 @@
                                                 <tbody>
                                                     <tr> 
                                                         <td>
-                                                            <button style="margin-left: 5px;" v-for="(el, index) in photos.photos" @click="imageDialog=true;getPhotos(el)" type="button" class="btn btn-outline-secondary btn-sm">Photo {{ index+1 }}</button>
+                                                            <button style="margin-left: 5px;" v-for="(el, index) in photos.photos" @click="getPhotos(el)" type="button" class="btn btn-outline-secondary btn-sm">Photo {{ index+1 }}</button>
                                                         </td>
                                                     </tr>
                                                 </tbody>
@@ -343,7 +315,6 @@
     </div>
 </template>
 <script setup>
-import Supprimer from './Supprimer.vue'
 import { ref,watch } from 'vue';
 import store from './store';
 import { onMounted } from 'vue';
@@ -376,22 +347,23 @@ let title=ref()
 let mdpSaisie=ref()
 
 let headers=ref([
-    { key: 'marque',title: 'marque'},
-    { key: 'theme', title: 'theme' },
-    { key: 'grade', title: 'GRADE' },
-    { key: 'refFourn', title: 'ref_fourn' },
-    { key: 'composition', title: 'COMPOSITION' },
-    { key: 'prixPublicTTC', title: 'PRIX_TTC' },
-    { key: 'sousFamille', title: 'SOUS_FAMILLE' },
-    { key: 'libCouleur', title: 'couleur' },
-    { key: 'prixAchatHT', title: 'PRIX_REPRISE' },
-    { key: 'prixAchatOrigine', title: 'PRIX_ORIGINE' },
-    { key: 'qteCommande', title: 'QTE' },
-    { key: 'accessoires', title: 'ACCESSOIRES' },
-    { key: 'poidnet', title: 'poidsnet' },
-    { key: 'dimensions', title: 'DIMENSIONS_L*H*P' },
-    { key: 'remarque', title: 'REmarque_acheteur' },
-    { key: 'totalBrut', title: 'TOTAL_BRUT' } 
+    { key: 'marque',title: 'Marque'},
+    { key: 'theme', title: 'Thème' },
+    { key: 'grade', title: 'Grade' },
+    // { key: 'refFourn', title: 'Ref_fourn' },
+    { key: 'composition', title: 'Composition' },
+    { key: 'prixPublicTTC', title: 'Prix_TTC' },
+    { key: 'sousFamille', title: 'Sous_Famille' },
+    { key: 'libCouleur', title: 'Couleur' },
+    { key: 'prixAchatHT', title: 'Prix_Reprise' },
+    { key: 'prixAchatOrigine', title: 'Prix_Origine' },
+    { key: 'qteCommande', title: 'Qte' },
+    { key: 'accessoires', title: 'Acessoires' },
+    { key: 'poidnet', title: 'PoidsNet' },
+    { key: 'dimensions', title: 'Dimensions_L*H*P' },
+    { key: 'remarque', title: 'Remarque_acheteur' }
+    // ,
+    // { key: 'totalBrut', title: 'Total_Brut' } 
     ]) 
 let photos=ref()
 const supprimer=(item)=>{
@@ -437,7 +409,7 @@ const getReception=(item,i)=>{
 }
 function getReceptions(){  
     store.commit('updateWaiting')  
-    let url=    `/api/receptions`
+    let url=    `https://my.edisac.com/api/receptions`
     let config = {
     method: 'get',
     url: url,
@@ -460,7 +432,7 @@ async  function getPhotos (el){
     let config = {
     method: 'get',
     maxBodyLength: Infinity,
-    url: '/api/getphoto',
+    url: 'https://my.edisac.com/api/getphoto',
     headers: { 
         'Content-Type': 'application/json'
     },
@@ -470,6 +442,7 @@ async  function getPhotos (el){
     return axios.request(config)
     .then((response) => { 
         srcImage.value=response.data
+        imageDialog.value=true;
         
     })
     .catch((error) => {
@@ -485,7 +458,7 @@ async  function validerReception(){
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
-    url: '/api/recordsfripe',
+    url: 'https://my.edisac.com/api/recordsfripe',
     headers: { 
         'Content-Type': 'application/json'
     },
@@ -506,7 +479,7 @@ async  function validerReception(){
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
-    url: '/api/resendemail',
+    url: 'https://my.edisac.com/api/resendemail',
     headers: { 
         'Content-Type': 'application/json'
     },

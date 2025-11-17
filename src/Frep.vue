@@ -534,7 +534,10 @@
                                 <tr v-for="color in trierParcouleurEttaille(articleToAddTabFilter)" >
                                     <td  >
                                         <div class="input-group input-group-sm mb-3">
-                                            <button style="width: 250px;" @click="addQte(color)" class="btn btn-outline-secondary" type="button" id="button-addon1">{{ `${color.taille?color.code_couleur+"-"+color.couleur+"-"+color.taille:color.code_couleur+"-"+color.couleur}` }}</button>
+                                            <button
+                                                :class="{'btn-new': color.new && color.new == 'nouveau'}"
+                                                :style="!(color.new && color.new == 'nouveau') ? { width: '250px' } : {}"
+                                                @click="addQte(color)" class="btn btn-outline-secondary" type="button" id="button-addon1">{{ `${color.taille?color.code_couleur+"-"+color.couleur+"-"+color.taille:color.code_couleur+"-"+color.couleur}` }}</button>
                                             <input  v-if="EAN13Choice" :style="[checkingEAN13(color.ean13_y2).erreur?{'color':'red','width': '120px'}:{'color':'green','width': '120px'}]" v-model="color.ean13_y2"  class="form-control form-control-sm" type="text" ></input>
                                             <input v-for="date in store.state.dateLivraisons" style="width: 100px;" v-model="color[date].qte"  min="0" class="form-control form-control-sm" type="number" ></input>
                                             <button style="width: 50px;" @click="ean13Attribution(color)" class="btn btn-outline-secondary" type="button" id="button-addon1">ean</button>
@@ -1758,15 +1761,28 @@
     let dateObject=ref({})
     let chekingArt=ref({statut:false,msg:''})
     function chekingArtToAdd(type){
-        let artTab=store.state.articles[store.state.marque][articleRef.value.code_theme][articleRef.value.reference_y2]
-        if(newRef.value.reference_y2!=''){
-            artTab=store.state.articles[store.state.marque][articleRef.value.code_theme][newRef.value.reference_y2]
+        let artTab={}
+        console.log('store',store.state.articles[store.state.marque][articleRef.value.code_theme][articleRef.value.reference_y2])
+        console.log('articleRef.value',articleRef.value)
+        // console.log('Object.keys(articleRef.value)[0]',Object.keys(articleRef.value)[0])
+        if(Object.keys(articleRef.value).length>2){
+            artTab=articleRef.value
+            artTab=store.state.articles[store.state.marque][articleRef.value.code_theme][articleRef.value.reference_y2]
+            // store.state.articles[store.state.marque][articleRef.value[Object.keys(articleRef.value)[0]].code_theme][articleRef.value[Object.keys(articleRef.value)[0]].reference_y2]
+        }else{
+            if(newRef.value.reference_y2!=''){
+                artTab=store.state.articles[store.state.marque][articleRef.value.code_theme][newRef.value.reference_y2]
+            }else{
+                artTab=store.state.articles[store.state.marque][articleRef.value.code_theme][articleRef.value.reference_y2]
+            }             
         }
-        
+        console.log('artTab',artTab)
+        console.log('colorsToAddTabFilterSelected',colorsToAddTabFilterSelected.value)
         if(type=='color'){
             if(colorsToAddTabFilterSelected.value.length>0){    
                 for(let art in artTab){
                     for (let color in colorsToAddTabFilterSelected.value){
+                        console.log('artTab[art]',artTab[art])
                         if(artTab[art].code_couleur==colorsToAddTabFilterSelected.value[color].code_couleur){
                             chekingArt.value.statut=true
                             chekingArt.value.msg=`la couleur ${colorsToAddTabFilterSelected.value[color].code_couleur}-${colorsToAddTabFilterSelected.value[color].couleur} existe déjà pour la ref ${articleRef.value.reference_y2}`
@@ -2087,7 +2103,7 @@
     watch(rechercher,()=>{
         let regex = new RegExp(rechercher.value, "i")
         if(tab.value=='one'){
-            articleToAddTabFilter.value=articleToAddTab.value.filter(el=>(`${el.code_couleur}${el.couleur}${el.codebarre}${el.ean13_y2}${el.NEW?el.NEW:''}`).match(regex))
+            articleToAddTabFilter.value=articleToAddTab.value.filter(el=>(`${el.code_couleur}${el.couleur}${el.codebarre}${el.ean13_y2}${el.new?el.new:''}`).match(regex))
         }else if(tab.value=='four'){
             colorsToAddTabFilter.value=colorsToAddTab.value.filter(el=>(`${el.code_couleur}${el.couleur}`).match(regex))
         }else if(tab.value=='two'){
@@ -2167,7 +2183,7 @@
         {   
             marques:store.state.marque
         }
-        let url=    `/api/articlesdeep`
+        let url=    `https://my.edisac.com/api/articlesdeep`
         let config = {
         method: 'get',
         url: url,
@@ -2175,7 +2191,7 @@
         };
         return   axios.request(config)
         .then((response) => {
-            console.log(response.data);
+            // console.log(response.data);
             
             store.commit('addArticles',response.data.articles) 
             taillesToAddTab.value=response.data.taillesToAddTab
@@ -2201,7 +2217,7 @@
             let config = {
             method: 'post',
             maxBodyLength: Infinity,
-            url: '/api/upload',
+            url: 'https://my.edisac.com/api/upload',
             headers: { 
                 'Content-Type': 'application/json'
             },
@@ -2221,7 +2237,7 @@
     let numneg=ref()
     async function getCommandeNegoce (numnegtoget){
         store.commit('updateWaiting')
-        let url=    `/api/frep`
+        let url=    `https://my.edisac.com/api/frep`
         let config = {
         method: 'get',
         url: url,
@@ -2243,7 +2259,7 @@
         });
     }
     async function getColors (){
-        let url=    `/api/colors`
+        let url=    `https://my.edisac.com/api/colors`
         let config = {
         method: 'get',
         url: url,
@@ -2260,7 +2276,7 @@
     let familleTab=ref([])
     let sousFamilleTab=ref([])
     async function getClassification (){
-        let url=    `/api/classificationfripe`
+        let url=    `https://my.edisac.com/api/classificationfripe`
         let config = {
         method: 'get',
         url: url,
@@ -2284,7 +2300,7 @@
         let config = {
         method: 'post',
         maxBodyLength: Infinity,
-        url: '/api/freparticles',
+        url: 'https://my.edisac.com/api/freparticles',
         headers: { 
             'Content-Type': 'application/json'
         },
@@ -2294,7 +2310,7 @@
         
         return axios.request(config)
         .then((response) => { 
-            console.log(response.data);
+            // console.log(response.data);
             updateExportDateQte()
         })
         .catch((error) => {
@@ -2305,11 +2321,15 @@
         // store.state.frep.articles=store.state.frep
         // console.log('frep',store.state.frep.articles);
     }
+    const typePromoPBG = ref({
+        'color': 'blue',
+        'cursor': 'pointer'
+    })
     
     onMounted(()=>{
         // getarticlefrep()
         // store.state.frep.articles=store.state.frep
-        console.log('frep',store.state.frep);
+        // console.log('frep',store.state.frep);
         
         getArticles()
         // getColors ()
@@ -2357,5 +2377,30 @@ background-color: orange;
   z-index: 2;
   background-color: white;
   
+}
+.btn-new {
+    position: relative;
+    display: inline-block;
+    padding: 12px 24px;
+    width: 250px;
+    text-decoration: none;
+    border-radius: 4px;
+    font-family: Arial, sans-serif;
+    font-weight: bold;
+    overflow: hidden;
+}
+
+.btn-new::before {
+    content: "new";
+    position: absolute;
+    top: 0px;
+    right: -25px;
+    background-color: #ff4757;
+    color: white;
+    padding: 3px 25px;
+    font-size: 9px;
+    font-weight: bold;
+    transform: rotate(45deg);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
 }
 </style>

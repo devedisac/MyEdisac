@@ -723,7 +723,7 @@ async function getArticles(){
         {   
             marques:store.state.marque
         }
-        let url=    `/api/articlesdeep`
+        let url=    `https://my.edisac.com/api/articlesdeep`
         let config = {
         method: 'get',
         url: url,

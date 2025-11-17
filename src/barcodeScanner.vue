@@ -51,7 +51,7 @@ watch(decodedText,()=>{
 
 function getArticles(article){   
         store.commit('updateWaiting')
-        let url=    `/api/articlesdeep?reference=${article}`
+        let url=    `https://my.edisac.com/api/articlesdeep?reference=${article}`
         console.log(url);
         
         let config = {

@@ -403,7 +403,7 @@ const sendEmail = async () => {
     })
 
     // Ici, vous appelleriez votre API d'envoi d'email
-    const response = await fetch('/api/send-email', {
+    const response = await fetch('https://my.edisac.com/api/send-email', {
       method: 'POST',
       body: formData
     })

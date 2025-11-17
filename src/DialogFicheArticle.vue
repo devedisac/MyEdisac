@@ -146,7 +146,7 @@ const props= defineProps({
       let config = {
       method: 'post',
       maxBodyLength: Infinity,
-      url: 'http://172.16.1.10:8282/api/deletepromo',
+      url: 'http://172.16.1.10:8282https://my.edisac.com/api/deletepromo',
       headers: { 
           'Content-Type': 'application/json'
       },

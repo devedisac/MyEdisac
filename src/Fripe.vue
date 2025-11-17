@@ -230,26 +230,26 @@ let fripeFile=ref()
 let fripeNotExist=ref()
 let editDialog=ref(false)
     let headers=ref([
-    { key: 'pole', title: 'PÔLE' },
-    { key: 'acheteur', title: 'acheteur' },
-    { key: 'marque',title: 'marque'},
-    { key: 'theme', title: 'theme' },
-    { key: 'refFourn', title: 'ref_fourn' },
-    { key: 'nomProduit', title: 'NOM_PRODUIT' },
-    { key: 'composition', title: 'COMPOSITION' },
-    { key: 'prixPublicTTC', title: 'PRIX_PUBLIC_TTC' },
-    { key: 'sousFamille', title: 'SOUS_FAMILLE' },
-    { key: 'libCouleur', title: 'LIB_couleur' },
-    { key: 'prixAchatHT', title: 'PRIX_ACHAT_HT' },
-    { key: 'qteCommande', title: 'QTE_COMMANDE' },
-    { key: 'poidnet', title: 'poidsnet' },
-    { key: 'dimensions', title: 'DIMENSIONS_L*H*P' },
-    { key: 'litrage', title: 'LITRAGE' },
-    { key: 'codeFournisseur', title: 'code_fournISSEUR' },
-    { key: 'remarque', title: 'REmarque_acheteur' },
-    { key: 'totalBrut', title: 'TOTAL_BRUT' },
-    { key: 'coefBrut', title: 'COEF_BRUT' },
-    { key: 'totalPVpublic', title: 'TOTAL_PVPUBLIC' },  
+    { key: 'pole', title: 'Pôle' },
+    { key: 'acheteur', title: 'Acheteur' },
+    { key: 'marque',title: 'Marque'},
+    { key: 'theme', title: 'Thème' },
+    { key: 'refFourn', title: 'Ref_Fourn' },
+    { key: 'nomProduit', title: 'Nom_Produit' },
+    { key: 'composition', title: 'Composition' },
+    { key: 'prixPublicTTC', title: 'Prix_Public_TTC' },
+    { key: 'sousFamille', title: 'Sous_Famille' },
+    { key: 'libCouleur', title: 'Lib_Couleur' },
+    { key: 'prixAchatHT', title: 'Prix_Achat_HT' },
+    { key: 'qteCommande', title: 'Qte_Commande' },
+    { key: 'poidnet', title: 'PoidsNet' },
+    { key: 'dimensions', title: 'Dimensions_L*H*P' },
+    { key: 'litrage', title: 'Volume' },
+    { key: 'codeFournisseur', title: 'Code_Fournisseur' },
+    { key: 'remarque', title: 'Remarque_Acheteur' },
+    { key: 'totalBrut', title: 'Total_Brut' },
+    { key: 'coefBrut', title: 'Coef_Brut' },
+    { key: 'totalPVpublic', title: 'Total_PVPublic' },  
     ]) 
 
     // const duppliquer=(item)=>{
@@ -301,7 +301,7 @@ let editDialog=ref(false)
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
-    url: '/api/recordsfripe',
+    url: 'https://my.edisac.com/api/recordsfripe',
     headers: { 
         'Content-Type': 'application/json'
     },
@@ -341,7 +341,7 @@ let editDialog=ref(false)
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
-    url: '/api/exportreception',
+    url: 'https://my.edisac.com/api/exportreception',
     headers: { 
         'Content-Type': 'application/json'
     },
@@ -357,7 +357,7 @@ let editDialog=ref(false)
 
 
  function getNumBon(){  
-    let url=    `/api/numbon`
+    let url=    `https://my.edisac.com/api/numbon`
     let config = {
     method: 'get',
     url: url
@@ -379,7 +379,7 @@ let editDialog=ref(false)
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
-    url: '/api/numbon',
+    url: 'https://my.edisac.com/api/numbon',
     headers: { 
         'Content-Type': 'application/json'
     },
@@ -395,7 +395,7 @@ let editDialog=ref(false)
 
   function getSingleReception(){  
     store.commit('updateComponent',router.currentRoute.value.name)
-    let url=    `/api/singlereception`
+    let url=    `https://my.edisac.com/api/singlereception`
     let config = {
     method: 'get',
     url: url,
@@ -422,7 +422,7 @@ let editDialog=ref(false)
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
-    url: '/api/getArticle',
+    url: 'https://my.edisac.com/api/getArticle',
     headers: { 
         'Content-Type': 'application/json'
     },

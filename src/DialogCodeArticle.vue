@@ -353,7 +353,7 @@ const props=defineProps({
   // cab=''
  }
  function getID(){  
-    let url=    `/api/getID`
+    let url=    `https://my.edisac.com/api/getID`
     // console.log(url)
     let config = {
     method: 'get',
@@ -376,7 +376,7 @@ const props=defineProps({
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
-    url: '/api/getID',
+    url: 'https://my.edisac.com/api/getID',
     headers: { 
         'Content-Type': 'application/json'
     },
@@ -424,7 +424,7 @@ const props=defineProps({
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
-    url: '/api/getArticle',
+    url: 'https://my.edisac.com/api/getArticle',
     headers: { 
         'Content-Type': 'application/json'
     },
@@ -457,7 +457,7 @@ const props=defineProps({
   }
 
   function getCAB(){  
-    let url=    `/api/cab`
+    let url=    `https://my.edisac.com/api/cab`
     // console.log(url)
     let config = {
     method: 'get',
@@ -479,7 +479,7 @@ const props=defineProps({
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
-    url: '/api/cab',
+    url: 'https://my.edisac.com/api/cab',
     headers: { 
         'Content-Type': 'application/json'
     },

@@ -387,7 +387,7 @@
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
-    url: '/api/articlesdeep',
+    url: 'https://my.edisac.com/api/articlesdeep',
     headers: { 
         'Content-Type': 'application/json'
     },
@@ -435,7 +435,7 @@
       let config = {
       method: 'post',
       maxBodyLength: Infinity,
-      url: '/api/deletepromo',
+      url: 'https://my.edisac.com/api/deletepromo',
       headers: { 
         'Content-Type': 'application/json'
       },
