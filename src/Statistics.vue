@@ -15,7 +15,7 @@
                 </v-btn>
                 </v-col>
                 <v-col>
-                    <v-btn style="text-align: center;margin-bottom: 5px;" color="green" @click="exportToExcel(statsTableFiltred)" >
+                    <v-btn style="text-align: center;margin-bottom: 5px;" color="green" @click="exportToExcel(statsTable)" >
                         <v-icon icon="mdi-file-excel"></v-icon>
                     </v-btn>
                 </v-col>
