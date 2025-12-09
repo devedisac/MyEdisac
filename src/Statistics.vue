@@ -355,7 +355,7 @@
                                             <td width="150px">
                                                 <v-select  
                                                 variant="outlined"
-                                                :items="['gl_etablissement','marque','theme','rayon','famille','sousfamille','gl_collection','mois','motif_remise']"
+                                                :items="['gl_etablissement','marque','theme','rayon','famille','sousfamille','gl_collection','annee','mois','semaine','motif_remise']"
                                                 density="compact"
                                                 label="Axe X"
                                                 v-model="axe.x"
