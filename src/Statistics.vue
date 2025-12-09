@@ -1,0 +1,1902 @@
+<template>
+    <div v-if="['A','D'].find(el=>el==store.state.user.groupe)">
+    <div>
+        <v-progress-linear v-if="store.state.waiting" color="antiquewhite" indeterminate></v-progress-linear>
+        <div>
+            <v-row>
+                <v-col>
+                    <v-btn style="text-align: center;margin-bottom: 5px;" color="primary" @click="dialogueFiltre=true;statsToGet=''" >
+                        Filtre
+                    </v-btn>
+                </v-col>
+                <v-col>
+                    <v-btn style="text-align: center;margin-bottom: 5px;" color="primary" @click="dialogueFiltres=true" >
+                    Filtres Prédéfinies
+                </v-btn>
+                </v-col>
+                <v-col>
+                    <v-btn style="text-align: center;margin-bottom: 5px;" color="green" @click="exportToExcel(statsTableFiltred)" >
+                        <v-icon icon="mdi-file-excel"></v-icon>
+                    </v-btn>
+                </v-col>
+            </v-row>
+        </div>
+
+        <div >
+            <v-tabs v-model="tabEtabs" bg-color="grey" height="30">
+                <v-tab value="tab_1">TCD</v-tab>
+                <v-tab value="tab_2" @click="grapheType='etab';axe={x:'t_etablissement',y:'total_ttc_global'}"> Graphe</v-tab>
+            </v-tabs>
+            <v-tabs-window v-model="tabEtabs">
+                <v-tabs-window-item value="tab_1">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th width="20px" disabled @click="filtreSingleParams.gp_tiers.length>0?getStatsTiers('search_ventes'):''" class="iconAdd" style="border: 0.1em  solid">📊</th>
+                                <th width="120px"   style="border: 0.1em  solid">Cde Client</th>
+                                <th width="150px"   style="border: 0.1em  solid">Nom</th>
+                                <th width="100px"   style="border: 0.1em  solid">Prénom</th>
+                                <th width="50px"   style="border: 0.1em  solid">Genre</th>
+                                <th width="50px"  style="border: 0.1em  solid">Age</th>
+                                <th width="70px"  style="border: 0.1em  solid">Tel</th>
+                                <th width="150px"  style="border: 0.1em  solid">email</th>
+                                <th width="70px"  style="border: 0.1em  solid">code Postal</th>
+                                <th width="50px"  style="border: 0.1em  solid">Ratach</th>
+                                <th width="50px"  style="border: 0.1em  solid">Nb.pass</th>
+                                <th width="70px"  style="border: 0.1em  solid">D.Création</th>
+                                <th width="70px"  style="border: 0.1em  solid">D.Modif</th>
+                                <th width="50px"  style="border: 0.1em  solid">Etab</th>
+                                <th width="70px"  style="border: 0.1em  solid">Prem.ACHAT</th>
+                                <th width="70px"  style="border: 0.1em  solid">Dern.Achat</th>
+                                <th width="50px"  style="border: 0.1em  solid">Nbre</th>
+                                <th width="100px"  style="border: 0.1em  solid">TOT TTC</th>
+                            </tr>
+                            <tr>
+                                <td width="20px"   style="border: 0.1em  solid"><input type="checkbox" v-model="isChecked" @change="checkTiers(isChecked)"></td>
+                                <td width="120px"   style="border: 0.1em  solid"><input type="text" size="12" v-model="filterTiers.t_tiers"></td>
+                                <td width="150px"   style="border: 0.1em  solid"><input type="text" size="12"  v-model="filterTiers.t_libelle"></td>
+                                <td width="100px"   style="border: 0.1em  solid"><input type="text" size="10" v-model="filterTiers.t_prenom"></td>
+                                <td width="50px"   style="border: 0.1em  solid"><input type="text" size="3" v-model="filterTiers.t_sexe"></td>
+                                <td width="50px"  style="border: 0.1em  solid"><input type="text" size="3" v-model="filterTiers.age"></td>
+                                <td width="100px"  style="border: 0.1em  solid"><input type="text" size="8" v-model="filterTiers.t_telephone"></td>
+                                <td width="150px"  style="border: 0.1em  solid"><input type="text" size="12" v-model="filterTiers.t_email"></td>
+                                <td width="70px"  style="border: 0.1em  solid"><input type="text" size="6" v-model="filterTiers.t_codepostal"></td>
+                                <td width="50px"  style="border: 0.1em  solid"><input type="text" size="4" v-model="filterTiers.t_etablissement"></td>
+                                <td width="50px"  style="border: 0.1em  solid"><input type="text" size="4" v-model="filterTiers.nbrpassages"></td>
+                                <td width="70px"  style="border: 0.1em  solid"></td>
+                                <td width="70px"  style="border: 0.1em  solid"></td>
+                                <td width="50px"  style="border: 0.1em  solid"><input type="text" size="4" v-model="filterTiers.gl_etablissement"></td>
+                                <td width="70px"  style="border: 0.1em  solid"></td>
+                                <td width="70px"  style="border: 0.1em  solid"></td>
+                                <td width="50px"  style="border: 0.1em  solid"></td>
+                                <td width="100px"  style="border: 0.1em  solid"></td>
+                                <!-- <td width="100px"  style="border: 0.1em  solid"></td> -->
+                            </tr>
+                        </thead>
+                    </table>
+        
+                    <!-- <div > -->
+                    <!-- <div >
+                        <table v-for="tiers in stats">
+                            <tbody>
+                                <tr v-if="VisualFilter(tiers[Object.keys(tiers)[0]])">
+                                    <td width="120px" style="border: 0.1em  solid;text-align: left;overflow: hidden;" @click="getStatsTiers('search_ventes',tiers[Object.keys(tiers)[0]].gp_tiers)" class="iconAdd"><span style="margin-left: 5px;">{{ tiers[Object.keys(tiers)[0]].gp_tiers }}</span></td>
+                                    <td width="150px" style="border: 0.1em  solid;text-align: left;max-width: 150px;text-overflow: ellipsis;overflow: hidden;"><span style="margin-left: 5px;">{{ tiers[Object.keys(tiers)[0]].t_libelle }}</span></td>
+                                    <td width="100px" style="border: 0.1em  solid">{{ tiers[Object.keys(tiers)[0]].t_prenom }}</td>
+                                    <td width="50px" style="border: 0.1em  solid">{{ tiers[Object.keys(tiers)[0]].t_sexe }}</td>
+                                    <td width="50px" style="border: 0.1em  solid">{{ new Date().getFullYear() }}</td>
+                                    <td width="70px" style="border: 0.1em  solid">{{ tiers[Object.keys(tiers)[0]].t_telephone }}</td>
+                                    <td width="150px" style="border: 0.1em  solid;max-width: 150px;white-space: nowrap;text-overflow: ellipsis;overflow: hidden;box-sizing: border-box">{{ tiers[Object.keys(tiers)[0]].t_email }}</td>
+                                    <td width="70px" style="border: 0.1em  solid">{{ tiers[Object.keys(tiers)[0]].t_codepostal }}</td>
+                                    <td width="50px" style="border: 0.1em  solid">{{ tiers[Object.keys(tiers)[0]].t_etablissement }}</td>
+                                    <td width="70px" style="border: 0.1em  solid">{{ tiers[Object.keys(tiers)[0]].t_datecreation }}</td>
+                                    <td width="70px" style="border: 0.1em  solid">{{ tiers[Object.keys(tiers)[0]].t_datemodif }}</td>
+                                    <td width="50px" style="border: 0.1em  solid" @click="setVisible(tiers[Object.keys(tiers)[0]],'allstats')"><v-icon class="iconAdd" icon="mdi-plus"></v-icon></td>
+                                    <td width="70px" style="border: 0.1em  solid">{{ tiers[Object.keys(tiers)[0]].premiere_vente_global.split('T')[0] }}</td>
+                                    <td width="70px" style="border: 0.1em  solid">{{ tiers[Object.keys(tiers)[0]].derniere_vente_global.split('T')[0] }}</td>
+                                    <td width="50px" style="border: 0.1em  solid">{{ totalTiers(tiers[Object.keys(tiers)[0]]).totalQte }}</td>
+                                    <td width="100px" style="text-align: left;border: 0.1em  solid"><span style="text-align: left;">€  </span>{{ Number(totalTiers(tiers[Object.keys(tiers)[0]]).totalTTC).toFixed(2) }}</td>
+                                    <td width="100px" v-if="tiers[Object.keys(tiers)[0]].rayon_unique"  style="border: 0.1em  solid">{{ tiers[Object.keys(tiers)[0]].rayon_unique }}</td>
+                                </tr>
+                                <tr v-for="etab in tiers" v-if="tiers[Object.keys(tiers)[0]].visible">
+                                    <td width="120px"  ></td>
+                                    <td width="150px"  ></td>
+                                    <td width="100px"  ></td>
+                                    <td width="50px"  ></td>
+                                    <td width="50px"  ></td>
+                                    <td width="70px"  ></td>
+                                    <td width="70px"  ></td>
+                                    <td width="70px"  ></td>
+                                    <td width="50px"  ></td>
+                                    <td width="70px"  ></td>
+                                    <td width="70px"  ></td>
+                                    <td width="50px"   style="border: 0.1em  solid">{{etab.gl_etablissement}}</td>
+                                    <td width="70px"  style="border: 0.1em  solid">{{ etab.premiere_vente_etablissement.split('T')[0] }}</td>
+                                    <td width="70px"  style="border: 0.1em  solid">{{ etab.derniere_vente_etablissement.split('T')[0] }}</td>
+                                    <td width="50px"   style="border: 0.1em  solid">{{etab.nb_ventes_etablissement}}</td>
+                                    <td width="100px"   style="text-align: left;border: 0.1em  solid"><span style="text-align: left;">€     </span>{{etab.total_ttc_etablissement}}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>    -->
+                    <table v-for="tiers in statsTableFiltred">
+                        <tbody>
+                            <tr >
+                            <!-- <tr v-if="VisualFilter(tiers[Object.keys(tiers)[0]])"> -->
+                                <td width="20px" style="border: 0.1em  solid;margin-top: 2px;"><input type="checkbox" @change="addTiers(tiers.gp_tiers,tiers.selected)" v-model="tiers.selected" ></td>
+                                <td width="120px" style="border: 0.1em  solid;text-align: left;overflow: hidden;" @click="filtreSingleParams.gp_tiers=[];getStatsTiers('search_ventes',tiers.gp_tiers);getClients(tiers.gp_tiers)" class="iconAdd"><span style="margin-left: 5px;">{{ tiers.gp_tiers }}</span></td>
+                                <td width="150px" style="border: 0.1em  solid;text-align: left;max-width: 150px;text-overflow: ellipsis;overflow: hidden;" @click="getClients(tiers.gp_tiers)"  class="iconAdd"><span style="margin-left: 5px;">{{ tiers.t_libelle }}</span></td>
+                                <td width="100px" style="border: 0.1em  solid">{{ tiers.t_prenom }}</td>
+                                <td width="50px" style="border: 0.1em  solid">{{ tiers.t_sexe }}</td>
+                                <td width="50px" style="border: 0.1em  solid">{{ tiers.t_anneenaissance&&tiers.t_anneenaissance!='1900'?new Date().getFullYear()-tiers.t_anneenaissance:'' }}</td>
+                                <td width="100px" style="border: 0.1em  solid">{{ tiers.t_telephone }}</td>
+                                <td width="150px" style="border: 0.1em  solid;max-width: 150px;white-space: nowrap;text-overflow: ellipsis;overflow: hidden;box-sizing: border-box">{{ tiers.t_email }}</td>
+                                <td width="70px" style="border: 0.1em  solid">{{ tiers.t_codepostal }}</td>
+                                <td width="50px" style="border: 0.1em  solid">{{ tiers.t_etablissement }}</td>
+                                <td width="50px"  style="border: 0.1em  solid">{{ tiers.nbrpassages }}</td>
+                                <td width="70px" style="border: 0.1em  solid">{{ tiers.t_datecreation?tiers.t_datecreation.split('T')[0]:'' }}</td>
+                                <td width="70px" style="border: 0.1em  solid">{{ tiers.t_datemodif?tiers.t_datemodif.split('T')[0]:'' }}</td>
+                                <td width="50px" style="border: 0.1em  solid" @click="setVisible(tiers,'allstats')"><v-icon class="iconAdd" icon="mdi-plus"></v-icon></td>
+                                <td width="70px" style="border: 0.1em  solid">{{ tiers.premiere_vente_global.split('T')[0] }}</td>
+                                <td width="70px" style="border: 0.1em  solid">{{ tiers.derniere_vente_global.split('T')[0] }}</td>
+                                <td width="50px" style="border: 0.1em  solid">{{ totalTiers(tiers).totalQte }}</td>
+                                <td width="100px" style="text-align: left;border: 0.1em  solid"><span style="text-align: left;">€  </span>{{ Number(totalTiers(tiers).totalTTC).toFixed(2) }}</td>
+                                <td width="100px" v-if="tiers.rayon_unique"  style="border: 0.1em  solid">{{ tiers.rayon_unique }}</td>
+                            </tr>
+                            <tr v-for="etab in stats[tiers.t_tiers]" v-if="stats[tiers.t_tiers]&&stats[tiers.t_tiers][Object.keys(stats[tiers.t_tiers])[0]]&&stats[tiers.t_tiers][Object.keys(stats[tiers.t_tiers])[0]].visible" >
+                                <td width="20px"  ></td>
+                                <td width="120px"  ></td>
+                                <td width="150px"  ></td>
+                                <td width="100px"  ></td>
+                                <td width="50px"  ></td>
+                                <td width="50px"  ></td>
+                                <td width="100px"  ></td>
+                                <td width="70px"  ></td>
+                                <td width="50px"  ></td>
+                                <td width="50px"  ></td>
+                                <td width="50px"  ></td>
+                                <td width="70px"  ></td>
+                                <td width="70px"  ></td>
+                                <td width="50px"   style="border: 0.1em  solid">{{etab.gl_etablissement}}</td>
+                                <td width="70px"  style="border: 0.1em  solid">{{ etab.premiere_vente_etablissement.split('T')[0] }}</td>
+                                <td width="70px"  style="border: 0.1em  solid">{{ etab.derniere_vente_etablissement.split('T')[0] }}</td>
+                                <td width="50px"   style="border: 0.1em  solid">{{etab.nb_ventes_etablissement}}</td>
+                                <td width="100px"   style="text-align: left;border: 0.1em  solid"><span style="text-align: left;">€     </span>{{etab.total_ttc_etablissement}}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </v-tabs-window-item>
+                <v-tabs-window-item value="tab_2">
+                    <div width="1000px">
+                        <table>
+                            <tbody>
+                                <tr>
+                                    <td width="150px">
+                                        <v-select
+                                        :items="['t_codepostal','t_ville','t_etablissement','t_pays','t_sexe','t_anneenaissance','t_juridique','nbrpassages']"
+                                        density="compact"
+                                        variant="outlined"
+                                        label="Axe X"
+                                        v-model="axe.x"
+                                        ></v-select>
+                                    </td>
+                                    <td width="150px" >
+                                        <v-select
+                                            style="margin-left: 5px;"
+                                            variant="outlined"
+                                            :items="['nb_ventes_global','total_ttc_global','total_qtestock_global']"
+                                            density="compact"
+                                            label="Axe Y"
+                                            v-model="axe.y"
+                                        ></v-select>
+                                    </td>
+                                    
+                                    <td width="150px">
+                                        <v-select
+                                            style="margin-left: 5px;"
+                                            :items="['TCD','GLOBAL']"
+                                            density="compact"
+                                            label="Source"
+                                            v-model="axe.source"
+                                            variant="outlined"
+                                        ></v-select>
+                                    </td>
+                                    <td width="100px">
+                                        <v-switch style="margin-left: 5px;" v-model="isBarChart" :label="isBarChart ? '📊' : '🥧'"></v-switch>
+                                    </td>
+                                    <td width="100px" >
+                                        <v-switch  v-model="axe.showPercent" :label="axe.showPercent ? '%' : '€'"></v-switch>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <div >
+                        
+                                <!-- Graphique -->
+                                <div v-if="!isBarChart" class="chart-container-pie">
+                                    <Pie   :data="chartData" :options="pieOptions" />
+                                    
+                                <!-- Graphique -->
+                                </div>
+                                <div v-if="isBarChart" class="chart-container-bar">
+                                    <Bar   :data="chartData" :options="barOptions" />
+                                </div>
+                        </div>
+                    </div>
+                </v-tabs-window-item>
+            </v-tabs-window> 
+        </div>
+                        
+
+        <!-- Zone de déclenchement du lazy loading -->
+        <div ref="observerTarget" class="observer-target"></div>
+
+        <!-- Indicateur de chargement pour le lazy loading -->
+        <div v-if="loadingMore" class="loading-indicator">
+        Chargement des données...
+        </div>
+
+
+        <!-- Bouton de chargement manuel (fallback) -->
+        <v-btn 
+        v-if="hasMoreData && !loadingMore" 
+        @click="loadMore" 
+        class="load-more-btn"
+        >
+        Charger plus
+        </v-btn>
+    </div>
+    <!-- <div  class="text-center" > -->
+        <v-dialog
+            v-model="dialogStatsTiers"
+            
+            width="auto"
+            
+        >
+            <v-card
+            
+            :prepend-icon="`${tabTiers=='tab_3'?'mdi-account-file-text':'mdi-google-analytics'}`"
+            :title="`${tabTiers=='tab_3'?'Fiche':'Statistiques'} ${filtreSingleParams.gp_tiers&&filtreSingleParams.gp_tiers.length==1?'Client : '+getElement(statsTiers,3).t_prenom+' '+getElement(statsTiers,3).t_libelle+ ' '+getElement(statsTiers,3).gp_tiers:' Générale' }` "
+            
+            >
+            <v-card-text>
+                    <v-tabs v-model="tabTiers" bg-color="grey" height="30">
+                        <v-tab value="tab_1">TCD</v-tab>
+                        <v-tab value="tab_2"> Graphe</v-tab> 
+                        <v-tab v-if="filtreSingleParams.gp_tiers&&filtreSingleParams.gp_tiers.length==1" value="tab_3"> Info</v-tab> 
+                    </v-tabs>
+                    <v-tabs-window v-model="tabTiers">
+                        <v-tabs-window-item value="tab_1">
+                            <div style="text-align: center;">
+                                <div >
+                                    <table>
+                                        <thead>
+                                            <tr>
+                                                <th width="50px"   style="border: 0.1em  solid">Etab</th>
+                                                <th width="100px"   style="border: 0.1em  solid">Ticket</th>
+                                                <th width="100px"   style="border: 0.1em  solid">Date</th>
+                                                <th width="50px"   style="border: 0.1em  solid">ligne</th>
+                                                <th width="50px"   style="border: 0.1em  solid">Qte</th>
+                                                <th width="100px"  style="border: 0.1em  solid">TOT TTC</th>
+                                                <th v-if="getElement(statsTiers,3).visible.ligne " width="100px"  style="border: 0.1em  solid">Motif Remise</th>
+                                                <th v-if="getElement(statsTiers,3).visible.ligne " width="100px"  style="border: 0.1em  solid">Marque</th>
+                                                <th v-if="getElement(statsTiers,3).visible.ligne " width="100px"  style="border: 0.1em  solid">Code Barre</th>
+                                                <th v-if="getElement(statsTiers,3).visible.ligne " width="100px"  style="border: 0.1em  solid">sousfamille</th>
+                                                <!--<th width="50px"  style="border: 0.1em  solid">Ratach</th>
+                                                <th width="70px"  style="border: 0.1em  solid">D.Création</th>
+                                                <th width="70px"  style="border: 0.1em  solid">D.Modif</th>
+                                                <th width="70px"  style="border: 0.1em  solid">D.den ACHAT</th>
+                                                <th width="70px"  style="border: 0.1em  solid">D.Modif</th>
+                                                <th width="50px"  style="border: 0.1em  solid">Etab</th>
+                                                <th width="50px"  style="border: 0.1em  solid">Qte</th>
+                                                <th width="100px"  style="border: 0.1em  solid">TOT TTC</th> -->
+                                            </tr>
+                                        </thead>
+                                    </table>
+                                </div>
+                                <div v-for="etab in statsTiers">
+                                    <!-- {{ getElement(etab,4).gl_etablissement}} -->
+                                    <!-- {{ etab }} -->
+                                    <table>
+                                        <tbody>
+                                            <tr>
+                                                <td width="50px" style="border: 0.1em  solid;text-align: left;"><span>{{ getElement(etab,4).gl_etablissement }}</span></td>
+                                                <td width="100px" style="border: 0.1em  solid" @click="setVisible(getElement(etab,4),'ticket')"><v-icon class="iconAdd" icon="mdi-plus"></v-icon></td>
+                                                <td width="100px" style="border: 0.1em  solid"></td>
+                                                <td width="50px" style="border: 0.1em  solid"></td>
+                                                <td width="50px" style="border: 0.1em  solid">{{ totalTiersDetails(getElement(etab,4).gl_etablissement).totalQte }}</td>
+                                                <td width="100px" style="border: 0.1em  solid">{{ totalTiersDetails(getElement(etab,4).gl_etablissement).totalTTC }}</td>
+                                                <td v-if="getElement(statsTiers,3).visible.ligne " width="100px" style="border: 0.1em  solid"></td>
+                                                <td v-if="getElement(statsTiers,3).visible.ligne " width="100px" style="border: 0.1em  solid"></td>
+                                                <td v-if="getElement(statsTiers,3).visible.ligne " width="100px" style="border: 0.1em  solid"></td>
+                                                <td v-if="getElement(statsTiers,3).visible.ligne " width="100px" style="border: 0.1em  solid"></td>
+                                        </tr>
+                                        </tbody>
+                                    </table>                    
+                                    <div v-for="numero in etab" v-if="getElement(etab,4).visible.ticket">
+                                        <table>
+                                            <tbody>
+                                                <tr>
+                                                    <td width="50px" ></td>
+                                                    <td width="100px" style="border: 0.1em  solid">{{ getElement(numero,5).numero }}</td>
+                                                    <td width="100px" style="border: 0.1em  solid">{{ getElement(numero,5).date_vente.split('T')[0] }}</td>
+                                                    <td width="50px" style="border: 0.1em  solid" @click="setVisible(getElement(numero,5),'ligne')"><v-icon class="iconAdd" icon="mdi-plus"></v-icon></td>
+                                                    <td width="50px" style="border: 0.1em  solid">{{ totalTiersDetails(getElement(numero,5).gl_etablissement,getElement(numero,5).numero).totalQte }}</td>
+                                                    <td width="100px" style="border: 0.1em  solid">{{ totalTiersDetails(getElement(numero,5).gl_etablissement,getElement(numero,5).numero).totalTTC }}</td>
+                                                    <td v-if="getElement(statsTiers,3).visible.ligne " width="100px" style="border: 0.1em  solid"></td>
+                                                    <td v-if="getElement(statsTiers,3).visible.ligne " width="100px" style="border: 0.1em  solid"></td>
+                                                    <td v-if="getElement(statsTiers,3).visible.ligne " width="100px" style="border: 0.1em  solid"></td>
+                                                    <td v-if="getElement(statsTiers,3).visible.ligne " width="100px" style="border: 0.1em  solid"></td>
+                                                </tr>
+                                                <tr v-for="numligne in numero" v-if="getElement(numero,5).visible.ligne">
+                                                    <td width="50px" ></td>
+                                                    <td width="100px" ></td>
+                                                    <td width="100px" ></td>
+                                                    <td width="50px" style="border: 0.1em  solid">{{ numligne.gl_numligne }}</td>
+                                                    <td width="50px" style="border: 0.1em  solid">{{ Number(numligne.gl_qtestock).toFixed(0) }}</td>
+                                                    <td width="100px" style="border: 0.1em  solid">{{ numligne.gl_totalttc }}</td>
+                                                    <td v-if="getElement(statsTiers,3).visible.ligne " width="100px" style="border: 0.1em  solid">{{ numligne.motif_remise }}</td>
+                                                    <td v-if="getElement(statsTiers,3).visible.ligne " width="100px" style="border: 0.1em  solid">{{ numligne.marque }}</td>
+                                                    <td v-if="getElement(statsTiers,3).visible.ligne " width="100px" style="border: 0.1em  solid" class="iconAdd" @click="getArticles(numligne )">{{ numligne.codebarre }}</td>
+                                                    <td v-if="getElement(statsTiers,3).visible.ligne " width="100px" style="border: 0.1em  solid">{{ numligne.ga_familleniv3 }}</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div> 
+                            </div>
+                        </v-tabs-window-item>
+                        <v-tabs-window-item value="tab_2">
+                            <div width="900px">
+                                <table>
+                                    <tbody>
+                                        <tr>
+                                            <v-btn density="compact" @click="statsToGet='all';dialogueFiltre=true" icon="mdi-plus" style="margin-top: 15px;" ></v-btn>
+                                            <td width="150px">
+                                                <v-select  
+                                                variant="outlined"
+                                                :items="['gl_etablissement','marque','theme','rayon','famille','sousfamille','gl_collection','mois','motif_remise']"
+                                                density="compact"
+                                                label="Axe X"
+                                                v-model="axe.x"
+                                                ></v-select>
+                                            </td>
+                                            <td width="150px" style="margin-left: 10px;">
+                                                <v-select
+                                                    variant="outlined"
+                                                    :items="['gl_qtestock','gl_totalttc']"
+                                                    density="compact"
+                                                    label="Axe Y"
+                                                    v-model="axe.y"
+                                                ></v-select>
+                                            </td>
+                                            <td width="70px">
+                                                <v-switch  v-model="isBarChart" :label="isBarChart ? '📊' : '🥧'"></v-switch>
+                                            </td>
+                                            <td width="70px">
+                                                <v-switch  v-model="axe.showPercent" :label="axe.showPercent ? '%' : '€'"></v-switch>
+                                            </td>
+                                            
+                                            <td width="170px" style="margin-left: 10px;"> 
+                                                <v-text-field density="compact" v-model="filtreSingleParams.date_debut" label="Date début" type="date" variant="outlined"></v-text-field>
+                                            </td>
+                                            <td width="170px" style="margin-left:10px;">
+                                                <v-text-field density="compact" v-model="filtreSingleParams.date_fin" label="Date fin" type="date" variant="outlined"></v-text-field>
+                                            </td>
+                                            <!-- <td width="50px" style="margin-left:10px;"> -->
+                                            <v-btn style="margin-top: 8px;margin-left: 10px;"
+                                                density="compact"
+                                                :loading="loading"
+                                                @click="loading=true;getStatsTiers('search_ventes')"
+                                                aria-label="Refresh"
+                                                icon="mdi-refresh"
+                                            ></v-btn>
+                                            <v-btn :disabled="!readyToExport" density="compact" style="margin-top: 8px;;margin-left: 10px;" color="green" @click="exportToExcel(tiersTable)" >
+                                                <v-icon icon="mdi-file-excel"></v-icon>
+                                            </v-btn>
+                                            <!-- </td> -->
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            
+                            <div   class="chart-container">
+                                
+                                    <div style="height: 400px">
+                                        <Pie  v-if="!isBarChart" :data="chartData" :options="pieOptions" />
+                                        <Bar  v-if="isBarChart" :data="chartData" :options="barOptions" />
+                                    </div>
+                            </div>
+                        </v-tabs-window-item>
+                        <v-tabs-window-item value="tab_3" style="margin: 20px;" >
+                            <!-- <v-card > -->
+                                <v-row >
+                                    <v-col  cols="12" md="1">
+                                        <v-text-field density="compact" label="Genre" v-model="tiers.t_sexe" variant="outlined"></v-text-field>
+                                    </v-col>
+                                    <v-col  cols="12" md="3">
+                                        <v-text-field density="compact" v-model="tiers.t_prenom" label="Prénom" variant="outlined"></v-text-field>
+                                    </v-col>
+                                    <v-col cols="12" md="4" >
+                                        <v-text-field density="compact" v-model="tiers.t_libelle" label="Nom" variant="outlined"></v-text-field>
+                                    </v-col>
+                                    <v-col cols="12" md="2">
+                                        <v-text-field density="compact" variant="outlined"
+                                            v-model="tiers.t_datecreation.split('T')[0]"
+                                            label="Date Création"
+                                            date
+                                        ></v-text-field>
+                                    </v-col>
+                                    <v-col cols="12" md="2">
+                                        <v-text-field density="compact" variant="outlined"
+                                            v-model="tiers.t_datemodif.split('T')[0]"
+                                            label="Date Modification"
+                                            date
+                                        ></v-text-field>
+                                    </v-col>
+                                    <v-col cols="12" md="2">
+                                        <v-text-field density="compact" variant="outlined"
+                                            v-model="tiers.t_datenaissance"
+                                            label="Date de naissance"
+                                            type="date"
+                                        ></v-text-field>
+                                    </v-col>
+                                    <v-col cols="12"  md="2">
+                                        <v-text-field density="compact" v-model="tiers.t_telephone" label="Téléphone" variant="outlined"></v-text-field>
+                                    </v-col> 
+                                    <v-col cols="12" md="4">
+                                        <v-text-field density="compact" v-model="tiers.t_email" label="E-mail" variant="outlined"></v-text-field>
+                                    </v-col> 
+                                    <v-col  cols="12"  md="1">
+                                        <v-checkbox density="compact" ariant="outlined" label="Emailing" v-model="tiers.t_emailing"></v-checkbox>
+                                    </v-col>
+                                    <v-col cols="12"  md="4">
+                                        <v-text-field  density="compact" v-model="tiers.t_adresse1" label="Adresse" variant="outlined"></v-text-field>
+                                    </v-col> 
+                                    <v-col cols="12"  md="2">
+                                        <v-text-field density="compact" v-model="tiers.t_codePostal" label="Code Postal" variant="outlined"></v-text-field>
+                                    </v-col> 
+                                    <v-col cols="12" md="3">
+                                        <v-text-field density="compact" v-model="tiers.t_ville" label="Ville" variant="outlined"></v-text-field>
+                                    </v-col> 
+                                    <v-col cols="12"  md="2">
+                                        <v-text-field density="compact" v-model="tiers.t_pays" label="Pays" variant="outlined"></v-text-field>
+                                    </v-col> 
+                                    
+                                </v-row>
+                                <v-row>
+                                    <v-col cols="12"  md="2">
+                                        <v-text-field density="compact" v-model="tiers.numcartefid" label="Carte Fid" variant="outlined"></v-text-field>
+                                    </v-col> 
+                                    <v-col cols="12"  md="1">
+                                        <v-text-field density="compact" v-model="tiers.nbre_achat" label="Nbre Achat" variant="outlined"></v-text-field>
+                                    </v-col> 
+                                    <v-col cols="12" md="1">
+                                        <v-text-field density="compact" v-model="tiers.nbrpassages" label="Nbre Pass" variant="outlined"></v-text-field>
+                                    </v-col> 
+                                    <v-col cols="12"  md="1">
+                                        <v-text-field density="compact" v-model="tiers.points_fidelite" label="Points Fid" variant="outlined"></v-text-field>
+                                    </v-col> 
+                                    <v-col cols="12" md="2">
+                                        <v-text-field density="compact" v-model="tiers.datepremachat.split('T')[0]" type="date" label="Prem Achat" variant="outlined"></v-text-field>
+                                    </v-col> 
+                                    <v-col cols="12"  md="2">
+                                        <v-text-field  density="compact" v-model="tiers.datedernachat.split('T')[0]" type="date" label="Dern Achat" variant="outlined"></v-text-field>
+                                    </v-col> 
+                                    <v-col cols="12"  md="2">
+                                        <v-text-field  density="compact" v-model="tiers.montantpremachat" prefix="€" label="Min Achat" variant="outlined"></v-text-field>
+                                    </v-col> 
+                                    
+                                    <v-col cols="12"  md="2">
+                                        <v-text-field  density="compact" v-model="tiers.montantdernachat" prefix="€" label="Max Achat" variant="outlined"></v-text-field>
+                                    </v-col> 
+                                </v-row>
+                            <!-- </v-card> -->
+                        </v-tabs-window-item>
+                    </v-tabs-window>
+            </v-card-text>
+            
+            
+            
+
+            <template v-slot:actions>
+                <v-btn
+                class="ms-auto"
+                text="Ok"
+                @click="dialogStatsTiers = false"
+                ></v-btn>
+            </template>
+            </v-card>
+        </v-dialog>
+    
+        
+        <!-- <div>
+            <v-dialog
+                max-width="900px"
+                v-model="dialogTiers"
+            >
+                <v-card >
+                    <v-tabs v-model="tabTiersInfos" bg-color="grey" height="30">
+                        <v-tab value="tab_1">Infos</v-tab>
+                        <v-tab value="tab_2"> Ventes</v-tab>
+                        <v-tab value="tab_3"> Fidélités</v-tab>
+                    </v-tabs>
+                    <v-tabs-window v-model="tabTiersInfos">
+                        <v-tabs-window-item value="tab_1" style="margin: 20px;" >
+                                <v-row >
+                                    <v-col  cols="12" md="1">
+                                        <v-text-field density="compact" label="Genre" v-model="tiers.t_sexe" variant="outlined"></v-text-field>
+                                    </v-col>
+                                    <v-col  cols="12" md="3">
+                                        <v-text-field density="compact" v-model="tiers.t_prenom" label="Prénom" variant="outlined"></v-text-field>
+                                    </v-col>
+                                    <v-col cols="12" md="4" >
+                                        <v-text-field density="compact" v-model="tiers.t_libelle" label="Nom" variant="outlined"></v-text-field>
+                                    </v-col>
+                                    <v-col cols="12" md="2">
+                                        <v-text-field density="compact" variant="outlined"
+                                            v-model="tiers.t_datecreation.split('T')[0]"
+                                            label="Date Création"
+                                            date
+                                        ></v-text-field>
+                                    </v-col>
+                                    <v-col cols="12" md="2">
+                                        <v-text-field density="compact" variant="outlined"
+                                            v-model="tiers.t_datemodif.split('T')[0]"
+                                            label="Date Modification"
+                                            date
+                                        ></v-text-field>
+                                    </v-col>
+                                    <v-col cols="12" md="2">
+                                        <v-text-field density="compact" variant="outlined"
+                                            :value="`${tiers.t_anneenaissance}-${tiers.t_moisnaissance}-${tiers.t_journaissance}`"
+                                            label="Date de naissance"
+                                        ></v-text-field>
+                                    </v-col>
+                                    <v-col cols="12"  md="2">
+                                        <v-text-field density="compact" v-model="tiers.t_telephone" label="Téléphone" variant="outlined"></v-text-field>
+                                    </v-col> 
+                                    <v-col cols="12" md="4">
+                                        <v-text-field density="compact" v-model="tiers.t_email" label="E-mail" variant="outlined"></v-text-field>
+                                    </v-col> 
+                                    <v-col cols="12"  md="2">
+                                        <v-text-field density="compact" v-model="tiers.t_pays" label="Pays" variant="outlined"></v-text-field>
+                                    </v-col> 
+                                    <v-col cols="12"  md="2">
+                                        <v-text-field density="compact" v-model="tiers.t_codePostal" label="Code Postal" variant="outlined"></v-text-field>
+                                    </v-col> 
+                                    <v-col cols="12" md="3">
+                                        <v-text-field density="compact" v-model="tiers.t_ville" label="Ville" variant="outlined"></v-text-field>
+                                    </v-col> 
+                                    <v-col cols="12"  md="5">
+                                        <v-text-field  density="compact" v-model="tiers.t_adresse1" label="Adresse" variant="outlined"></v-text-field>
+                                    </v-col> 
+                                </v-row>
+                        </v-tabs-window-item>
+                        <v-tabs-window-item value="tab_2" style="margin: 20px;" >
+                            <v-row >
+                                <v-col  cols="12" md="1">
+                                    <v-text-field density="compact" label="Genre" v-model="tiers.t_sexe" variant="outlined"></v-text-field>
+                                </v-col>
+                                <v-col  cols="12" md="3">
+                                    <v-text-field density="compact" v-model="tiers.t_prenom" label="Prénom" variant="outlined"></v-text-field>
+                                </v-col>
+                                <v-col cols="12" md="4" >
+                                    <v-text-field  v-model="tiers.t_libelle" label="Nom" density="compact" variant="outlined"></v-text-field>
+                                </v-col>
+                                <v-col cols="12" md="2">
+                                    <v-text-field density="compact" 
+                                        variant="outlined"
+                                        v-model="tiers.t_datenaissance"
+                                        label="Date de naissance"
+                                    ></v-text-field>
+                                </v-col>
+                                <v-col cols="12"  md="2">
+                                    <v-text-field density="compact" v-model="tiers.t_telephone" label="Téléphone" variant="outlined"></v-text-field>
+                                </v-col> 
+                                <v-col cols="12" md="4">
+                                    <v-text-field density="compact" v-model="tiers.t_email" label="E-mail" variant="outlined"></v-text-field>
+                                </v-col> 
+                                <v-col cols="12"  md="2">
+                                    <v-text-field density="compact" v-model="tiers.t_pays" label="Pays" variant="outlined"></v-text-field>
+                                </v-col> 
+                                <v-col cols="12"  md="2">
+                                    <v-text-field density="compact" v-model="tiers.t_codePostal" label="Code Postal" variant="outlined"></v-text-field>
+                                </v-col> 
+                                <v-col cols="12" md="3">
+                                    <v-text-field density="compact" v-model="tiers.t_ville" label="Ville" variant="outlined"></v-text-field>
+                                </v-col> 
+                                <v-col cols="12"  md="5">
+                                    <v-text-field  density="compact" v-model="tiers.t_adresse1" label="Adresse" variant="outlined"></v-text-field>
+                                </v-col> 
+                            </v-row>
+                        </v-tabs-window-item>
+                        <v-tabs-window-item value="tab_3">
+                        </v-tabs-window-item>
+                    </v-tabs-window>
+                </v-card>
+                    
+            </v-dialog>
+        </div> -->
+        <div  class="text-center" >
+        <v-dialog 
+        v-model="dialogueFiltre"
+        max-width="600"
+        width="600" >
+            <v-card  prepend-icon="mdi-shopping-search" 
+            :text="typeFiltre(tab)"
+            title="Filtrage"
+            >
+            
+                <v-card-text >
+                    <v-tabs-window v-model="tab" >
+                        <v-tabs-window-item value="tab_1">
+                            <!-- <div class="d-flex justify-center"> -->
+                                <v-row style="margin-top: 10px">
+                                    <v-col  cols="12" md="5" sm="12">
+                                        <v-text-field clearable type="date" label="Date Début" v-model="filtreParams.date_debut" variant="outlined"></v-text-field>
+                                    </v-col>
+                                    <v-col  cols="12" md="5" sm="12">
+                                        <v-text-field type="date" clearable  label="Date Fin" v-model="filtreParams.date_fin" variant="outlined"></v-text-field>
+                                    </v-col>
+                                </v-row>
+                            <!-- </div> -->
+                            <!-- <div > -->
+                                <v-row>
+                                    <v-col  cols="12" md="5" sm="12">
+                                        <v-checkbox style="margin-top: -45px"
+                                            v-model="exclureDate"
+                                            label="Exclure des dates"
+                                        ></v-checkbox>
+                                    </v-col>
+                                </v-row>
+                            <!-- </div> -->
+                            <!-- <div v-if="exclureDate" class="d-flex justify-center" style="margin-top: -35px;"> -->
+                                <v-row v-if="exclureDate" style="margin-top: -45px;">
+                                    <v-col  cols="12" md="5" sm="12">
+                                        <v-text-field clearable type="date" label="Date Début Exclu" v-model="filtreParams.date_debut_exclu" variant="outlined"></v-text-field>
+                                    </v-col>
+                                    <v-col  cols="12" md="5" sm="12">
+                                        <v-text-field type="date" clearable  label="Date Fin Exclu" v-model="filtreParams.date_fin_exclu" variant="outlined"></v-text-field>
+                                    </v-col>
+                                </v-row>
+                                
+                            <!-- </div> -->
+                        </v-tabs-window-item>
+                        <v-tabs-window-item value="tab_2">
+                                <v-row style="margin-top: 10px;">
+                                    <v-col  cols="12" md="6" sm="12">
+                                        <!-- <v-text-field clearable label="Filliale"  v-model="filtreParams.filliale" variant="outlined" ></v-text-field> -->
+                                        <v-combobox  variant="outlined" clearable label="Filliales" :items="itemsFilliale" multiple item-value="code" item-title="Libelle"
+                                            v-model="filtreParams.filliale"
+                                        ></v-combobox>
+                                    </v-col>
+                                    <v-col  cols="12" md="6" sm="12">
+                                        <v-combobox clearable label="Etablissements" :items="itemMagasinsOriginalOrder" multiple variant="outlined"
+                                            v-model="filtreParams.gl_etablissement"
+                                            
+                                        ></v-combobox>
+                                        <!-- <v-text-field clearable label="Etablissement"  v-model="filtreParams.gl_etablissement" variant="outlined" ></v-text-field> -->
+                                    </v-col>
+                                    <v-col  cols="12" md="4" sm="12">
+                                        <v-text-field clearable label="Promotions"  v-model="filtreParams.motif_remise" variant="outlined" ></v-text-field>
+                                    </v-col>
+                                </v-row>
+                        </v-tabs-window-item>
+                        <v-tabs-window-item value="tab_3">
+                            <v-row>
+                                <v-col  cols="12" md="6" sm="12">
+                                    <v-combobox
+                                        clearable chips multiple label="Marques" :items="store.state.marques" v-model="filtreParams.ga_libreart1" variant="outlined"
+                                    ></v-combobox>
+                                </v-col>
+                                <v-col  cols="12" md="6" sm="12">
+                                    <v-combobox
+                                        clearable chips multiple label="Thèmes"  :items="itemsThemes" v-model="filtreParams.code_theme" variant="outlined"
+                                    ></v-combobox>
+                                </v-col>
+                            </v-row>
+                                
+                        </v-tabs-window-item>
+                        <v-tabs-window-item value="tab_4">
+                                <v-row> 
+                                    <v-col  cols="12" md="4" sm="6">
+                                        <v-combobox
+                                            clearable chips multiple label="Pôles" :items="store.state.itemsPoles" v-model="filtreParams.codepole" variant="outlined"
+                                            item-value="code" item-title="libelle"
+                                            ></v-combobox>
+                                        <!-- <v-text-field clearable label="pole"  v-model="filtreParams.codepole" variant="outlined" ></v-text-field> -->
+                                    </v-col>
+                                    <v-col  cols="12" md="4" sm="6">
+                                        <v-combobox
+                                            clearable chips multiple label="Acheteur" :items="store.state.itemsAcheteurs" v-model="filtreParams.acheteur" variant="outlined"
+                                            item-value="code" item-title="libelle"
+                                        ></v-combobox>
+                                        <!-- <v-text-field clearable label="Acheteur"  v-model="filtreParams.acheteur" variant="outlined" ></v-text-field> -->
+                                    </v-col>
+                                </v-row>
+                                <v-row>
+                                    <v-col  cols="12" md="4" sm="6">
+                                        <v-combobox
+                                            clearable chips multiple label="Rayon" :items="itemsRayons" v-model="filtreParams.ga_familleniv1" variant="outlined"
+                                            
+                                        ></v-combobox>
+                                        <!-- <v-text-field clearable label="Rayon"  v-model="filtreParams.ga_familleniv1" variant="outlined" ></v-text-field> -->
+                                    </v-col>
+                                    <v-col  cols="12" md="4" sm="6">
+                                        <v-combobox
+                                            clearable chips multiple label="Famille" :items="itemsFamilles" v-model="filtreParams.ga_familleniv2" variant="outlined"
+                                            
+                                        ></v-combobox>
+                                        <!-- <v-text-field clearable label="Famille"  v-model="filtreParams.ga_familleniv2" variant="outlined" ></v-text-field> -->
+                                    </v-col>
+                                    <v-col  cols="12" md="4" sm="6">
+                                        <v-combobox
+                                            clearable chips multiple label="Sous Famille" :items="itemsSousFamilles" v-model="filtreParams.ga_familleniv3" variant="outlined"
+                                            
+                                        ></v-combobox>
+                                        <!-- <v-text-field clearable label="Sous Famille"  v-model="filtreParams.ga_familleniv3" variant="outlined" ></v-text-field> -->
+                                    </v-col>
+                                </v-row>
+                                <v-row>
+                                    <v-col  cols="12" md="4" sm="6">
+                                        <v-text-field clearable label="Code article"  v-model="filtreParams.ga_codearticle" variant="outlined" ></v-text-field>
+                                    </v-col>
+                                    <v-col  cols="12" md="4" sm="6">
+                                        <v-text-field clearable label="EAN13"  v-model="filtreParams.cab_secondaire" variant="outlined" ></v-text-field>
+                                    </v-col>
+                                    <v-col  cols="12" md="4" sm="6">
+                                        <v-text-field clearable label="Code à barre"  v-model="filtreParams.codebarre" variant="outlined" ></v-text-field>
+                                    </v-col>
+                                </v-row>
+                                <v-row>
+                                    <v-col  cols="12" md="6" sm="12">
+                                        <v-combobox
+                                            clearable chips multiple label="Collection" :items="itemsCollection" v-model="filtreParams.gl_collection" variant="outlined"
+                                        ></v-combobox>
+                                        <!-- <v-text-field clearable label="Collection"  v-model="filtreParams.gl_collection" variant="outlined" ></v-text-field> -->
+                                    </v-col>
+                                </v-row> 
+                        </v-tabs-window-item>
+                        <v-tabs-window-item value="tab_6">
+                            <div class="d-flex justify-center">
+                                <v-col  cols="12" md="6" sm="12">
+                                    <v-combobox
+                                        clearable chips label="Trier par" :items="itemsOrderBy" v-model="filtreParams.orderby" variant="outlined"
+                                        item-value="code" item-title="libelle"
+                                    ></v-combobox>
+                                </v-col>
+                                <v-col  cols="12" md="6" sm="12">
+                                    <v-text-field clearable min="0" label="Limit" type="Number" v-model="filtreParams.limit" variant="outlined" ></v-text-field>
+                                </v-col>
+                            </div>
+                        </v-tabs-window-item>
+                        <v-tabs-window-item value="tab_5">
+                            <div class="d-flex justify-center">
+                                <v-col  cols="12" md="6" sm="12">
+                                    <v-checkbox label="Téléphone" v-model="filtreParams.numTel"></v-checkbox>
+                                
+                                </v-col>
+                                <v-col  cols="12" md="6" sm="12">
+                                    <v-checkbox label="Email" v-model="filtreParams.email"></v-checkbox>
+                                </v-col>
+                            </div>
+                        </v-tabs-window-item>
+                    </v-tabs-window>
+                </v-card-text>
+                
+                <template v-slot:actions>
+                    <div class="d-flex justify-space-between w-100">
+                        <!-- Bouton Précédent toujours à gauche -->
+                        <v-btn
+                            text="Précédent"
+                            @click="tab=`tab_${Number(tab.split('_')[1])-1}`"
+                            :disabled="tab === 'tab_1'"
+                        ></v-btn>
+                        
+                        <!-- Bouton de droite qui change selon l'onglet -->
+                        <v-btn
+                            v-if="tab != 'tab_6'"
+                            text="Suivant"
+                            @click="tab=`tab_${Number(tab.split('_')[1])+1}`"
+                        ></v-btn>
+                        <v-btn 
+                            v-if="tab == 'tab_6' && statsToGet!='all'"
+                            text="Lancer la recherche"
+                            @click="tab=`tab_1`;getStats('statistiques_ventes_tiers_etablissement',1);dialogueFiltre=false"
+                            color="primary"
+                        ></v-btn>
+                        <v-btn 
+                            v-if="tab == 'tab_6' && statsToGet=='all'"
+                            text="Lancer la recherche"
+                            @click="tab=`tab_1`;filtreSingleParams=filtreParams;filtreSingleParams.gp_tiers=null;getStatsTiers('search_ventes');dialogueFiltre=false"
+                            color="primary"
+                        ></v-btn>
+                    </div>
+                </template>
+            </v-card>
+        </v-dialog>
+        </div>
+        <!-- <div  class="text-center">
+            <v-dialog
+                v-model="dialogErreur"
+                width="100"
+            >
+            <v-card>
+                <p class="mt-4 text-h6">Volume de données trop grand...</p>
+                <p class="text-caption">Ajouter plus de filtre</p>
+                <template v-slot:actions>
+                    <div class="d-flex justify-space-between w-100">
+                        <v-btn
+                            text="Ok"
+                            @click="dialogErreur=false;statsToGet='all';dialogueFiltre=true"
+                        ></v-btn>
+                    </div>
+                </template>
+            </v-card>
+            </v-dialog>
+        </div> -->
+        <div class="text-center">
+            <v-dialog persistent v-model="dialogSpin" 
+                max-width="600"
+                width="600">
+                <!-- <div :class="{'pointer-events-none': dialogSpin}">
+                </div> -->
+                <!-- <v-card> -->
+                    <div v-if="dialogErreur" class="loading-content" width="400px">
+                        <p class="mt-4 text-h6">Volume de données trop grand...</p>
+                        <p class="text-caption">Ajouter plus de filtre</p>
+                        <!-- <template v-slot:actions> -->
+                            <div >
+                                <v-btn
+                                    text="Ok"
+                                    @click="dialogSpin=false;dialogErreur=false"
+                                ></v-btn>
+                            </div>
+                        <!-- </template> -->
+                    </div>
+                    <div v-if="!dialogErreur" class="loading-content" width="400px">
+                        <v-progress-circular
+                            indeterminate
+                            size="64"
+                            width="6"
+                            color="primary"
+                        />
+                        <p class="mt-4 text-h6">Chargement en cours...</p>
+                        <p class="text-caption">Veuillez patienter</p>
+                    </div>
+                    <template v-slot:actions>
+                        <div class="d-flex justify-space-between w-100">
+                            <v-btn
+                                text="Ok"
+                                @click="dialogSpin=false;dialogErreur=false"
+                            ></v-btn>
+                        </div>
+                    </template>
+                <!-- </v-card> -->
+                    
+                
+
+            </v-dialog>
+        </div>
+        
+        <div  class="text-center">
+            <v-dialog 
+                v-model="dialogueFiltres"
+                max-width="600"
+                width="600" >
+                    <v-card  prepend-icon="mdi-shopping-search" 
+                    text="Filtres prédéfinies "
+                    title="Filtrage"
+                    >
+                        <v-card-text >
+                        <v-row style="margin-top:30px">
+                            <v-btn color="primary" @click="getStats('statistiques_ventes_tiers_etablissement_monoRayon',1);dialogueFiltres=false">
+                                Client Mono Rayon
+                            </v-btn>
+                        </v-row >
+                        <v-row style="margin-top:30px">
+                            <v-btn color="primary">
+                                Age Moyen pat Etab
+                            </v-btn>
+                        </v-row >
+                        <v-row style="margin-top:30px">
+                            <v-btn color="primary">
+                                % Par marque par Etab
+                            </v-btn>
+                        </v-row>
+                        </v-card-text>
+                    </v-card>
+            </v-dialog>
+        </div>
+        <v-dialog
+            v-model="imageDialog"
+            width="600"
+        >
+            <v-card width="600">
+                <v-img
+                    width="600"
+                    cover
+                    :src="srcImage"
+                ></v-img>
+            </v-card>
+        </v-dialog>
+    </div>
+</template>
+
+<script setup>
+import { reactive, onMounted, ref, computed, watch, toRaw, onUnmounted } from 'vue'
+import axios from 'axios'
+import store from './store'
+import * as XLSX from 'xlsx';
+import {
+    Chart as ChartJS,
+        Title,
+        Tooltip,
+        Legend,
+        ArcElement,
+        BarElement,
+        CategoryScale,
+        LinearScale 
+    } from 'chart.js'
+import { Pie, Bar } from 'vue-chartjs'
+// import Achat12 from './Achat12.vue';
+
+const isBarChart = ref(false)
+let isPercent = ref(false)
+const stats = ref([])
+const isVisible = ref(false)
+const loadingMore = ref(false)
+const observerTarget = ref(null)
+const currentPage = ref(1)
+const hasMoreData = ref(true)
+let imageDialog=ref(false)
+let srcImage=ref()
+let observer = null
+let tab=ref('tab_1')
+let dialogueDate=ref(false)
+let date=ref()
+let exclureDate=ref(false)
+let dialogueFiltres=ref(false)
+let tabTiers=ref('tab_2')
+let dialogErreur=ref(false)
+// let itemsOrderBy=ref([
+//     {code:'total_ttc_etablissement Asc',libelle:'TTC Asc'},
+//     {code:'total_ttc_etablissement Desc',libelle:'TTC Desc'},
+//     {code:'nb_ventes_etablissement Asc',libelle:'Qté Asc'},
+//     {code:'nb_ventes_etablissement Desc',libelle:'Qté Desc'}])
+let filtreParams=ref({
+        date_debut:'2025-10-01' ,
+        date_fin:'2025-10-31' ,
+        date_debut_exclu: exclureDate.value?'2025-10-01':null ,
+        date_fin_exclu: exclureDate.value?'2025-10-01':null ,
+        gp_tiers:[] ,
+        gl_etablissement: [] ,
+        code_acheteur: null ,
+        codepole: null ,
+        ga_libreart1: null ,
+        code_theme:null ,
+        ga_familleniv1: null ,
+        ga_familleniv2: null ,
+        ga_familleniv3: null ,
+        ga_codearticle:null ,
+        codebarre: null ,
+        cab_secondaire: null ,
+        gl_collection: null ,
+        motif_remise: null,
+        numTel: null,
+        email: null,
+        orderby: null,
+        limit : 100
+})
+let filtreSingleParams=ref({
+        date_debut:'2025-10-01' ,
+        date_fin:'2025-12-31' ,
+        date_debut_exclu: exclureDate.value?'2025-10-01':null ,
+        date_fin_exclu: exclureDate.value?'2025-10-01':null ,
+        gp_tiers:[] ,
+        gl_etablissement: null ,
+        code_acheteur: null ,
+        codepole: null ,
+        ga_libreart1: null ,
+        code_theme:null ,
+        ga_familleniv1: null ,
+        ga_familleniv2: null ,
+        ga_familleniv3: null ,
+        ga_codearticle:null ,
+        codebarre: null ,
+        cab_secondaire: null ,
+        gl_collection: null ,
+        motif_remise: null,
+        numTel: null,
+        email: null,
+        orderby: null,
+        limit : null
+})
+let statsTableFiltred=ref([])
+let filterTiers=ref({
+    t_tiers:null,
+    t_libelle:null,
+    t_prenom:null,
+    t_sexe:null,
+    t_anneenaissance:null,
+    t_telephone:null,
+    t_email:null,
+    t_etablissement:null,
+    gl_etablissement:null,
+    t_codepostal:null,
+    gl_totalttc:null
+
+})
+let itemsCollection=ref(['H21','R21','E21','H22','R22','E22','H23','R23','E23','H24','R24','E24','H25','R25','E25'])
+function addTiers(tiers,value){
+    if(value){
+        filtreSingleParams.value.gp_tiers.push(tiers)
+    }else{
+        filtreSingleParams.value.gp_tiers = filtreSingleParams.value.gp_tiers.filter(el => el != tiers)
+    }
+}
+let isChecked=ref(false)
+function checkTiers(value){
+    filtreSingleParams.value.gp_tiers=[]
+    for(let i=0;i<statsTableFiltred.value.length; i++){
+        statsTableFiltred.value[i].selected=value
+        if(value){
+            filtreSingleParams.value.gp_tiers.push(statsTableFiltred.value[i].gp_tiers)
+        }else{
+            filtreSingleParams.value.gp_tiers=[]
+        }   
+    }   
+}
+function filterStatsTable() {
+    const filters = filterTiers.value
+    const data = statsTable.value.slice(0, 5000)
+    
+    // Filtrer le tableau
+    statsTableFiltred.value = data.filter(item => { 
+        if(item.t_tiers){
+            return Object.keys(filters).every(key => {
+                const filterValue = filters[key]
+                let itemValue = item[key]
+                
+                // Si le filtre est null, undefined ou vide string, on ignore cette condition
+                if (filterValue === null || 
+                    filterValue === undefined || 
+                    filterValue === '' ||
+                    (typeof filterValue === 'number' && isNaN(filterValue))) {
+                    return true
+                }
+                
+                // Comparaison insensible à la casse pour les strings
+                // if (typeof filterValue === 'string' && typeof itemValue === 'string') {
+                //     return itemValue.toLowerCase().includes(filterValue.toLowerCase())
+                // }
+                itemValue=itemValue.toString()
+                if (typeof filterValue === 'string' && typeof itemValue === 'string') {
+                    // Vérification des opérateurs de comparaison (numérique ou textuel)
+                    // Ajout de "!=" dans la regex de détection
+                    if (filterValue.trim().match(/^[<>!]=?|=/)) {
+                        try {
+                            // Extraction de l'opérateur et de la valeur
+                            // Modifié pour capturer tout ce qui suit l'opérateur (pas juste des nombres)
+                            const match = filterValue.match(/^([<>!]=?|=)?\s*(.+)$/);
+                            
+                            if (match) {
+                                const operator = match[1] || '=';
+                                const compareValueStr = match[2].trim();
+                                
+                                // Essayer de convertir en nombre pour les comparaisons numériques
+                                const compareValueNum = parseFloat(compareValueStr);
+                                const itemNum = parseFloat(itemValue);
+                                
+                                // Si les deux sont des nombres valides, faire une comparaison numérique
+                                if (!isNaN(compareValueNum) && !isNaN(itemNum)) {
+                                    // Comparaison numérique
+                                    switch (operator) {
+                                        case '>':
+                                            return itemNum > compareValueNum;
+                                        case '>=':
+                                            return itemNum >= compareValueNum;
+                                        case '<':
+                                            return itemNum < compareValueNum;
+                                        case '<=':
+                                            return itemNum <= compareValueNum;
+                                        case '=':
+                                            return itemNum === compareValueNum;
+                                        case '!':
+                                            return itemNum !== compareValueNum;
+                                        case '<>':
+                                            return itemNum !== compareValueNum;
+                                        default:
+                                            return itemValue.toLowerCase().includes(filterValue.toLowerCase());
+                                    }
+                                } else {
+                                    // Comparaison textuelle avec opérateurs
+                                    switch (operator) {
+                                        case '=':
+                                            // Égalité textuelle (insensible à la casse)
+                                            return itemValue.toLowerCase() === compareValueStr.toLowerCase();
+                                        case '!':
+                                            // Différence textuelle (insensible à la casse)
+                                            return itemValue.toLowerCase() !== compareValueStr.toLowerCase();
+                                        case '<>':
+                                            // Différence textuelle (insensible à la casse) - alias de !=
+                                            return itemValue.toLowerCase() !== compareValueStr.toLowerCase();
+                                        case '>':
+                                            // Supérieur à (comparaison lexicographique)
+                                            return itemValue.toLowerCase() > compareValueStr.toLowerCase();
+                                        case '>=':
+                                            // Supérieur ou égal à (comparaison lexicographique)
+                                            return itemValue.toLowerCase() >= compareValueStr.toLowerCase();
+                                        case '<':
+                                            // Inférieur à (comparaison lexicographique)
+                                            return itemValue.toLowerCase() < compareValueStr.toLowerCase();
+                                        case '<=':
+                                            // Inférieur ou égal à (comparaison lexicographique)
+                                            return itemValue.toLowerCase() <= compareValueStr.toLowerCase();
+                                        default:
+                                            return itemValue.toLowerCase().includes(filterValue.toLowerCase());
+                                    }
+                                }
+                            }
+                        } catch (e) {
+                            // En cas d'erreur, retourne à la comparaison textuelle
+                            console.warn('Erreur dans la comparaison:', e);
+                        }
+                    }
+                    
+                    // Par défaut: comparaison textuelle insensible à la casse (contains)
+                    return itemValue.toLowerCase().includes(filterValue.toLowerCase());
+                }
+                
+                // Comparaison exacte pour les autres types
+                return itemValue == filterValue
+            })
+        }
+        // Vérifier chaque propriété du filtre
+        
+    })
+    
+    // console.log(`${statsTableFiltred.value.length} éléments filtrés sur ${data.length}`)
+    return statsTableFiltred.value
+}
+    let readyToExport=ref(true)
+    watch(
+        filterTiers,
+        (newValue, oldValue) => {
+            filterStatsTable()
+        },
+        { deep: true } // Important pour surveiller les changements dans l'objet
+    )
+    watch(
+        filtreSingleParams,
+        (newValue, oldValue) => {
+            readyToExport.value=false
+        },
+        { deep: true } // Important pour surveiller les changements dans l'objet
+    )
+    let axe=ref({
+        x:'t_etablissement',
+        y:'total_ttc_global',
+        showPercent:false,
+        source:'TCD'
+    })
+    watch(
+        axe,
+        (newValue, oldValue) => {
+            chartData1()
+        },
+        { deep: true } // Important pour surveiller les changements dans l'objet
+    )
+    // stats présentation
+    // Options séparées
+        ChartJS.register(
+            Title,
+            Tooltip,
+            Legend,
+            ArcElement,
+            BarElement,
+            CategoryScale,
+            LinearScale
+        )
+
+        const pieOptions = {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { position: 'right' }
+            }
+        }
+
+        const barOptions = {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: { beginAtZero: true }
+            }
+        }
+        // chartData reste le même pour les deux
+        const chartData = computed(() => {
+            const data = chartData1()
+            return {
+                labels: data.tabTheme,
+                datasets: [{
+                label: `Données ${axe.value.showPercent?'% ':''}`,
+                data: data.tabQte,
+                backgroundColor: data.colorTab
+                }]
+            }
+        })
+
+    let grapheType=ref()
+        // New
+    function chartData1() {
+        const qte = { autre: 0 };
+        const colorTab = [generateRandomColor()];
+        let sum = 0;
+        
+        const data = getDataSource();
+        // const { axe.value.x, axe.value.y, showPercent } = axe.value;
+        // axe.value.x, axe.value.y, showPercent
+        // console.log({ axe.value.x, axe.value.y, showPercent } );
+        
+        // Traitement unique
+        Object.values(data).forEach(item => {
+            if (!item || item[axe.value.x] === undefined) return;
+            
+            const xVal = item[axe.value.x].toString();
+            const yVal = Number(item[axe.value.y]) || 0;
+            
+            if (!xVal) {
+                qte.autre += yVal;
+            } else {
+                if (!qte[xVal]) {
+                    colorTab.push(generateRandomColor());
+                    qte[xVal] = yVal;
+                } else {
+                    qte[xVal] += yVal;
+                }
+            }
+            sum += yVal;
+        });
+        
+        // Nettoyage et retour
+        if (qte.autre === 0) {
+            delete qte.autre;
+            colorTab.shift();
+        }
+        
+        const tabTheme = Object.keys(qte);
+        let tabQte = Object.values(qte);
+        
+        if (axe.value.showPercent) {
+            const factor = 100 / sum;
+            tabQte = tabQte.map(value => value * factor);
+        }
+        // console.log({ tabTheme, colorTab, tabQte });
+        
+        return { tabTheme, colorTab, tabQte };
+        
+        function getDataSource() {
+            return grapheType.value === 'tiers' 
+                ? tiersTable.value
+                : axe.value.source === 'GLOBAL'
+                    ? statsTable.value
+                    : statsTableFiltred.value;
+        }
+        
+        function generateRandomColor() {
+            return '#' + ((Math.random() * 0xFFFFFF) << 0).toString(16).padStart(6, '0');
+        }
+    } 
+        // 
+
+
+// Options du graphique
+const chartOptions = {
+    responsive: true,
+    maintainAspectRatio: false,
+
+} 
+
+
+let dialogStatsTiers=ref(false)
+let statsTable=ref([])
+let statsTiers=ref()
+let tiersTable=ref([])
+let tabEtabs=ref('tab_1')
+let tabTiersInfos=ref('tab_2')
+let dialogTiers=ref(false)
+let tiers=ref()
+let  formattedBirthDate = ()=>{
+//   const { t_anneenaissance, t_moisnaissance, t_journaissance } = tiers.value;
+  
+  // Vérifier que tous les champs existent
+  if (!tiers.value.t_anneenaissance || !tiers.value.t_moisnaissance || !tiers.value.t_journaissance) {
+    return '';
+  }
+  
+  // Pad avec des zéros pour les mois/jours à un chiffre
+  const year = String(tiers.value.t_anneenaissance);
+  const month = String(tiers.value.t_moisnaissance).padStart(2, '0');
+  const day = String(tiers.value.t_journaissance).padStart(2, '0');
+//   console.log(`${year}-${month}-${day}`);
+  
+  return `${year}-${month}-${day}`;
+};
+let dialogueFiltre=ref(false)
+let statsToGet=ref()
+function getElement(element,niv) {
+    const niveau1 = Object.values(element)[0]; 
+    const niveau2 = Object.values(niveau1)[0];
+    const niveau3 = Object.values(niveau2)[0];
+    const niveau4 = Object.values(niveau3)[0];
+    const niveau5 = Object.values(niveau4)[0];
+    if(niv==1){
+    return niveau5
+    }else if(niv==2){
+    return niveau4
+    }else if(niv==3){
+    return niveau3
+    }else if(niv==4){
+    return niveau2
+    }else if(niv==5){
+    return niveau1
+    }
+}
+const initObserver = () => {
+  const options = {
+    root: null,
+    rootMargin: '100px',
+    threshold: 0.1
+  }
+
+  observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting && !loadingMore.value && hasMoreData.value) {
+        loadMore()
+      }
+    })
+  }, options)
+
+  if (observerTarget.value) {
+    observer.observe(observerTarget.value)
+  }
+}
+let magasins = ref({
+    reflex: {code:4, 'filliale':'Reflex', 'etabliss':['WEDI','WEBE','WENL','WETR','WOOM','WCAM','WAMZ']},
+    etrier: {code:5, 'filliale':'Etrier', 'etabliss':['CA24','VX05','PR25']},
+    begique: {code:3, 'filliale':'Edisac Belgique', 'etabliss':['BR08','NP19','GE22','OO10']},
+    nord: {code:6, 'filliale':'Edisac Nord', 'etabliss':['DK03','MN01','EN11','FT04','LI02','RO06','LO07']},
+    pdc: {code:7, 'filliale':'Edisac PDC', 'etabliss':['AR09','CO18','HB21']}
+})
+
+// Items Filliale générés dynamiquement depuis magasins
+let itemsFilliale = computed(() => {
+    return Object.entries(magasins.value).map(([code, data]) => ({
+        code: code,
+        Libelle: data.filliale
+    }))
+})
+let itemsOrderBy=ref(['ca_global','ca_etablissement','nb_ventes_global','nb_ventes_etablissement','moyenne_ttc_global','moyenne_ttc_etablissement','pourcentage_ca','derniere_vente','premiere_vente','nom_client','etablissement'])
+// Item Magasins générés dynamiquement (tous les établissements)
+let itemMagasins = computed(() => {
+    return Object.values(magasins.value).flatMap(magasin => magasin.etabliss)
+})
+
+// Alternative: exactement le même ordre que votre code original
+let itemMagasinsOriginalOrder = computed(() => {
+    // Si aucune filliale sélectionnée, retourner tableau vide ou tous les magasins
+    if (! filtreParams.value.filliale || filtreParams.value.filliale.length === 0) {
+        // return []
+        filtreParams.value.gl_etablissement = []
+        // Ou si vous voulez tous les magasins quand rien n'est sélectionné :
+        return Object.values(magasins.value).flatMap(magasin => magasin.etabliss)
+    }
+    
+    // Concaténer les établissements dans l'ordre spécifique selon les filliales sélectionnées
+    let result = []
+    filtreParams.value.gl_etablissement = []
+    // Toujours dans cet ordre spécifique : nord, pdc, begique, etrier, reflex
+    const ordreFilliales = ['nord', 'pdc', 'begique', 'etrier', 'reflex']
+    ordreFilliales.forEach(codeFilliale => {
+        // Ajouter seulement si la filliale est sélectionnée
+        if (filtreParams.value.filliale.map((x) => x=x.code).includes(codeFilliale)) {
+            result.push(...(magasins.value[codeFilliale]?.etabliss || []))
+            filtreParams.value.gl_etablissement.push(...(magasins.value[codeFilliale]?.etabliss || []))   
+        }
+    })
+    return result
+})
+const exportToExcel = (excelData) => {
+    // console.log(excelData);
+    
+    // const flatData = flattenArticles(fabricant);
+    // console.log(store.state.listeReceptions.data);
+    // let excelData=statsTableFiltred.value
+    // for (let tiers in stats.value){
+    //     // console.log(stats.value[tiers]);
+    //     stats.value[tiers][Object.keys(stats.value[tiers])[0]]
+    //     excelData.push(stats.value[tiers][Object.keys(stats.value[tiers])[0]])
+    //     // for (let etab in stats.value[tiers]){
+    //     //     // console.log(stats.value[tiers][etab]);
+    //     //     excelData.push(stats.value[tiers][etab])
+    //     // }
+    // }
+    // console.log(excelData);
+    
+    const worksheet = XLSX.utils.json_to_sheet(excelData);
+    
+    
+    const workbook = XLSX.utils.book_new();
+    
+    XLSX.utils.book_append_sheet(workbook, worksheet, `EXPORT_STATS_`);
+    XLSX.writeFile(workbook, `clients_${getCurrentDateYYYYMMDD()}.xlsx`);
+};
+function getCurrentDateYYYYMMDD() {
+    const today = new Date();
+    const year = today.getFullYear();
+    const month = String(today.getMonth() + 1).padStart(2, '0'); // Mois commence à 0
+    const day = String(today.getDate()).padStart(2, '0');
+    return `${year}${month}${day}`;
+}
+
+function typeFiltre(tab){
+    let text='filtre'
+    switch (tab) {
+        case 'tab_1':
+            text='Veuillez Sélectionner les dates'
+            break;
+        case 'tab_2':
+            text='Veuillez Sélectionner les établissements'
+            break;
+        case 'tab_3':
+            text='Veuillez Sélectionner les Marques & Thèmes'
+            break;
+        case 'tab_4':
+            text='Veuillez Sélectionner les classfications Aricles'
+            break;
+        case 'tab_5':
+            text='Veuillez indiquer l’odre les critères Clients'
+            break
+        case 'tab_6':
+            text='Veuillez indiquer l’odre de trie et le limit'
+            break
+        default:
+            text='filtre'
+            break;
+    }
+    return text
+}
+
+function setVisible(tiers,type){
+    if(type=='allstats'){
+        for(let etab in stats.value[tiers.gp_tiers]){
+            stats.value[tiers.gp_tiers][etab].visible=!stats.value[tiers.gp_tiers][etab].visible
+        }
+    }else if(type=='ticket'){
+         for(let ligne in statsTiers.value[tiers.gl_etablissement][tiers.numero]){
+           statsTiers.value[tiers.gl_etablissement][tiers.numero][ligne].visible.ticket=!statsTiers.value[tiers.gl_etablissement][tiers.numero][ligne].visible.ticket
+        }
+    }else if(type=='ligne'){
+        for(let ligne in statsTiers.value[tiers.gl_etablissement][tiers.numero]){
+            statsTiers.value[tiers.gl_etablissement][tiers.numero][ligne].visible.ligne=!statsTiers.value[tiers.gl_etablissement][tiers.numero][ligne].visible.ligne
+        }
+    }
+    
+}
+function totalTiers(tiers,etab,numero_1){
+  
+    let totalTTC=0
+    let totalQte=0
+    
+    for(let etab in stats.value[tiers.gp_tiers]){
+        totalTTC+=Number(stats.value[tiers.gp_tiers][etab].total_ttc_etablissement?stats.value[tiers.gp_tiers][etab].total_ttc_etablissement:stats.value[tiers.gp_tiers][etab].total_ttc_global)
+        totalQte+=Number(stats.value[tiers.gp_tiers][etab].nb_ventes_etablissement?stats.value[tiers.gp_tiers][etab].nb_ventes_etablissement:stats.value[tiers.gp_tiers][etab].nb_ventes_global)
+    }
+    
+    return {
+        totalTTC:Number(totalTTC).toFixed(2),
+        totalQte:totalQte
+    }
+}
+function totalTiersDetails(etab,numero){
+    let totalTTC=0
+    let totalQte=0
+    if(numero){
+        for(let numLigne in statsTiers.value[etab][numero]){
+            // console.log(statsTiers.value[etab][numero][numLigne]);
+            
+            totalTTC+=Number(statsTiers.value[etab][numero][numLigne].gl_totalttc)
+            totalQte+=Number(statsTiers.value[etab][numero][numLigne].gl_qtestock)
+        }
+    }
+    else {
+        for(let numero in statsTiers.value[etab]){
+             for(let numLigne in statsTiers.value[etab][numero]){
+                totalTTC+=Number(statsTiers.value[etab][numero][numLigne].gl_totalttc)
+                totalQte+=Number(statsTiers.value[etab][numero][numLigne].gl_qtestock)
+            }
+        }
+    }
+    
+    return {
+        totalTTC:Number(totalTTC).toFixed(2),
+        totalQte:totalQte.toFixed(0)
+    }
+}
+let itemsThemes = computed(() => {
+  if (!filtreParams.value.ga_libreart1 || filtreParams.value.ga_libreart1.length === 0) {
+    return [...new Set(store.state.themes.map(theme => theme.split('|')[0].trim()))]
+  }
+
+  const codesMarquesSelectionnes = filtreParams.value.ga_libreart1.map(item => {
+    if (typeof item === 'string') {
+      return item.split('-')[0].trim()
+    } else {
+      return item.code ? item.code.split('-')[0].trim() : ''
+    }
+  }).filter(code => code !== '')
+
+  return [...new Set(store.state.themes
+    .filter(theme => {
+      const themeParts = theme.split('|')
+      if (themeParts.length < 2) return false
+      
+      const codeMarqueTheme = themeParts[1].trim()
+      return codesMarquesSelectionnes.includes(codeMarqueTheme)
+    })
+    .map(theme => theme.split('|')[0].trim()))]
+})
+let itemsRayons = computed(() => {
+  if (!filtreParams.value.ga_libreart1 || filtreParams.value.ga_libreart1.length === 0) {
+    return [...new Set(store.state.rayons.map(Rayon =>`${Rayon.split('|')[1].trim()} - ${Rayon.split('|')[2].trim()}` ))]
+  }
+
+  const codesMarquesSelectionnes = filtreParams.value.ga_libreart1.map(item => {
+    if (typeof item === 'string') {
+      return item.split('-')[0].trim()
+    } else {
+      return item.code ? item.code.split('-')[0].trim() : ''
+    }
+  }).filter(code => code !== '')
+
+  return [...new Set(store.state.rayons
+    .filter(Rayon => {
+      const RayonsParts = Rayon.split('|')
+    //   console.log(RayonsParts);
+      
+      if (RayonsParts.length < 2) return false
+    //   console.log(codesMarquesSelectionnes);
+      
+      const codeMarqueRayons = RayonsParts[0].trim()
+      return codesMarquesSelectionnes.includes(codeMarqueRayons)
+    })
+    .map(Rayon =>`${Rayon.split('|')[1].trim()} - ${Rayon.split('|')[2].trim()}` ))]
+})
+let itemsFamilles = computed(() => {
+  if (!filtreParams.value.ga_libreart1 || filtreParams.value.ga_libreart1.length === 0) {
+    return [...new Set(store.state.familles.map(Famille =>`${Famille.split('|')[2].trim()} - ${Famille.split('|')[3].trim()}` ))]
+  }
+
+  const codesMarquesSelectionnes = filtreParams.value.ga_libreart1.map(item => {
+    if (typeof item === 'string') {
+      return item.split('-')[0].trim()
+    } else {
+      return item.code ? item.code.split('-')[0].trim() : ''
+    }
+  }).filter(code => code !== '')
+
+  return [...new Set(store.state.familles
+    .filter(Famille => {
+      const FamillesParts = Famille.split('|')
+    //   console.log(RayonsParts);
+      
+      if (FamillesParts.length < 2) return false
+    //   console.log(codesMarquesSelectionnes);
+      
+      const codeMarqueFamilles = FamillesParts[0].trim()
+      return codesMarquesSelectionnes.includes(codeMarqueFamilles)
+    })
+    .map(Famille =>`${Famille.split('|')[2].trim()} - ${Famille.split('|')[3].trim()}` ))]
+})
+let itemsSousFamilles = computed(() => {
+  if (!filtreParams.value.ga_libreart1 || filtreParams.value.ga_libreart1.length === 0) {
+    return [...new Set(store.state.sousFamilles.map(SousFamille =>`${SousFamille.split('|')[3].trim()} - ${SousFamille.split('|')[4].trim()}` ))]
+  }
+
+  const codesMarquesSelectionnes = filtreParams.value.ga_libreart1.map(item => {
+    if (typeof item === 'string') {
+      return item.split('-')[0].trim()
+    } else {
+      return item.code ? item.code.split('-')[0].trim() : ''
+    }
+  }).filter(code => code !== '')
+
+  return [...new Set(store.state.sousFamilles
+    .filter(SousFamille => {
+      const SousFamillesParts = SousFamille.split('|')
+    //   console.log(RayonsParts);
+      
+      if (SousFamillesParts.length < 2) return false
+    //   console.log(codesMarquesSelectionnes);
+      
+      const codeMarqueSousFamilles = SousFamillesParts[0].trim()
+      return codesMarquesSelectionnes.includes(codeMarqueSousFamilles)
+    })
+    .map(SousFamille =>`${SousFamille.split('|')[3].trim()} - ${SousFamille.split('|')[4].trim()}` ))]
+})
+let loading=ref(false)
+let dialogSpin=ref(false)
+async function getStatsTiers(type,tiers){
+    
+    dialogSpin.value=true
+    if(tiers){
+        filtreSingleParams.value.gp_tiers.push(tiers)
+    }
+    filtreSingleParams.value = {
+        ...filtreSingleParams.value,
+        filliale: null,
+        gl_etablissement:filtreSingleParams.value.gl_etablissement&&filtreSingleParams.value.gl_etablissement.length==0?filtreSingleParams.value.gl_etablissement.map(x=>x=x.code):null ,
+        // gp_tiers: filtreSingleParams.value.gp_tiers?filtreSingleParams.value.gp_tiers.map(x=>x=x.code):null  ,
+        codepole: filtreSingleParams.value.codepole?filtreSingleParams.value.codepole.map(x=>x=x.code):null  ,
+        ga_libreart1: filtreSingleParams.value.ga_libreart1?filtreSingleParams.value.ga_libreart1.map(x=>x=x.split("-")[0].trim()):null  ,
+        code_theme:filtreSingleParams.value.code_theme?filtreSingleParams.value.code_theme.map(x=>x=x.split("-")[0].trim()):null  ,
+        ga_familleniv1: filtreSingleParams.value.ga_familleniv1?filtreSingleParams.value.ga_familleniv1.map(x=>x=x.split('-')[0].trim()):null  ,
+        ga_familleniv2: filtreSingleParams.value.ga_familleniv2?filtreSingleParams.value.ga_familleniv2.map(x=>x=x.split('-')[0].trim()):null  ,
+        ga_familleniv3: filtreSingleParams.value.ga_familleniv3?filtreSingleParams.value.ga_familleniv3.map(x=>x=x.split('-')[0].trim()):null 
+    }
+    // else{
+    //     filtreSingleParams.value.gp_tiers=null
+    // }
+    // console.log(filtreSingleParams.value);
+    // if(filtreSingleParams.value.gp_tiers.length>0){
+        grapheType.value='tiers';
+        axe.value={x:'gl_etablissement',y:'gl_totalttc'};
+         let url = `https://my.edisac.com/api/statistics/${type}`
+        let config = {
+            method: 'post',
+            url: url,
+            data:filtreSingleParams.value
+        }
+        
+        return axios.request(config)
+            .then((response) => { 
+                if(response.data.statut=='erreur'){
+                    loading.value=false
+                    dialogErreur.value=true
+                }else{
+                    statsTiers.value=response.data.stats
+                    tiersTable.value=response.data.tiersTable
+                    dialogStatsTiers.value=true;
+                    loading.value=false
+                    readyToExport.value=true
+                    dialogSpin.value=false
+                }
+                
+            })
+            .catch((error) => {
+            console.log(error)
+            })
+    // }
+    
+}
+async function getClients(code_tiers){   
+
+    let url=    `https://my.edisac.com/api/clients`
+    let config = {
+    method: 'get',
+    url: url,
+    params : {
+        tiers:code_tiers
+    }
+    };
+    return   axios.request(config)
+    .then((response) => {
+        
+        tiers.value=response.data[0] 
+        tiers.value.t_datenaissance=formattedBirthDate()
+        
+    })
+    .catch((error) => {
+    console.log(error);
+    });
+
+}
+async function getStats(type,page = 1){
+//   store.commit('updateWaiting')
+    dialogSpin.value=true
+    let params = {
+        ...filtreParams.value,
+        filliale: null,
+        codepole: filtreParams.value.codepole?filtreParams.value.codepole.map(x=>x=x.code):null  ,
+        ga_libreart1: filtreParams.value.ga_libreart1?filtreParams.value.ga_libreart1.map(x=>x=x.split("-")[0].trim()):null  ,
+        code_theme:filtreParams.value.code_theme?filtreParams.value.code_theme.map(x=>x=x.split("-")[0].trim()):null  ,
+        ga_familleniv1: filtreParams.value.ga_familleniv1?filtreParams.value.ga_familleniv1.map(x=>x=x.split('-')[0].trim()):null  ,
+        ga_familleniv2: filtreParams.value.ga_familleniv2?filtreParams.value.ga_familleniv2.map(x=>x=x.split('-')[0].trim()):null  ,
+        ga_familleniv3: filtreParams.value.ga_familleniv3?filtreParams.value.ga_familleniv3.map(x=>x=x.split('-')[0].trim()):null 
+    }
+//   console.log(params);
+  
+  let url = `https://my.edisac.com/api/statistics/${type}?page=${page}`
+  let config = {
+    method: 'get',
+    url: url,
+    params: params
+  }
+  
+  return axios.request(config)
+    .then((response) => { 
+      const newData = response.data[Object.keys(response.data)[0]]
+      const newDataTable = response.data.tiersTable
+      if (page === 1) {
+        // Première page .slice(0, 5000)
+        stats.value = newData
+        statsTable.value =newDataTable
+        statsTableFiltred.value=statsTable.value.slice(0, 5000)
+        // console.log(statsTableFiltred.value);
+        isVisible.value = true
+      } else {
+        // Pages suivantes
+        if (newData && newData.length > 0) {
+          stats.value = [...stats.value, ...newData]
+          statsTable.value = [...statsTable.value, ...newData]
+          statsTableFiltred.value=statsTable.value.slice(0, 5000)
+          
+          
+        } else {
+          hasMoreData.value = false
+        }
+      }
+      dialogSpin.value=false
+    //   store.commit('updateWaiting')
+    })
+    .catch((error) => {
+      console.log(error)
+    //   store.commit('updateWaiting')
+      dialogSpin.value=false
+      hasMoreData.value = false
+    })
+}
+
+// Charger plus de données
+const loadMore = async () => {
+  if (loadingMore.value || !hasMoreData.value) return
+  
+  loadingMore.value = true
+  try {
+    await getStats('statistiques_ventes_tiers_etablissement',currentPage.value)
+    currentPage.value++
+  } finally {
+    loadingMore.value = false
+  }
+}
+
+// Chargement initial
+const loadInitialData = async () => {
+  await getStats('statistiques_ventes_tiers_etablissement',1)
+}
+
+async function getArticles(reference){
+        
+        let params=
+        {   
+            reference:reference.codebarre
+        }
+        let url=    `https://my.edisac.com/api/articlesdeep`
+        let config = {
+        method: 'get',
+        url: url,
+        params:params
+        };
+        return   axios.request(config)
+        .then((response) => {
+            srcImage.value=`https://www.edisac.com/images/article_la/${response.data.articles[reference.ga_libreart1][reference.code_theme][reference.ga_codearticle][reference.codebarre].imagename}`
+            imageDialog.value=true
+        })
+        .catch((error) => {
+        console.log(error);
+        });
+        
+    }
+
+onMounted(() => {
+  // Initialiser l'observer après le montage
+  setTimeout(() => {
+    initObserver()
+  }, 100)
+  
+  // Charger les premières données
+  loadInitialData()
+})
+
+onUnmounted(() => {
+  // Nettoyer l'observer
+  if (observer) {
+    observer.disconnect()
+  }
+})
+</script>
+
+<style scoped>
+.iconAdd{
+cursor: pointer;
+}
+.iconAdd:hover{
+background-color: orange;
+}
+.observer-target {
+  height: 1px;
+  width: 100%;
+  opacity: 0;
+}
+
+.loading-indicator {
+  text-align: center;
+  padding: 20px;
+  color: #666;
+}
+
+.load-more-btn {
+  margin: 20px auto;
+  display: block;
+}
+.chart-container {
+  width: 900px;    /* Largeur souhaitée */
+  height: 400px;   /* Hauteur souhaitée */
+  position: relative;
+}
+.chart-container-pie {
+  width: 1000px;    /* Largeur souhaitée */
+  height: 400px;   /* Hauteur souhaitée */
+  position: relative;
+}
+.chart-container-bar {
+  width: 1000px;    /* Largeur souhaitée */
+  height: 400px;   /* Hauteur souhaitée */
+  position: relative;
+}
+.loading-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(4px);
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  
+  /* Bloque TOUS les événements de souris */
+  cursor: not-allowed !important;
+  pointer-events: all !important;
+}
+
+.loading-overlay * {
+  pointer-events: none !important;
+}
+
+.loading-content {
+  background: white;
+  padding: 40px;
+  border-radius: 16px;
+  text-align: center;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+  
+  /* Permet les clics dans le contenu du loader */
+  pointer-events: auto !important;
+}
+
+.pointer-events-none {
+  pointer-events: none !important;
+  user-select: none !important;
+  cursor: not-allowed !important;
+}
+
+/* Empêche la sélection de texte */
+.pointer-events-none * {
+  user-select: none !important;
+}
+</style>
