@@ -6,10 +6,9 @@
             <v-toolbar color="#008080" height="30"><v-toolbar-title>Ticket?</v-toolbar-title></v-toolbar>
             <v-card-text>
                 <v-row>
-
                     <v-col cols="12" md="6">
                         <v-checkbox label="Avec ticket" v-model="ticket" @change="sTicket=false"></v-checkbox>
-                        <v-checkbox label="Sans ticket" v-model="sTicket" @change="ticket=false"></v-checkbox>
+                        <v-checkbox label="Sans ticket" style="margin-top: -40px;" v-model="sTicket" @change="ticket=false"></v-checkbox>
                     </v-col>
                 </v-row>
             </v-card-text>
@@ -69,7 +68,6 @@
             <v-card >
                 <div class="text-center pa-4">
                     <v-file-input
-                        :rules="rulesPhotos"
                         accept="image/png, image/jpeg, image/bmp"
                         label="Photos"
                         variant="outlined"
@@ -78,18 +76,8 @@
                         prepend-icon="mdi-camera"
                         @change="selectFile($event.target.files)"
                     ></v-file-input>
-                    
-                     
                 </div>
                 <v-card v-if="store.state.photoLinks.exist" >
-                    <!-- <ul>
-                        <div  v-for="el in store.state.photoLinks.id" >
-                            <v-icon  icon="$error"  color="error" @click="supprimerPhoto(el)"></v-icon>
-                            <span class="photo" @click="imageDialog=true;getPhotos(el)">{{ el }}</span>
-                            
-                        </div>
-                        
-                    </ul> -->
                     <table style="margin-bottom: 5px;" >
                         <tbody>
                             <tr> 
@@ -100,7 +88,6 @@
                             </tr>
                         </tbody>
                     </table> 
-                    <!-- <img  v-if="store.state.photoLinks.exist&&store.state.photoLinks.id.length>0" :src="photo" class="fit-picture"></img> -->
                 </v-card>
             </v-card>
         </v-sheet>
@@ -159,8 +146,6 @@
         </v-sheet>
         <v-sheet :elevation="10"  width="600" style="margin-top: 0.5em;">
             <v-toolbar color="#008080" height="30"><v-toolbar-title>Client</v-toolbar-title></v-toolbar>
-            <!-- <h5>Client</h5> -->
-
             <v-tabs v-model="tab" bg-color="grey" height="30">
             <v-tab value="one" :disabled="terminer">Recherche Client</v-tab>
             <v-tab value="two" :disabled="terminer"> {{ creationClient }}</v-tab>
@@ -274,23 +259,32 @@
                 <v-row>
                     <v-checkbox label="Retour de l'article en magasin pour le récupérer" v-model="choixReprise1" @change="choixReprise2=false;choixReprise='reprendre'" style="margin-left: 1em;"></v-checkbox>
                 </v-row>
-                <v-row>
+                <v-row style="margin-top: -40px ;">
                     <v-checkbox label="Don à une association" v-model="choixReprise2" @change="choixReprise1=false;choixReprise='association'" style="margin-left: 1em;"></v-checkbox> 
                 </v-row>
-                <Signature v-if="signature&&!store.state.signature.exist" ></Signature>
-                <v-card v-if="store.state.signature.exist"  >
-                <img :src="store.state.signature.link" class="fit-picture"></img>
-                </v-card>
+                <div class="text-center pa-4" v-if="signature&&!store.state.signature.exist">
+                    <v-card elevation="16" >
+                        <Signature  ></Signature>
+                    </v-card>
+                    
+                </div>
+                
+                <div class="text-center pa-4" v-if="store.state.signature.exist">
+                    <v-card elevation="16" >
+                        <img class="fit-picture" :src="store.state.signature.link"></img>
+                    </v-card>
+                </div>
+                
             </v-card>
 
         </v-sheet>
         <v-sheet :elevation="10"  width="600" style="margin-top: 0.5em;">
-            <v-col cols="12" md="300">
-                <v-text-field v-model="email" label="E-mail"></v-text-field>
-            </v-col> 
-
             <div class="text-center pa-4">
-                <v-btn @click="validerArticles();dialogFinale=true;terminer=true"  block  color="success" :disabled="terminer||store.state.articlesFripe.length==0||!email||!store.state.signature.exist" >
+                <v-text-field   v-model="email" label="E-mail"></v-text-field> 
+            </div>
+            <div class="text-center pa-4">
+                
+                <v-btn style="margin-top: -20px;" @click="validerArticles();dialogFinale=true;terminer=true"  block  color="success" :disabled="terminer||store.state.articlesFripe.length==0||!email||!store.state.signature.exist" >
                 Valider 
                 </v-btn>
                 
@@ -683,7 +677,8 @@ async  function validerArticles(){
         console.log(error);
         });
     }
-    const addImages=(event)=>{
+    async function addImages(event){
+        console.log(event);
         const formData = new FormData();
         formData.append('file', event);
         let config = {
@@ -707,9 +702,9 @@ async  function validerArticles(){
         });
     }
 
-    function getReceptions(){  
+    async function getReceptions(){  
     let url=    `https://my.edisac.com/api/receptions`
-    console.log(magasin.value)
+    // console.log(magasin.value)
     let config = {
     method: 'get',
     url: url,
@@ -717,12 +712,13 @@ async  function validerArticles(){
     };
     return   axios.request(config)
     .then((response) => {
-        // store.commit('addListeReceptions',response.data)
-        receptions.value=response.data.sort((a,b)=>{return b.reception.numeroBon-a.reception.numeroBon})
+        receptions.value=response.data.data.sort((a,b)=>{return b.num_reception-a.num_reception}).map(item => {
+            return {
+                ...item,
+                title: item.etablissement + "-" + item.num_reception + "-" + item.statut
+            };
+        })
         dialogReceptions.value=true
-        // console.log(receptions.value);
-        
-
     })
     .catch((error) => {
     console.log(error);
@@ -768,7 +764,7 @@ const addClient=()=>{
     });
 }
 
-function getNumBon(){  
+async function getNumBon(){  
     let url=    `https://my.edisac.com/api/numbon`
     let config = {
     method: 'get',
@@ -786,7 +782,7 @@ function getNumBon(){
 const supprimerPhoto=(el)=>{
     store.commit('deletePhoto',el)
 }
-const getPhotos=(el)=>{
+async function getPhotos(el){
 
     let config = {
     method: 'get',
@@ -815,7 +811,9 @@ onMounted   (()=>{
 </script>
 <style>
 .fit-picture {
-  width: 200px;
+  text-align: center;
+  width: 350px;
+  height: 200px
 }
 .photo {
     color:blue;

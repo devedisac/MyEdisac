@@ -1,15 +1,15 @@
 <template>
-  <div class="container">
-    <div class="row">
-      <div class="col-2">
-        <v-switch :label="cab?'CAB':'EAN13'" v-model="cab" ></v-switch>
-      </div>
-      <div class="col-4">
-        <v-switch :label="repart?'Répartition':'Stock'" v-model="repart" ></v-switch>
-      </div>
-    </div> 
-  </div> 
-  <table>
+  <table style="margin-top: -10px;">
+      <tbody>
+        <tr >
+          <td width="100"><v-switch :label="cab?'CAB':'EAN13'" v-model="cab"></v-switch></td>
+          <td width="100"></td>
+          <td width="200"><v-switch :label="repart?'Répartition':'Stock'" v-model="repart"></v-switch></td>
+        </tr>
+      </tbody>
+  </table>
+ 
+  <table style="margin-top: -30px;">
     <v-card>
       <tbody>
         <tr>
@@ -36,7 +36,7 @@
           </td>
           <td>{{ sumAD(etabDEPO.etabliss) }}</td>
           <td>{{ sumAD(etabEdiFrNord.etabliss)+sumAD(etabEdiPDC.etabliss)+sumAD(etabEdiBE.etabliss)+sumAD(etabLc.etabliss)+sumAD(etabEtrier.etabliss)   }}</td>
-          <td>€<input type="text" id="name" name="name"  :value="props.references[Object.keys(props.references)[0]].vte_euro" @change.prevent="updatePrix($event.target.value)" size="2"  /></td>
+          <td>€<input type="text" id="name" name="name"  :value="props.references[Object.keys(props.references)[0]].vte_euro" @change.prevent="updatePrix($event.target.value)" size="4"  /></td>
         </tr>
         <tr>
           <td width="100" ></td>
@@ -97,9 +97,9 @@
       </v-btn>
       
     </v-card>
-    <v-divider class="border-opacity-25"></v-divider>
+    <!-- <v-divider class="border-opacity-25"></v-divider> -->
     </table>
-     <div class="pa-4 text-center">
+     <!-- <div class="pa-4 text-center"> -->
       <v-dialog
         v-model="dialog"
         max-width="400"
@@ -175,9 +175,9 @@
           </v-card-actions>
         </v-card>
       </v-dialog>
-    </div>
+    <!-- </div> -->
 
-    <div class="text-center pa-4">
+    <!-- <div class="text-center pa-4"> -->
       <v-dialog v-model="dialogFinale" width="auto">
         <v-card max-width="400" prepend-icon="$error"
         :text="`La référence ${props.references[Object.keys(props.references)[0]].reference_y2} a été supprimé de la promotion ${props.references[Object.keys(props.references)[0]].type_promo}`"
@@ -188,8 +188,8 @@
         </template>
         </v-card>
       </v-dialog>
-    </div> 
-    <div class="text-center pa-4">
+    <!-- </div>  -->
+    <!-- <div class="text-center pa-4"> -->
       <v-dialog v-model="dialogSolde" width="auto">
         <v-card max-width="400" prepend-icon="$error"
         :text="`La référence ${props.references[Object.keys(props.references)[0]].reference_y2} est en solde, selectionnez les démarque à suprrimer SVP!`"
@@ -207,8 +207,8 @@
         </template>
         </v-card>
       </v-dialog>
-    </div> 
-    <div class="text-center pa-4">
+    <!-- </div>  -->
+    <!-- <div class="text-center pa-4"> -->
       <v-dialog
         v-model="imageDialog"
         width="600"
@@ -221,7 +221,7 @@
             ></v-img>
         </v-card>
       </v-dialog>
-    </div>
+    <!-- </div> -->
   
 </template>
   <script setup>
@@ -387,7 +387,7 @@
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
-    url: 'https://my.edisac.com/api/articlesdeep',
+    url: 'https://my.edisac.com/api/articles',
     headers: { 
         'Content-Type': 'application/json'
     },

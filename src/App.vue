@@ -19,6 +19,7 @@
             <v-tab v-if="['A'].find(el=>el==store.state.user.groupe)" text="Import" value="Import" @click="goTo('/import')"></v-tab>
             <v-tab v-if="['A'].find(el=>el==store.state.user.groupe)" text="Importxt" value="Importxt" @click="goTo('/importxt')"></v-tab>
             <v-tab v-if="['A','B'].find(el=>el==store.state.user.groupe)" text="Achat" value="achat" @click="goTo('/achat')"></v-tab>
+            <v-tab  text="Stats" value="Stats" @click="goTo('/Stats')"></v-tab>
             <!-- <v-tab v-if="['A','D'].find(el=>el==store.state.user.groupe)" text="Test" value="test" @click="goTo('/test')"></v-tab> -->
           </v-tabs>
           <!-- <JsonToExcel></JsonToExcel> -->
@@ -149,13 +150,13 @@ const getArticles=()=>{
         };
         return   axios.request(config)
         .then((response) => {
-          // console.log(response.data);
+          console.log(response.data);
           
           store.commit('addThemes',response.data.recherche.themesList) 
           store.commit('addmarques',response.data.recherche.marquesList) //Object.keys(response.data).map((x) => x +" - " +response.data[x][Object.keys(response.data[x])[0]].marque));
-          store.commit('addRayons',response.data.classification.rayons)
-          store.commit('addFamilles',response.data.classification.familles)
-          store.commit('addSousFamilles',response.data.classification.sousFamilles)
+          store.commit('addRayons',response.data.classification.lists.rayons)
+          store.commit('addFamilles',response.data.classification.lists.familles)
+          store.commit('addSousFamilles',response.data.classification.lists.sousFamilles)
           store.commit('updateWaiting') 
         }
       )}

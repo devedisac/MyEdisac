@@ -1,11 +1,19 @@
 <template>
-    <v-sheet :elevation="24" :height="200" :width="200">
-        <Vue3Signature  ref="signature1" :sigOption="state.option" :w="'1280px'" :h="'400px'"
+    <!-- <v-sheet :elevation="24" :height="200" :width="200" width="400px" height="250px"> -->
+      <v-card elevation="16"  height="210px">
+        <Vue3Signature  ref="signature1" :sigOption="state.option" :w="'350px'" :h="'200px'"
                    :disabled="state.disabled" class="example">
         </Vue3Signature>
-    </v-sheet>
+        <template v-slot:actions>
+          <!-- <v-btn @click="handleDisabled()" block  color="success">Valider</v-btn>  -->
+          <v-btn style="margin-top: -100px;" @click="save('./image.jpeg')" block  color="success">Signer</v-btn>
+          <!-- <v-btn @click="undo()" block  color="warning">Annuler</v-btn> -->
+        </template>
+      </v-card>
+        
+    <!-- </v-sheet> -->
     
-    <v-row >
+    <!-- <v-row >
         <v-col cols="12" md="4">
             <v-btn @click="handleDisabled()" block  color="success">Valider</v-btn> 
         </v-col>
@@ -15,7 +23,7 @@
         <v-col cols="12" md="3">
             <v-btn @click="undo()" block  color="warning">Annuler</v-btn>
         </v-col>
-    </v-row>
+    </v-row> -->
     
   </template>
   

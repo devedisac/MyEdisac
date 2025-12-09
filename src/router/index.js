@@ -5,8 +5,6 @@ import NotFound from "@/NotFound.vue";
 import Produits from "@/Produits.vue";
 import Login from "@/Login.vue";
 import Negoce from "@/NegoceOrder.vue";
-
-
 import { createRouter, createWebHistory  } from "vue-router";
 import ValidationReception from "@/ValidationReception.vue";
 import Frep from "@/Frep.vue";
@@ -15,6 +13,8 @@ import ImportText from "@/ImportText.vue";
 import Achat from "@/Achat.vue";
 import Achat12 from "@/Achat12.vue";
 import Test from "@/Test.vue";
+import Stats from "@/Statistics.vue";
+
 const routes=[
   // {path:'/' , name: 'reception',component : ReceptionFripeMag},
   {path:'/' , name: 'login',component : Login},
@@ -31,6 +31,7 @@ const routes=[
   {path:'/test' , name: 'test',component : Test},
   {path:'/reception' , name: 'receptionFripeMag',component : ReceptionFripeMag},
   {path:'/validation' ,name: 'validationReception', component : ValidationReception},
+  {path:'/Stats' ,name: 'Statistics', component : Stats},
   {path: '/:pathMatch(.*)*', name: 'NotFound', component: Login}
   ]
 

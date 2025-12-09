@@ -581,13 +581,13 @@ function convertTabToStructuredJSON(tab) {
 }
 let newCAB=ref('CAB0')
 const findInFrep = (article) => {
-  const codemarque = article.code_marque
-  const codeTheme = article.code_theme
+  const codemarque = article.CODE_MARQUE
+  const codeTheme = article.CODE_THEME
   const refFourn = article.REF_AD_INT
   const ean13 = article.EAN13
-  const codecouleur = article.code_couleur
-  const couleur = article.LIB_couleur
-  const taille = article.taille_AD_INT
+  const codecouleur = article.CODE_COULEUR
+  const couleur = article.LIB_COULEUR
+  const taille = article.TAILLE_AD_INT
   let datetab=store.state.dateLivraisons
     if(!datetab.find(el=> el==convertirDate(article.DATE_LIVRAISON))){
         datetab.push(convertirDate(article.DATE_LIVRAISON))
@@ -616,7 +616,7 @@ const findInFrep = (article) => {
             }else{
               Frep.value.push({...frepData.value[codemarque][codeTheme][refFourn][cab],
                 [convertirDate(article.DATE_LIVRAISON)]:{qte:Number(article.QTE_COMMANDE),export:false},
-                repart:parseChaineVersObjet(article.repartITION),
+                repart:parseChaineVersObjet(article.REPARTITION),
                 STATUT:'old'
               })
             }
@@ -666,23 +666,23 @@ const findInFrep = (article) => {
     
     newCAB.value=`CAB${val+1}`
     Frep.value.push({...article,
-        repart:parseChaineVersObjet(article.repartITION),
-        acheteur:article.acheteur || '',
-        code_fourn:article.code_fourn || '',
-        code_marque:article.code_marque || '',
-        marque:article.marque || '',
-        theme:article.theme || '',
-        code_theme:article.code_theme || '',
-        theme:article.theme_AD_INT || '',
-        ref_fourn:article.ref_fourn || '',
+        repart:parseChaineVersObjet(article.REPARTITION),
+        acheteur:article.ACHETEUR || '',
+        code_fourn:article.CODE_FOURN || '',
+        code_marque:article.CODE_MARQUE || '',
+        marque:article.MARQUE || '',
+        theme:article.THEME || '',
+        code_theme:article.CODE_THEME || '',
+        theme:article.THEME_AD_INT || '',
+        ref_fourn:article.REF_FOURN || '',
         reference_y2:article.REF_AD_INT || '',
-        code_couleur:article.REF_AD_INT.substring(0,3)+article.code_couleur,
-        couleur:article.LIB_couleur || '',
-        taille:article.taille_AD_INT || '',
-        code_taille:article.taille_FOURN || '',
+        code_couleur:article.REF_AD_INT.substring(0,3)+article.CODE_COULEUR,
+        couleur:article.LIB_COULEUR || '',
+        taille:article.TAILLE_AD_INT || '',
+        code_taille:article.TAILLE_FOURN || '',
         code_paysorigine:article.ORIGINEFAB || '',
         ean13_y2:article.EAN13 || '',
-        POIDSNET:article.poidsnet || '',
+        POIDSNET:article.POIDNET_Kg || '',
         collection:article.SAISON || '',
         achat_euro:article.PRIX_ACHAT_$ || '',
         achat_euro:article.PRIX_ACHAT_HT || '',
@@ -690,16 +690,16 @@ const findInFrep = (article) => {
         REMISE_PIED1:article.REMISE_PIED1 || '',
         REMISE_PIED2:article.REMISE_PIED2 || '',
         vte_euro:article.PRIX_PUBLIC_TTC || '',
-        type_promo: article.type_promo  || '',
-        prix_promo:article.prix_promo || '',
+        type_promo: article.TYPE_PROMO  || '',
+        prix_promo:article.PRIX_PROMO || '',
         vte_negoce:article.PRIX_NEGOCE || '',
         code_composition:article.COMPOSITION || '',
-        code_rayon:article.code_rayon || '',
-        code_famille:article.code_famille || '',
+        code_rayon:article.CODE_RAYON || '',
+        code_famille:article.CODE_FAMILLE || '',
         code_sousfamille:article.CODE_SOUS_FAMILLE || '',
-        designation:article.designation_FR || '',
+        designation:article.DESIGNATION_FR || '',
         GA_COMPTAARTICLE:article.TYPE_MARCHANDISE || '',
-        code_pole:article.pole || '',
+        code_pole:article.POLE || '',
         ref_fourn:article.NOM_PRODUIT || '',
         codebarre:newCAB.value,
         [convertirDate(article.DATE_LIVRAISON)]:{qte:Number(article.QTE_COMMANDE),export:false},

@@ -261,7 +261,7 @@
             <!-- </div> -->
              </div>
             <div>
-                <v-card class="transparent-component">
+                <!-- <v-card class="transparent-component">
                             <div class="card p-3 shadow-sm" >
                             <div class="row">
                             <div class="col-12 col-md-8 mb-4" >
@@ -305,7 +305,7 @@
                                             class="form-control fs-6 text-end"
                                             placeholder="0"
                                         />
-                                        <!-- @change="updateFraisPortRemise(fabricant, $event, 'frais_port')" -->
+                                         @change="updateFraisPortRemise(fabricant, $event, 'frais_port')" 
                                         <span class="input-group-text">€</span>
                                         </div>
                                     </td>
@@ -320,7 +320,7 @@
                                             class="form-control fs-6 text-end"
                                             placeholder="0"
                                         />
-                                        <!-- @change="updateFraisPortRemise(fabricant, $event, 'remise_pied')" -->
+                                         @change="updateFraisPortRemise(fabricant, $event, 'remise_pied')" 
                                         <span class="input-group-text">%</span>
                                         </div>
                                     </td>
@@ -336,7 +336,7 @@
                                             class="form-control fs-6 text-end"
                                             
                                         />
-                                        <!-- v-model.number="totalCommande(fabricant).totalhtremise" -->
+                                         v-model.number="totalCommande(fabricant).totalhtremise" 
                                         <span class="input-group-text">€</span>
                                         </div>
                                     </td>
@@ -346,7 +346,7 @@
                             </div>
                             </div>
                         </div>
-                    </v-card>
+                    </v-card> -->
                 <table  cellspacing="0" cellpadding="10">
                     <tbody style="border: 0.1em  solid;">
                         <tr>

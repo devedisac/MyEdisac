@@ -28,6 +28,8 @@ import {createStore}  from 'vuex'
            listeReceptions:{receptions:[],data:[]},
            codeFournisseur:{updated:false,code:'951263'},
            user:{},
+           itemsPoles:[{code:'ACC' , libelle :'Pôle Accessoires'},	{code:'BAG' , libelle :'Pôle Bagages'},	{code:'BUS' , libelle :'Pôle Business'},	{code:'CHA' , libelle :'Pôle Chaussures'},	{code:'EMB' , libelle :'Pôle Emballages'},	{code:'LIF' , libelle :'Pôle Lifestyle'},	{code:'LUX' , libelle :'Pôle Luxe'},	{code:'MAR' , libelle :'Pôle Maroquinerie'},	{code:'MIN' , libelle :'Pôle Miniprix'},	{code:'NOS' , libelle :'Pôle Marque Propres'},	{code:'SCO' , libelle :'Pôle Scolaire'},	{code:'SEC' , libelle :'Pôle Second Life'},	{code:'SER' , libelle :'Pôle Services'},	{code:'VET' , libelle :'Pôle Vêtements'}],
+           itemsAcheteurs:[{code:'ALD' , libelle :'ALICE'},	{code:'ARD' , libelle :'ARNAUD'},	{code:'ATR' , libelle :'AUTRE'},	{code:'AUT' , libelle :'AURELIE'},	{code:'EML' , libelle :'EMMA'},	{code:'JMC' , libelle :'JULIETTE'},	{code:'JVP' , libelle :'JASPER'},	{code:'LVK' , libelle :'LISA'},	{code:'MDD' , libelle :'MAUD'},	{code:'NOP' , libelle :'NOEMIE'},	{code:'SHP' , libelle :'SHIRLEY'},	{code:'VAS' , libelle :'VANESSA'}],
            isChangedCol:{ficheArticle:false,prixBase:false,promo:false,repart:false},
            itemColors:['AA-BLACK',	'AB-BLUE',	'AC-GREY',	'AD-MULTICOLOR',	'AE-WHITE',	'AF-BEIGE',	'AG-TAUPE',	'AH-CAMEL',	'AI-BROWN',	'AJ-RED',	'AK-ORANGE',	'AL-PINK',	'AM-PURPLE',	'AN-GREEN',	'AO-YELLOW'],
             // itemColors:[{title:'AA-BLACK',color:'black'},	{title:'AB-BLUE',color:'blue'},{title:'AC-GREY',color:'grey'}]
@@ -45,6 +47,7 @@ import {createStore}  from 'vuex'
                 agent:'agent_test',
                 codeAgent:'code_agent',
                 libCommande:'testcommande',
+                type_commande:'MEP',
                 etablissement:'NEGO'
             },
             client:{
@@ -64,33 +67,7 @@ import {createStore}  from 'vuex'
             remisePied1:10,
             remisePied2:0,
             articles:{
-                'ET90':
-                {
-                    '080-0EMAD013':{
-                        '1000005926069':
-                        {
-                            reference_y2:'080-0EMAD013',
-                            codebarre:'1000005926069',
-                            code_couleur:'01',
-                            couleur:'Noir',
-                            ean13_y2:'3663779244609',
-                            code_theme:'ET90',
-                            theme:'MADRAS',
-                            marque:'etrier',
-                            designation:'Porte-cartes',
-                            code_rayon:'F',
-                            code_sousfamille:'F1A',
-                            code_famille:'F1',
-                            collection:'E25',
-                            code_composition:'003',
-                            vte_euro:59,
-                            achat_euro:25,
-                            repart:{MN01:1,LI02:3},
-                            "20251013":{qte:0,export:false},
-                            qte:0
-                        }
-                    }
-                }
+                
             },
             signature:{exist:false,link:'',file:''}
           },
@@ -108,8 +85,28 @@ import {createStore}  from 'vuex'
         updateCodeFournisseur(state,payload){
           state.codeFournisseur={updated:!state.codeFournisseur.updated,code:payload}
         },
-         addArticlesFrep (state,payload){
+        addArticlesFrep (state,payload){
           state.frep.articles=payload
+        },
+        addSingleArticlesFrep (state,payload){
+          
+          // state.frep.articles=payload
+          // if (!state.frep.articles[payload.code_marque]) {
+          //   state.frep.articles[payload.code_marque] = {};
+          // }
+          
+          // Initialiser code_theme si n'existe pas
+          if (!state.frep.articles[payload.code_theme]) {
+              state.frep.articles[payload.code_theme] = {};
+          }
+          
+          // Initialiser reference_y2 si n'existe pas
+          if (!state.frep.articles[payload.code_theme][payload.reference_y2]) {
+              state.frep.articles[payload.code_theme][payload.reference_y2] = {};
+          }
+          
+          // Ajouter l'article avec codebarre comme clé
+          state.frep.articles[payload.code_theme][payload.reference_y2][payload.codebarre] = { ...payload };
         },
         updateComponent(state,payload){
           state.component=payload
@@ -152,11 +149,19 @@ import {createStore}  from 'vuex'
              state.articles[payload.referenceCol.code_marque][payload.referenceCol.code_theme][payload.referenceCol.reference_y2][payload.key].collection=payload.collection.newcol
         },
         updateCollectionColor (state,payload){
-
-          state.articles[payload.referenceCol.code_marque][payload.referenceCol.code_theme][payload.referenceCol.reference_y2][payload.key].collection=payload.collection.newcol
+          if(payload.collection){
+            state.articles[payload.referenceCol.code_marque][payload.referenceCol.code_theme][payload.referenceCol.reference_y2][payload.key].collection=payload.collection.newcol
+            state.articles[payload.referenceCol.code_marque][payload.referenceCol.code_theme][payload.referenceCol.reference_y2][payload.key].localChangedCol=
+          {...state.articles[payload.referenceCol.code_marque][payload.referenceCol.code_theme][payload.referenceCol.reference_y2][payload.key].localChangedCol,ficheArticle:payload.localChangedCol.ficheArticle}
+          }else{
+            state.articles[payload.referenceCol.code_marque][payload.referenceCol.code_theme][payload.referenceCol.reference_y2][payload.key].localChangedCol=payload.localChangedCol
+          }
+          
         },
         updatePrix (state,payload){
           state.articles[payload.referenceCol.code_marque][payload.referenceCol.code_theme][payload.referenceCol.reference_y2][payload.key].vte_euro=payload.prix.newPrix
+          state.articles[payload.referenceCol.code_marque][payload.referenceCol.code_theme][payload.referenceCol.reference_y2][payload.key].localChangedCol=
+          {...state.articles[payload.referenceCol.code_marque][payload.referenceCol.code_theme][payload.referenceCol.reference_y2][payload.key].localChangedCol,prixBase:payload.localChangedCol.prixBase}
           if(payload.prix.newRemise){
             state.articles[payload.referenceCol.code_marque][payload.referenceCol.code_theme][payload.referenceCol.reference_y2][payload.key].prix_promo=payload.prix.newPrix*(1-payload.prix.newRemise.split('%')[0]/100)
           }
@@ -180,6 +185,8 @@ import {createStore}  from 'vuex'
         updateRepart (state,payload){
           if (payload.repart.newRepart!='') {
             state.articles[payload.referenceCol.code_marque][payload.referenceCol.code_theme][payload.referenceCol.reference_y2][payload.key].repart[payload.repart.mag]=payload.repart.newRepart
+            state.articles[payload.referenceCol.code_marque][payload.referenceCol.code_theme][payload.referenceCol.reference_y2][payload.key].localChangedCol=
+          {...state.articles[payload.referenceCol.code_marque][payload.referenceCol.code_theme][payload.referenceCol.reference_y2][payload.key].localChangedCol,repart:payload.localChangedCol.repart}
           }
         },
         updateReference (state,payload){

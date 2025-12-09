@@ -84,9 +84,6 @@
                                                 <v-col cols="12" md="2">
                                                     <v-text-field  v-model="reception.choixReprise" label="Choix Reprise" disabled></v-text-field>
                                                 </v-col>
-                                                <v-card v-if="photos.signature" >
-                                                    <img  :src="photos.signature" class="fit-picture"></img>
-                                                </v-card>
                                             </v-row>
                                         </div>
                                         
@@ -97,26 +94,17 @@
                                     <v-expansion-panel-text v-if="selected">
                                         <v-table v-if="selected">
                                             <thead >
-                                                    <tr >
-                                                        <!-- <th>Action</th> -->
-                                                        <th v-for="item in headers"
-                                                            :key="item.name">{{ item.title }}
-                                                        </th>
-                                                    </tr>
+                                                <tr >
+                                                    <th v-for="item in headers"
+                                                        :key="item.name">{{ item.title }}
+                                                    </th>
+                                                </tr>
                                             </thead>
                                             <tbody v-if="selected">
                                                 <tr
                                                     v-for="item in articles"
-                                                            :key="item"
+                                                    :key="item"
                                                 >
-                                                    <!-- <td>
-                                                        <v-btn-group
-                                                        color="#b2d7ef"
-                                                        density="comfortable">
-                                                        <v-icon style="margin-top: 1em;" icon="$error"  color="error" @click="deleteDialog=true;supprimer(item)" ></v-icon><span> </span>
-                                                        </v-btn-group>
-                                                    
-                                                    </td> -->
                                                     <td>{{ item.marque }}</td> 
                                                     <td>{{ item.theme }}</td>
                                                     <td>
@@ -127,7 +115,6 @@
                                                             </option>
                                                         </select>
                                                     </td>
-                                                    <!-- <td>{{ item.refFourn }}</td> -->
                                                     <td>{{ item.composition }}</td>
                                                     <td>€<input type="text"  :value="item.prixPublicTTC!=0?item.prixPublicTTC:''" :style="[item.prixPublicTTC!=0?{'text-align': 'center' ,'size':3}:{'background-color':'pink','text-align': 'center' ,'size':3}]" style="text-align: center;" size="3" @change="modifier($event.target.value,title,item.id,'prixPublicTTC')"></td>
                                                     <td>{{ item.sousFamille }}</td>
@@ -139,15 +126,7 @@
                                                     <td>{{ item.poidnet }}</td>
                                                     <td>{{ item.dimensions }}</td>
                                                     <td>{{ item.remarque }}</td>
-                                                    <!-- <td style="text-align: center;" size="2">€ {{ item.totalBrut }}</td> -->
                                                 </tr>
-                                                <!-- <tr>
-                                                    <td><h6>Total</h6> </td>
-                                                    <td v-for="i in 14"
-                                                        :key="i">
-                                                    </td>
-                                                    <td><h6>€ {{sum(articles,"totalBrut")}}</h6></td>
-                                                </tr> -->
                                                 <tr>
                                                 </tr>
                                             </tbody>
@@ -157,7 +136,10 @@
                                                 <tbody>
                                                     <tr> 
                                                         <td>
-                                                            <button style="margin-left: 5px;" v-for="(el, index) in photos.photos" @click="getPhotos(el)" type="button" class="btn btn-outline-secondary btn-sm">Photo {{ index+1 }}</button>
+                                                            <button style="margin-left: 5px;"  @click="getPhotos(`signature_${reception.etablissement}-${reception.numeroBon}.png`)" type="button" class="btn btn-outline-secondary btn-sm">Signature</button>
+                                                        </td>
+                                                        <td v-for="(el, index) in photos.photos">
+                                                            <button v-if="el!=''"  style="margin-left: 5px;"  @click="getPhotos(el)" type="button" class="btn btn-outline-secondary btn-sm">Photo {{ index }}</button>
                                                         </td>
                                                     </tr>
                                                 </tbody>
@@ -403,9 +385,10 @@ const getReception=(item,i)=>{
     articles.value=bonReception.value.articles
     reception.value=bonReception.value.reception
     photos.value=bonReception.value.photos
-    photos.value.photos.shift()
+    photos.value.photos
     termine.value=bonReception.value.termine
-    title.value=bonReception.value.title    
+    title.value=bonReception.value.title
+    
 }
 function getReceptions(){  
     store.commit('updateWaiting')  
@@ -504,9 +487,6 @@ onMounted(()=>{
 
 </script>
 <style>
-.fit-picture {
-  width: 500px;
-}
 .photo {
     color:blue;
     cursor: pointer;

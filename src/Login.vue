@@ -18,14 +18,14 @@
                      <v-divider></v-divider>
                      <v-card-text>
                         <v-form action="" @submit.prevent="logIn()">
-                           <v-text-field
+                           <v-text-field variant="outlined"
                               name="login"
                               label="Nom d'utilisateur"
                               type="text"
                               v-model="login"
                               :style="[user&&user.statut=='username'?{'color':'red'}:'']"
                            ></v-text-field>
-                           <v-text-field
+                           <v-text-field variant="outlined"
                               id="password"
                               name="password"
                               label="Mot de passe"

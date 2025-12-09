@@ -2118,7 +2118,7 @@
     })
     
 </script>
-<style>
+<style scoped> 
 .v-expansion-panel-title{
    height: 10px; 
 }

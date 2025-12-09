@@ -136,190 +136,228 @@
             <input @change.prevent="addDateLivraison($event.target.value)"  class="form-control form-control-sm" type="date" >
         </div> 
         <div style="overflow-y: auto;max-height: 900px;min-height: 300px;">
-            <div style="position: sticky;top: 0;z-index: 2">
-                <table  style="border: 0.1em  solid">
-                    <thead >
-                        <tr >   
-                            <th width="100" style="border: 0.1em  solid">theme</th> 
-                            <th width="100" style="border: 0.1em  solid;" @click="rechercherArticleStatut={statut:false,msg:''};duppliquerArticleStatut={statut:false,msg:''};rechercherArticle='';dupplicateDialog=true;tab='dup1'" class="iconAdd"><v-icon class="iconAdd" icon="mdi-content-duplicate" ></v-icon></th>
-                            <th width="100" style="border: 0.1em  solid;">Dés.</th>
-                            <th width="100" style="border: 0.1em  solid;">couleur</th>
-                            <th width="100" style="border: 0.1em  solid;">taille</th>
-                            <th width="100" style="border: 0.1em  solid;" @click="rechercherArticleStatut={statut:false,msg:''};rechercherArticle='';dialogAjout=true;tab='art'" class="iconAdd"><v-icon class="iconAdd" icon="mdi-store-search" ></v-icon></th>
-                            <th width="100" style="border: 0.1em  solid;">Statut</th>
-                            <th width="100" style="border: 0.1em  solid;"></th>
-                            <th width="100" style="border: 0.1em  solid;">Qte</th>
-                            <th width="100" style="border: 0.1em  solid;">Prix Négoce</th>
-                            <th width="100" style="border: 0.1em  solid;">Prix TTC </th>
-                            <th width="100" style="border: 0.1em  solid;">Totale</th>
-                        </tr>
-                    </thead>
-                </table>
-            </div>
-        
-           <div  v-for="theme in store.state.frep.articles">
-            
-                <div style="min-width: 1200;">
-                    <table>
-                        <tbody>
-                            <tr>
-                                <th width="100" style="background-color:#FFF4D7"><span><v-icon class="iconAdd" icon="mdi-plus" @click="dialogAjout=true;selectArticle(theme[Object.keys(theme)[0]][Object.keys(theme[Object.keys(theme)[0]])[0]])"></v-icon></span>{{theme[Object.keys(theme)[0]][Object.keys(theme[Object.keys(theme)[0]])[0]].theme}} : {{totaleTheme(theme).qte}} </th>
-                                <th width="100" style="background-color:#FFF4D7">{{ totaleTheme(theme).totalht }} €</th>
-                                <th width="100" style="background-color:#FFF4D7">{{ totaleTheme(theme).totalhtremise }} €</th>
-                                <th width="100" style="background-color:#FFF4D7"></th>
-                                <th width="100" style="background-color:#FFF4D7">Composition : </th>
-                                <th width="100" style="background-color:#FFF4D7">{{ theme[Object.keys(theme)[0]][Object.keys(theme[Object.keys(theme)[0]])[0]].code_composition }}</th>
-                                <th width="100" style="background-color:#FFF4D7">Code thème:</th>
-                                <th width="200" style="background-color:#FFF4D7">{{theme[Object.keys(theme)[0]][Object.keys(theme[Object.keys(theme)[0]])[0]].code_theme}} </th>
-                                <th width="100" style="background-color:#FFF4D7">Rayon :</th>
-                                <th width="200" style="background-color:#FFF4D7" colspan="4">{{ theme[Object.keys(theme)[0]][Object.keys(theme[Object.keys(theme)[0]])[0]].code_rayon }} </th>
+            <div class="container">
+                <div style="position: sticky;top: 0;z-index: 2">
+                    <table  style="border: 0.1em  solid">
+                        <thead >
+                            <tr >   
+                                <th width="100" style="border: 0.1em  solid">theme</th> 
+                                <th width="100" style="border: 0.1em  solid;" @click="rechercherArticleStatut={statut:false,msg:''};duppliquerArticleStatut={statut:false,msg:''};rechercherArticle='';dupplicateDialog=true;tab='dup1'" class="iconAdd"><v-icon class="iconAdd" icon="mdi-content-duplicate" ></v-icon></th>
+                                <th width="100" style="border: 0.1em  solid;">Dés.</th>
+                                <th width="100" style="border: 0.1em  solid;">couleur</th>
+                                <th width="100" style="border: 0.1em  solid;">taille</th>
+                                <th width="100" style="border: 0.1em  solid;" @click="rechercherArticleStatut={statut:false,msg:''};rechercherArticle='';dialogAjout=true;tab='art'" class="iconAdd"><v-icon class="iconAdd" icon="mdi-store-search" ></v-icon></th>
+                                <th width="100" style="border: 0.1em  solid;">Statut</th>
+                                <th width="100" style="border: 0.1em  solid;"></th>
+                                <th width="100" style="border: 0.1em  solid;">Qte</th>
+                                <th width="100" style="border: 0.1em  solid;">Prix Négoce</th>
+                                <th width="100" style="border: 0.1em  solid;">Prix TTC </th>
+                                <th width="100" style="border: 0.1em  solid;">Totale</th>
                             </tr>
-                            
-                        </tbody>
-                        
+                            <!-- <tr>
+                                <th width="100" style="background-color:#FFF4D7">marque :</th>
+                                <th width="200" style="background-color:#FFF4D7">{{getLibelleFournisseur(store.state.frep.articles,2).theme  }}</th>
+                                <th width="100" style="background-color:#FFF4D7">Code marque :</th>
+                                <th width="100" style="background-color:#FFF4D7">{{ getLibelleFournisseur(store.state.frep.articles,2).code_theme }}</th>
+                                <th width="100" style="background-color:#FFF4D7">Qté marque :</th>
+                                <th width="100" style="background-color:#FFF4D7">{{totaleTheme(store.state.frep.articles).qte }}</th>
+                                <th width="100" style="background-color:#FFF4D7">Total HT marque :</th>
+                                <th width="100" style="background-color:#FFF4D7">{{totaleTheme(store.state.frep.articles).totalht}} €</th>
+                                <th width="200" style="background-color:#FFF4D7">Total HT Remisé marque :</th>
+                                <th width="100" style="background-color:#FFF4D7">{{totaleTheme(store.state.frep.articles).totalhtremise}} €</th>
+                                        
+                            </tr> -->
+                        </thead>
                     </table>
-                    
                 </div>
-            
-                <div  v-for="refs in theme" >
-                    <table  style="min-width: 1200;">
-                        <tbody style="border: 0.1em  solid;">
-                             <tr>
-                                <th width="100"  style="border: 0.1em  solid;background-color:#DDE2ED;">Produit</th>
-                                <th width="50" colspan="1" style="border: 0.1em  solid;background-color:#DDE2ED;" class="iconAdd" @click="dialogAjout=true;selectArticle(refs[Object.keys(refs)[0]],refs[Object.keys(refs)[0]].code_theme)"><v-icon class="iconAdd" icon="mdi-plus" ></v-icon>Réf AD</th>
-                                <th  width="50" style="border: 0.1em  solid;background-color:#DDE2ED;">Rayon</th>
-                                <th width="50" style="border: 0.1em  solid;background-color:#DDE2ED;">S-Famille</th>
-                                <th width="50" style="border: 0.1em  solid;background-color:#DDE2ED;">Collec.</th>
-                                <th :colspan="store.state.dateLivraisons.length+1" style="overflow-y: auto;border: 0.1em  solid;background-color:#DDE2ED;" width="50">Désignation</th>
+                <div  v-for="theme in store.state.frep.articles">
+                    <div style="min-width: 1200;">
+                        <table>
+                            <tbody>
+                                <tr>
+                                    <th width="100" style="background-color:#FFF4D7">marque :</th>
+                                    <th width="100" style="background-color:#FFF4D7">{{getLibelleFournisseur(theme,2).theme  }}</th>
+                                    <th width="100" style="background-color:#FFF4D7">Code marque :</th>
+                                    <th width="100" style="background-color:#FFF4D7">{{ getLibelleFournisseur(theme,2).code_theme }}</th>
+                                    <th width="100" style="background-color:#FFF4D7">Qté marque :</th>
+                                    <th width="100" style="background-color:#FFF4D7">{{totaleTheme(theme).qte }}</th>
+                                    <th width="100" style="background-color:#FFF4D7">Total HT marque :</th>
+                                    <th width="200" style="background-color:#FFF4D7">{{totaleTheme(theme).totalht}} €</th>
+                                    <th width="100" style="background-color:#FFF4D7">Total HT Remisé marque :</th>
+                                    <th width="200" style="background-color:#FFF4D7">{{totaleTheme(theme).totalhtremise}} €</th>  
+                                </tr>
+                                <tr>
+                                    <th width="100" style="background-color:#FFF4D7"><span><v-icon class="iconAdd" icon="mdi-plus" @click="dialogAjout=true;selectArticle(theme[Object.keys(theme)[0]][Object.keys(theme[Object.keys(theme)[0]])[0]])"></v-icon></span>{{theme[Object.keys(theme)[0]][Object.keys(theme[Object.keys(theme)[0]])[0]].theme}} : {{totaleTheme(theme).qte}} </th>
+                                    <th width="100" style="background-color:#FFF4D7">{{ totaleTheme(theme).totalht }} €</th>
+                                    <th width="100" style="background-color:#FFF4D7">{{ totaleTheme(theme).totalhtremise }} €</th>
+                                    <th width="100" style="background-color:#FFF4D7"></th>
+                                    <th width="100" style="background-color:#FFF4D7">Composition : </th>
+                                    <th width="100" style="background-color:#FFF4D7">{{ theme[Object.keys(theme)[0]][Object.keys(theme[Object.keys(theme)[0]])[0]].code_composition }}</th>
+                                    <th width="100" style="background-color:#FFF4D7">Code thème:</th>
+                                    <th width="200" style="background-color:#FFF4D7">{{theme[Object.keys(theme)[0]][Object.keys(theme[Object.keys(theme)[0]])[0]].code_theme}} </th>
+                                    <th width="100" style="background-color:#FFF4D7">Rayon :</th>
+                                    <th width="200" style="background-color:#FFF4D7" colspan="4">{{ theme[Object.keys(theme)[0]][Object.keys(theme[Object.keys(theme)[0]])[0]].code_rayon }} </th>
+                                </tr>
                                 
-                                <th  width="100" style="border: 0.1em  solid;background-color:#DDE2ED;">tailles AD:
-                                    
-                                </th>
-                                <th width="100" style="border: 0.1em  solid;background-color:#DDE2ED;">tailles Fourn.:</th>
-                                <th width="100" style="border: 0.1em  solid;background-color:#DDE2ED;" colspan="2">
-                                    Repartition
-                                </th>
-                                <th width="100" style="border: 0.1em  solid;background-color:#DDE2ED;">Fournisseur:</th>
-                                <th width="100" style="border: 0.1em  solid;background-color:#DDE2ED;">Composition:</th>
-                                <th width="100" style="border: 0.1em  solid;background-color:#DDE2ED;">Désig. Compl.</th>
-
-                            </tr>
-                            <tr> 
-
-                                <th width="100" style="border: 0.1em   solid;background-color:#DDE2ED;" @dblclick="deleteDialog=true;articleToDelete={type:'ref',art:refs[Object.keys(refs)[0]]}"><input size="10" v-model="refs[Object.keys(refs)[0]].ref_fourn"></th>
-                                <th width="100" colspan="1" style="border: 0.1em  solid;background-color:#DDE2ED;" @dblclick="newRef=refs[Object.keys(refs)[0]];tab='seven';dialogAjout=true;modifRef=true" class="iconAdd">{{refs[Object.keys(refs)[0]].reference_y2  }}</th>
-                                <th width="50" style="border: 0.1em  solid;background-color:#DDE2ED;">
-                                    <select id="produits" name="produits" @change="filterSousFamille($event.target.value)" v-model="refs[Object.keys(refs)[0]].code_rayon">
-                                        <option  v-for="key in rayonTab">{{key.code}}</option>
-                                    </select>
-
-                                </th>
-                                <th width="50" style="border: 0.1em  solid;background-color:#DDE2ED;">
-                                     <select id="produits" name="produits"  v-model="refs[Object.keys(refs)[0]].code_sousfamille">
-                                        <option  v-for="key in sousFamilleTabFilter">{{key.code}}</option>
-                                    </select>
-                                </th>
-                                <th width="50" style="border: 0.1em  solid;background-color:#DDE2ED;">
-                                     <select name="collections" id="collections" v-model="refs[Object.keys(refs)[0]].collection" >
-                                        <option  v-for="key in collections">{{key}}</option>
-                                    </select>    
-                                </th>
-                                <th :colspan="store.state.dateLivraisons.length+1" style="border: 0.1em  solid;background-color:#DDE2ED;max-width: 200;" width="50"><input v-model="refs[Object.keys(refs)[0]].designation"></th>
-                                <th width="100" style="border: 0.1em  solid;background-color:#DDE2ED;" >
-                                    <select id="produits" name="produits">
-                                        <option value="">-- Sélectionnez --</option>
-                                        <option value="Stylo">Stylo</option>
-                                        <option value="taille-crayon">taille-crayon</option>
-                                    </select>
-                                </th>
-                                <th width="100" style="border: 0.1em  solid;background-color:#DDE2ED;">
-                                    <select id="produits" name="produits">
-                                        <option value="">-- Sélectionnez --</option>
-                                        <option value="Stylo">Stylo</option>
-                                        <option value="taille-crayon">taille-crayon</option>
-                                    </select>
-                                </th>
-                                <th width="100"  style="max-width: 100px; ;border: 0.1em  solid;background-color:#DDE2ED; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"  colspan="2" @click="repartDialog=true;articleRepart={type:'ref',art:refs[Object.keys(refs)[0]]}">
-                                    <table border="1">
-                                        <tbody>
-                                            <tr>
-                                                <td style="max-width: 200px; padding: 0;">
-                                                <div style="overflow-x: auto; white-space: nowrap; max-width: 200px;">
-                                                {{ repartLigne(refs[Object.keys(refs)[0]].repart) }}
-                                                </div>
-                                                </td>
-                                            </tr>
-                                        </tbody>
-                                    </table>
-                                
-                                </th>
-                                <th width="100" style="border: 0.1em  solid;background-color:#DDE2ED;">{{ refs[Object.keys(refs)[0]].code_fourn }}</th>
-                                <th width="100" style="border: 0.1em  solid;background-color:#DDE2ED;">{{ refs[Object.keys(refs)[0]].code_composition }}</th>
-                                <th width="100" style="border: 0.1em  solid;background-color:#DDE2ED;">{{ refs[Object.keys(refs)[0]].designation }}</th>
-                               
-
-                            </tr>
-                            <tr>
-                                <th width="100"  style="border: 0.1em solid; background-color:#E6F3E6;">Image
-                                    <!-- <img style="border: 1px solid grey;padding: 1px;" @click="imageDialog=true;srcImage=`https://www.edisac.com/images/article_la/${refs[Object.keys(refs)[0]].imagename}`" v-if="refs[Object.keys(refs)[0]].imagename" :src="`https://www.edisac.com/images/article_la/${refs[Object.keys(refs)[0]].imagename}`"  width="100px" height="70px"> -->
-                                
-                                </th>
-                                <!-- <th width="20" @click="dialogAjout=true;selectArticle(refs[Object.keys(refs)[0]],refs[Object.keys(refs)[0]].code_theme,refs[Object.keys(refs)[0]].reference_y2)" ><v-icon icon="mdi-plus" ></v-icon></th> -->
-                                <th width="50" :colspan="refs[Object.keys(refs)[0]].taille?0:3"  style="border: 0.1em  solid; background-color:#E6F3E6;" class="iconAdd"  @click="dialogAjout=true;selectArticle(refs[Object.keys(refs)[0]],refs[Object.keys(refs)[0]].code_theme,refs[Object.keys(refs)[0]].reference_y2)" ><v-icon icon="mdi-plus" ></v-icon>couleur </th>
-                                <th v-if="refs[Object.keys(refs)[0]].taille" width="50" style="border: 0.1em  solid; background-color:#E6F3E6;">taille</th>
-                                <th v-if="refs[Object.keys(refs)[0]].taille" width="50" style="border: 0.1em  solid; background-color:#E6F3E6;">T. Fourn</th>
-                                <th width="50" style="border: 0.1em  solid; background-color:#E6F3E6;">Repart</th>
-                                <th v-for="date in store.state.dateLivraisons" style="border: 0.1em  solid; background-color:#E6F3E6;" width="50" @dblclick="deleteDialog=true;articleToDelete={type:'date',art:date}">{{date.length!=8? excelDateToYYYYMMDD(date):date }}</th>
-                                <th width="50" style="border: 0.1em  solid; background-color:#E6F3E6;">Qte</th>
-                                <th width="100" style="border: 0.1em  solid; background-color:#E6F3E6;">Achat Devise</th>
-                                <th width="100" style="border: 0.1em  solid; background-color:#E6F3E6;">Prix Achat HT</th>
-                                <th width="100" style="border: 0.1em  solid; background-color:#E6F3E6;">Remise ligne</th>
-                                <th width="100" style="border: 0.1em  solid; background-color:#E6F3E6;">Prix de revient</th>
-                                <th width="100" style="border: 0.1em  solid; background-color:#E6F3E6;">Prix Public</th>
-                                <th width="100" style="border: 0.1em  solid; background-color:#E6F3E6;">TTC Prix Promo</th>
-                                <th width="100" style="border: 0.1em  solid; background-color:#E6F3E6;">Total Achat HT</th>
-
-                            </tr>
-                            <tr >
-                                <th  :rowspan="Object.keys(refs).length+2" valign="top" style="border: 0.1em  solid;background-color:#B0C4E9;" width="100">
-                                    <img style="border: 1px solid grey;padding: 1px;" @click="imageDialog=true;srcImage=`https://www.edisac.com/images/article_la/${refs[Object.keys(refs)[0]].imagename}`" v-if="refs[Object.keys(refs)[0]].imagename" :src="`https://www.edisac.com/images/article_la/${refs[Object.keys(refs)[0]].imagename}`"  width="100px" height="70px">
-                                
-                                </th>
-                                <th :colspan="refs[Object.keys(refs)[0]].taille?'':3" width="100"  style="background-color:#B0C4E9;max-height: 10px;" >{{ getColorNumber(refs).color }}</th>
-                                <th v-if="refs[Object.keys(refs)[0]].taille" width="50" style="border: 0.1em  solid;background-color:#B0C4E9;">{{getColorNumber(refs).taille}}</th>
-                                <th v-if="refs[Object.keys(refs)[0]].taille" width="50" style="border: 0.1em  solid;background-color:#B0C4E9;">T. Fourn</th>
-                                <th width="50" style="border: 0.1em  solid; background-color:#B0C4E9;">Repart</th>
-                                <th v-for="date in store.state.dateLivraisons" style="border: 0.1em  solid;background-color:#B0C4E9;" width="50">{{totalRef(refs,date).qte}}</th>
-                                <th width="50" style="border: 0.1em  solid;background-color:#B0C4E9;">{{totalRef(refs).qte}}</th>
-                                <td width="100" style="border: 0.1em  solid;background-color:#B0C4E9;"><input size="6" v-model="refs[Object.keys(refs)[0]].achat_euro"></td>
-                                <td width="100" style="border: 0.1em  solid;background-color:#B0C4E9;"><input size="6" v-model="refs[Object.keys(refs)[0]].achat_euro"></td>
-                                <td width="100" style="border: 0.1em  solid;background-color:#B0C4E9;"><input size="6" v-model="refs[Object.keys(refs)[0]].REMISE"></td>
-                                <td width="100" style="border: 0.1em  solid;background-color:#B0C4E9;">{{ (1-refs[Object.keys(refs)[0]].REMISE)*refs[Object.keys(refs)[0]].achat_euro }}</td>
-                                <td width="100" style="border: 0.1em  solid;background-color:#B0C4E9;"><input size="6" v-model="refs[Object.keys(refs)[0]].vte_euro"></td>
-                                <td width="100" style="border: 0.1em  solid;background-color:#B0C4E9;"><input size="6" v-model="refs[Object.keys(refs)[0]].prix_promo"></td>
-                                <td width="100" style="border: 0.1em  solid;background-color:#B0C4E9;">{{ totalRef(refs).totalht }}</td>
-                                 
-                            </tr>
+                            </tbody>
                             
-                            <tr v-for="article in trierObjetParcouleurEttaille(refs)" :style="[article.STATUT=='new'?{'background-color':'orange'}:{'color':'green'}]">
-                                <td width="100"  :colspan="refs[Object.keys(refs)[0]].taille?0:3" style="border: 0.1em  solid;"><span @dblclick="deleteDialog=true;articleToDelete={type:'color',art:article}">{{`${article.code_couleur}-${article.couleur}`}}</span></td>
-                                <td v-if="refs[Object.keys(refs)[0]].taille" width="50"  style="border: 0.1em  solid;" >{{article.taille}}</td>
-                                <td v-if="refs[Object.keys(refs)[0]].taille" width="50" style="border: 0.1em  solid;" >{{article.taille}}</td>
-                                <td width="50" class="iconAdd" style="border: 0.1em  solid;" @click="repartDialog=true;articleRepart={type:'color',art:article}">Repart</td>
-                                <td v-for="date in store.state.dateLivraisons"  width="50" :style="[article[date]&&article[date].export?{'background-color':'orange','border': '0.1em solid'}:{'border': '0.1em solid'}]"><input min="0" size="6" style="width: 90%" :disabled="article[date]&&article[date].export" type="number" v-model="article[date].qte"></td>
-                                <td width="50" style="border: 0.1em  solid;">{{ qteDateLivraison(article) }}</td>
-                                <td widtd="100" style="border: 0.1em  solid;"><input min="0" size="6" style="width: 70%;" type="number" v-model="article.achat_euro"><span >€</span></td>
-                                <td widtd="100" style="border: 0.1em  solid;"><input min="0" size="6" style="width: 70%;" type="number" v-model="article.achat_euro"><span >€</span></td>
-                                <td widtd="100" style="border: 0.1em  solid;"><input min="0" size="6" style="width: 70%;" type="number" v-model="article.achat_euro"><span >€</span></td>
-                                <td widtd="100" style="border: 0.1em  solid;">Prix de revient</td>
-                                <td widtd="100" style="border: 0.1em  solid;"><input min="0" size="6" style="width: 70%;" type="number" v-model="article.vte_euro"><span >€</span></td>
-                                <td width="100" style="border: 0.1em  solid;"><input min="0" size="6" style="width: 70%;" type="number" v-model="article.prix_promo"><span >€</span></td>
-                                <td width="100" style="border: 0.1em  solid;"><input min="0" step="2" size="6" disabled style="width: 70%;" type="number" :value="qteDateLivraison(article)*article.achat_euro"><span >€</span></td>
-                            </tr>
-                        </tbody>
-                    </table>
-                    
-                    
+                        </table>
+                        
+                    </div>
+                
+                    <div  v-for="refs in theme" >
+                        <table  style="min-width: 1200;">
+                            <tbody style="border: 0.1em  solid;">
+                                <tr>
+                                    <th width="100"  style="border: 0.1em  solid;background-color:#DDE2ED;">Produit</th>
+                                    <th width="50" colspan="1" style="border: 0.1em  solid;background-color:#DDE2ED;" class="iconAdd" @click="dialogAjout=true;selectArticle(refs[Object.keys(refs)[0]],refs[Object.keys(refs)[0]].code_theme)"><v-icon class="iconAdd" icon="mdi-plus" ></v-icon>Réf AD</th>
+                                    <th  width="50" style="border: 0.1em  solid;background-color:#DDE2ED;">Rayon</th>
+                                    <th width="50" style="border: 0.1em  solid;background-color:#DDE2ED;">Famille</th>
+                                    <th width="50" style="border: 0.1em  solid;background-color:#DDE2ED;">S-Famille</th>
+                                    <th width="50" style="border: 0.1em  solid;background-color:#DDE2ED;">Poids_Kg</th>
+                                    <th :colspan="store.state.dateLivraisons.length+1" style="overflow-y: auto;border: 0.1em  solid;background-color:#DDE2ED;" width="50">Désignation</th>
+                                    <th  width="100" style="border: 0.1em  solid;background-color:#DDE2ED;">Tailles Fourn
+                                    </th>
+                                    <th width="70" style="border: 0.1em  solid;background-color:#DDE2ED;">Dimensions</th>
+                                    <th width="70" style="border: 0.1em  solid;background-color:#DDE2ED;">Fournisseur:</th>
+                                    <th width="70" style="border: 0.1em  solid;background-color:#DDE2ED;">Composition:</th>
+                                    <th width="100" style="border: 0.1em  solid;background-color:#DDE2ED;" colspan="3">
+                                        Repartition
+                                    </th>
+                                    
+                                    <th width="70" style="border: 0.1em  solid;background-color:#DDE2ED;">Cat. Douanie</th>
+
+                                </tr>
+                                <tr> 
+
+                                    <th width="100" style="border: 0.1em   solid;background-color:#DDE2ED;" @dblclick="deleteDialog=true;articleToDelete={type:'ref',art:refs[Object.keys(refs)[0]]}"><input size="10" v-model="refs[Object.keys(refs)[0]].ref_fourn" @change="setInfoArticles('ref_fourn',refs[Object.keys(refs)[0]],refs[Object.keys(refs)[0]].ref_fourn)"></th>
+                                    <th width="100" colspan="1" style="border: 0.1em  solid;background-color:#DDE2ED;" @dblclick="newRef=refs[Object.keys(refs)[0]];tab='seven';dialogAjout=true;modifRef=true" class="iconAdd">{{refs[Object.keys(refs)[0]].reference_y2  }}</th>
+                                    <th class="iconAdd" width="50" style="border: 0.1em  solid;background-color:#DDE2ED;"
+                                        @click="dialogAjout=true;tab='eight';classifications={type:'code_rayon',art:refs[Object.keys(refs)[0]],tab:rayonTab}">
+                                        <!-- <select id="produits" name="produits" @change="filterSousFamille($event.target.value)" v-model="refs[Object.keys(refs)[0]].code_rayon">
+                                            <option  v-for="key in rayonTab">{{key.code}}</option>
+                                        </select> -->
+                                        {{ refs[Object.keys(refs)[0]].code_rayon }}
+                                    </th>
+                                    <th class="iconAdd" width="50" style="border: 0.1em  solid;background-color:#DDE2ED;"
+                                        @click="dialogAjout=true;tab='eight';classifications={type:'code_famille',art:refs[Object.keys(refs)[0]],tab:familleTab.filter((el)=>{ return el.code.match(new RegExp(`^${(refs[Object.keys(refs)[0]]?.code_rayon ?? '')}`))})}">
+                                        <!-- <select id="produits" name="produits"  v-model="refs[Object.keys(refs)[0]].code_famille">
+                                            <option  v-for="key in sousFamilleTabFilter">{{key.code}}</option>
+                                        </select> -->
+                                        {{ refs[Object.keys(refs)[0]].code_famille }}
+                                    </th>
+                                    <th class="iconAdd" @click="dialogAjout=true;tab='eight';classifications={type:'code_sousfamille',art:refs[Object.keys(refs)[0]],tab:sousFamilleTab.filter((el)=>{ return el.code.match(new RegExp(`^${(refs[Object.keys(refs)[0]]?.code_famille ?? '')}`))})}" width="50" style="border: 0.1em  solid;background-color:#DDE2ED;">
+                                        {{ refs[Object.keys(refs)[0]].code_sousfamille }}
+                                    </th>
+                                    <th width="50" style="border: 0.1em  solid;background-color:#DDE2ED;">
+                                        <input size="4" v-model="refs[Object.keys(refs)[0]].poidsnet" @change="setInfoArticles('poidsnet',refs[Object.keys(refs)[0]],refs[Object.keys(refs)[0]].poidsnet)">   
+                                    </th>
+                                    <th :colspan="store.state.dateLivraisons.length+1" style="border: 0.1em  solid;background-color:#DDE2ED;max-width: 200;" width="50"><input v-model="refs[Object.keys(refs)[0]].designation" @change="setInfoArticles('designation',refs[Object.keys(refs)[0]],refs[Object.keys(refs)[0]].designation)"></th>
+                                    <th width="100" style="border: 0.1em  solid;background-color:#DDE2ED;" >
+                                        <select id="produits" name="produits">
+                                            <option value="">-- Sélectionnez --</option>
+                                            <option value="Stylo">Stylo</option>
+                                            <option value="taille-crayon">taille-crayon</option>
+                                        </select>
+                                    </th>
+                                    <th width="70" style="border: 0.1em  solid;background-color:#DDE2ED;">
+                                        <input size="9" v-model="refs[Object.keys(refs)[0]].dimension" @change="setInfoArticles('dimension',refs[Object.keys(refs)[0]],refs[Object.keys(refs)[0]].dimension)">
+                                        <!-- <input size="2" v-model="refs[Object.keys(refs)[0]].poidsnet" @change="setInfoArticles('poidsnet',refs[Object.keys(refs)[0]],refs[Object.keys(refs)[0]].poidsnet)"></input> -->
+                                    </th>
+                                    <th width="70" style="border: 0.1em  solid;background-color:#DDE2ED;"><input size="10" v-model="refs[Object.keys(refs)[0]].code_fourn" @change="setInfoArticles('code_fourn',refs[Object.keys(refs)[0]],refs[Object.keys(refs)[0]].code_fourn)"></th>
+                                    <th width="70" style="border: 0.1em  solid;background-color:#DDE2ED;">{{ refs[Object.keys(refs)[0]].code_composition }}</th>
+                                    <th width="100"  style="max-width: 100px; ;border: 0.1em  solid;background-color:#DDE2ED; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"  colspan="3" @click="repartDialog=true;articleRepart={type:'ref',art:refs[Object.keys(refs)[0]]}">
+                                        <table border="1">
+                                            <tbody>
+                                                <tr>
+                                                    <td style="max-width: 200px; padding: 0;">
+                                                    <div style="overflow-x: auto; white-space: nowrap; max-width: 200px;">
+                                                    {{ repartLigne(refs[Object.keys(refs)[0]].repart) }}
+                                                    </div>
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    
+                                    </th>
+                                    <th width="70" style="border: 0.1em  solid;background-color:#DDE2ED;">
+                                        <input size="10" v-model="refs[Object.keys(refs)[0]].code_catdouanie" @change="setInfoArticles('code_catdouanie',refs[Object.keys(refs)[0]],refs[Object.keys(refs)[0]].code_catdouanie)">
+                                    </th>
+                                </tr>
+                                <tr>
+                                    <th width="100"  style="border: 0.1em solid; background-color:#E6F3E6;">Image
+                                        <!-- <img style="border: 1px solid grey;padding: 1px;" @click="imageDialog=true;srcImage=`https://www.edisac.com/images/article_la/${refs[Object.keys(refs)[0]].imagename}`" v-if="refs[Object.keys(refs)[0]].imagename" :src="`https://www.edisac.com/images/article_la/${refs[Object.keys(refs)[0]].imagename}`"  width="100px" height="70px"> -->
+                                    
+                                    </th>
+                                    <!-- <th width="20" @click="dialogAjout=true;selectArticle(refs[Object.keys(refs)[0]],refs[Object.keys(refs)[0]].code_theme,refs[Object.keys(refs)[0]].reference_y2)" ><v-icon icon="mdi-plus" ></v-icon></th> -->
+                                    <th width="50" :colspan="refs[Object.keys(refs)[0]].taille?0:3"  style="border: 0.1em  solid; background-color:#E6F3E6;" class="iconAdd"  @click="dialogAjout=true;selectArticle(refs[Object.keys(refs)[0]],refs[Object.keys(refs)[0]].code_theme,refs[Object.keys(refs)[0]].reference_y2)" ><v-icon icon="mdi-plus" ></v-icon>couleur </th>
+                                    <th v-if="refs[Object.keys(refs)[0]].taille" width="50" style="border: 0.1em  solid; background-color:#E6F3E6;">taille</th>
+                                    <th v-if="refs[Object.keys(refs)[0]].taille" width="50" style="border: 0.1em  solid; background-color:#E6F3E6;">T. Fourn</th>
+                                    <th width="50" style="border: 0.1em  solid; background-color:#E6F3E6;">Repart</th>
+                                    <th width="50" style="border: 0.1em  solid; background-color:#E6F3E6;">Collect.</th>
+                                    <th v-for="date in store.state.dateLivraisons" style="border: 0.1em  solid; background-color:#E6F3E6;" width="50" @dblclick="deleteDialog=true;articleToDelete={type:'date',art:date}">{{date.length!=8? excelDateToYYYYMMDD(date):date }}</th>
+                                    <th width="50" style="border: 0.1em  solid; background-color:#E6F3E6;">Qte</th>
+                                    <th width="70" style="border: 0.1em  solid; background-color:#E6F3E6;">Achat Devise</th>
+                                    <th width="70" style="border: 0.1em  solid; background-color:#E6F3E6;">Prix Achat HT</th>
+                                    <th width="70" style="border: 0.1em  solid; background-color:#E6F3E6;">Remise ligne</th>
+                                    <th width="70" style="border: 0.1em  solid; background-color:#E6F3E6;">Prix de revient</th>
+                                    <th width="70" style="border: 0.1em  solid; background-color:#E6F3E6;">Prix Public</th>
+                                    <th width="70" style="border: 0.1em  solid; background-color:#E6F3E6;">Prix Promo</th>
+                                    <th width="70" style="border: 0.1em  solid; background-color:#E6F3E6;">Prix Négoce</th>
+                                    <th width="100" style="border: 0.1em  solid; background-color:#E6F3E6;">Total Achat HT</th>
+
+                                </tr>
+                                <tr >
+                                    <th  :rowspan="Object.keys(refs).length+2" valign="top" style="border: 0.1em  solid;background-color:#B0C4E9;" width="100">
+                                        <img style="border: 1px solid grey;padding: 1px;" @click="imageDialog=true;srcImage=`https://www.edisac.com/images/article_la/${refs[Object.keys(refs)[0]].imagename}`" v-if="refs[Object.keys(refs)[0]].imagename" :src="`https://www.edisac.com/images/article_la/${refs[Object.keys(refs)[0]].imagename}`"  width="100px" height="70px">
+                                    
+                                    </th>
+                                    <th :colspan="refs[Object.keys(refs)[0]].taille?'':3" width="100"  style="background-color:#B0C4E9;max-height: 10px;" >{{ getColorNumber(refs).color }}</th>
+                                    <th v-if="refs[Object.keys(refs)[0]].taille" width="50" style="border: 0.1em  solid;background-color:#B0C4E9;">{{getColorNumber(refs).taille}}</th>
+                                    <th v-if="refs[Object.keys(refs)[0]].taille" width="50" style="border: 0.1em  solid;background-color:#B0C4E9;">T. Fourn</th>
+                                    <th width="50" style="border: 0.1em  solid; background-color:#B0C4E9;">Repart</th>
+                                    <th width="50" style="border: 0.1em  solid; background-color:#B0C4E9;">
+                                        <select name="collections" id="collections" v-model="refs[Object.keys(refs)[0]].collection" @change="setInfoArticles('collection',refs[Object.keys(refs)[0]],refs[Object.keys(refs)[0]].collection)">
+                                            <option  v-for="key in collections">{{key}}</option>
+                                        </select>
+                                    </th>
+                                    <th v-for="date in store.state.dateLivraisons" style="border: 0.1em  solid;background-color:#B0C4E9;" width="50">{{totalRef(refs,date).qte}}</th>
+                                    <th width="50" style="border: 0.1em  solid;background-color:#B0C4E9;">{{totalRef(refs).qte}}</th>
+                                    <td width="70" style="border: 0.1em  solid;background-color:#B0C4E9;"><input size="6" v-model="refs[Object.keys(refs)[0]].achat_devise" @change="setPrices('achat_devise',refs[Object.keys(refs)[0]],refs[Object.keys(refs)[0]].achat_devise)"><span >$</span></td>
+                                    <td width="70" style="border: 0.1em  solid;background-color:#B0C4E9;"><input size="6" v-model="refs[Object.keys(refs)[0]].achat_euro" @change="setPrices('achat_euro',refs[Object.keys(refs)[0]],refs[Object.keys(refs)[0]].achat_euro)"><span >€</span></td>
+                                    <td width="70" style="border: 0.1em  solid;background-color:#B0C4E9;"><input size="6" v-model="refs[Object.keys(refs)[0]].remise_ligne" @change="setPrices('remise_ligne',refs[Object.keys(refs)[0]],refs[Object.keys(refs)[0]].remise_ligne)"><span >%</span></td>
+                                    <td width="70" style="border: 0.1em  solid;background-color:#B0C4E9;">{{ ((1-(refs[Object.keys(refs)[0]].remise_ligne?refs[Object.keys(refs)[0]].remise_ligne:0)/100)*refs[Object.keys(refs)[0]].achat_euro).toFixed(2) }}</td>
+                                    <td width="70" style="border: 0.1em  solid;background-color:#B0C4E9;"><input size="6" v-model="refs[Object.keys(refs)[0]].vte_euro" @change="setPrices('vte_euro',refs[Object.keys(refs)[0]],refs[Object.keys(refs)[0]].vte_euro)"><span >€</span></td>
+                                    <td width="70" style="border: 0.1em  solid;background-color:#B0C4E9;"><input size="6" v-model="refs[Object.keys(refs)[0]].prix_promo" @change="setPrices('prix_promo',refs[Object.keys(refs)[0]],refs[Object.keys(refs)[0]].prix_promo)"><span >€</span></td>
+                                    <td width="70" style="border: 0.1em  solid;background-color:#B0C4E9;"><input size="6" v-model="refs[Object.keys(refs)[0]].prix_negoce" @change="setPrices('prix_negoce',refs[Object.keys(refs)[0]],refs[Object.keys(refs)[0]].prix_negoce)"><span >€</span></td>
+                                    <td width="100" style="border: 0.1em  solid;background-color:#B0C4E9;"><input size="6" v-model="totalRef(refs).totalht"><span >€</span></td>
+                                    
+                                </tr>
+                                
+                                <tr v-for="article in trierObjetParcouleurEttaille(refs)" :style="[article.STATUT=='new'?{'background-color':'orange'}:{'color':'green'}]">
+                                    <td width="100"  :colspan="refs[Object.keys(refs)[0]].taille?0:3" style="border: 0.1em  solid;"><span @dblclick="deleteDialog=true;articleToDelete={type:'color',art:article}">{{`${article.code_couleur}-${article.couleur}`}}</span></td>
+                                    <td v-if="refs[Object.keys(refs)[0]].taille" width="50"  style="border: 0.1em  solid;" >{{article.taille}}</td>
+                                    <td v-if="refs[Object.keys(refs)[0]].taille" width="50" style="border: 0.1em  solid;" >{{article.taille}}</td>
+                                    <td width="50" class="iconAdd" style="border: 0.1em  solid;" @click="repartDialog=true;articleRepart={type:'color',art:article}">Repart</td>
+                                    <td width="50" class="iconAdd" style="border: 0.1em  solid;">
+                                        <select name="collections" id="collections" v-model="article.collection">
+                                            <option  v-for="key in collections">{{key}}</option>
+                                        </select>
+                                    </td>
+                                    <td v-for="date in store.state.dateLivraisons"  width="50" :style="[article[date]&&article[date].export?{'background-color':'orange','border': '0.1em solid'}:{'border': '0.1em solid'}]"><input min="0" size="6" style="width: 90%" :disabled="article[date]&&article[date].export" type="number" v-model="article[date].qte"></td>
+                                    <td width="50" style="border: 0.1em  solid;">{{ qteDateLivraison(article) }}</td>
+                                    <td widtd="70" style="border: 0.1em  solid;"><input min="0" size="6" style="width: 70%;" type="number" v-model="article.achat_devise" @change="setPrices('achat_devise_dim',article,article.achat_devise)"><span >$</span></td>
+                                    <td widtd="70" style="border: 0.1em  solid;"><input min="0" size="6" style="width: 70%;" type="number" v-model="article.achat_euro"><span >€</span></td>
+                                    <td widtd="70" style="border: 0.1em  solid;"><input min="0" size="6" style="width: 70%;" type="number" v-model="article.remise_ligne"><span >%</span></td>
+                                    <td widtd="70" style="border: 0.1em  solid;">{{ ((1-(article.remise_ligne?article.remise_ligne:0)/100)*article.achat_euro).toFixed(2) }}</td>
+                                    <td widtd="70" style="border: 0.1em  solid;"><input min="0" size="6" style="width: 70%;" type="number" v-model="article.vte_euro"><span >€</span></td>
+                                    <td width="70" style="border: 0.1em  solid;"><input min="0" size="6" style="width: 70%;" type="number" v-model="article.prix_promo"><span >€</span></td>
+                                    <td width="70" style="border: 0.1em  solid;"><input min="0" size="6" style="width: 70%;" type="number" v-model="article.prix_negoce"><span >€</span></td>
+                                    <td width="100" style="border: 0.1em  solid;"><input min="0" step="2" size="6" disabled style="width: 70%;" type="number" :value="qteDateLivraison(article)*article.achat_euro"><span >€</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             <!-- <div>
                 <table>
@@ -484,7 +522,7 @@
                 <button v-if="tab!='sixe'&&tab!='four'&&tab!=='two'" @click="addColor();tab='four'" class="btn btn-outline-secondary" type="button" id="button-addon1"><v-icon icon="mdi-plus" ></v-icon></button>
                 <button v-if="tab!='sixe'&&tab!='four'&&tab=='two'" @click="addReference()" class="btn btn-outline-secondary" type="button" id="button-addon1">ref</button>
                 <button v-if="tab=='four'" @click="goToColor()" class="btn btn-outline-secondary" type="button" id="button-addon1"><v-icon icon="mdi-plus" ></v-icon></button>
-                <input   v-model="rechercher"  class="form-control form-control-sm" type="text" >
+                <input   v-model="rechercher" placeholder="Faire une recherche"  class="form-control form-control-sm" type="text" >
                 <div v-if="tab=='one'">
                     <input v-model="EAN13Choice" style="margin: 0.4rem;" type="checkbox" id="scales" name="scales" checked />
                     <label style="font:1rem Fira Sans,sans-serif;" for="scales">ean13</label>
@@ -531,11 +569,14 @@
                                         </div>
                                     </td>
                                 </tr>
-                                <tr v-for="color in trierParcouleurEttaille(articleToAddTabFilter)" >
+                                <tr  v-for="color in trierParCouleurEtTaille(articleToAddTabFilter)" >
                                     <td  >
-                                        <div class="input-group input-group-sm mb-3">
+                                        <div  class="input-group input-group-sm mb-3">
                                             <button
-                                                :class="{'btn-new': color.new && color.new == 'nouveau'}"
+                                                :class="{
+                                                    'btn-new': color?.new === 'nouveau',
+                                                    'btn-find': articleFinded && (color?.ean13_y2 === articleFinded || color?.codebarre === articleFinded)
+                                                }"
                                                 :style="!(color.new && color.new == 'nouveau') ? { width: '250px' } : {}"
                                                 @click="addQte(color)" class="btn btn-outline-secondary" type="button" id="button-addon1">{{ `${color.taille?color.code_couleur+"-"+color.couleur+"-"+color.taille:color.code_couleur+"-"+color.couleur}` }}</button>
                                             <input  v-if="EAN13Choice" :style="[checkingEAN13(color.ean13_y2).erreur?{'color':'red','width': '120px'}:{'color':'green','width': '120px'}]" v-model="color.ean13_y2"  class="form-control form-control-sm" type="text" ></input>
@@ -646,11 +687,11 @@
                                 <v-text-field clearable label="Désignation" v-model="newRef.designation"  variant="outlined" :rules="rules(newRef.designation,'Désignation','')" :style="[newRef.designation?{'color':'green'}:{'color':'red'}]"></v-text-field>
                             </v-col>
                             <v-col  cols="12" md="2" sm="4">
-                                <v-combobox clearable label="marques" :items="itemsmarques" v-model="newRef.code_marque" variant="outlined" :rules="rules(newRef.code_marque,'marques','')" :style="[newRef.code_marque?{'color':'green'}:{'color':'red'}]"></v-combobox>
+                                <v-combobox clearable label="Marques" :items="itemsmarques" v-model="newRef.code_marque" variant="outlined" :rules="rules(newRef.code_marque,'marques','')" :style="[newRef.code_marque?{'color':'green'}:{'color':'red'}]"></v-combobox>
                             </v-col>
                 
                             <v-col  cols="12" md="2" sm="6">
-                                <v-combobox  clearable label="thème" :items="itemsThemes" v-model="newRef.code_theme"  variant="outlined" :rules="rules(newRef.code_theme,'thème','')" :style="[newRef.code_theme?{'color':'green'}:{'color':'red'}]"></v-combobox>
+                                <v-combobox  clearable label="Thème" :items="itemsThemes" v-model="newRef.code_theme"  variant="outlined" :rules="rules(newRef.code_theme,'thème','')" :style="[newRef.code_theme?{'color':'green'}:{'color':'red'}]"></v-combobox>
                             </v-col>
                             
                             <v-col  cols="12" md="2" sm="6">
@@ -665,19 +706,30 @@
                                 <v-text-field label="Prix Achat" variant="outlined"  v-model="newRef.achat_euro"  prefix="€" :rules="rules(newRef.achat_euro,'Prix Achat','^[0-9]*[.,]?[0-9]*$')" :style="[newRef.achat_euro?{'color':'green'}:{'color':'red'}]"></v-text-field>
                             </v-col>
                             <v-col  cols="12" md="2" sm="6">
-                                <v-text-field label="Poids" variant="outlined" v-model="newRef.POIDS" prefix="kg" :rules="rules2(newRef.POIDS,'Poids','^[0-9]*[.,]?[0-9]*$')"></v-text-field>
+                                <v-text-field label="Poids" variant="outlined" v-model="newRef.poidsnet" prefix="kg" :rules="rules2(newRef.poidsnet,'Poids','^[0-9]*[.,]?[0-9]*$')"></v-text-field>
                             </v-col>
                             <v-col  cols="12" md="2" sm="6">
-                                <v-text-field label="Dimensions" variant="outlined" v-model="newRef.dimensionS"  placeholder="L*H*P"  :rules="rules2(newRef.dimensionS,'Dimensions','^[0-9]*[*]*[0-9]*[*]*[0-9]$')"></v-text-field>
+                                <v-text-field label="Dimensions" variant="outlined" v-model="newRef.dimension"  placeholder="L*H*P"  :rules="rules2(newRef.dimension,'Dimensions','^[0-9]*[*]*[0-9]*[*]*[0-9]$')"></v-text-field>
                             </v-col>
                             <v-col  cols="12"  md="2"  sm="6">
-                                <v-text-field label="Volume" variant="outlined" v-model="newRef.VOLUME" prefix="L" :rules="rules2(newRef.VOLUME,'Volume','^[0-9]*[.,]?[0-9]*$')"></v-text-field>
+                                <v-text-field label="Volume" variant="outlined" v-model="newRef.volume" prefix="L" :rules="rules2(newRef.volume,'Volume','^[0-9]*[.,]?[0-9]*$')"></v-text-field>
                             </v-col>
                             <v-col  cols="12" md="2"  sm="6">
                                 <v-text-field  label="Fournisseur" variant="outlined" v-model="newRef.code_fourn" :rules="rules(newRef.code_fourn,'Fournisseur','^[0-9]{6}$')"></v-text-field>
                             </v-col>
                         </v-row>
                     </v-card>
+                </v-tabs-window-item>
+                <v-tabs-window-item value="eight">
+                   <v-card class="scroll-box">
+                        <div v-for="classification in classifications.tab" style="margin-top: 1px;">
+                            <div  class="input-group input-group-sm mb-3">
+                                <button style="width: 70px;" @click="setClassification(classifications,classification)"  class="btn btn-outline-secondary" type="button" id="button-addon1">{{ classification.code  }}</button>
+                                <input v-if="classification.fr" disabled v-model="classification.fr"  class="form-control form-control-sm" type="text" >
+                                <input v-if="!classification.fr" disabled v-model="classification.libelle"  class="form-control form-control-sm" type="text" >
+                            </div>
+                        </div>
+                   </v-card>
                 </v-tabs-window-item>
             </v-tabs-window>
             </v-card-text>
@@ -933,7 +985,6 @@
     let commandeNotExist=ref({exist:false,numero:''})
     let statDialog=ref(false)
     let EAN13Choice=ref(false)
-    // let dateLivraisons=ref(["20251001"])
     let qteDateLivraison=(article)=>{
         let qte=0
         for( let date in store.state.dateLivraisons){
@@ -944,7 +995,7 @@
         return Number(qte)
     }
     function addDateLivraison (date){
-        date=date.replace('-','').replace('-','').replace('-','')
+        date=date.replace(/-/g, '')
         let datetab=store.state.dateLivraisons
         if(!datetab.find(el=>el==date)){
             datetab.push(date)
@@ -1170,8 +1221,67 @@
         }
         
     }
+    function setPrices(type,art,value){
+        if(type=='achat_devise_dim'){
+            store.state.frep.articles[art.code_theme][art.reference_y2][art.codebarre].achat_euro=(value*(1/rates.value.CurrentRates.rates.USD)).toFixed(2)
+        }
+        if(type=='achat_devise'){
+            for(let cab in store.state.frep.articles[art.code_theme][art.reference_y2]){
+                store.state.frep.articles[art.code_theme][art.reference_y2][cab].achat_devise=value
+                store.state.frep.articles[art.code_theme][art.reference_y2][cab].achat_euro=(value*(1/rates.value.CurrentRates.rates.USD)).toFixed(2)
+            }
+        }
+        if(type=='achat_euro'){
+            for(let cab in store.state.frep.articles[art.code_theme][art.reference_y2]){
+                store.state.frep.articles[art.code_theme][art.reference_y2][cab].achat_euro=value
+            }
+        }
+        if(type=='vte_euro'){
+            for(let cab in store.state.frep.articles[art.code_theme][art.reference_y2]){
+                store.state.frep.articles[art.code_theme][art.reference_y2][cab].vte_euro=value
+            }
+        }
+        if(type=='remise_ligne'){
+            for(let cab in store.state.frep.articles[art.code_theme][art.reference_y2]){
+                store.state.frep.articles[art.code_theme][art.reference_y2][cab].remise_ligne=value
+            }
+        }
+        if(type=='prix_promo'){
+            for(let cab in store.state.frep.articles[art.code_theme][art.reference_y2]){
+                store.state.frep.articles[art.code_theme][art.reference_y2][cab].prix_promo=value
+            }
+        }
+    }
+    function setInfoArticles(type,art,value){
+        for(let cab in store.state.frep.articles[art.code_theme][art.reference_y2]){
+            store.state.frep.articles[art.code_theme][art.reference_y2][cab][type]=value
+        }
+    }
     let itemsmarques=computed(()=>{return store.state.marques})
     let valid=ref(true)
+    let classifications=ref({
+        type:'',
+        tab:[]
+    })
+    function setClassification(type,value){
+        setInfoArticles(type.type,type.art,value.code)
+        let regex=new RegExp(`^${value.code}`)
+        if(type.type=='code_rayon'){
+            classifications.value={
+                type   : 'code_famille',
+                tab    : familleTab.value.filter((el)=>{ return el.code.match(regex)}),
+                art    : type.art
+            }
+        }else if(type.type=='code_famille'){
+             classifications.value={
+                type   : 'code_sousfamille',
+                tab    : sousFamilleTab.value.filter((el)=>{ return el.code.match(regex)}),
+                art    : type.art
+            }
+        }else {
+            dialogAjout.value=false
+        }
+    }
     let rules=(value,libelle,reg)=>{
         let regex = new RegExp(reg)
         // console.log(regex);
@@ -1329,6 +1439,8 @@
     }
     let newColor=ref({code_couleur:'',couleur:''})
     function addNewColor(){
+        console.log(couleursTab.value);
+        
         if(newColor.value.code_couleur!=''&&newColor.value.couleur!=''){
             colorsToAddTab.value.push(newColor.value)
             colorsToAddTabFilter.value.push(newColor.value)
@@ -1346,6 +1458,7 @@
                 couleursTab.value.push(newColor.value.code_couleur)
                 let couleur=1
                 let codecouleur=''
+                console.log(couleursTab.value);
                 while(couleursTab.value.find(el=>el==articleRef.value.reference_y2.substring(0,3)+couleur.toString().padStart(3, '0'))){
                     couleur++
                     codecouleur=articleRef.value.reference_y2.substring(0,3)+couleur.toString().padStart(3, '0')
@@ -1357,6 +1470,8 @@
                     codebarre:articleRef.value.codebarre,
                     code_theme:articleRef.value.code_theme
                 }
+                console.log(newColor.value);
+                
             }else{
                 maxcouleur.value=newColor.value.code_couleur
                 newColor.value={code_couleur:'',couleur:''}
@@ -1413,26 +1528,63 @@
         let color=[]
         let taille=[]
         for(let cab in ref){
-            color.push(ref[cab].couleur)
-            taille.push(ref[cab].taille)
+            if(!color.find((el)=>{return ref[cab].code_couleur==el})){
+                color.push(ref[cab].code_couleur)
+            }
+            if(!taille.find((el)=>{return ref[cab].code_taille==el})){
+                taille.push(ref[cab].code_taille)
+            }    
         }
         return {color:color.length,taille:taille.length}
     }
-    function trierParcouleurEttaille(tab) {
+    // function trierParcouleurEttaille(tab) {
+    //     console.log(tab);
+        
+    //     return tab.sort((a, b) => {
+
+    //         const findedA=a.finded
+    //         const findedB=a.finded
+    //         if (findedA < findedB) return -1;
+    //         if (findedA > findedB) return 1;
+
+    //         const couleurA = a.couleur.toLowerCase();
+    //         const couleurB = b.couleur.toLowerCase();
+
+    //         if (couleurA < couleurB) return -1;
+    //         if (couleurA > couleurB) return 1;
+
+    //         // Si couleurs identiques, comparer les tailles
+    //         const tailleA = isNaN(a.taille) ? a.taille : Number(a.taille);
+    //         const tailleB = isNaN(b.taille) ? b.taille : Number(b.taille);
+
+    //         if (tailleA < tailleB) return -1;
+    //         if (tailleA > tailleB) return 1;
+    //         return 0;
+    //     });
+    // }
+    function trierParCouleurEtTaille(tab) {
         return tab.sort((a, b) => {
-            // Comparer les couleurs (ordre alphabétique, insensible à la casse)
+            // Trier par finded (boolean) - les true d'abord
+            if (a.finded !== b.finded) {
+                return a.finded ? -1 : 1;
+            }
+
+            // Si finded identique, trier par couleur
             const couleurA = a.couleur.toLowerCase();
             const couleurB = b.couleur.toLowerCase();
+            
+            if (couleurA !== couleurB) {
+                return couleurA < couleurB ? -1 : 1;
+            }
 
-            if (couleurA < couleurB) return -1;
-            if (couleurA > couleurB) return 1;
-
-            // Si couleurs identiques, comparer les tailles
+            // Si couleur identique, trier par taille
             const tailleA = isNaN(a.taille) ? a.taille : Number(a.taille);
             const tailleB = isNaN(b.taille) ? b.taille : Number(b.taille);
+            
+            if (tailleA !== tailleB) {
+                return tailleA < tailleB ? -1 : 1;
+            }
 
-            if (tailleA < tailleB) return -1;
-            if (tailleA > tailleB) return 1;
             return 0;
         });
     }
@@ -1690,7 +1842,7 @@
     async function addReference() {
         if(rechercher.value){
             tab.value='seven'
-            newRef.value.reference_y2=`${newRef.value.reference_y2.substring(0,3)}-${rechercher.value.trim().toString().padStart(8, '0')}`
+            newRef.value.reference_y2=`${newRef.value.reference_y2.substring(0,3)}-${rechercher.value.trim().toString().toUpperCase().padStart(8, '0')}`
             newRef.value.ref_fourn=rechercher.value
         }else{
             tab.value='seven'
@@ -1762,8 +1914,7 @@
     let chekingArt=ref({statut:false,msg:''})
     function chekingArtToAdd(type){
         let artTab={}
-        console.log('store',store.state.articles[store.state.marque][articleRef.value.code_theme][articleRef.value.reference_y2])
-        console.log('articleRef.value',articleRef.value)
+        console.log('newRef',newRef.value)
         // console.log('Object.keys(articleRef.value)[0]',Object.keys(articleRef.value)[0])
         if(Object.keys(articleRef.value).length>2){
             artTab=articleRef.value
@@ -1776,8 +1927,6 @@
                 artTab=store.state.articles[store.state.marque][articleRef.value.code_theme][articleRef.value.reference_y2]
             }             
         }
-        console.log('artTab',artTab)
-        console.log('colorsToAddTabFilterSelected',colorsToAddTabFilterSelected.value)
         if(type=='color'){
             if(colorsToAddTabFilterSelected.value.length>0){    
                 for(let art in artTab){
@@ -2116,11 +2265,12 @@
     //    console.log(articleToAddTabFilter.value);
        
     // })
+    let articleFinded=ref()
     function getArticle(){
+        articleFinded.value=''
         for (let theme in store.state.articles[store.state.marque]){
             for(let ref in store.state.articles[store.state.marque][theme]){
                 if(ref==rechercherArticle.value){
-                    // console.log(Object.keys(store.state.articles[store.state.marque][theme][ref])[0])
                     selectArticle(store.state.articles[store.state.marque][theme][ref][Object.keys(store.state.articles[store.state.marque][theme][ref])[0]],theme,ref)
                     rechercherArticle.value=''
                     rechercherArticleStatut.value={statut:false}
@@ -2128,22 +2278,27 @@
                 }
                 for(let cab in store.state.articles[store.state.marque][theme][ref]){
                     if(cab==rechercherArticle.value || rechercherArticle.value==store.state.articles[store.state.marque][theme][ref][cab].ean13_y2){                    
-                        articleToAdd.value={[cab]:
-                            {
-                            ...store.state.articles[store.state.marque][theme][ref][cab],qte:1
-                            }
+                        store.state.articles[store.state.marque][theme][ref][cab]={
+                            ...store.state.articles[store.state.marque][theme][ref][cab],finded:true
                         }
-                        for(let date in store.state.dateLivraisons){
-                            articleToAdd.value[cab]={
-                                ...articleToAdd.value[cab],[store.state.dateLivraisons[date]]:{qte:0,export:false}
+                        // articleToAdd.value={[cab]:
+                        //     {
+                        //     ...store.state.articles[store.state.marque][theme][ref][cab],qte:1
+                        //     }
+                        // }
+                        // for(let date in store.state.dateLivraisons){
+                        //     articleToAdd.value[cab]={
+                        //         ...articleToAdd.value[cab],[store.state.dateLivraisons[date]]:{qte:0,export:false}
                                 
-                            }
-                        }
-                        // console.log(articleToAdd.value);
+                        //     }
+                        // }
+                        // // console.log(articleToAdd.value);
                         
-                        articleToAddTabFilter.value.push(articleToAdd.value[cab])
-                        addArticle()
-                        dialogAjout.value=false
+                        // articleToAddTabFilter.value.push(articleToAdd.value[cab])
+                        // addArticle()
+                        // dialogAjout.value=false
+                        articleFinded.value=rechercherArticle.value
+                        selectArticle(store.state.articles[store.state.marque][theme][ref][Object.keys(store.state.articles[store.state.marque][theme][ref])[0]],theme,ref)
                         rechercherArticle.value=''
                         rechercherArticleStatut.value={statut:false}
                         return
@@ -2153,9 +2308,15 @@
         }
         rechercherArticleStatut.value={statut:true,msg:"L'article n'existe pas!"}
     }
+    
     function trierObjetParcouleurEttaille(obj) {
         const entries = Object.entries(obj);
         entries.sort(([, a], [, b]) => {
+            // const findedA=a.finded
+            // const findedB=a.finded
+            // if (findedA < findedB) return -1;
+            // if (findedA > findedB) return 1;
+
             const couleurA = a.couleur.toLowerCase();
             const couleurB = b.couleur.toLowerCase();
 
@@ -2171,6 +2332,41 @@
     }
     let couleursTab=ref([])
     let ean13Tab=ref([])
+    let daysRate=ref('20251119')
+    let rates=ref()
+    function getLibelleFournisseur(element,niv) {
+      // Parcours de l'objet imbriqué jusqu'au champ FOURNISSEUR
+      const niveau1 = Object.values(element)[0]; // "231"
+      const niveau2 = Object.values(niveau1)[0];       // "AA060"
+      const niveau3 = Object.values(niveau2)[0];       // "350-2158-424"
+      const niveau4 = Object.values(niveau3)[0];
+      const niveau5 = Object.values(niveau4)[0];
+      if(niv==1){
+        return niveau5
+      }else{
+        return niveau4
+      }
+             return niv==1?niveau5:niveau4;
+    //   return niveau4
+    }
+    async function getCurrencyRates(){
+        let params=
+        {   
+            days:daysRate.value
+        }
+        let url=    `https://my.edisac.com/api/getrates`
+        let config = {
+        method: 'get',
+        url: url,
+        params:params
+        };
+        return   axios.request(config)
+        .then((response) => {
+            rates.value=response.data
+            console.log(response.data);
+            
+        })
+    }
     async function getArticles(){
         colorsToAddTab.value=[]
         colorsToAddTabFilter.value=[]
@@ -2191,8 +2387,6 @@
         };
         return   axios.request(config)
         .then((response) => {
-            // console.log(response.data);
-            
             store.commit('addArticles',response.data.articles) 
             taillesToAddTab.value=response.data.taillesToAddTab
             colorsToAddTab.value=response.data.colorsToAddTab
@@ -2200,6 +2394,13 @@
             colorsToAddTabFilter.value=response.data.colorsToAddTab.sort((a,b)=>{ return a.couleur-b.couleur})
             maxcouleur.value=response.data.maxcouleur
             ean13Tab.value=response.data.ean13Tab
+            for(let date in store.state.dateLivraisons){
+                dateObject.value={
+                    ...dateObject.value,
+                    [store.state.dateLivraisons[date]]:{qte:0,export:false}
+                }
+            }
+            store.commit('addSingleArticlesFrep',Object.assign({...response.data.articles[getLibelleFournisseur(response.data.articles,2).code_marque][getLibelleFournisseur(response.data.articles,2).code_theme][getLibelleFournisseur(response.data.articles,2).reference_y2][getLibelleFournisseur(response.data.articles,2).codebarre]},dateObject.value))
             store.commit('updateWaiting')
         })
         .catch((error) => {
@@ -2232,7 +2433,6 @@
             console.log(error);
             });
        }
-        
     }
     let numneg=ref()
     async function getCommandeNegoce (numnegtoget){
@@ -2286,8 +2486,6 @@
             rayonTab.value=response.data.rayon
             familleTab.value=response.data.famille
             sousFamilleTab.value=response.data.sousFamille
-            // console.log(sousFamilleTab.value);
-            
         })
         .catch((error) => {
         console.log(error);
@@ -2334,6 +2532,7 @@
         getArticles()
         // getColors ()
         getClassification ()
+        getCurrencyRates()
     })
     
 </script>
@@ -2396,6 +2595,31 @@ background-color: orange;
     top: 0px;
     right: -25px;
     background-color: #ff4757;
+    color: white;
+    padding: 3px 25px;
+    font-size: 9px;
+    font-weight: bold;
+    transform: rotate(45deg);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+.btn-find {
+    position: relative;
+    display: inline-block;
+    padding: 12px 24px;
+    width: 250px;
+    text-decoration: none;
+    border-radius: 4px;
+    font-family: Arial, sans-serif;
+    font-weight: bold;
+    overflow: hidden;
+}
+
+.btn-find::before {
+    content: "trouvé";
+    position: absolute;
+    top: 3px;
+    right: -25px;
+    background-color: green;
     color: white;
     padding: 3px 25px;
     font-size: 9px;
