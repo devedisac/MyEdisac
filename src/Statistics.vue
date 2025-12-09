@@ -351,7 +351,7 @@
                                 <table>
                                     <tbody>
                                         <tr>
-                                            <v-btn density="compact" @click="statsToGet='all';dialogueFiltre=true" icon="mdi-plus" style="margin-top: 15px;" ></v-btn>
+                                            <!-- <v-btn density="compact" @click="statsToGet='all';dialogueFiltre=true" icon="mdi-plus" style="margin-top: 15px;" ></v-btn> -->
                                             <td width="150px">
                                                 <v-select  
                                                 variant="outlined"
