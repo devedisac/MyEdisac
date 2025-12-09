@@ -1,5 +1,5 @@
 <template>
-    <div v-if="['A','D'].find(el=>el==store.state.user.groupe)">
+    <div v-if="['A','B'].find(el=>el==store.state.user.groupe)">
     <div>
         <v-progress-linear v-if="store.state.waiting" color="antiquewhite" indeterminate></v-progress-linear>
         <div>
