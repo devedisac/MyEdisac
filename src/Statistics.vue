@@ -163,7 +163,7 @@
                                 {{ tiers.derniere_vente_global.split('T')[0] }}
                                 </td>
                                 <td width="50px" style="border: 0.1em solid">{{ tiers.nb_ventes_global }}</td>
-                                <td width="50px" style="border: 0.1em solid">{{ tiers.total_qtestock_global }}</td>
+                                <td width="50px" style="border: 0.1em solid">{{ Number(tiers.total_qtestock_global).toFixed(0) }}</td>
                                 <td width="100px" style="text-align: left; border: 0.1em solid">
                                 <span style="text-align: left;">€ </span>{{ tiers.total_ttc_global }}
                                 </td>
@@ -193,6 +193,7 @@
                                 {{ etab.derniere_vente_etablissement.split('T')[0] }}
                                 </td>
                                 <td width="50px" style="border: 0.1em solid">{{ etab.nb_ventes_etablissement }}</td>
+                                <td width="50px" style="border: 0.1em solid">{{ Number(etab.total_qtestock_etablissement).toFixed(0) }}</td>
                                 <td width="100px" style="text-align: left; border: 0.1em solid">
                                 <span style="text-align: left;">€ </span>{{ etab.total_ttc_etablissement }}
                                 </td>
@@ -308,7 +309,6 @@
                     <table v-for="tiers in statsTableFiltred">
                         <tbody>
                             <tr >
-                            <!-- <tr v-if="VisualFilter(tiers[Object.keys(tiers)[0]])"> -->
                                 <td width="20px" style="border: 0.1em  solid;margin-top: 2px;"><input type="checkbox" @change="addTiers(tiers.gp_tiers,tiers.selected)" v-model="tiers.selected" ></td>
                                 <td width="120px" style="border: 0.1em  solid;text-align: left;overflow: hidden;" @click="filtreSingleParams.gp_tiers=[];getStatsTiers('search_ventes',tiers.gp_tiers);getClients(tiers.gp_tiers)" class="iconAdd"><span style="margin-left: 5px;">{{ tiers.gp_tiers }}</span></td>
                                 <td width="150px" style="border: 0.1em  solid;text-align: left;max-width: 150px;text-overflow: ellipsis;overflow: hidden;" @click="getClients(tiers.gp_tiers)"  class="iconAdd"><span style="margin-left: 5px;">{{ tiers.t_libelle }}</span></td>
@@ -327,9 +327,9 @@
                                 <td width="70px" style="border: 0.1em  solid">{{ tiers.derniere_vente_global.split('T')[0] }}</td>
                                 <td width="50px" style="border: 0.1em  solid">{{ totalTiers(tiers).totalQte }}</td>
                                 <td width="100px" style="text-align: left;border: 0.1em  solid"><span style="text-align: left;">€  </span>{{ Number(totalTiers(tiers).totalTTC).toFixed(2) }}</td>
-                                <td width="100px" v-if="tiers.rayon_unique"  style="border: 0.1em  solid">{{ tiers.rayon_unique }}</td>
+                                <!-- <td width="100px" v-if="tiers.rayon_unique"  style="border: 0.1em  solid">{{ tiers.rayon_unique }}</td> -->
                             </tr>
-                            <tr v-for="etab in stats[tiers.t_tiers]" v-if="stats[tiers.t_tiers]&&stats[tiers.t_tiers][Object.keys(stats[tiers.t_tiers])[0]]&&stats[tiers.t_tiers][Object.keys(stats[tiers.t_tiers])[0]].visible" >
+                            <!-- <tr v-for="etab in stats[tiers.t_tiers]" v-if="stats[tiers.t_tiers]&&stats[tiers.t_tiers][Object.keys(stats[tiers.t_tiers])[0]]&&stats[tiers.t_tiers][Object.keys(stats[tiers.t_tiers])[0]].visible" >
                                 <td width="20px"  ></td>
                                 <td width="120px"  ></td>
                                 <td width="150px"  ></td>
@@ -342,13 +342,13 @@
                                 <td width="50px"  ></td>
                                 <td width="50px"  ></td>
                                 <td width="70px"  ></td>
-                                <td width="70px"  ></td>
+                                <td width="70px"  style="border: 0.1em  solid"></td>
                                 <td width="50px"   style="border: 0.1em  solid">{{etab.gl_etablissement}}</td>
                                 <td width="70px"  style="border: 0.1em  solid">{{ etab.premiere_vente_etablissement.split('T')[0] }}</td>
                                 <td width="70px"  style="border: 0.1em  solid">{{ etab.derniere_vente_etablissement.split('T')[0] }}</td>
                                 <td width="50px"   style="border: 0.1em  solid">{{etab.nb_ventes_etablissement}}</td>
                                 <td width="100px"   style="text-align: left;border: 0.1em  solid"><span style="text-align: left;">€     </span>{{etab.total_ttc_etablissement}}</td>
-                            </tr>
+                            </tr> -->
                         </tbody>
                     </table>
                 </v-tabs-window-item>

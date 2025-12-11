@@ -24,6 +24,7 @@
           </v-tabs>
           <!-- <JsonToExcel></JsonToExcel> -->
           <v-btn v-if="['A','B'].find(el=>el==store.state.user.groupe)" @click="exportToExcel()" color="success" ><v-icon icon="mdi-file-excel"></v-icon></v-btn> 
+          <logout-button/>
           
       </v-app-bar>
       <v-main class="d-flex align-center justify-center" style="min-height: 300px;">
@@ -40,10 +41,18 @@ import store from './store'
 import router from './router'
 import JsonToExcel from './JsonToExcel.vue';
 import * as XLSX from 'xlsx';
-
+import LogoutButton from '@/components/LogoutButton.vue'
 let navBar=ref(false)
 // let groupe=ref(['A','',''])
+const handleBeforeLogout = async () => {
+  console.log('Déconnexion en cours...')
+  // Sauvegarder des données si nécessaire
+}
 
+const handleAfterLogout = async () => {
+  console.log('Déconnecté avec succès')
+  // Notification ou autre action
+}
 const goTo=(link)=>{
   store.commit('updateComponent',router.currentRoute.value.name)
   router.replace({ path: link }) 
