@@ -24,11 +24,241 @@
 
         <div >
             <v-tabs v-model="tabEtabs" bg-color="grey" height="30">
+                <!-- <v-tab value="tab_0">Vuetify</v-tab> -->
                 <v-tab value="tab_1">TCD</v-tab>
                 <v-tab value="tab_2" @click="grapheType='etab';axe={x:'t_etablissement',y:'total_ttc_global'}"> Graphe</v-tab>
+                <!-- <v-tab value="tab_3">Tableau</v-tab> -->
             </v-tabs>
             <v-tabs-window v-model="tabEtabs">
                 <v-tabs-window-item value="tab_1">
+                      <div class="client-table-container">
+                        <!-- Tableau principal avec en-têtes -->
+                        <table class="client-table">
+                        <thead>
+                            <tr>
+                            <th width="20px" class="iconAdd" style="border: 0.1em solid" 
+                                :title="filtreSingleParams.gp_tiers.length > 0 ? 'Voir les statistiques' : 'Sélectionnez des clients'"
+                                :class="{ 'disabled-icon': filtreSingleParams.gp_tiers.length === 0 }"
+                                @click="filtreSingleParams.gp_tiers.length > 0 ? getStatsTiers('search_ventes') : null">
+                                📊
+                            </th>
+                            <th width="120px" style="border: 0.1em solid">Cde Client</th>
+                            <th width="150px" style="border: 0.1em solid">Nom</th>
+                            <th width="100px" style="border: 0.1em solid">Prénom</th>
+                            <th width="50px" style="border: 0.1em solid">Genre</th>
+                            <th width="50px" style="border: 0.1em solid">Age</th>
+                            <th width="70px" style="border: 0.1em solid">Tel</th>
+                            <th width="150px" style="border: 0.1em solid">email</th>
+                            <th width="70px" style="border: 0.1em solid">code Postal</th>
+                            <th width="50px" style="border: 0.1em solid">Ratach</th>
+                            <th width="50px" style="border: 0.1em solid">Nb.pass</th>
+                            <th width="70px" style="border: 0.1em solid">D.Création</th>
+                            <th width="70px" style="border: 0.1em solid">D.Modif</th>
+                            <th width="50px" style="border: 0.1em solid">Etab</th>
+                            <th width="70px" style="border: 0.1em solid">Prem.ACHAT</th>
+                            <th width="70px" style="border: 0.1em solid">Dern.Achat</th>
+                            <th width="50px" style="border: 0.1em solid">Nbre</th>
+                            <th width="50px" style="border: 0.1em solid">Qte</th>
+                            <th width="100px" style="border: 0.1em solid">TOT TTC</th>
+                            </tr>
+                            <!-- Ligne de filtres -->
+                            <tr>
+                            <td width="20px" style="border: 0.1em solid">
+                                <input type="checkbox" v-model="isChecked" @change="checkTiers(isChecked)">
+                            </td>
+                            <td width="120px" style="border: 0.1em solid">
+                                <input type="text" size="12" v-model="filterTiers.t_tiers" @input="applyFilters">
+                            </td>
+                            <td width="150px" style="border: 0.1em solid">
+                                <input type="text" size="11" v-model="filterTiers.t_libelle" @input="applyFilters">
+                            </td>
+                            <td width="100px" style="border: 0.1em solid">
+                                <input type="text" size="10" v-model="filterTiers.t_prenom" @input="applyFilters">
+                            </td>
+                            <td width="50px" style="border: 0.1em solid">
+                                <input type="text" size="3" v-model="filterTiers.t_sexe" @input="applyFilters">
+                            </td>
+                            <td width="50px" style="border: 0.1em solid">
+                                <input type="text" size="3" v-model="filterTiers.age" @input="applyFilters">
+                            </td>
+                            <td width="100px" style="border: 0.1em solid">
+                                <input type="text" size="8" v-model="filterTiers.t_telephone" @input="applyFilters">
+                            </td>
+                            <td width="150px" style="border: 0.1em solid">
+                                <input type="text" size="12" v-model="filterTiers.t_email" @input="applyFilters">
+                            </td>
+                            <td width="70px" style="border: 0.1em solid">
+                                <input type="text" size="6" v-model="filterTiers.t_codepostal" @input="applyFilters">
+                            </td>
+                            <td width="50px" style="border: 0.1em solid">
+                                <input type="text" size="4" v-model="filterTiers.t_etablissement" @input="applyFilters">
+                            </td>
+                            <td width="50px" style="border: 0.1em solid">
+                                <input type="text" size="4" v-model="filterTiers.nbrpassages" @input="applyFilters">
+                            </td>
+                            <td width="70px" style="border: 0.1em solid"></td>
+                            <td width="70px" style="border: 0.1em solid"></td>
+                            <td width="50px" style="border: 0.1em solid">
+                                <!-- <input type="text" size="4" v-model="filterTiers.gl_etablissement" @input="applyFilters"> -->
+                            </td>
+                            <td width="70px" style="border: 0.1em solid"></td>
+                            <td width="70px" style="border: 0.1em solid"></td>
+                            <td width="50px" style="border: 0.1em solid">
+                                <input type="text" size="4" v-model="filterTiers.nb_ventes_global" @input="applyFilters">
+                            </td>
+                            <td width="50px" style="border: 0.1em solid">
+                                <input type="text" size="4" v-model="filterTiers.total_qtestock_global" @input="applyFilters">
+                            </td>
+                            <td width="100px" style="border: 0.1em solid">
+                                <input type="text" size="4" v-model="filterTiers.total_ttc_global" @input="applyFilters">
+                            </td>
+                            
+                            </tr>
+                        </thead>
+                        </table>
+
+                        <!-- Liste des clients paginée -->
+                        <div v-if="paginatedItems.length > 0">
+                        <table v-for="tiers in paginatedItems" :key="tiers.gp_tiers" class="client-table">
+                            <tbody>
+                            <!-- Ligne principale du client -->
+                            <tr>
+                                <td width="20px" style="border: 0.1em solid; margin-top: 2px;">
+                                <input type="checkbox" @change="addTiers(tiers.gp_tiers, tiers.selected)" v-model="tiers.selected">
+                                </td>
+                                <td width="120px" style="border: 0.1em solid; text-align: left; overflow: hidden;" 
+                                    @click="filtreSingleParams.gp_tiers = []; getStatsTiers('search_ventes', tiers.gp_tiers); getClients(tiers.gp_tiers)" 
+                                    class="iconAdd clickable">
+                                <span style="margin-left: 5px;">{{ tiers.gp_tiers }}</span>
+                                </td>
+                                <td width="150px" style="border: 0.1em solid; text-align: left; max-width: 150px; text-overflow: ellipsis; overflow: hidden;" 
+                                    @click="getClients(tiers.gp_tiers)" class="iconAdd clickable">
+                                <span style="margin-left: 5px;">{{ tiers.t_libelle }}</span>
+                                </td>
+                                <td width="100px" style="border: 0.1em solid">{{ tiers.t_prenom }}</td>
+                                <td width="50px" style="border: 0.1em solid">{{ tiers.t_sexe }}</td>
+                                <td width="50px" style="border: 0.1em solid">
+                                {{ tiers.t_anneenaissance && tiers.t_anneenaissance != '1900' ? new Date().getFullYear() - tiers.t_anneenaissance : '' }}
+                                </td>
+                                <td width="100px" style="border: 0.1em solid">{{ tiers.t_telephone }}</td>
+                                <td width="150px" style="border: 0.1em solid; max-width: 150px; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; box-sizing: border-box">
+                                {{ tiers.t_email }}
+                                </td>
+                                <td width="70px" style="border: 0.1em solid">{{ tiers.t_codepostal }}</td>
+                                <td width="50px" style="border: 0.1em solid">{{ tiers.t_etablissement }}</td>
+                                <td width="50px" style="border: 0.1em solid">{{ tiers.nbrpassages }}</td>
+                                <td width="70px" style="border: 0.1em solid">
+                                {{ tiers.t_datecreation ? tiers.t_datecreation.split('T')[0] : '' }}
+                                </td>
+                                <td width="70px" style="border: 0.1em solid">
+                                {{ tiers.t_datemodif ? tiers.t_datemodif.split('T')[0] : '' }}
+                                </td>
+                                <td width="50px" style="border: 0.1em solid" @click="setVisible(tiers, 'allstats')" class="clickable">
+                                <v-icon class="iconAdd" icon="mdi-plus"></v-icon>
+                                </td>
+                                <td width="70px" style="border: 0.1em solid">
+                                {{ tiers.premiere_vente_global.split('T')[0] }}
+                                </td>
+                                <td width="70px" style="border: 0.1em solid">
+                                {{ tiers.derniere_vente_global.split('T')[0] }}
+                                </td>
+                                <td width="50px" style="border: 0.1em solid">{{ tiers.nb_ventes_global }}</td>
+                                <td width="50px" style="border: 0.1em solid">{{ tiers.total_qtestock_global }}</td>
+                                <td width="100px" style="text-align: left; border: 0.1em solid">
+                                <span style="text-align: left;">€ </span>{{ tiers.total_ttc_global }}
+                                </td>
+                                <td width="100px" v-if="tiers.rayon_unique" style="border: 0.1em solid">{{ tiers.rayon_unique }}</td>
+                            </tr>
+                            
+                            <!-- Lignes des établissements -->
+                            <tr v-for="etab in getVisibleEtabs(tiers.t_tiers)" :key="etab.gl_etablissement">
+                                <td width="20px"></td>
+                                <td width="120px"></td>
+                                <td width="150px"></td>
+                                <td width="100px"></td>
+                                <td width="50px"></td>
+                                <td width="50px"></td>
+                                <td width="100px"></td>
+                                <td width="70px"></td>
+                                <td width="50px"></td>
+                                <td width="50px"></td>
+                                <td width="50px"></td>
+                                <td width="70px"></td>
+                                <td width="70px"></td>
+                                <td width="50px" style="border: 0.1em solid">{{ etab.gl_etablissement }}</td>
+                                <td width="70px" style="border: 0.1em solid">
+                                {{ etab.premiere_vente_etablissement.split('T')[0] }}
+                                </td>
+                                <td width="70px" style="border: 0.1em solid">
+                                {{ etab.derniere_vente_etablissement.split('T')[0] }}
+                                </td>
+                                <td width="50px" style="border: 0.1em solid">{{ etab.nb_ventes_etablissement }}</td>
+                                <td width="100px" style="text-align: left; border: 0.1em solid">
+                                <span style="text-align: left;">€ </span>{{ etab.total_ttc_etablissement }}
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                        </div>
+
+                        <!-- Message si aucun résultat -->
+                        <div v-else class="no-results">
+                        Aucun client trouvé
+                        </div>
+
+                        <!-- Pagination -->
+                        <div class="pagination-container">
+                        <div class="pagination-info">
+                            Affichage de {{ startIndex + 1 }} à {{ Math.min(endIndex, filteredItems.length) }} 
+                            sur {{ filteredItems.length }} client(s)
+                            <span v-if="selectedCount > 0">({{ selectedCount }} sélectionné(s))</span>
+                        </div>
+                        
+                        <div class="pagination-controls">
+                            <!-- Sélecteur d'éléments par page -->
+                            <div class="items-per-page">
+                            <label for="itemsPerPage">Par page:</label>
+                            <select id="itemsPerPage" v-model="itemsPerPage" @change="resetPage">
+                                <option value="10">10</option>
+                                <option value="20">20</option>
+                                <option value="50">50</option>
+                                <option value="100">100</option>
+                            </select>
+                            </div>
+                            
+                            <!-- Navigation de pagination -->
+                            <div class="pagination-nav">
+                            <button @click="firstPage" :disabled="currentPage === 1" title="Première page">
+                                &lt;&lt;
+                            </button>
+                            <button @click="prevPage" :disabled="currentPage === 1" title="Page précédente">
+                                &lt;
+                            </button>
+                            
+                            <!-- Pages numérotées -->
+                            <div class="page-numbers">
+                                <template v-for="pageNum in visiblePages" :key="pageNum">
+                                <button 
+                                    @click="goToPage(pageNum)" 
+                                    :class="{ active: pageNum === currentPage }"
+                                    :disabled="pageNum === '...'">
+                                    {{ pageNum }}
+                                </button>
+                                </template>
+                            </div>
+                            
+                            <button @click="nextPage" :disabled="currentPage === pageCount" title="Page suivante">
+                                &gt;
+                            </button>
+                            <button @click="lastPage" :disabled="currentPage === pageCount" title="Dernière page">
+                                &gt;&gt;
+                            </button>
+                            </div>
+                        </div>
+                        </div>
+                    </div>
+                </v-tabs-window-item>
+                <v-tabs-window-item value="tab_0" v-if="false">
                     <table>
                         <thead>
                             <tr>
@@ -75,50 +305,6 @@
                         </thead>
                     </table>
         
-                    <!-- <div > -->
-                    <!-- <div >
-                        <table v-for="tiers in stats">
-                            <tbody>
-                                <tr v-if="VisualFilter(tiers[Object.keys(tiers)[0]])">
-                                    <td width="120px" style="border: 0.1em  solid;text-align: left;overflow: hidden;" @click="getStatsTiers('search_ventes',tiers[Object.keys(tiers)[0]].gp_tiers)" class="iconAdd"><span style="margin-left: 5px;">{{ tiers[Object.keys(tiers)[0]].gp_tiers }}</span></td>
-                                    <td width="150px" style="border: 0.1em  solid;text-align: left;max-width: 150px;text-overflow: ellipsis;overflow: hidden;"><span style="margin-left: 5px;">{{ tiers[Object.keys(tiers)[0]].t_libelle }}</span></td>
-                                    <td width="100px" style="border: 0.1em  solid">{{ tiers[Object.keys(tiers)[0]].t_prenom }}</td>
-                                    <td width="50px" style="border: 0.1em  solid">{{ tiers[Object.keys(tiers)[0]].t_sexe }}</td>
-                                    <td width="50px" style="border: 0.1em  solid">{{ new Date().getFullYear() }}</td>
-                                    <td width="70px" style="border: 0.1em  solid">{{ tiers[Object.keys(tiers)[0]].t_telephone }}</td>
-                                    <td width="150px" style="border: 0.1em  solid;max-width: 150px;white-space: nowrap;text-overflow: ellipsis;overflow: hidden;box-sizing: border-box">{{ tiers[Object.keys(tiers)[0]].t_email }}</td>
-                                    <td width="70px" style="border: 0.1em  solid">{{ tiers[Object.keys(tiers)[0]].t_codepostal }}</td>
-                                    <td width="50px" style="border: 0.1em  solid">{{ tiers[Object.keys(tiers)[0]].t_etablissement }}</td>
-                                    <td width="70px" style="border: 0.1em  solid">{{ tiers[Object.keys(tiers)[0]].t_datecreation }}</td>
-                                    <td width="70px" style="border: 0.1em  solid">{{ tiers[Object.keys(tiers)[0]].t_datemodif }}</td>
-                                    <td width="50px" style="border: 0.1em  solid" @click="setVisible(tiers[Object.keys(tiers)[0]],'allstats')"><v-icon class="iconAdd" icon="mdi-plus"></v-icon></td>
-                                    <td width="70px" style="border: 0.1em  solid">{{ tiers[Object.keys(tiers)[0]].premiere_vente_global.split('T')[0] }}</td>
-                                    <td width="70px" style="border: 0.1em  solid">{{ tiers[Object.keys(tiers)[0]].derniere_vente_global.split('T')[0] }}</td>
-                                    <td width="50px" style="border: 0.1em  solid">{{ totalTiers(tiers[Object.keys(tiers)[0]]).totalQte }}</td>
-                                    <td width="100px" style="text-align: left;border: 0.1em  solid"><span style="text-align: left;">€  </span>{{ Number(totalTiers(tiers[Object.keys(tiers)[0]]).totalTTC).toFixed(2) }}</td>
-                                    <td width="100px" v-if="tiers[Object.keys(tiers)[0]].rayon_unique"  style="border: 0.1em  solid">{{ tiers[Object.keys(tiers)[0]].rayon_unique }}</td>
-                                </tr>
-                                <tr v-for="etab in tiers" v-if="tiers[Object.keys(tiers)[0]].visible">
-                                    <td width="120px"  ></td>
-                                    <td width="150px"  ></td>
-                                    <td width="100px"  ></td>
-                                    <td width="50px"  ></td>
-                                    <td width="50px"  ></td>
-                                    <td width="70px"  ></td>
-                                    <td width="70px"  ></td>
-                                    <td width="70px"  ></td>
-                                    <td width="50px"  ></td>
-                                    <td width="70px"  ></td>
-                                    <td width="70px"  ></td>
-                                    <td width="50px"   style="border: 0.1em  solid">{{etab.gl_etablissement}}</td>
-                                    <td width="70px"  style="border: 0.1em  solid">{{ etab.premiere_vente_etablissement.split('T')[0] }}</td>
-                                    <td width="70px"  style="border: 0.1em  solid">{{ etab.derniere_vente_etablissement.split('T')[0] }}</td>
-                                    <td width="50px"   style="border: 0.1em  solid">{{etab.nb_ventes_etablissement}}</td>
-                                    <td width="100px"   style="text-align: left;border: 0.1em  solid"><span style="text-align: left;">€     </span>{{etab.total_ttc_etablissement}}</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>    -->
                     <table v-for="tiers in statsTableFiltred">
                         <tbody>
                             <tr >
@@ -222,6 +408,18 @@
                                     <Bar   :data="chartData" :options="barOptions" />
                                 </div>
                         </div>
+                    </div>
+                </v-tabs-window-item>
+                <v-tabs-window-item value="tab_3">
+                    <div width="1000px">
+                        <v-data-table v-if="false"
+                            :headers="headers"
+                            :items="statsTable"
+                            
+                            density="compact"
+                            item-key="name"
+                        ></v-data-table>
+                        <Pivot></Pivot>
                     </div>
                 </v-tabs-window-item>
             </v-tabs-window> 
@@ -940,6 +1138,7 @@ import {
         LinearScale 
     } from 'chart.js'
 import { Pie, Bar } from 'vue-chartjs'
+import Pivot from './components/Pivot.vue';
 // import Achat12 from './Achat12.vue';
 
 const isBarChart = ref(false)
@@ -989,6 +1188,20 @@ let filtreParams=ref({
         orderby: null,
         limit : 100
 })
+const headers = [
+    { title: 'Cde Client', align: 'start', key: 'gp_tiers' },
+    { title: 'Nom', align: 'end', key: 't_libelle' },
+    { title: 'Prénom', align: 'end', key: 't_prenom' },
+    { title: 'Genre', align: 'end', key: 't_sexe'},
+    { title: 'Age', align: 'end', key: 't_anneenaissance' },
+    { title: 'email', align: 'end', key: 't_telephone' },
+    { title: 'email', align: 'end', key: 't_email' },
+    { title: 'code Postal', align: 'end', key: 't_codepostal' },
+    { title: 'Ratach', align: 'end', key: 't_etablissement' },
+    { title: 'Nb.pass', align: 'end', key: 'nbrpassages'},
+    { title: 'D.Création', align: 'end', key: 't_datecreation' },
+    { title: 'D.Modif', align: 'end', key: 't_datemodif' },
+]
 let filtreSingleParams=ref({
         date_debut:'2025-10-01' ,
         date_fin:'2025-12-31' ,
@@ -1025,7 +1238,10 @@ let filterTiers=ref({
     t_etablissement:null,
     gl_etablissement:null,
     t_codepostal:null,
-    gl_totalttc:null
+    gl_totalttc:null,
+    total_qtestock_global:null,
+    total_ttc_global:null,
+    nb_ventes_global:null
 
 })
 let itemsCollection=ref(['H21','R21','E21','H22','R22','E22','H23','R23','E23','H24','R24','E24','H25','R25','E25'])
@@ -1068,9 +1284,6 @@ function filterStatsTable() {
                 }
                 
                 // Comparaison insensible à la casse pour les strings
-                // if (typeof filterValue === 'string' && typeof itemValue === 'string') {
-                //     return itemValue.toLowerCase().includes(filterValue.toLowerCase())
-                // }
                 itemValue=itemValue.toString()
                 if (typeof filterValue === 'string' && typeof itemValue === 'string') {
                     // Vérification des opérateurs de comparaison (numérique ou textuel)
@@ -1243,21 +1456,23 @@ function filterStatsTable() {
         // Traitement unique
         Object.values(data).forEach(item => {
             if (!item || item[axe.value.x] === undefined) return;
-            
-            const xVal = item[axe.value.x].toString();
-            const yVal = Number(item[axe.value.y]) || 0;
-            
-            if (!xVal) {
-                qte.autre += yVal;
-            } else {
-                if (!qte[xVal]) {
-                    colorTab.push(generateRandomColor());
-                    qte[xVal] = yVal;
+            if(item[axe.value.x] ){
+                const xVal = item[axe.value.x].toString();
+                const yVal = Number(item[axe.value.y]) || 0;
+                
+                if (!xVal) {
+                    qte.autre += yVal;
                 } else {
-                    qte[xVal] += yVal;
+                    if (!qte[xVal]) {
+                        colorTab.push(generateRandomColor());
+                        qte[xVal] = yVal;
+                    } else {
+                        qte[xVal] += yVal;
+                    }
                 }
+                sum += yVal;
             }
-            sum += yVal;
+            
         });
         
         // Nettoyage et retour
@@ -1714,7 +1929,9 @@ async function getStats(type,page = 1){
         code_theme:filtreParams.value.code_theme?filtreParams.value.code_theme.map(x=>x=x.split("-")[0].trim()):null  ,
         ga_familleniv1: filtreParams.value.ga_familleniv1?filtreParams.value.ga_familleniv1.map(x=>x=x.split('-')[0].trim()):null  ,
         ga_familleniv2: filtreParams.value.ga_familleniv2?filtreParams.value.ga_familleniv2.map(x=>x=x.split('-')[0].trim()):null  ,
-        ga_familleniv3: filtreParams.value.ga_familleniv3?filtreParams.value.ga_familleniv3.map(x=>x=x.split('-')[0].trim()):null 
+        ga_familleniv3: filtreParams.value.ga_familleniv3?filtreParams.value.ga_familleniv3.map(x=>x=x.split('-')[0].trim()):null ,
+        numTel: filtreParams.value.numTel?true:null,
+        email: filtreParams.value.email?true:null
     }
 //   console.log(params);
   
@@ -1799,6 +2016,148 @@ async function getArticles(reference){
         });
         
     }
+    const itemsPerPage = ref(20)
+    const pageCount = computed(() => {
+  return Math.ceil(filteredItems.value.length / itemsPerPage.value)
+})
+
+const paginatedItems = computed(() => {
+  const start = (currentPage.value - 1) * itemsPerPage.value
+  const end = start + itemsPerPage.value
+  return statsTableFiltred.value.slice(start, end)
+})
+
+const startIndex = computed(() => {
+  return (currentPage.value - 1) * itemsPerPage.value
+})
+
+const endIndex = computed(() => {
+  return startIndex.value + itemsPerPage.value
+})
+
+const selectedCount = computed(() => {
+  return filteredItems.value.filter(tiers => tiers.selected).length
+})
+const filteredItems = computed(() => {
+  return statsTableFiltred.value
+// .filter(tiers => {
+//     // Filtrage par tous les champs
+//     for (const [key, value] of Object.entries(filterTiers.value)) {
+//       if (value && value.toString().trim() !== '') {
+//         const itemValue = tiers[key]?.toString().toLowerCase() || ''
+//         const filterValue = value.toString().toLowerCase()
+        
+//         // Traitement spécial pour l'âge
+//         if (key === 'age') {
+//           const age = calculateAge(tiers.t_anneenaissance)
+//           if (age !== parseInt(value)) return false
+//           continue
+//         }
+        
+//         // Filtre normal
+//         if (!itemValue.includes(filterValue)) return false
+//       }
+//     }
+    
+//     return true
+// })
+})
+// const totalTiers = (tiers) => {
+//   // Votre logique existante
+//   return {
+//     totalQte: tiers.totalQte || 0,
+//     totalTTC: tiers.totalTTC || 0
+//   }
+// }
+
+// const setVisible = (tiers, type) => {
+//   // Votre logique existante
+//   console.log('setVisible', tiers, type)
+// }
+
+const getVisibleEtabs = (tiersCode) => {
+  const tiersStats = stats.value[tiersCode]
+  if (!tiersStats) return []
+  
+  return Object.values(tiersStats).filter(etab => 
+    etab && etab.visible
+  )
+}
+
+const calculateAge = (anneeNaissance) => {
+  if (!anneeNaissance || anneeNaissance === '1900') return ''
+  return new Date().getFullYear() - parseInt(anneeNaissance)
+}
+
+// Méthodes de pagination
+const applyFilters = () => {
+  currentPage.value = 1 // Réinitialiser à la première page lors du filtrage
+}
+
+const visiblePages = computed(() => {
+  const pages = []
+  const totalPages = pageCount.value
+  const current = currentPage.value
+  
+  if (totalPages <= 7) {
+    for (let i = 1; i <= totalPages; i++) {
+      pages.push(i)
+    }
+  } else {
+    if (current <= 4) {
+      for (let i = 1; i <= 5; i++) {
+        pages.push(i)
+      }
+      pages.push('...')
+      pages.push(totalPages)
+    } else if (current >= totalPages - 3) {
+      pages.push(1)
+      pages.push('...')
+      for (let i = totalPages - 4; i <= totalPages; i++) {
+        pages.push(i)
+      }
+    } else {
+      pages.push(1)
+      pages.push('...')
+      for (let i = current - 1; i <= current + 1; i++) {
+        pages.push(i)
+      }
+      pages.push('...')
+      pages.push(totalPages)
+    }
+  }
+  
+  return pages
+})
+const resetPage = () => {
+  currentPage.value = 1
+}
+
+const goToPage = (pageNum) => {
+  if (pageNum !== '...' && pageNum >= 1 && pageNum <= pageCount.value) {
+    currentPage.value = pageNum
+  }
+}
+
+const nextPage = () => {
+  if (currentPage.value < pageCount.value) {
+    currentPage.value++
+  }
+}
+
+const prevPage = () => {
+  if (currentPage.value > 1) {
+    currentPage.value--
+  }
+}
+
+const firstPage = () => {
+  currentPage.value = 1
+}
+
+const lastPage = () => {
+  currentPage.value = pageCount.value
+}
 
 onMounted(() => {
   // Initialiser l'observer après le montage
@@ -1898,5 +2257,187 @@ background-color: orange;
 /* Empêche la sélection de texte */
 .pointer-events-none * {
   user-select: none !important;
+}
+
+.client-table-container {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.client-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 0;
+}
+
+.client-table th,
+.client-table td {
+  border: 0.1em solid #ddd;
+  padding: 4px;
+  text-align: left;
+  vertical-align: middle;
+  height: 32px;
+  box-sizing: border-box;
+}
+
+.client-table th {
+  background-color: #f5f5f5;
+  font-weight: bold;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.client-table input[type="text"] {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 2px 4px;
+  border: 1px solid #ccc;
+  border-radius: 3px;
+  font-size: 12px;
+}
+
+.client-table input[type="checkbox"] {
+  margin: 0;
+  transform: scale(0.9);
+}
+
+.clickable {
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.clickable:hover {
+  background-color: #f0f0f0;
+}
+
+.iconAdd {
+  color: #1976d2;
+}
+
+.disabled-icon {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.no-results {
+  text-align: center;
+  padding: 20px;
+  color: #666;
+  font-style: italic;
+  border: 1px solid #ddd;
+  margin-top: -1px;
+  background-color: #f9f9f9;
+}
+
+/* Pagination Styles */
+.pagination-container {
+  margin-top: 15px;
+  padding: 10px;
+  background-color: #f9f9f9;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pagination-info {
+  font-size: 14px;
+  color: #666;
+}
+
+.pagination-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
+.items-per-page {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.items-per-page select {
+  padding: 4px 8px;
+  border: 1px solid #ccc;
+  border-radius: 3px;
+  background-color: white;
+  font-size: 14px;
+}
+
+.pagination-nav {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.pagination-nav button {
+  padding: 4px 10px;
+  border: 1px solid #ccc;
+  background-color: white;
+  border-radius: 3px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: all 0.2s;
+  min-width: 32px;
+  height: 32px;
+}
+
+.pagination-nav button:hover:not(:disabled) {
+  background-color: #f0f0f0;
+  border-color: #999;
+}
+
+.pagination-nav button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.pagination-nav button.active {
+  background-color: #1976d2;
+  color: white;
+  border-color: #1976d2;
+}
+
+.page-numbers {
+  display: flex;
+  gap: 5px;
+  margin: 0 10px;
+}
+
+.page-numbers button:disabled {
+  background-color: transparent;
+  border-color: transparent;
+  cursor: default;
+}
+
+/* Responsive */
+@media (max-width: 1200px) {
+  .client-table-container {
+    font-size: 12px;
+  }
+  
+  .client-table th,
+  .client-table td {
+    padding: 2px 3px;
+  }
+  
+  .pagination-controls {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  
+  .items-per-page {
+    justify-content: center;
+  }
+  
+  .pagination-nav {
+    justify-content: center;
+  }
 }
 </style>

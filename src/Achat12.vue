@@ -16,7 +16,7 @@
 <script setup>
 import { ref, computed } from 'vue'
 import PivotTable from './components/PivotTable.vue'
-import PivotChart from './components/PivotChart.vue'
+// import PivotChart from './components/PivotChart.vue'
 
 // Données d'exemple
 const sampleData = ref([
