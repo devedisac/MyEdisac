@@ -128,13 +128,51 @@
       <v-expansion-panel>
         <v-expansion-panel-title>Articles </v-expansion-panel-title>
         <v-expansion-panel-text >
-        <div  class="input-group input-group-sm mb-3">
-            <button style="width: 150px;" @click="getArticles()" class="btn btn-outline-secondary" type="button" id="button-addon1">getmarque</button>
+        <!-- <div  class="input-group input-group-sm mb-3"> -->
+            <!-- <button style="width: 150px;" @click="getArticles()" class="btn btn-outline-secondary" type="button" id="button-addon1">getmarque</button>
             <input v-model="marque"  class="form-control form-control-sm" type="text" >
-        </div>
-        <div class="input-group input-group-sm mb-3">
+            <v-combobox
+                clearable
+                chips
+                multiple
+                label="marques"
+                :items="store.state.marques"
+                v-model="filtreParams.code_marque"
+                variant="outlined"
+                density="compact"
+            ></v-combobox> -->
+            <v-row style="margin-top: 10px">
+                <v-col  cols="12" md="2" sm="12">
+                    <v-combobox
+                        clearable
+                        chips
+                        label="Marque"
+                        :items="store.state.marques"
+                        v-model="filtreParams.code_marque"
+                        @change.prevent="getArticles()"
+                        variant="outlined"
+                        density="compact"
+                    ></v-combobox> 
+                </v-col>
+                 
+                <v-col  cols="12" md="2" sm="12">
+                   <v-text-field 
+                        clearable 
+                        type="date" 
+                        label="Date Début" 
+                        density="compact"
+                        variant="outlined"
+                        @change.prevent="addDateLivraison($event.target.value)" 
+                    >
+                    </v-text-field>
+                </v-col>
+            </v-row>
+            
             <input @change.prevent="addDateLivraison($event.target.value)"  class="form-control form-control-sm" type="date" >
-        </div> 
+        <!-- </div> -->
+        <!-- <div class="input-group input-group-sm mb-3">
+            <input @change.prevent="addDateLivraison($event.target.value)"  class="form-control form-control-sm" type="date" >
+        </div>  -->
         <div style="overflow-y: auto;max-height: 900px;min-height: 300px;">
             <div class="container">
                 <div style="position: sticky;top: 0;z-index: 2">
@@ -1016,16 +1054,30 @@
         }      
     }
     function excelDateToYYYYMMDD(excelDate) {
-    // Excel commence au 1er janvier 1900
-    const startDate = new Date(1900, 0, 1);
-    // Excel compte le 29 février 1900 (qui n'a jamais existé), donc on retire 1 jour
-    const realDate = new Date(startDate.getTime() + (excelDate - 2) * 86400000);
-    const year = realDate.getFullYear();
-    const month = String(realDate.getMonth() + 1).padStart(2, '0'); // getMonth() est 0-indexé
-    const day = String(realDate.getDate()).padStart(2, '0');
+        // Excel commence au 1er janvier 1900
+        const startDate = new Date(1900, 0, 1);
+        // Excel compte le 29 février 1900 (qui n'a jamais existé), donc on retire 1 jour
+        const realDate = new Date(startDate.getTime() + (excelDate - 2) * 86400000);
+        const year = realDate.getFullYear();
+        const month = String(realDate.getMonth() + 1).padStart(2, '0'); // getMonth() est 0-indexé
+        const day = String(realDate.getDate()).padStart(2, '0');
 
-    return `${year}${month}${day}`;
+        return `${year}${month}${day}`;
     }
+    let filtreParams=ref({
+        etablissement: [] ,
+        code_acheteur: null ,
+        code_pole: null ,
+        code_marque: ['731 - ETRIER'],
+        code_theme:null ,
+        code_rayon: null ,
+        code_famille: null ,
+        code_sousfamille: null ,
+        reference:null ,
+        collection: null ,
+        enStock : null,
+        monStock : null
+    })
     async function checkingRefToDupp(){
         if(rechercherArticle.value.length!=12){
             
@@ -2377,7 +2429,7 @@
         store.commit('updateWaiting')
         let params=
         {   
-            marques:store.state.marque
+            marques:filtreParams.value.code_marque?filtreParams.value.code_marque.map(x=>x=x.split("-")[0].trim()):null
         }
         let url=    `https://my.edisac.com/api/articlesdeep`
         let config = {

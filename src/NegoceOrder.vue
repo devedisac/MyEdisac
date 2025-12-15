@@ -78,14 +78,11 @@
                     <tr >
                         <th >TYPE COMMANDE :</th>
                         <td >
-                            <!-- <input type="text" :disabled="authorized" v-model="negoce.fournisseur.type"> -->
                             <select id="type" name="type" v-model="negoce.fournisseur.type">
                                 <option value="">-- Sélectionnez --</option>
                                 <option value="MEP">Mise en place</option>
                                 <option value="REA">Réassort</option>
                             </select>
-                        
-                        
                         </td>
                         <th >ETABLISSEMENT :</th>
                         <td><input type="text" :disabled="authorized"v-model="negoce.fournisseur.etablissement"></td>
@@ -1360,8 +1357,8 @@
         store.commit('updateWaiting')
         let params=
         {   
-            marques:'731',
-            collections:'H25,E25,E24,H24'
+            marques:['731 - ETRIER'],
+            collections:['H25','E25','E24','H24','E26','H26']
         }
         let url=    `https://my.edisac.com/api/articlesdeep`
         let config = {
@@ -1369,7 +1366,7 @@
         url: url,
         params:params
         };
-        return   axios.request(config)
+        return axios.request(config)
         .then((response) => {
             store.commit('addArticles',response.data.articles) 
             store.commit('updateWaiting')    

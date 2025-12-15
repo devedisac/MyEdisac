@@ -157,10 +157,10 @@
                                 <v-icon class="iconAdd" icon="mdi-plus"></v-icon>
                                 </td>
                                 <td width="70px" style="border: 0.1em solid">
-                                {{ tiers.premiere_vente_global.split('T')[0] }}
+                                {{ tiers.datepremachat.split('T')[0] }}
                                 </td>
                                 <td width="70px" style="border: 0.1em solid">
-                                {{ tiers.derniere_vente_global.split('T')[0] }}
+                                {{ tiers.datedernachat.split('T')[0] }}
                                 </td>
                                 <td width="50px" style="border: 0.1em solid">{{ tiers.nb_ventes_global }}</td>
                                 <td width="50px" style="border: 0.1em solid">{{ Number(tiers.total_qtestock_global).toFixed(0) }}</td>
@@ -445,378 +445,321 @@
         </v-btn>
     </div>
     <!-- <div  class="text-center" > -->
-        <v-dialog
-            v-model="dialogStatsTiers"
-            
-            width="auto"
-            
+    <v-dialog
+        v-model="dialogStatsTiers"
+        
+        width="auto"
+        
+    >
+        <v-card
+        
+        :prepend-icon="`${tabTiers=='tab_3'?'mdi-account-file-text':'mdi-google-analytics'}`"
+        :title="`${tabTiers=='tab_3'?'Fiche':'Statistiques'} ${filtreSingleParams.gp_tiers&&filtreSingleParams.gp_tiers.length==1?'Client : '+tiersTable[0].t_prenom+' '+tiersTable[0].t_libelle+ ' '+tiersTable[0].gp_tiers:' Générale' }` "
+        
         >
-            <v-card
-            
-            :prepend-icon="`${tabTiers=='tab_3'?'mdi-account-file-text':'mdi-google-analytics'}`"
-            :title="`${tabTiers=='tab_3'?'Fiche':'Statistiques'} ${filtreSingleParams.gp_tiers&&filtreSingleParams.gp_tiers.length==1?'Client : '+getElement(statsTiers,3).t_prenom+' '+getElement(statsTiers,3).t_libelle+ ' '+getElement(statsTiers,3).gp_tiers:' Générale' }` "
-            
-            >
-            <v-card-text>
-                    <v-tabs v-model="tabTiers" bg-color="grey" height="30">
-                        <v-tab value="tab_1">TCD</v-tab>
-                        <v-tab value="tab_2"> Graphe</v-tab> 
-                        <v-tab v-if="filtreSingleParams.gp_tiers&&filtreSingleParams.gp_tiers.length==1" value="tab_3"> Info</v-tab> 
-                    </v-tabs>
-                    <v-tabs-window v-model="tabTiers">
-                        <v-tabs-window-item value="tab_1">
-                            <div style="text-align: center;">
-                                <div >
-                                    <table>
-                                        <thead>
-                                            <tr>
-                                                <th width="50px"   style="border: 0.1em  solid">Etab</th>
-                                                <th width="100px"   style="border: 0.1em  solid">Ticket</th>
-                                                <th width="100px"   style="border: 0.1em  solid">Date</th>
-                                                <th width="50px"   style="border: 0.1em  solid">ligne</th>
-                                                <th width="50px"   style="border: 0.1em  solid">Qte</th>
-                                                <th width="100px"  style="border: 0.1em  solid">TOT TTC</th>
-                                                <th v-if="getElement(statsTiers,3).visible.ligne " width="100px"  style="border: 0.1em  solid">Motif Remise</th>
-                                                <th v-if="getElement(statsTiers,3).visible.ligne " width="100px"  style="border: 0.1em  solid">Marque</th>
-                                                <th v-if="getElement(statsTiers,3).visible.ligne " width="100px"  style="border: 0.1em  solid">Code Barre</th>
-                                                <th v-if="getElement(statsTiers,3).visible.ligne " width="100px"  style="border: 0.1em  solid">sousfamille</th>
-                                                <!--<th width="50px"  style="border: 0.1em  solid">Ratach</th>
-                                                <th width="70px"  style="border: 0.1em  solid">D.Création</th>
-                                                <th width="70px"  style="border: 0.1em  solid">D.Modif</th>
-                                                <th width="70px"  style="border: 0.1em  solid">D.den ACHAT</th>
-                                                <th width="70px"  style="border: 0.1em  solid">D.Modif</th>
-                                                <th width="50px"  style="border: 0.1em  solid">Etab</th>
-                                                <th width="50px"  style="border: 0.1em  solid">Qte</th>
-                                                <th width="100px"  style="border: 0.1em  solid">TOT TTC</th> -->
-                                            </tr>
-                                        </thead>
-                                    </table>
-                                </div>
-                                <div v-for="etab in statsTiers">
-                                    <!-- {{ getElement(etab,4).gl_etablissement}} -->
-                                    <!-- {{ etab }} -->
-                                    <table>
-                                        <tbody>
-                                            <tr>
-                                                <td width="50px" style="border: 0.1em  solid;text-align: left;"><span>{{ getElement(etab,4).gl_etablissement }}</span></td>
-                                                <td width="100px" style="border: 0.1em  solid" @click="setVisible(getElement(etab,4),'ticket')"><v-icon class="iconAdd" icon="mdi-plus"></v-icon></td>
-                                                <td width="100px" style="border: 0.1em  solid"></td>
-                                                <td width="50px" style="border: 0.1em  solid"></td>
-                                                <td width="50px" style="border: 0.1em  solid">{{ totalTiersDetails(getElement(etab,4).gl_etablissement).totalQte }}</td>
-                                                <td width="100px" style="border: 0.1em  solid">{{ totalTiersDetails(getElement(etab,4).gl_etablissement).totalTTC }}</td>
-                                                <td v-if="getElement(statsTiers,3).visible.ligne " width="100px" style="border: 0.1em  solid"></td>
-                                                <td v-if="getElement(statsTiers,3).visible.ligne " width="100px" style="border: 0.1em  solid"></td>
-                                                <td v-if="getElement(statsTiers,3).visible.ligne " width="100px" style="border: 0.1em  solid"></td>
-                                                <td v-if="getElement(statsTiers,3).visible.ligne " width="100px" style="border: 0.1em  solid"></td>
+        <v-card-text>
+                <v-tabs v-model="tabTiers" bg-color="grey" height="30">
+                    <v-tab value="tab_1">TCD</v-tab>
+                    <v-tab value="tab_2"> Graphe</v-tab> 
+                    <v-tab v-if="filtreSingleParams.gp_tiers&&filtreSingleParams.gp_tiers.length==1" value="tab_3"> Info</v-tab> 
+                </v-tabs>
+                <v-tabs-window v-model="tabTiers">
+                    <v-tabs-window-item value="tab_1">
+                        <div style="text-align: center;">
+                            <div >
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th width="50px"   style="border: 0.1em  solid">Etab</th>
+                                            <th width="100px"   style="border: 0.1em  solid">Ticket</th>
+                                            <th width="100px"   style="border: 0.1em  solid">Date</th>
+                                            <th width="50px"   style="border: 0.1em  solid">ligne</th>
+                                            <th width="50px"   style="border: 0.1em  solid">Qte</th>
+                                            <th width="100px"  style="border: 0.1em  solid">TOT TTC</th>
+                                            <th v-if="getElement(statsTiers,3).visible.ligne " width="100px"  style="border: 0.1em  solid">Motif Remise</th>
+                                            <th v-if="getElement(statsTiers,3).visible.ligne " width="100px"  style="border: 0.1em  solid">Marque</th>
+                                            <th v-if="getElement(statsTiers,3).visible.ligne " width="100px"  style="border: 0.1em  solid">Code Barre</th>
+                                            <th v-if="getElement(statsTiers,3).visible.ligne " width="100px"  style="border: 0.1em  solid">sousfamille</th>
+                                            <!--<th width="50px"  style="border: 0.1em  solid">Ratach</th>
+                                            <th width="70px"  style="border: 0.1em  solid">D.Création</th>
+                                            <th width="70px"  style="border: 0.1em  solid">D.Modif</th>
+                                            <th width="70px"  style="border: 0.1em  solid">D.den ACHAT</th>
+                                            <th width="70px"  style="border: 0.1em  solid">D.Modif</th>
+                                            <th width="50px"  style="border: 0.1em  solid">Etab</th>
+                                            <th width="50px"  style="border: 0.1em  solid">Qte</th>
+                                            <th width="100px"  style="border: 0.1em  solid">TOT TTC</th> -->
                                         </tr>
-                                        </tbody>
-                                    </table>                    
-                                    <div v-for="numero in etab" v-if="getElement(etab,4).visible.ticket">
-                                        <table>
-                                            <tbody>
-                                                <tr>
-                                                    <td width="50px" ></td>
-                                                    <td width="100px" style="border: 0.1em  solid">{{ getElement(numero,5).numero }}</td>
-                                                    <td width="100px" style="border: 0.1em  solid">{{ getElement(numero,5).date_vente.split('T')[0] }}</td>
-                                                    <td width="50px" style="border: 0.1em  solid" @click="setVisible(getElement(numero,5),'ligne')"><v-icon class="iconAdd" icon="mdi-plus"></v-icon></td>
-                                                    <td width="50px" style="border: 0.1em  solid">{{ totalTiersDetails(getElement(numero,5).gl_etablissement,getElement(numero,5).numero).totalQte }}</td>
-                                                    <td width="100px" style="border: 0.1em  solid">{{ totalTiersDetails(getElement(numero,5).gl_etablissement,getElement(numero,5).numero).totalTTC }}</td>
-                                                    <td v-if="getElement(statsTiers,3).visible.ligne " width="100px" style="border: 0.1em  solid"></td>
-                                                    <td v-if="getElement(statsTiers,3).visible.ligne " width="100px" style="border: 0.1em  solid"></td>
-                                                    <td v-if="getElement(statsTiers,3).visible.ligne " width="100px" style="border: 0.1em  solid"></td>
-                                                    <td v-if="getElement(statsTiers,3).visible.ligne " width="100px" style="border: 0.1em  solid"></td>
-                                                </tr>
-                                                <tr v-for="numligne in numero" v-if="getElement(numero,5).visible.ligne">
-                                                    <td width="50px" ></td>
-                                                    <td width="100px" ></td>
-                                                    <td width="100px" ></td>
-                                                    <td width="50px" style="border: 0.1em  solid">{{ numligne.gl_numligne }}</td>
-                                                    <td width="50px" style="border: 0.1em  solid">{{ Number(numligne.gl_qtestock).toFixed(0) }}</td>
-                                                    <td width="100px" style="border: 0.1em  solid">{{ numligne.gl_totalttc }}</td>
-                                                    <td v-if="getElement(statsTiers,3).visible.ligne " width="100px" style="border: 0.1em  solid">{{ numligne.motif_remise }}</td>
-                                                    <td v-if="getElement(statsTiers,3).visible.ligne " width="100px" style="border: 0.1em  solid">{{ numligne.marque }}</td>
-                                                    <td v-if="getElement(statsTiers,3).visible.ligne " width="100px" style="border: 0.1em  solid" class="iconAdd" @click="getArticles(numligne )">{{ numligne.codebarre }}</td>
-                                                    <td v-if="getElement(statsTiers,3).visible.ligne " width="100px" style="border: 0.1em  solid">{{ numligne.ga_familleniv3 }}</td>
-                                                </tr>
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                </div> 
+                                    </thead>
+                                </table>
                             </div>
-                        </v-tabs-window-item>
-                        <v-tabs-window-item value="tab_2">
-                            <div width="900px">
+                            <div v-for="etab in statsTiers">
+                                <!-- {{ getElement(etab,4).gl_etablissement}} -->
+                                <!-- {{ etab }} -->
                                 <table>
                                     <tbody>
                                         <tr>
-                                            <!-- <v-btn density="compact" @click="statsToGet='all';dialogueFiltre=true" icon="mdi-plus" style="margin-top: 15px;" ></v-btn> -->
-                                            <td width="150px">
-                                                <v-select  
-                                                variant="outlined"
-                                                :items="['gl_etablissement','marque','theme','rayon','famille','sousfamille','gl_collection','annee','mois','semaine','motif_remise']"
-                                                density="compact"
-                                                label="Axe X"
-                                                v-model="axe.x"
-                                                ></v-select>
-                                            </td>
-                                            <td width="150px" style="margin-left: 10px;">
-                                                <v-select
-                                                    variant="outlined"
-                                                    :items="['gl_qtestock','gl_totalttc']"
-                                                    density="compact"
-                                                    label="Axe Y"
-                                                    v-model="axe.y"
-                                                ></v-select>
-                                            </td>
-                                            <td width="70px">
-                                                <v-switch  v-model="isBarChart" :label="isBarChart ? '📊' : '🥧'"></v-switch>
-                                            </td>
-                                            <td width="70px">
-                                                <v-switch  v-model="axe.showPercent" :label="axe.showPercent ? '%' : '€'"></v-switch>
-                                            </td>
-                                            
-                                            <td width="170px" style="margin-left: 10px;"> 
-                                                <v-text-field density="compact" v-model="filtreSingleParams.date_debut" label="Date début" type="date" variant="outlined"></v-text-field>
-                                            </td>
-                                            <td width="170px" style="margin-left:10px;">
-                                                <v-text-field density="compact" v-model="filtreSingleParams.date_fin" label="Date fin" type="date" variant="outlined"></v-text-field>
-                                            </td>
-                                            <!-- <td width="50px" style="margin-left:10px;"> -->
-                                            <v-btn style="margin-top: 8px;margin-left: 10px;"
-                                                density="compact"
-                                                :loading="loading"
-                                                @click="loading=true;getStatsTiers('search_ventes')"
-                                                aria-label="Refresh"
-                                                icon="mdi-refresh"
-                                            ></v-btn>
-                                            <v-btn :disabled="!readyToExport" density="compact" style="margin-top: 8px;;margin-left: 10px;" color="green" @click="exportToExcel(tiersTable)" >
-                                                <v-icon icon="mdi-file-excel"></v-icon>
-                                            </v-btn>
-                                            <!-- </td> -->
-                                        </tr>
+                                            <td width="50px" style="border: 0.1em  solid;text-align: left;"><span>{{ getElement(etab,4).gl_etablissement }}</span></td>
+                                            <td width="100px" style="border: 0.1em  solid" @click="setVisible(getElement(etab,4),'ticket')"><v-icon class="iconAdd" icon="mdi-plus"></v-icon></td>
+                                            <td width="100px" style="border: 0.1em  solid"></td>
+                                            <td width="50px" style="border: 0.1em  solid"></td>
+                                            <td width="50px" style="border: 0.1em  solid">{{ totalTiersDetails(getElement(etab,4).gl_etablissement).totalQte }}</td>
+                                            <td width="100px" style="border: 0.1em  solid">{{ totalTiersDetails(getElement(etab,4).gl_etablissement).totalTTC }}</td>
+                                            <td v-if="getElement(statsTiers,3).visible.ligne " width="100px" style="border: 0.1em  solid"></td>
+                                            <td v-if="getElement(statsTiers,3).visible.ligne " width="100px" style="border: 0.1em  solid"></td>
+                                            <td v-if="getElement(statsTiers,3).visible.ligne " width="100px" style="border: 0.1em  solid"></td>
+                                            <td v-if="getElement(statsTiers,3).visible.ligne " width="100px" style="border: 0.1em  solid"></td>
+                                    </tr>
                                     </tbody>
-                                </table>
+                                </table>                    
+                                <div v-for="numero in etab" v-if="getElement(etab,4).visible.ticket">
+                                    <table>
+                                        <tbody>
+                                            <tr>
+                                                <td width="50px" ></td>
+                                                <td width="100px" style="border: 0.1em  solid">{{ getElement(numero,5).numero }}</td>
+                                                <td width="100px" style="border: 0.1em  solid">{{ getElement(numero,5).date_vente.split('T')[0] }}</td>
+                                                <td width="50px" style="border: 0.1em  solid" @click="setVisible(getElement(numero,5),'ligne')"><v-icon class="iconAdd" icon="mdi-plus"></v-icon></td>
+                                                <td width="50px" style="border: 0.1em  solid">{{ totalTiersDetails(getElement(numero,5).gl_etablissement,getElement(numero,5).numero).totalQte }}</td>
+                                                <td width="100px" style="border: 0.1em  solid">{{ totalTiersDetails(getElement(numero,5).gl_etablissement,getElement(numero,5).numero).totalTTC }}</td>
+                                                <td v-if="getElement(statsTiers,3).visible.ligne " width="100px" style="border: 0.1em  solid"></td>
+                                                <td v-if="getElement(statsTiers,3).visible.ligne " width="100px" style="border: 0.1em  solid"></td>
+                                                <td v-if="getElement(statsTiers,3).visible.ligne " width="100px" style="border: 0.1em  solid"></td>
+                                                <td v-if="getElement(statsTiers,3).visible.ligne " width="100px" style="border: 0.1em  solid"></td>
+                                            </tr>
+                                            <tr v-for="numligne in numero" v-if="getElement(numero,5).visible.ligne">
+                                                <td width="50px" ></td>
+                                                <td width="100px" ></td>
+                                                <td width="100px" ></td>
+                                                <td width="50px" style="border: 0.1em  solid">{{ numligne.gl_numligne }}</td>
+                                                <td width="50px" style="border: 0.1em  solid">{{ Number(numligne.gl_qtestock).toFixed(0) }}</td>
+                                                <td width="100px" style="border: 0.1em  solid">{{ numligne.gl_totalttc }}</td>
+                                                <td v-if="getElement(statsTiers,3).visible.ligne " width="100px" style="border: 0.1em  solid">{{ numligne.motif_remise }}</td>
+                                                <td v-if="getElement(statsTiers,3).visible.ligne " width="100px" style="border: 0.1em  solid">{{ numligne.marque }}</td>
+                                                <td v-if="getElement(statsTiers,3).visible.ligne " width="100px" style="border: 0.1em  solid" class="iconAdd" @click="getArticles(numligne )">{{ numligne.codebarre }}</td>
+                                                <td v-if="getElement(statsTiers,3).visible.ligne " width="100px" style="border: 0.1em  solid">{{ numligne.ga_familleniv3 }}</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div> 
+                        </div>
+                    </v-tabs-window-item>
+                    <v-tabs-window-item value="tab_2">
+                        <div width="900px">
+                            <table>
+                                <tbody>
+                                    <tr>
+                                        <!-- <v-btn density="compact" @click="statsToGet='all';dialogueFiltre=true" icon="mdi-plus" style="margin-top: 15px;" ></v-btn> -->
+                                        <td width="150px">
+                                            <v-select  
+                                            variant="outlined"
+                                            :items="['gl_etablissement','marque','theme','rayon','famille','sousfamille','gl_collection','annee','mois','semaine','motif_remise']"
+                                            density="compact"
+                                            label="Axe X"
+                                            v-model="axe.x"
+                                            ></v-select>
+                                        </td>
+                                        <td width="150px" style="margin-left: 10px;">
+                                            <v-select
+                                                variant="outlined"
+                                                :items="['gl_qtestock','gl_totalttc']"
+                                                density="compact"
+                                                label="Axe Y"
+                                                v-model="axe.y"
+                                            ></v-select>
+                                        </td>
+                                        <td width="70px">
+                                            <v-switch  v-model="isBarChart" :label="isBarChart ? '📊' : '🥧'"></v-switch>
+                                        </td>
+                                        <td width="70px">
+                                            <v-switch  v-model="axe.showPercent" :label="axe.showPercent ? '%' : '€'"></v-switch>
+                                        </td>
+                                        
+                                        <td width="170px" style="margin-left: 10px;"> 
+                                            <v-text-field density="compact" v-model="filtreSingleParams.date_debut" label="Date début" type="date" variant="outlined"></v-text-field>
+                                        </td>
+                                        <td width="170px" style="margin-left:10px;">
+                                            <v-text-field density="compact" v-model="filtreSingleParams.date_fin" label="Date fin" type="date" variant="outlined"></v-text-field>
+                                        </td>
+                                        <!-- <td width="50px" style="margin-left:10px;"> -->
+                                        <v-btn style="margin-top: 8px;margin-left: 10px;"
+                                            density="compact"
+                                            :loading="loading"
+                                            @click="loading=true;getStatsTiers('search_ventes')"
+                                            aria-label="Refresh"
+                                            icon="mdi-refresh"
+                                        ></v-btn>
+                                        <v-btn :disabled="!readyToExport" density="compact" style="margin-top: 8px;;margin-left: 10px;" color="green" @click="exportToExcel(tiersTable)" >
+                                            <v-icon icon="mdi-file-excel"></v-icon>
+                                        </v-btn>
+                                        <!-- </td> -->
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div   class="chart-container">
+                            <div style="height: 400px">
+                                <Pie  v-if="!isBarChart" :data="chartData" :options="pieOptions" />
+                                <Bar  v-if="isBarChart" :data="chartData" :options="barOptions" />
                             </div>
-                            
-                            <div   class="chart-container">
-                                
-                                    <div style="height: 400px">
-                                        <Pie  v-if="!isBarChart" :data="chartData" :options="pieOptions" />
-                                        <Bar  v-if="isBarChart" :data="chartData" :options="barOptions" />
-                                    </div>
-                            </div>
-                        </v-tabs-window-item>
-                        <v-tabs-window-item value="tab_3" style="margin: 20px;" >
-                            <!-- <v-card > -->
-                                <v-row >
-                                    <v-col  cols="12" md="1">
-                                        <v-text-field density="compact" label="Genre" v-model="tiers.t_sexe" variant="outlined"></v-text-field>
-                                    </v-col>
-                                    <v-col  cols="12" md="3">
-                                        <v-text-field density="compact" v-model="tiers.t_prenom" label="Prénom" variant="outlined"></v-text-field>
-                                    </v-col>
-                                    <v-col cols="12" md="4" >
-                                        <v-text-field density="compact" v-model="tiers.t_libelle" label="Nom" variant="outlined"></v-text-field>
-                                    </v-col>
-                                    <v-col cols="12" md="2">
-                                        <v-text-field density="compact" variant="outlined"
-                                            v-model="tiers.t_datecreation.split('T')[0]"
-                                            label="Date Création"
-                                            date
-                                        ></v-text-field>
-                                    </v-col>
-                                    <v-col cols="12" md="2">
-                                        <v-text-field density="compact" variant="outlined"
-                                            v-model="tiers.t_datemodif.split('T')[0]"
-                                            label="Date Modification"
-                                            date
-                                        ></v-text-field>
-                                    </v-col>
-                                    <v-col cols="12" md="2">
-                                        <v-text-field density="compact" variant="outlined"
-                                            v-model="tiers.t_datenaissance"
-                                            label="Date de naissance"
-                                            type="date"
-                                        ></v-text-field>
-                                    </v-col>
-                                    <v-col cols="12"  md="2">
-                                        <v-text-field density="compact" v-model="tiers.t_telephone" label="Téléphone" variant="outlined"></v-text-field>
-                                    </v-col> 
-                                    <v-col cols="12" md="4">
-                                        <v-text-field density="compact" v-model="tiers.t_email" label="E-mail" variant="outlined"></v-text-field>
-                                    </v-col> 
-                                    <v-col  cols="12"  md="1">
-                                        <v-checkbox density="compact" ariant="outlined" label="Emailing" v-model="tiers.t_emailing"></v-checkbox>
-                                    </v-col>
-                                    <v-col cols="12"  md="4">
-                                        <v-text-field  density="compact" v-model="tiers.t_adresse1" label="Adresse" variant="outlined"></v-text-field>
-                                    </v-col> 
-                                    <v-col cols="12"  md="2">
-                                        <v-text-field density="compact" v-model="tiers.t_codePostal" label="Code Postal" variant="outlined"></v-text-field>
-                                    </v-col> 
-                                    <v-col cols="12" md="3">
-                                        <v-text-field density="compact" v-model="tiers.t_ville" label="Ville" variant="outlined"></v-text-field>
-                                    </v-col> 
-                                    <v-col cols="12"  md="2">
-                                        <v-text-field density="compact" v-model="tiers.t_pays" label="Pays" variant="outlined"></v-text-field>
-                                    </v-col> 
-                                    
-                                </v-row>
-                                <v-row>
-                                    <v-col cols="12"  md="2">
-                                        <v-text-field density="compact" v-model="tiers.numcartefid" label="Carte Fid" variant="outlined"></v-text-field>
-                                    </v-col> 
-                                    <v-col cols="12"  md="1">
-                                        <v-text-field density="compact" v-model="tiers.nbre_achat" label="Nbre Achat" variant="outlined"></v-text-field>
-                                    </v-col> 
-                                    <v-col cols="12" md="1">
-                                        <v-text-field density="compact" v-model="tiers.nbrpassages" label="Nbre Pass" variant="outlined"></v-text-field>
-                                    </v-col> 
-                                    <v-col cols="12"  md="1">
-                                        <v-text-field density="compact" v-model="tiers.points_fidelite" label="Points Fid" variant="outlined"></v-text-field>
-                                    </v-col> 
-                                    <v-col cols="12" md="2">
-                                        <v-text-field density="compact" v-model="tiers.datepremachat.split('T')[0]" type="date" label="Prem Achat" variant="outlined"></v-text-field>
-                                    </v-col> 
-                                    <v-col cols="12"  md="2">
-                                        <v-text-field  density="compact" v-model="tiers.datedernachat.split('T')[0]" type="date" label="Dern Achat" variant="outlined"></v-text-field>
-                                    </v-col> 
-                                    <v-col cols="12"  md="2">
-                                        <v-text-field  density="compact" v-model="tiers.montantpremachat" prefix="€" label="Min Achat" variant="outlined"></v-text-field>
-                                    </v-col> 
-                                    
-                                    <v-col cols="12"  md="2">
-                                        <v-text-field  density="compact" v-model="tiers.montantdernachat" prefix="€" label="Max Achat" variant="outlined"></v-text-field>
-                                    </v-col> 
-                                </v-row>
-                            <!-- </v-card> -->
-                        </v-tabs-window-item>
-                    </v-tabs-window>
-            </v-card-text>
-            
-            
-            
+                        </div>
+                    </v-tabs-window-item>
+                    <v-tabs-window-item value="tab_3" style="margin: 20px;" >
+                        <v-row >
+                            <v-col  cols="12" md="1">
+                                <v-text-field density="compact" label="Genre" v-model="tiers.t_sexe" variant="outlined"></v-text-field>
+                            </v-col>
+                            <v-col  cols="12" md="3">
+                                <v-text-field density="compact" v-model="tiers.t_prenom" label="Prénom" variant="outlined"></v-text-field>
+                            </v-col>
+                            <v-col cols="12" md="4" >
+                                <v-text-field density="compact" v-model="tiers.t_libelle" label="Nom" variant="outlined"></v-text-field>
+                            </v-col>
+                            <v-col cols="12" md="2">
+                                <v-text-field density="compact" variant="outlined"
+                                    v-model="tiers.t_datecreation.split('T')[0]"
+                                    label="Date Création"
+                                    date
+                                ></v-text-field>
+                            </v-col>
+                            <v-col cols="12" md="2">
+                                <v-text-field density="compact" variant="outlined"
+                                    v-model="tiers.t_datemodif.split('T')[0]"
+                                    label="Date Modification"
+                                    date
+                                ></v-text-field>
+                            </v-col>
+                            <v-col cols="12" md="2">
+                                <v-text-field density="compact" variant="outlined"
+                                    v-model="tiers.t_datenaissance"
+                                    label="Date de naissance"
+                                    type="date"
+                                ></v-text-field>
+                            </v-col>
+                            <v-col cols="12"  md="2">
+                                <v-text-field density="compact" v-model="tiers.t_telephone" label="Téléphone" variant="outlined"></v-text-field>
+                            </v-col> 
+                            <v-col cols="12" md="4">
+                                <v-text-field density="compact" v-model="tiers.t_email" label="E-mail" variant="outlined"></v-text-field>
+                            </v-col> 
+                            <v-col  cols="12"  md="1">
+                                <v-checkbox density="compact" ariant="outlined" label="Emailing" v-model="tiers.t_emailing"></v-checkbox>
+                            </v-col>
+                            <v-col cols="12"  md="4">
+                                <v-text-field  density="compact" v-model="tiers.t_adresse1" label="Adresse" variant="outlined"></v-text-field>
+                            </v-col> 
+                            <v-col cols="12"  md="2">
+                                <v-text-field density="compact" v-model="tiers.t_codePostal" label="Code Postal" variant="outlined"></v-text-field>
+                            </v-col> 
+                            <v-col cols="12" md="3">
+                                <v-text-field density="compact" v-model="tiers.t_ville" label="Ville" variant="outlined"></v-text-field>
+                            </v-col> 
+                            <v-col cols="12"  md="2">
+                                <v-text-field density="compact" v-model="tiers.t_pays" label="Pays" variant="outlined"></v-text-field>
+                            </v-col> 
+                        </v-row>
+                        <v-row>
+                            <v-col cols="12"  md="2">
+                                <v-text-field density="compact" v-model="tiers.numcartefid" label="Carte Fid" variant="outlined"></v-text-field>
+                            </v-col> 
+                            <v-col cols="12"  md="1">
+                                <v-text-field density="compact" v-model="tiers.nbre_achat" label="Nbre Achat" variant="outlined"></v-text-field>
+                            </v-col> 
+                            <v-col cols="12" md="1">
+                                <v-text-field density="compact" v-model="tiers.nbrpassages" label="Nbre Pass" variant="outlined"></v-text-field>
+                            </v-col> 
+                            <v-col cols="12"  md="1">
+                                <v-text-field density="compact" v-model="tiers.points_fidelite" label="Points Fid" variant="outlined"></v-text-field>
+                            </v-col> 
+                            <v-col cols="12" md="2">
+                                <v-text-field density="compact" v-model="tiers.datepremachat.split('T')[0]" type="date" label="Prem Achat" variant="outlined"></v-text-field>
+                            </v-col> 
+                            <v-col cols="12"  md="2">
+                                <v-text-field  density="compact" v-model="tiers.datedernachat.split('T')[0]" type="date" label="Dern Achat" variant="outlined"></v-text-field>
+                            </v-col> 
+                            <v-col cols="12"  md="2">
+                                <v-text-field  density="compact" v-model="tiers.montantpremachat" prefix="€" label="Min Achat" variant="outlined"></v-text-field>
+                            </v-col>
+                            <v-col cols="12"  md="2">
+                                <v-text-field  density="compact" v-model="tiers.montantdernachat" prefix="€" label="Max Achat" variant="outlined"></v-text-field>
+                            </v-col> 
+                        </v-row>
+                    </v-tabs-window-item>
+                </v-tabs-window>
+        </v-card-text>
+        
+        
+        
 
-            <template v-slot:actions>
-                <v-btn
-                class="ms-auto"
-                text="Ok"
-                @click="dialogStatsTiers = false"
-                ></v-btn>
-            </template>
-            </v-card>
-        </v-dialog>
+        <template v-slot:actions>
+            <v-btn
+            class="ms-auto"
+            text="Ok"
+            @click="dialogStatsTiers = false"
+            ></v-btn>
+        </template>
+        </v-card>
+    </v-dialog>
     
         
-        <!-- <div>
-            <v-dialog
-                max-width="900px"
-                v-model="dialogTiers"
+        
+    <div  class="text-center" >
+        <v-dialog 
+        v-model="dialogueFiltreTiers"
+        max-width="600"
+        width="600" >
+            <v-card  prepend-icon="mdi-shopping-search" 
+            text="Veillez changer les dates"
+            title="Filtrage"
             >
-                <v-card >
-                    <v-tabs v-model="tabTiersInfos" bg-color="grey" height="30">
-                        <v-tab value="tab_1">Infos</v-tab>
-                        <v-tab value="tab_2"> Ventes</v-tab>
-                        <v-tab value="tab_3"> Fidélités</v-tab>
-                    </v-tabs>
-                    <v-tabs-window v-model="tabTiersInfos">
-                        <v-tabs-window-item value="tab_1" style="margin: 20px;" >
-                                <v-row >
-                                    <v-col  cols="12" md="1">
-                                        <v-text-field density="compact" label="Genre" v-model="tiers.t_sexe" variant="outlined"></v-text-field>
-                                    </v-col>
-                                    <v-col  cols="12" md="3">
-                                        <v-text-field density="compact" v-model="tiers.t_prenom" label="Prénom" variant="outlined"></v-text-field>
-                                    </v-col>
-                                    <v-col cols="12" md="4" >
-                                        <v-text-field density="compact" v-model="tiers.t_libelle" label="Nom" variant="outlined"></v-text-field>
-                                    </v-col>
-                                    <v-col cols="12" md="2">
-                                        <v-text-field density="compact" variant="outlined"
-                                            v-model="tiers.t_datecreation.split('T')[0]"
-                                            label="Date Création"
-                                            date
-                                        ></v-text-field>
-                                    </v-col>
-                                    <v-col cols="12" md="2">
-                                        <v-text-field density="compact" variant="outlined"
-                                            v-model="tiers.t_datemodif.split('T')[0]"
-                                            label="Date Modification"
-                                            date
-                                        ></v-text-field>
-                                    </v-col>
-                                    <v-col cols="12" md="2">
-                                        <v-text-field density="compact" variant="outlined"
-                                            :value="`${tiers.t_anneenaissance}-${tiers.t_moisnaissance}-${tiers.t_journaissance}`"
-                                            label="Date de naissance"
-                                        ></v-text-field>
-                                    </v-col>
-                                    <v-col cols="12"  md="2">
-                                        <v-text-field density="compact" v-model="tiers.t_telephone" label="Téléphone" variant="outlined"></v-text-field>
-                                    </v-col> 
-                                    <v-col cols="12" md="4">
-                                        <v-text-field density="compact" v-model="tiers.t_email" label="E-mail" variant="outlined"></v-text-field>
-                                    </v-col> 
-                                    <v-col cols="12"  md="2">
-                                        <v-text-field density="compact" v-model="tiers.t_pays" label="Pays" variant="outlined"></v-text-field>
-                                    </v-col> 
-                                    <v-col cols="12"  md="2">
-                                        <v-text-field density="compact" v-model="tiers.t_codePostal" label="Code Postal" variant="outlined"></v-text-field>
-                                    </v-col> 
-                                    <v-col cols="12" md="3">
-                                        <v-text-field density="compact" v-model="tiers.t_ville" label="Ville" variant="outlined"></v-text-field>
-                                    </v-col> 
-                                    <v-col cols="12"  md="5">
-                                        <v-text-field  density="compact" v-model="tiers.t_adresse1" label="Adresse" variant="outlined"></v-text-field>
-                                    </v-col> 
-                                </v-row>
-                        </v-tabs-window-item>
-                        <v-tabs-window-item value="tab_2" style="margin: 20px;" >
-                            <v-row >
-                                <v-col  cols="12" md="1">
-                                    <v-text-field density="compact" label="Genre" v-model="tiers.t_sexe" variant="outlined"></v-text-field>
-                                </v-col>
-                                <v-col  cols="12" md="3">
-                                    <v-text-field density="compact" v-model="tiers.t_prenom" label="Prénom" variant="outlined"></v-text-field>
-                                </v-col>
-                                <v-col cols="12" md="4" >
-                                    <v-text-field  v-model="tiers.t_libelle" label="Nom" density="compact" variant="outlined"></v-text-field>
-                                </v-col>
-                                <v-col cols="12" md="2">
-                                    <v-text-field density="compact" 
-                                        variant="outlined"
-                                        v-model="tiers.t_datenaissance"
-                                        label="Date de naissance"
-                                    ></v-text-field>
-                                </v-col>
-                                <v-col cols="12"  md="2">
-                                    <v-text-field density="compact" v-model="tiers.t_telephone" label="Téléphone" variant="outlined"></v-text-field>
-                                </v-col> 
-                                <v-col cols="12" md="4">
-                                    <v-text-field density="compact" v-model="tiers.t_email" label="E-mail" variant="outlined"></v-text-field>
-                                </v-col> 
-                                <v-col cols="12"  md="2">
-                                    <v-text-field density="compact" v-model="tiers.t_pays" label="Pays" variant="outlined"></v-text-field>
-                                </v-col> 
-                                <v-col cols="12"  md="2">
-                                    <v-text-field density="compact" v-model="tiers.t_codePostal" label="Code Postal" variant="outlined"></v-text-field>
-                                </v-col> 
-                                <v-col cols="12" md="3">
-                                    <v-text-field density="compact" v-model="tiers.t_ville" label="Ville" variant="outlined"></v-text-field>
-                                </v-col> 
-                                <v-col cols="12"  md="5">
-                                    <v-text-field  density="compact" v-model="tiers.t_adresse1" label="Adresse" variant="outlined"></v-text-field>
-                                </v-col> 
-                            </v-row>
-                        </v-tabs-window-item>
-                        <v-tabs-window-item value="tab_3">
-                        </v-tabs-window-item>
-                    </v-tabs-window>
+            
+                <v-card-text >
+                    <!-- <div class="d-flex justify-center"> -->
+                        <v-row style="margin-top: 10px">
+                            <v-col  cols="12" md="5" sm="12">
+                                <v-text-field clearable type="date" label="Date Début" v-model="filtreSingleParams.date_debut" variant="outlined"></v-text-field>
+                            </v-col>
+                            <v-col  cols="12" md="5" sm="12">
+                                <v-text-field type="date" clearable  label="Date Fin" v-model="filtreSingleParams.date_fin" variant="outlined"></v-text-field>
+                            </v-col>
+                        </v-row>
+
+                        <v-row>
+                            <v-col  cols="12" md="5" sm="12">
+                                <v-checkbox style="margin-top: -45px"
+                                    v-model="exclureDate"
+                                    label="Exclure des dates"
+                                ></v-checkbox>
+                            </v-col>
+                        </v-row>
+                        <v-row v-if="exclureDate" style="margin-top: -45px;">
+                            <v-col  cols="12" md="5" sm="12">
+                                <v-text-field clearable type="date" label="Date Début Exclu" v-model="filtreSingleParams.date_debut_exclu" variant="outlined"></v-text-field>
+                            </v-col>
+                            <v-col  cols="12" md="5" sm="12">
+                                <v-text-field type="date" clearable  label="Date Fin Exclu" v-model="filtreSingleParams.date_fin_exclu" variant="outlined"></v-text-field>
+                            </v-col>
+                        </v-row>
+                                
+                    </v-card-text>
+                    <v-card-actions>
+                        <div class="d-flex justify-space-between w-100">
+                            <v-btn 
+                                text="Annuler"
+                                @click="dialogueFiltreTiers=false"
+                                color="warning"
+                            ></v-btn>
+                            <v-btn 
+                                text="Lancer la recherche"
+                                @click="loading=true;getStatsTiers('search_ventes');dialogueFiltreTiers=false"
+                                color="primary"
+                            ></v-btn>
+                        </div>
+                    </v-card-actions>
                 </v-card>
-                    
             </v-dialog>
-        </div> -->
-        <div  class="text-center" >
+        </div>
+    <div  class="text-center" >
         <v-dialog 
         v-model="dialogueFiltre"
         max-width="600"
@@ -1149,6 +1092,7 @@ const loadingMore = ref(false)
 const observerTarget = ref(null)
 const currentPage = ref(1)
 const hasMoreData = ref(true)
+let dialogueFiltreTiers=ref(false)
 let imageDialog=ref(false)
 let srcImage=ref()
 let observer = null
@@ -1319,7 +1263,7 @@ function filterStatsTable() {
                                         case '!':
                                             return itemNum !== compareValueNum;
                                         case '<>':
-                                            return itemNum !== compareValueNum;
+                                            return itemNum != compareValueNum;
                                         default:
                                             return itemValue.toLowerCase().includes(filterValue.toLowerCase());
                                     }
@@ -1880,9 +1824,13 @@ async function getStatsTiers(type,tiers){
                 if(response.data.statut=='erreur'){
                     loading.value=false
                     dialogErreur.value=true
+                }else if (response.data.tiersTable.length==0){
+                    dialogueFiltreTiers.value=true
                 }else{
                     statsTiers.value=response.data.stats
                     tiersTable.value=response.data.tiersTable
+                    console.log(tiersTable.value);
+                    
                     dialogStatsTiers.value=true;
                     loading.value=false
                     readyToExport.value=true
@@ -1977,13 +1925,14 @@ async function getStats(type,page = 1){
 }
 
 // Charger plus de données
+let pageToLoad=ref(1)
 const loadMore = async () => {
   if (loadingMore.value || !hasMoreData.value) return
   
   loadingMore.value = true
   try {
-    await getStats('statistiques_ventes_tiers_etablissement',currentPage.value)
-    currentPage.value++
+    await getStats('statistiques_ventes_tiers_etablissement',pageToLoad.value)
+    pageToLoad.value++
   } finally {
     loadingMore.value = false
   }
