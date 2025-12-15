@@ -1357,7 +1357,7 @@
         store.commit('updateWaiting')
         let params=
         {   
-            marques:['731 - ETRIER'],
+            marques:['731'],
             collections:['H25','E25','E24','H24','E26','H26']
         }
         let url=    `https://my.edisac.com/api/articlesdeep`
