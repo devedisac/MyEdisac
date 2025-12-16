@@ -6,7 +6,7 @@
         <h4 style="text-align: center;">{{ negoce.title.saison }}</h4>
         <h6 style="text-align: center;">{{ negoce.title.dateModif }}</h6>
         <div  class="input-group input-group-sm mb-3">
-            <button style="width: 150px;" @click="getCommandeNegoce(numneg)" class="btn btn-outline-secondary" type="button" id="button-addon1">getCommandeNegoce</button>
+            <button style="width: 150px;" @click="getCommandeNegoce(numneg,'test','test')" class="btn btn-outline-secondary" type="button" id="button-addon1">getCommandeNegoce</button>
             <!-- <span @click="tab='one';selectArticle(theme.code)" class="input-group-text" id="inputGroup-sizing-sm">{{ theme.code }}</span> -->
             <input v-model="numneg"  class="form-control form-control-sm" type="text" >
         </div>
@@ -59,33 +59,33 @@
                 <tbody>
                     <tr >
                         <th width="300">DATE :</th>
-                        <td width="300"><input type="date" :disabled="authorized" v-model="negoce.fournisseur.date"></td>
+                        <td width="300"><input type="date" :disabled="authorized.modif" v-model="negoce.fournisseur.date"></td>
                         <th width="300">NOM CLIENT</th>
-                        <td width="300"><input type="text" :disabled="authorized" v-model="negoce.fournisseur.nomClient"></td>
+                        <td width="300"><input type="text" :disabled="authorized.modif" v-model="negoce.fournisseur.nomClient"></td>
                     </tr>
                     <tr >
                         <th >CODE CLIENT :</th>
-                        <td > <input type="text" :disabled="authorized" v-model="negoce.fournisseur.codeClient"></td>
+                        <td > <input type="text" :disabled="authorized.modif" v-model="negoce.fournisseur.codeClient"></td>
                         <th >CODE AGENT </th>
-                        <td ><input type="text" :disabled="authorized" v-model="negoce.fournisseur.codeAgent"></td>
+                        <td ><input type="text" :disabled="authorized.modif" v-model="negoce.fournisseur.codeAgent"></td>
                     </tr>
                     <tr >
                         <th >AGENT :</th>
-                        <td ><input type="text" :disabled="authorized" v-model="negoce.fournisseur.agent"></td>
+                        <td ><input type="text" :disabled="authorized.modif" v-model="negoce.fournisseur.agent"></td>
                         <th >LIB COMMANDE :</th>
-                        <td ><input type="text" :disabled="authorized" v-model="negoce.fournisseur.libCommande"></td>
+                        <td ><input type="text" :disabled="authorized.modif" v-model="negoce.fournisseur.libCommande"></td>
                     </tr> 
                     <tr >
                         <th >TYPE COMMANDE :</th>
                         <td >
-                            <select id="type" name="type" v-model="negoce.fournisseur.type">
+                            <select id="type" name="type" :disabled="authorized.modif" v-model="negoce.fournisseur.type">
                                 <option value="">-- Sélectionnez --</option>
                                 <option value="MEP">Mise en place</option>
                                 <option value="REA">Réassort</option>
                             </select>
                         </td>
                         <th >ETABLISSEMENT :</th>
-                        <td><input type="text" :disabled="authorized"v-model="negoce.fournisseur.etablissement"></td>
+                        <td><input type="text" :disabled="authorized.modif" v-model="negoce.fournisseur.etablissement"></td>
                     </tr> 
                 </tbody>
             </table>
@@ -98,39 +98,39 @@
                 <tbody>
                     <tr >
                         <th width="300">ENSEIGNE :</th>
-                        <td width="300"><input type="text" :disabled="authorized" v-model="negoce.client.enseigne"></td>
+                        <td width="300"><input type="text" :disabled="authorized.modif" v-model="negoce.client.enseigne"></td>
                         <th width="300">CONTACT :</th>
-                        <td width="300"><input type="text" :disabled="authorized" v-model="negoce.client.contact"></td>
+                        <td width="300"><input type="text" :disabled="authorized.modif" v-model="negoce.client.contact"></td>
                     </tr>
                     <tr >
                         <th >RAISON SOCIALE :</th>
-                        <td ><input type="text" :disabled="authorized" v-model="negoce.client.raisonSociale"></td>
+                        <td ><input type="text" :disabled="authorized.modif" v-model="negoce.client.raisonSociale"></td>
                         <th >EMAIL</th>
-                        <td ><input type="email" :disabled="authorized" v-model="negoce.client.email"></td>
+                        <td ><input type="email" :disabled="authorized.modif" v-model="negoce.client.email"></td>
                     </tr>
                     <tr >
                         <th >TVA OU SIRET :</th>
-                        <td ><input type="text" :disabled="authorized" v-model="negoce.client.tvaSiret"></td>
+                        <td ><input type="text" :disabled="authorized.modif" v-model="negoce.client.tvaSiret"></td>
                         <th >TELEPHONE</th>
-                        <td ><input type="tel" :disabled="authorized" v-model="negoce.client.telephone"></td>
+                        <td ><input type="tel" :disabled="authorized.modif" v-model="negoce.client.telephone"></td>
                     </tr>
                     <tr >
                         <th >DATE DE LIVRASION :</th>
-                        <td ><input  type="date" :disabled="authorized" v-model="negoce.client.dateLivraison"></td>
+                        <td ><input  type="date" :disabled="authorized.modif" v-model="negoce.client.dateLivraison"></td>
                         <th >SITE INTERNET :</th>
-                        <td ><input type="text" :disabled="authorized" v-model="negoce.client.siteweb"></td>
+                        <td ><input type="text" :disabled="authorized.modif" v-model="negoce.client.siteweb"></td>
                     </tr>
                     <tr >
                         <th >ADRESSE DE LIVRAISON * :</th>
-                        <td colspan="3" ><input size="6" type="text" :disabled="authorized" v-model="negoce.client.adresseLiv"></td>
+                        <td colspan="3" ><input size="6" type="text" :disabled="authorized.modif" v-model="negoce.client.adresseLiv"></td>
                     </tr>
                     <tr >
                         <th >ADRESSE DE FACTURATION :</th>
-                        <td colspan="3" ><input size="6" type="text" :disabled="authorized" v-model="negoce.client.adresseFac"></td>
+                        <td colspan="3" ><input size="6" type="text" :disabled="authorized.modif" v-model="negoce.client.adresseFac"></td>
                     </tr>
                     <tr >
                         <th >CONSIGNES / REmarqueS :</th>
-                        <td colspan="3"><input type="text" size="6" :disabled="authorized" v-model="negoce.fournisseur.remarque"></td>
+                        <td colspan="3"><input type="text" size="6" :disabled="authorized.modif" v-model="negoce.fournisseur.remarque"></td>
                     </tr>
                 </tbody>
             </table>
@@ -172,9 +172,9 @@
                                 <th width="100" rowspan="30" valign="top">
                                     <img style="border: 1px solid grey;padding: 1px;" @click="imageDialog=true;srcImage=`https://www.edisac.com/images/article_la/${refs[Object.keys(refs)[0]].imagename}`" v-if="refs[Object.keys(refs)[0]].imagename" :src="`https://www.edisac.com/images/article_la/${refs[Object.keys(refs)[0]].imagename}`"  width="100px" height="70px">
                                 </th>
-                                <th width="100" :disabled="authorized"><v-icon @click="dialogaAjout=true;selectArticle(refs[Object.keys(refs)[0]].code_theme)" v-if="refs[Object.keys(refs)[0]].reference_y2==theme[Object.keys(theme)[0]][Object.keys(theme[Object.keys(theme)[0]])[0]].reference_y2" class="iconAdd" icon="mdi-plus" ></v-icon><span @dblclick="deleteDialog=true;articleToDelete={type:'ref',art:refs[Object.keys(refs)[0]]}">{{ refs[Object.keys(refs)[0]].reference_y2 }}</span></th>
+                                <th width="100" :disabled="authorized.modif"><v-icon @click="dialogaAjout=true;selectArticle(refs[Object.keys(refs)[0]].code_theme)" v-if="refs[Object.keys(refs)[0]].reference_y2==theme[Object.keys(theme)[0]][Object.keys(theme[Object.keys(theme)[0]])[0]].reference_y2" class="iconAdd" icon="mdi-plus" ></v-icon><span @dblclick="deleteDialog=true;articleToDelete={type:'ref',art:refs[Object.keys(refs)[0]]}">{{ refs[Object.keys(refs)[0]].reference_y2 }}</span></th>
                                 <th width="100" >{{ refs[Object.keys(refs)[0]].designation }}</th>
-                                <th width="100" :disabled="authorized" class="iconAdd"><v-icon class="iconAdd" icon="mdi-plus" @click="dialogaAjout=true;selectArticle(refs[Object.keys(refs)[0]].code_theme,refs[Object.keys(refs)[0]].reference_y2)"></v-icon></th>
+                                <th width="100" :disabled="authorized.modif" class="iconAdd"><v-icon class="iconAdd" icon="mdi-plus" @click="dialogaAjout=true;selectArticle(refs[Object.keys(refs)[0]].code_theme,refs[Object.keys(refs)[0]].reference_y2)"></v-icon></th>
                                 <th colspan="8" ></th>
                                  
                             </tr>
@@ -188,9 +188,9 @@
                                 <td width="100" ></td>
                                 <td width="100" ><v-icon :icon="etatStock(article).icon" size="small" :color="etatStock(article).color"></v-icon></td>
                                 <td width="100" ></td>
-                                <td width="100" style="border: 0.1em  solid;"><input min="0" size="6" style="width: 90%;" type="number" v-model="article.qte"></td>
-                                <td width="100" style="border: 0.1em  solid;"><input :disabled="authorized" min="0" size="6" style="width: 70%;" type="number" v-model="article.vte_negoce"><span >€</span></td>
-                                <td width="100" style="border: 0.1em  solid;"><input :disabled="authorized" min="0" size="6" style="width: 70%;" type="number" v-model="article.vte_euro"><span >€</span></td>
+                                <td width="100" style="border: 0.1em  solid;"><input :disabled="authorized.signe" min="0" size="6" style="width: 90%;" type="number" v-model="article.qte"></td>
+                                <td width="100" style="border: 0.1em  solid;"><input :disabled="authorized.modif" min="0" size="6" style="width: 70%;" type="number" v-model="article.vte_negoce"><span >€</span></td>
+                                <td width="100" style="border: 0.1em  solid;"><input :disabled="authorized.modif" min="0" size="6" style="width: 70%;" type="number" v-model="article.vte_euro"><span >€</span></td>
                                 <td width="100" style="border: 0.1em  solid;"><input min="0" size="6" style="width: 70%;" type="number" :value="(article.vte_negoce*article.qte).toFixed(2)" disabled><span > €</span></td>
                             </tr>
                         </tbody>
@@ -347,43 +347,46 @@
                 <table  cellspacing="0" cellpadding="10">
                     <tbody style="border: 0.1em  solid;">
                         <tr>
-                            <td width="600" rowspan="5" colspan="6" style="border: 0.1em  solid;" class="chart-container">
+                            <td width="100px" rowspan="5" colspan="6" style="border: 0.1em  solid;" class="chart-container">
                                 <Pie   :data="chartData" :options="chartOptions" />
                             </td>
-                            <td colspan="7" height="20">  </td> 
+                            <td colspan="6" height="20">  </td> 
                         </tr>
                         <tr >   
                             <!-- <td width="100"></td>  -->
                             <!-- <td width="100"></td> -->
                             <!-- <td width="100"></td> -->
                             <!-- <td width="600" rowspan="5" colspan="6" style="border: 0.1em  solid;">Conditions de commande</td> -->
-                            <td width="400"></td>
-                            <th width="100">TOTAL QUANTITES :</th>
-                            <th width="100">{{ totaleHtCde2(negoce.articles).qte}}</th>
-                            <th width="200" style="text-align: right; ">TOTAL CDE HT :</th>
-                            <th width="100">
-                                <div class="input-group input-group-sm w-75">
-                                    <input
-                                        type="number"
-                                        class="form-control fs-6 text-end"
-                                        placeholder="0"
-                                        :value="totaleHtCde2(negoce.articles).totale"
-                                    />
-                                    <!-- @change="updateFraisPortRemise(fabricant, $event, 'frais_port')" -->
-                                    <span class="input-group-text">€</span>
-                                </div>
-                                <!-- <input min="0" disabled size="6" style="width: 70px;" type="number" :value="totaleHtCde2(negoce.articles).totale"><span >   €</span> -->
+                            <td width="100px"></td>
+                            <th width="100px">TOTAL QUANTITES :</th>
+                            <th width="100px">{{ totaleHtCde2(negoce.articles).qte}}</th>
+                            <th width="100px" style="text-align: right; ">TOTAL CDE HT :</th>
+                            <th width="100px">
+                                <!-- <div class="input-group input-group-sm w-75"
+                                 :value="totaleHtCde2(negoce.articles).totale"
+                                > -->
+                                <!-- <input
+                                    type="number"
+                                    size="6"
+                                    placeholder="0"
+                                    @change="updateFraisPortRemise(fabricant, $event, 'frais_port')"
+                                    
+                                /> -->
+                                <!-- @change="updateFraisPortRemise(fabricant, $event, 'frais_port')" -->
+                                <!-- <span> €</span> -->
+                                <!-- </div> -->
+                                <input min="0" :disabled="authorized.modif" disabled size="6" style="width: 70px;" type="number" :value="totaleHtCde2(negoce.articles).totale"><span >   €</span>
                             </th>
                         </tr>
                         <tr >   
                             <!-- <td width="500" colspan="6" style="border: 0.1em  solid;">Conditions de commande</td> -->
-                            <td width="100"></td>
-                            <th width="100"></th>
-                            <th width="100"></th>
-                            <th width="200" style="text-align: right; ">FRAIS DE PORT:</th>
-                            <th width="100" >
-                                <!-- <input min="0"  size="6" style="width: 70px;" type="number" v-model="negoce.fraisPort">€ -->
-                                <div class="currency-input-container">
+                            <td width="100px"></td>
+                            <th width="100px"></th>
+                            <th width="100px"></th>
+                            <th width="200px" style="text-align: right; ">FRAIS DE PORT:</th>
+                            <th width="100px" >
+                                <input min="0"  size="6" style="width: 70px;" type="number" v-model="negoce.fraisPort">€
+                                <!-- <div class="currency-input-container">
                                 <input type="text" 
                                         id="currency-input" 
                                         name="amount" 
@@ -393,16 +396,16 @@
                                         v-model="negoce.fraisPort"
                                         data-currency="EUR">
                                 <span class="currency-symbol">€</span>
-                                </div>
+                                </div> -->
                             </th>
                         </tr>
                         <tr >   
                             <!-- <td width="600"  colspan="6" style="border: 0.1em  solid;">Conditions de commande</td> -->
-                            <td width="100"></td>
-                            <th width="100" ></th>
-                            <th width="100" ></th>
-                            <th width="200" style="text-align: right; ">TOTAL CDE HT :</th>
-                            <th width="100" ><input min="0" disabled size="6" style="width: 70px;" type="number" :value="Number(totaleHtCde2(negoce.articles).totale)+negoce.fraisPort"><span >   €</span></th>
+                            <td width="100px"></td>
+                            <th width="100px" ></th>
+                            <th width="100px" ></th>
+                            <th width="100px" style="text-align: right; ">TOTAL CDE HT :</th>
+                            <th width="100px" ><input min="0" disabled size="6" style="width: 70px;" type="number" :value="Number(totaleHtCde2(negoce.articles).totale)+negoce.fraisPort"><span >   €</span></th>
                         </tr>
                         
                     </tbody>
@@ -412,9 +415,9 @@
                 <table  cellspacing="0" cellpadding="10">
                     <tbody >
                         <tr>
-                            <td width="600" style="text-align: center ;border: 0.1em  solid;">CONDITIONS COMMERCIALES NEGOCE - 2026 France métropolitaine (hors Corse) et Belgique</td>
-                            <td width="100"></td>
-                            <td width="500"  >Je reconnais avoir reçu et pris connaissance des CONDITIONS GENERALES DE VENTE</td>
+                            <td width="600px" style="text-align: center ;border: 0.1em  solid;">CONDITIONS COMMERCIALES NEGOCE - 2026 France métropolitaine (hors Corse) et Belgique <a href='https://www.edisac.com/second-life-cgv-t16037/'>voir</a></td>
+                            <td width="100px"></td>
+                            <td width="500px"  >Je reconnais avoir reçu et pris connaissance des CONDITIONS GENERALES DE VENTE </td>
                         </tr>
                     </tbody>
                 </table>
@@ -424,14 +427,14 @@
                 <table  cellspacing="0" cellpadding="10">
                     <tbody >
                          <tr>
-                            <td width="100"   > </td>
-                            <td width="100"  > </td>
-                            <td width="100"   > </td>
-                            <td width="100"   > </td>
-                            <td width="100"   > </td>
-                            <td width="100"   > </td>
-                            <td width="100"   > </td>
-                            <td  width="500"  rowspan="3">
+                            <td width="100px"   > </td>
+                            <td width="100px"  > </td>
+                            <td width="100px"   > </td>
+                            <td width="100px"   > </td>
+                            <td width="100px"   > </td>
+                            <td width="100px"   > </td>
+                            <td width="100px"   > </td>
+                            <td  width="500px"  rowspan="3">
                                 <div style="border: 0.1em  solid;" v-if="negoce.signature.exist" >
                                     <v-card v-if="negoce.signature.exist"  >
                                         <img :src="negoce.signature.link" ></img>
@@ -443,37 +446,37 @@
                             </td>
                         </tr> 
                         <tr>
-                            <td width="100" height="20" style="border: 0.1em  solid;" >coef 2.8</td>
-                            <td width="100"  style="border: 0.1em  solid;" >MIN COMMANDE MEP</td>
-                            <td width="100"  style="border: 0.1em  solid;" >FRANCO MEP</td>
-                            <td width="100"  style="border: 0.1em  solid;" >MIN REA</td>
-                            <td width="100"  style="border: 0.1em  solid;" >FRANCO REA</td>
-                            <td width="100"  style="border: 0.1em  solid;" >PORT</td>
-                            <td width="100"   > </td>
+                            <td width="100px" height="20" style="border: 0.1em  solid;" >coef 2.8</td>
+                            <td width="100px" style="border: 0.1em  solid;" >MIN COMMANDE MEP</td>
+                            <td width="100px" style="border: 0.1em  solid;" >FRANCO MEP</td>
+                            <td width="100px" style="border: 0.1em  solid;" >MIN REA</td>
+                            <td width="100px" style="border: 0.1em  solid;" >FRANCO REA</td>
+                            <td width="100px" style="border: 0.1em  solid;" >PORT</td>
+                            <td width="100px"> </td>
                         </tr>
                         <tr>
-                            <td width="100" height="20" style="border: 0.1em  solid;" >MAROQUINERIES</td>
-                            <td width="100"  style="border: 0.1em  solid;" >500 € HT</td>
-                            <td width="100"  style="border: 0.1em  solid;" >1000 € HT</td>
-                            <td width="100"  style="border: 0.1em  solid;" >250 € HT</td>
-                            <td width="100"  style="border: 0.1em  solid;" >250 € HT</td>
-                            <td width="100"  style="border: 0.1em  solid;" >20 € HT</td>
-                            <td width="100"   > </td>
+                            <td width="100px" height="20" style="border: 0.1em  solid;" >MAROQUINERIES</td>
+                            <td width="100px" style="border: 0.1em  solid;" >500 € HT</td>
+                            <td width="100px" style="border: 0.1em  solid;" >1000 € HT</td>
+                            <td width="100px" style="border: 0.1em  solid;" >250 € HT</td>
+                            <td width="100px" style="border: 0.1em  solid;" >250 € HT</td>
+                            <td width="100px" style="border: 0.1em  solid;" >20 € HT</td>
+                            <td width="100px"> </td>
                         </tr>
                         
                     </tbody>
                 </table>
             </div>
-            <div>
+            <div style="margin-bottom: 20px;">
                 <table  cellspacing="0" cellpadding="10">
                     <tbody >
                         <tr>
-                            <td width="600"></td>
-                            <td width="100"></td>
-                            <td width="500" >
+                            <td width="600px"></td>
+                            <td width="100px"></td>
+                            <td width="500px" >
                                 <v-bottom-sheet inset>
                                     <template v-slot:activator="{ props: activatorProps }">
-                                        <v-btn v-if="!negoce.signature.exist"  v-bind="activatorProps" @click="save('./image.jpeg')" text="Signer"></v-btn>
+                                        <v-btn v-if="!negoce.signature.exist&&store.state.user.groupe=='N'"  v-bind="activatorProps" @click="save('./image.jpeg')" text="Signer"></v-btn>
                                     </template>
                                     <v-card
                                         title="Signature"
@@ -489,12 +492,15 @@
         
         <div style="text-align: center;">
              <v-row >
-                <v-col cols="12"  md="1">
-                    <v-btn @click="sendCommandeNegoce()" color="sucess"> Valider</v-btn>
+                <v-col v-if="store.state.user.groupe!='N'" cols="12"  md="1">
+                    <v-btn @click="sendCommandeNegoce()" color="success"> Valider</v-btn>
 
                 </v-col> 
-                <v-col cols="12"  md="1">
+                <v-col v-if="store.state.user.groupe!='N'" cols="12"  md="1">
                     <v-btn @click="nouvelleCommande()" color="warning"> Nouvelle</v-btn>
+                </v-col> 
+                <v-col v-if="store.state.user.groupe!='N'&&negoce.numero" cols="12"  md="1">
+                    <v-btn @click="EnvoyerCommandeNegoce()" color="primary"> Envoyer</v-btn>
                 </v-col> 
              </v-row>
         </div>
@@ -505,16 +511,14 @@
       </v-expansion-panel>
     </v-expansion-panels>
   </div>
-  <div v-if="!authorized" class="text-center" >
+  <div v-if="!authorized.modif" class="text-center" >
       <v-dialog  v-model="dialogaAjout" width="auto" >
         <v-card  prepend-icon="mdi-plus" 
         :text="tab=='art'?`Veulliez saisir l'article à ajouter`:(tab=='three'?`Veulliez choisir le thème à ajouter`:(tab=='two'?`Veulliez choisir la référence à ajouter`:`Veuillez saisir la qté de chaque couleur`))"
         title="Ajout Articles"
         >
         <v-card >
-            
             <v-card-text >
-            
             <div v-if="tab=='art'" class="input-group input-group-sm mb-3">
                 <input size="5"  v-model="rechercherArticle"  class="form-control form-control-sm" type="text" :style="[rechercherArticleStatut.statut?{'color':'red'}:{}]"> 
             </div>
@@ -529,8 +533,6 @@
             <div v-if="rechercherArticleStatut.statut" style="text-align: center;color: red;">
                 <p>{{ rechercherArticleStatut.msg }}</p>
             </div>
-            
-            
             <v-tabs-window v-model="tab" >
                 <v-tabs-window-item value="one">
                     <v-card class="scroll-box">  
@@ -676,6 +678,27 @@
           </v-card>
       </v-dialog>
     </div>
+    <div class="text-center pa-4">
+        <v-dialog
+            v-model="dialogEmail"
+            width="auto"
+        >
+            <v-card
+            max-width="400"
+            prepend-icon="mdi-update"
+            :text="`La commande a été renvoyé`"
+            title="Email envoyé"
+            >
+            <template v-slot:actions>
+                <v-btn
+                class="ms-auto"
+                text="Ok"
+                @click="dialogEmail = false"
+                ></v-btn>
+            </template>
+            </v-card>
+        </v-dialog>
+    </div>
 </template>
 <script setup>
     import { reactive, onMounted, ref, computed, watch } from 'vue'
@@ -707,24 +730,30 @@
     const route = useRoute()
     const id = ref(null)
     const num = ref(null)
+    const token = ref(null)
     const currentUrl = ref('')
     const error = ref('')
+    let dialogEmail=ref(false)
     defineProps({
         id: String,
         num: [String, Number],
+        token: String,
     })
     const loadParams = () => {
+        console.log(route.params);
         if(route.params.id&&route.params.num){
             try {
                 id.value = route.params.id
                 num.value = route.params.num
+                token.value = route.params.token
                 currentUrl.value = window.location.href
                 
-                console.log('Params reçus:', { id: id.value, num: num.value })
+                console.log('Params reçus:', { id: id.value, num: num.value, token:token.value })
                 // if(router.currentRoute.value.params.id&&router.currentRoute.value.params.num){
-                    getCommandeNegoce (num.value,id.value)
+                    store.commit('addUser',{groupe:'N'})
+                    getCommandeNegoce (num.value,id.value,token.value)
                 // }
-                if (!id.value || !num.value) {
+                if (!id.value || !num.value || !token.value) {
                 error.value = 'Paramètres manquants'
                 }
             } catch (err) {
@@ -785,169 +814,6 @@
                 }
             }
         },
-        //             '1000000000002':
-        //             {
-        //                 reference_y2:'080-0EMAD013',
-        //                 code_couleur:'002',
-        //                 couleur:'Rouge',
-        //                 codebarre:'1000000000002',
-        //                 ean13_y2:'',code_theme:'ET90',
-        //                 theme:'SOSOMAO',
-        //                 marque:'etrier',
-        //                 designation:'Sac à dos',
-        //                 vte_euro:59,
-        //                 vte_negoce:25,
-        //                 qte:2
-        //             },
-        //             '1000000000003': {
-        //                 reference_y2:'080-0EMAD013',
-        //                 code_couleur:'003',
-        //                 couleur:'Beige',
-        //                 codebarre:'1000000000003',
-        //                 ean13_y2:'',code_theme:'ET90',
-        //                 theme:'SOSOMAO',
-        //                 marque:'etrier',
-        //                 designation:'Sac à dos',
-        //                 vte_euro:59,
-        //                 vte_negoce:25,
-        //                 qte:4
-        //             }
-        //         },
-        //         '080-0EMAD011':{
-        //             '1000000000001':
-        //             {
-        //                 reference_y2:'080-0EMAD011',
-        //                 code_couleur:'001',
-        //                 couleur:'Noir',
-        //                 codebarre:'',
-        //                 ean13_y2:'',code_theme:'ET90',
-        //                 theme:'SOSOMAO',
-        //                 marque:'etrier',
-        //                 designation:'Sac à dos',
-        //                 vte_euro:59,
-        //                 vte_negoce:25,
-        //                 qte:0
-        //             },
-        //             '1000000000002':
-        //             {
-        //                 reference_y2:'080-0EMAD011',
-        //                 code_couleur:'002',
-        //                 couleur:'Rouge',
-        //                 codebarre:'',
-        //                 ean13_y2:'',code_theme:'ET90',
-        //                 theme:'SOSOMAO',
-        //                 marque:'etrier',
-        //                 designation:'Sac à dos',
-        //                 vte_euro:59,
-        //                 vte_negoce:25,
-        //                 qte:2
-        //             },
-        //             '1000000000003': {
-        //                 reference_y2:'080-0EMAD011',
-        //                 code_couleur:'003',
-        //                 couleur:'Beige',
-        //                 codebarre:'1000000000003',
-        //                 ean13_y2:'',code_theme:'ET90',
-        //                 theme:'SOSOMAO',
-        //                 marque:'etrier',
-        //                 designation:'Sac à dos',
-        //                 vte_euro:59,
-        //                 vte_negoce:25,
-        //                 qte:4
-        //             }
-        //         }
-        //     },
-        //     'ET102':
-        //     {
-        //         '709-ETRA004S':{
-        //             '1000000000001':
-        //             {
-        //                 reference_y2:'709-ETRA004S',
-        //                 code_couleur:'001',
-        //                 couleur:'Noir',
-        //                 codebarre:'1000000000001',
-        //                 ean13_y2:'',code_theme:'ET102',
-        //                 theme:'SOSOMA3',
-        //                 marque:'etrier',
-        //                 designation:'Sac à dos',
-        //                 vte_euro:59,
-        //                 vte_negoce:25,
-        //                 qte:0
-        //             },
-        //             '1000000000002':
-        //             {
-        //                 reference_y2:'709-ETRA004S',
-        //                 code_couleur:'002',
-        //                 couleur:'Rouge',
-        //                 codebarre:'1000000000001',
-        //                 ean13_y2:'',code_theme:'ET102',
-        //                 theme:'SOSOMA3',
-        //                 marque:'etrier',
-        //                 designation:'Sac à dos',
-        //                 vte_euro:59,
-        //                 vte_negoce:25,
-        //                 qte:2
-        //             },
-        //             '1000000000003': {
-        //                 reference_y2:'709-ETRA004S',
-        //                 code_couleur:'003',
-        //                 couleur:'Beige',
-        //                 codebarre:'1000000000003',
-        //                 ean13_y2:'',code_theme:'ET102',
-        //                 theme:'SOSOMA3',
-        //                 marque:'etrier',
-        //                 designation:'Sac à dos',
-        //                 vte_euro:59,
-        //                 vte_negoce:25,
-        //                 qte:4
-        //             }
-        //         },
-                
-        //         '709-ETRA022L':{
-        //             '1000000000001':
-        //             {
-        //                 reference_y2:'709-ETRA022L',
-        //                 code_couleur:'001',
-        //                 couleur:'Noir',
-        //                 codebarre:'1000000000001',
-        //                 ean13_y2:'',code_theme:'ET102',
-        //                 theme:'SOSOMA3',
-        //                 marque:'etrier',
-        //                 designation:'Sac à dos',
-        //                 vte_euro:59,
-        //                 vte_negoce:25,
-        //                 qte:0
-        //             },
-        //             '1000000000002':
-        //             {
-        //                 reference_y2:'709-ETRA022L',
-        //                 code_couleur:'002',
-        //                 couleur:'Rouge',
-        //                 codebarre:'1000000000001',
-        //                 ean13_y2:'',code_theme:'ET102',
-        //                 theme:'SOSOMA3',
-        //                 marque:'etrier',
-        //                 designation:'Sac à dos',
-        //                 vte_euro:59,
-        //                 vte_negoce:25,
-        //                 qte:2
-        //             },
-        //             '1000000000003': {
-        //                 reference_y2:'709-ETRA022L',
-        //                 code_couleur:'003',
-        //                 couleur:'Beige',
-        //                 codebarre:'1000000000003',
-        //                 ean13_y2:'',code_theme:'ET102',
-        //                 theme:'SOSOMA3',
-        //                 marque:'etrier',
-        //                 designation:'Sac à dos',
-        //                 vte_euro:59,
-        //                 vte_negoce:25,
-        //                 qte:4
-        //             }
-        //         }
-        //     }
-        // },
         signature:{exist:false,link:'',file:''}
 
     })
@@ -1005,8 +871,6 @@
         },
         signature:{exist:false,link:'',file:''}
         }
-        // console.log(negoce.value);
-        
     }
     const state = reactive({
         count: 0,
@@ -1042,7 +906,12 @@
     const signature1 = ref(null)
     let colorFilter=ref()
     let authorized=computed(()=>{
-        return  store.state.user.groupe=='N'?true:false
+        return {
+           modif: store.state.user.groupe=='N'?true:false,
+           signe: store.state.user.groupe=='N'&&negoce.value.signature.exist?true:false
+
+        }
+        // return  store.state.user.groupe=='N'?true:false
     })
     ref(false)
     let tab=ref()
@@ -1111,7 +980,6 @@
             }
         }
       }
-      
     }
     let articleToAddTab=ref([])
     function etatStock(article){
@@ -1132,7 +1000,7 @@
         
     }
     function gererateEAN13(cab){
-        // console.log('test',store.state.cab);
+
         let ean=Number(cab)
         let ean13=ean.toString().substring(0,12)
         let c=Number(ean13[0])+Number(ean13[2])+Number(ean13[4])+Number(ean13[6])+Number(ean13[8])+Number(ean13[10])
@@ -1155,8 +1023,7 @@
         rechercherArticleStatut=ref({statut:false,msg:''})
         if(codeArticle){
             articleToAddTab.value=[]
-            
-            // let tabPrec=tab.value
+
             tab.value="one"
             for(let art in store.state.articles['731'][theme][codeArticle]){
                 if(!negoce.value.articles[theme]){
@@ -1184,11 +1051,7 @@
             }
             articleToAdd.value= store.state.articles['731'][theme][codeArticle]
             articleToAddTabFilter.value=articleToAddTab.value
-            // if(tabPrec=='art'){
-            //     addArticle()
-            // }
-            // console.log(articleToAddTabFilter.value);
-            
+          
         }else{
             if(theme){
                 articleToAddTab.value=[]
@@ -1327,7 +1190,9 @@
     }
     const save = (t) => {
         negoce.value.signature.exist=true
-        negoce.value.signature.link=signature1.value.save(t)      
+        negoce.value.signature.link=signature1.value.save(t)   
+        sendImages()   
+        
     }
     
     const clear = () => {
@@ -1395,7 +1260,8 @@
             return axios.request(config)
             .then((response) => { 
                 
-                negoce.value.signature.file=response.data.signature        
+                negoce.value.signature.file=response.data.signature   
+                sendCommandeNegoce()     
             })
             .catch((error) => {
             console.log(error);
@@ -1404,21 +1270,30 @@
         
     }
     let numneg=ref()
-    async function getCommandeNegoce (numnegtoget,id){
+    async function getCommandeNegoce (numnegtoget,id,token){
         store.commit('updateWaiting')
         let url=    `https://my.edisac.com/api/negoce`
         let config = {
-        method: 'get',
-        url: url,
-        params:{
-            id:id,
-            numero:numnegtoget}
+            method: 'get',
+            url: url,
+            params:{
+                id:id,
+                numero:numnegtoget,
+                token:token
+            }
         };
         return   axios.request(config)
         .then((response) => {
             store.commit('updateWaiting')
+            console.log(response.data);
+            
             if(response.data.exist){
-                store.commit('addUser',{groupe:response.data.groupe})
+                console.log(store.state.user);
+                
+                // if(!store.state.user.groupe){
+                //     store.commit('addUser',{groupe:response.data.groupe})
+                // }
+                
                 negoce.value=response.data
                 commandeNotExist.value={exist:true,numero:numnegtoget,new:'old'}
             }else{
@@ -1433,23 +1308,49 @@
     
     async  function sendCommandeNegoce(){
         // await sendImages()
-        let data = negoce.value 
+        
+        let data = {...negoce.value} 
+        if(store.state.user.groupe!='N'){
+            data = {...negoce.value,
+                token:store.state.user.token
+            } 
+        }
+        let config = {
+            method: 'post',
+            maxBodyLength: Infinity,
+            url: 'https://my.edisac.com/api/negoce',
+            headers: { 
+                'Content-Type': 'application/json'
+            },
+            data : data
+        }
+      
+        return axios.request(config)
+        .then((response) => { 
+            commandeNotExist.value={exist:true,numero:response.data.numero,new:'new'}
+            negoce.value=response.data.donnes
+        })
+        .catch((error) => {
+        console.log(error);
+        });
+    }
+    async  function EnvoyerCommandeNegoce(){
+        dialogEmail.value=true
+        let data = {...negoce.value,negoce:true}
+            
         let config = {
         method: 'post',
         maxBodyLength: Infinity,
-        url: 'https://my.edisac.com/api/negoce',
+        url: 'https://my.edisac.com/api/resendemail',
         headers: { 
             'Content-Type': 'application/json'
         },
         data : data
         }
-        // console.log(data);
-        
+
         return axios.request(config)
         .then((response) => { 
-            // console.log(response.data);
-            commandeNotExist.value={exist:true,numero:response.data.numero,new:'new'}
-            
+
         })
         .catch((error) => {
         console.log(error);

@@ -143,13 +143,20 @@
             ></v-combobox> -->
             <v-row style="margin-top: 10px">
                 <v-col  cols="12" md="2" sm="12">
+                    <v-btn @click="getArticles()"
+                        color="success"
+                    >
+                        getmarque
+                    </v-btn>
+                </v-col>
+                <v-col  cols="12" md="2" sm="12">
+                    
                     <v-combobox
                         clearable
                         chips
                         label="Marque"
                         :items="store.state.marques"
                         v-model="filtreParams.code_marque"
-                        @change.prevent="getArticles()"
                         variant="outlined"
                         density="compact"
                     ></v-combobox> 
@@ -168,7 +175,7 @@
                 </v-col>
             </v-row>
             
-            <input @change.prevent="addDateLivraison($event.target.value)"  class="form-control form-control-sm" type="date" >
+            <!-- <input @change.prevent="addDateLivraison($event.target.value)"  class="form-control form-control-sm" type="date" > -->
         <!-- </div> -->
         <!-- <div class="input-group input-group-sm mb-3">
             <input @change.prevent="addDateLivraison($event.target.value)"  class="form-control form-control-sm" type="date" >
@@ -1068,7 +1075,7 @@
         etablissement: [] ,
         code_acheteur: null ,
         code_pole: null ,
-        code_marque: ['731 - ETRIER'],
+        code_marque: '731 - ETRIER',
         code_theme:null ,
         code_rayon: null ,
         code_famille: null ,
@@ -1589,31 +1596,6 @@
         }
         return {color:color.length,taille:taille.length}
     }
-    // function trierParcouleurEttaille(tab) {
-    //     console.log(tab);
-        
-    //     return tab.sort((a, b) => {
-
-    //         const findedA=a.finded
-    //         const findedB=a.finded
-    //         if (findedA < findedB) return -1;
-    //         if (findedA > findedB) return 1;
-
-    //         const couleurA = a.couleur.toLowerCase();
-    //         const couleurB = b.couleur.toLowerCase();
-
-    //         if (couleurA < couleurB) return -1;
-    //         if (couleurA > couleurB) return 1;
-
-    //         // Si couleurs identiques, comparer les tailles
-    //         const tailleA = isNaN(a.taille) ? a.taille : Number(a.taille);
-    //         const tailleB = isNaN(b.taille) ? b.taille : Number(b.taille);
-
-    //         if (tailleA < tailleB) return -1;
-    //         if (tailleA > tailleB) return 1;
-    //         return 0;
-    //     });
-    // }
     function trierParCouleurEtTaille(tab) {
         return tab.sort((a, b) => {
             // Trier par finded (boolean) - les true d'abord
@@ -2420,6 +2402,8 @@
         })
     }
     async function getArticles(){
+        console.log(filtreParams.value.code_marque.split(" - ").splice(0,1));
+        
         colorsToAddTab.value=[]
         colorsToAddTabFilter.value=[]
         colorsToAddTabFilterSelected.value=[]
@@ -2429,7 +2413,7 @@
         store.commit('updateWaiting')
         let params=
         {   
-            marques:filtreParams.value.code_marque?filtreParams.value.code_marque.map(x=>x=x.split("-")[0].trim()):null
+            marques:filtreParams.value.code_marque.split(" - ").splice(0,1)
         }
         let url=    `https://my.edisac.com/api/articlesdeep`
         let config = {
@@ -2439,6 +2423,8 @@
         };
         return   axios.request(config)
         .then((response) => {
+            console.log(response.data.articles);
+            
             store.commit('addArticles',response.data.articles) 
             taillesToAddTab.value=response.data.taillesToAddTab
             colorsToAddTab.value=response.data.colorsToAddTab
@@ -2548,13 +2534,13 @@
         
         let data = {...store.state.frep, dateLivraisons:store.state.dateLivraisons} 
         let config = {
-        method: 'post',
-        maxBodyLength: Infinity,
-        url: 'https://my.edisac.com/api/freparticles',
-        headers: { 
-            'Content-Type': 'application/json'
-        },
-        data : data
+            method: 'post',
+            maxBodyLength: Infinity,
+            url: 'https://my.edisac.com/api/freparticles',
+            headers: { 
+                'Content-Type': 'application/json'
+            },
+            data : data
         }
         console.log(data);
         

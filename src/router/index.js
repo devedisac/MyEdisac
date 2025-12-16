@@ -5,7 +5,7 @@ import NotFound from "@/NotFound.vue";
 import Produits from "@/Produits.vue";
 import Login from "@/Login.vue";
 import Negoce from "@/NegoceOrder.vue";
-import { createRouter, createWebHistory  } from "vue-router";
+import { createRouter, createWebHashHistory ,createWebHistory } from "vue-router";
 import ValidationReception from "@/ValidationReception.vue";
 import Frep from "@/Frep.vue";
 import ImportExcel from "@/ImportExcel.vue";
@@ -23,7 +23,7 @@ const routes=[
   {path:'/edisac' ,name: 'produits', component : Produits},
   {path:'/fripe' , name: 'fripe',component : Fripe},
   {path:'/negoce' , name: 'negoce',component : Negoce},
-  {path:'/negoce/:id/:num' , name: 'negoceid', component: Negoce, props: true},
+  {path:'/negoce/:id/:num/:token' , name: 'negoceid', component: Negoce, props: true},
   {path:'/frep' , name: 'frep',component : Frep},
   {path:'/import' , name: 'import',component : ImportExcel},
   {path:'/importxt' , name: 'importxt',component : ImportText},
@@ -39,7 +39,7 @@ const routes=[
 
 
 const router=createRouter({
-  history:createWebHistory (import.meta.env.BASE_URL),
+  history:createWebHashHistory (import.meta.env.BASE_URL),
   routes});
 
 

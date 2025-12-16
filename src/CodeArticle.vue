@@ -90,7 +90,7 @@
           </td>
         </tr>
       </tbody>
-      <v-btn  block color="primary" v-if="store.state.isChangedCol.ficheArticle||store.state.isChangedCol.promo"
+      <v-btn  block color="primary" v-if="isChanged"
           @click="validerArticles();loading=true">
           Valider
           <v-progress-linear indeterminate ></v-progress-linear>

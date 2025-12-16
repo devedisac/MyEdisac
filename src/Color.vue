@@ -275,6 +275,8 @@
     }
     const addTypePromo=(value)=>{
         store.commit('updateIsChangedCol',{key:'promo',value:true})
+        // isChangedCol.key='promo'
+        // {ficheArticle:false,prixBase:false,promo:false,repart:false}
         let referenceCol=codebarre.value
         let oldType=value
         let newType=value
