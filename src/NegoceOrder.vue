@@ -740,7 +740,7 @@
         token: String,
     })
     const loadParams = () => {
-        console.log(route.params);
+        // console.log(route.params);
         if(route.params.id&&route.params.num){
             try {
                 id.value = route.params.id
@@ -748,7 +748,7 @@
                 token.value = route.params.token
                 currentUrl.value = window.location.href
                 
-                console.log('Params reçus:', { id: id.value, num: num.value, token:token.value })
+                // console.log('Params reçus:', { id: id.value, num: num.value, token:token.value })
                 // if(router.currentRoute.value.params.id&&router.currentRoute.value.params.num){
                     store.commit('addUser',{groupe:'N'})
                     getCommandeNegoce (num.value,id.value,token.value)
@@ -1285,10 +1285,10 @@
         return   axios.request(config)
         .then((response) => {
             store.commit('updateWaiting')
-            console.log(response.data);
+            // console.log(response.data);
             
             if(response.data.exist){
-                console.log(store.state.user);
+                // console.log(store.state.user);
                 
                 // if(!store.state.user.groupe){
                 //     store.commit('addUser',{groupe:response.data.groupe})
@@ -1363,7 +1363,7 @@
     onMounted(()=>{
         getArticles()
         loadParams()
-        console.log(router.currentRoute.value);
+        // console.log(router.currentRoute.value);
         
         
         
