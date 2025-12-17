@@ -1,41 +1,79 @@
 <template>
+    <v-navigation-drawer v-if="['A','D'].find(el=>el==store.state.user.groupe)">
+        <v-card>
+            <v-list-item title="Liste de Commandes" subtitle="Négoce"></v-list-item>
+            <v-row >
+                <v-checkbox label="Encours"   style="margin-left: 1em;"></v-checkbox>
+                <v-checkbox label="Expédié"  ></v-checkbox> 
+                <div  class="input-group input-group-sm mb-3" style="margin:20px;">
+                    <button style="width: 50px;" @click="getCommandeNegoce(numneg,'test','test')" class="btn btn-outline-secondary" type="button" id="button-addon1">get</button>
+                    <!-- <span @click="tab='one';selectArticle(theme.code)" class="input-group-text" id="inputGroup-sizing-sm">{{ theme.code }}</span> -->
+                    <input v-model="numneg"  class="form-control form-control-sm" type="text" >
+                </div>
+            </v-row>
+            <!-- <v-row v-if="inProgress">
+                <v-checkbox label="ATT" v-model="attente" @change="finished=false;accepted=false;denied=false;getReceptions();" style="margin-left: 1em;"></v-checkbox> 
+                <v-checkbox label="OK" v-model="accepted" @change="finished=false;attente=false;denied=false;getReceptions()"></v-checkbox>
+                <v-checkbox label="KO" v-model="denied" @change="finished=false;attente=false;accepted=false;getReceptions()"></v-checkbox> 
+            </v-row>  -->
+            <v-combobox
+                clearable
+                chips
+                label="Saison"
+                :items="['E24','E25','E26','H24','H25','H26']"
+                v-model="filtre.saison"
+                variant="outlined"
+                density="compact"
+                style="margin: 10px"
+            ></v-combobox>
+            <v-combobox
+                clearable
+                chips
+                label="Marque"
+                :items="['ETRIER','CAMELEON','WOOMEN']"
+                v-model="filtre.marque"
+                variant="outlined"
+                density="compact"
+                style="margin: 10px;margin-top: -20px"
+            ></v-combobox>
+            <v-text-field
+                v-model="filtre.rechercher"
+                label="Rechercher"
+                variant="outlined"
+                density="compact"
+                style="margin: 10px;margin-top: -20px"
+            ></v-text-field>
+            
+            <v-list>
+                <v-divider></v-divider>
+                <v-list-item 
+                    v-for="(item, i) in ['NEGO_1','NEGO_2','NEGO_9','NEGO_11','NEGO_12','NEGO_13','NEGO_14','NEGO_15','NEGO_16','NEGO_17','NEGO_18','NEGO_19','NEGO_20']"
+                    :key="i"
+                    :value="item"
+                    color="primary"
+                    variant="plain"
+                >
+                <button type="button" @click="getCommandeNegoce(item.split('_')[1],'test','test')" 
+                    class="btn btn-outline-secondary btn-sm" style="width: 200px;">
+                    <span>{{ item}}</span><br>
+                    <!-- <span v-if="item.reception.informations" :style="[(item.reception.informations.match(/ref/gmi)||item.reception.etat.match(/ref/gmi))?{'color':'red'}:{'color':'green'}]">
+                        {{ `${item.reception.informations?''+item.reception.informations:''}`}}
+                    </span>  -->
+                </button>
+                </v-list-item>
+            </v-list>
+        </v-card> 
+    </v-navigation-drawer>
+  <!-- <div class="container" width="400" v-if="['A','D','N'].find(el=>el==store.state.user.groupe)"> -->
     
-  <div class="container" width="400" v-if="['A','D','N'].find(el=>el==store.state.user.groupe)">
-    <!-- <v-card> -->
-        <h4 style="text-align: center;">{{negoce.title.libelle}}</h4>
-        <h4 style="text-align: center;">{{ negoce.title.saison }}</h4>
-        <h6 style="text-align: center;">{{ negoce.title.dateModif }}</h6>
-        <div  class="input-group input-group-sm mb-3">
-            <button style="width: 150px;" @click="getCommandeNegoce(numneg,'test','test')" class="btn btn-outline-secondary" type="button" id="button-addon1">getCommandeNegoce</button>
-            <!-- <span @click="tab='one';selectArticle(theme.code)" class="input-group-text" id="inputGroup-sizing-sm">{{ theme.code }}</span> -->
-            <input v-model="numneg"  class="form-control form-control-sm" type="text" >
-        </div>
-    <!-- </v-card> -->
-    <v-progress-linear  v-if="store.state.waiting"  color="antiquewhite" indeterminate></v-progress-linear>
-    <!-- <div >
-      <v-checkbox
-        v-model="readonly"
-        label="Readonly"
-      ></v-checkbox>
-    </div> -->
-    <v-expansion-panels
-    >
-        
-    </v-expansion-panels>
-        
-    <v-expansion-panels
-      v-model="panel"
-      :readonly="false"
-      multiple
-    >
-        <v-expansion-panel>
-        <v-expansion-panel-title >ENTETE</v-expansion-panel-title>
-        <v-expansion-panel-text>
-            <table border="1" cellspacing="0" cellpadding="5">
+    <div class="container"  width="400" :elevation="10" >
+        <v-progress-linear  v-if="store.state.waiting"  color="grey" indeterminate></v-progress-linear>
+        <v-card :elevation="10" style="margin-top:5px;margin-bottom:5px">    
+            <table  cellspacing="0" cellpadding="5">
                 <tbody>
                     <tr >
                         <td style="border: 1;" width="300"><img src="https://www.edisac.com/images/article_la/adint.png" alt=""></td>
-                        <td style="border: 1;" width="600" >
+                        <td style="border: 1;" width="700" >
                             <h6>AD INTERNATIONAL</h6>
                             <p>Parc d'activité de la verte rue  52 Allée des Prêles</p>
                             <p>59270 Bailleul - FRANCE</p><p>TVA : FR-14-419-363-916</p>
@@ -50,95 +88,167 @@
                     
                 </tbody>
             </table>  
-        </v-expansion-panel-text>
-        </v-expansion-panel> 
-      <v-expansion-panel>
-        <v-expansion-panel-title>Fourisseur</v-expansion-panel-title>
-        <v-expansion-panel-text>
-            <table border="1" cellspacing="0" cellpadding="5">
-                <tbody>
-                    <tr >
-                        <th width="300">DATE :</th>
-                        <td width="300"><input type="date" :disabled="authorized.modif" v-model="negoce.fournisseur.date"></td>
-                        <th width="300">NOM CLIENT</th>
-                        <td width="300"><input type="text" :disabled="authorized.modif" v-model="negoce.fournisseur.nomClient"></td>
-                    </tr>
-                    <tr >
-                        <th >CODE CLIENT :</th>
-                        <td > <input type="text" :disabled="authorized.modif" v-model="negoce.fournisseur.codeClient"></td>
-                        <th >CODE AGENT </th>
-                        <td ><input type="text" :disabled="authorized.modif" v-model="negoce.fournisseur.codeAgent"></td>
-                    </tr>
-                    <tr >
-                        <th >AGENT :</th>
-                        <td ><input type="text" :disabled="authorized.modif" v-model="negoce.fournisseur.agent"></td>
-                        <th >LIB COMMANDE :</th>
-                        <td ><input type="text" :disabled="authorized.modif" v-model="negoce.fournisseur.libCommande"></td>
-                    </tr> 
-                    <tr >
-                        <th >TYPE COMMANDE :</th>
-                        <td >
-                            <select id="type" name="type" :disabled="authorized.modif" v-model="negoce.fournisseur.type">
-                                <option value="">-- Sélectionnez --</option>
-                                <option value="MEP">Mise en place</option>
-                                <option value="REA">Réassort</option>
-                            </select>
-                        </td>
-                        <th >ETABLISSEMENT :</th>
-                        <td><input type="text" :disabled="authorized.modif" v-model="negoce.fournisseur.etablissement"></td>
-                    </tr> 
-                </tbody>
-            </table>
+        </v-card>
+         <v-card :elevation="10" style="margin-bottom:5px">
+            <h4 style="text-align: center;">{{negoce.title.libelle}}</h4>
+            <h4 style="text-align: center;">{{ negoce.title.saison }}</h4>
+            <h6 style="text-align: center;">{{ negoce.fournisseur.date }}</h6>
+        </v-card>
+    <!-- <v-card> -->
+        
+        
+    <!-- </v-card> -->
+    
+    <v-expansion-panels
+    >
+        
+    </v-expansion-panels>
+        
+    <v-expansion-panels
+      v-model="panel"
+      :readonly="false"
+      multiple
+    >
+      <v-expansion-panel :elevation="10">
+        <v-expansion-panel-title color="#ECECEC">Fourisseur</v-expansion-panel-title>
+        <v-expansion-panel-text >
+            <v-row>
+                <v-col cols="12"  md="2">
+                    <v-text-field :disabled="authorized.modif" v-model="negoce.fournisseur.date" type="date"  label="DATE" variant="outlined" density="compact"
+                        style="margin: 10px">
+                    </v-text-field>
+                </v-col>
+               
+                <v-col cols="12"  md="2">
+                    <v-text-field :disabled="authorized.modif" v-model="negoce.fournisseur.codeClient" label="CODE CLIENT" variant="outlined" density="compact"
+                    style="margin: 10px;">
+                </v-text-field>
+                </v-col>
+                 <v-col cols="12"  md="3">
+                    <v-text-field :disabled="authorized.modif" v-model="negoce.fournisseur.nomClient" label="NOM CLIENT" variant="outlined" density="compact"
+                    style="margin: 10px;">
+                    </v-text-field>
+                </v-col>
+                <v-col cols="12"  md="2">
+                    <v-text-field :disabled="authorized.modif" v-model="negoce.fournisseur.codeAgent" label="CODE AGENT" variant="outlined" density="compact"
+                    style="margin: 10px;">
+                </v-text-field>
+                </v-col>
+                <v-col cols="12"  md="3">
+                    <v-text-field :disabled="authorized.modif" v-model="negoce.fournisseur.agent" label="AGENT" variant="outlined" density="compact"
+                    style="margin: 10px;">
+                </v-text-field>
+                </v-col>
+               
+            </v-row>
+            <v-row>
+                <v-col cols="12"  md="2">
+                    <v-combobox
+                        clearable
+                        chips
+                        label="ETABLISSEMENT"
+                        :items="['DEPO','NEGO']"
+                        v-model="negoce.fournisseur.etablissement"
+                        variant="outlined"
+                        density="compact"
+                        style="margin: 10px;margin-top: -40px"
+                    ></v-combobox>
+                </v-col>
+                 <v-col cols="12"  md="2">
+                    <v-text-field :disabled="authorized.modif" v-model="negoce.fournisseur.libCommande" label="LIB COMMANDE" variant="outlined" density="compact"
+                    style="margin: 10px;margin-top: -40px">
+                    </v-text-field>
+                </v-col>
+                <v-col cols="12"  md="3">
+                    <v-combobox
+                        clearable
+                        chips
+                        label="type commande"
+                        :items="['Mise en place','Réassort']"
+                        v-model="negoce.fournisseur.type"
+                        variant="outlined"
+                        density="compact"
+                        style="margin: 10px;margin-top: -40px"
+                    ></v-combobox>
+                </v-col>
+                
+            </v-row>            
         </v-expansion-panel-text>
       </v-expansion-panel>
-      <v-expansion-panel>
-        <v-expansion-panel-title>Client</v-expansion-panel-title>
+      <v-expansion-panel :elevation="10">
+        <v-expansion-panel-title  color="#ECECEC">Client</v-expansion-panel-title>
         <v-expansion-panel-text>
-            <table border="1" cellspacing="0" cellpadding="5">
-                <tbody>
-                    <tr >
-                        <th width="300">ENSEIGNE :</th>
-                        <td width="300"><input type="text" :disabled="authorized.modif" v-model="negoce.client.enseigne"></td>
-                        <th width="300">CONTACT :</th>
-                        <td width="300"><input type="text" :disabled="authorized.modif" v-model="negoce.client.contact"></td>
-                    </tr>
-                    <tr >
-                        <th >RAISON SOCIALE :</th>
-                        <td ><input type="text" :disabled="authorized.modif" v-model="negoce.client.raisonSociale"></td>
-                        <th >EMAIL</th>
-                        <td ><input type="email" :disabled="authorized.modif" v-model="negoce.client.email"></td>
-                    </tr>
-                    <tr >
-                        <th >TVA OU SIRET :</th>
-                        <td ><input type="text" :disabled="authorized.modif" v-model="negoce.client.tvaSiret"></td>
-                        <th >TELEPHONE</th>
-                        <td ><input type="tel" :disabled="authorized.modif" v-model="negoce.client.telephone"></td>
-                    </tr>
-                    <tr >
-                        <th >DATE DE LIVRASION :</th>
-                        <td ><input  type="date" :disabled="authorized.modif" v-model="negoce.client.dateLivraison"></td>
-                        <th >SITE INTERNET :</th>
-                        <td ><input type="text" :disabled="authorized.modif" v-model="negoce.client.siteweb"></td>
-                    </tr>
-                    <tr >
-                        <th >ADRESSE DE LIVRAISON * :</th>
-                        <td colspan="3" ><input size="6" type="text" :disabled="authorized.modif" v-model="negoce.client.adresseLiv"></td>
-                    </tr>
-                    <tr >
-                        <th >ADRESSE DE FACTURATION :</th>
-                        <td colspan="3" ><input size="6" type="text" :disabled="authorized.modif" v-model="negoce.client.adresseFac"></td>
-                    </tr>
-                    <tr >
-                        <th >CONSIGNES / REmarqueS :</th>
-                        <td colspan="3"><input type="text" size="6" :disabled="authorized.modif" v-model="negoce.fournisseur.remarque"></td>
-                    </tr>
-                </tbody>
-            </table>
+             <v-row>
+                <v-col cols="12"  md="2">
+                    <v-text-field :disabled="authorized.modif" v-model="negoce.client.enseigne" label="ENSEIGNE" variant="outlined" density="compact"
+                        style="margin: 10px">
+                    </v-text-field>
+                </v-col>
+                <v-col cols="12"  md="2">
+                    <v-text-field :disabled="authorized.modif" v-model="negoce.client.contact" label="CONTACT" variant="outlined" density="compact"
+                        style="margin: 10px;">
+                    </v-text-field>
+                </v-col>
+                 <v-col cols="12"  md="2">
+                    <v-text-field :disabled="authorized.modif" v-model="negoce.client.raisonSociale" label="RAISON SOCIALE" variant="outlined" density="compact"
+                        style="margin: 10px;">
+                    </v-text-field>
+                </v-col>
+                <v-col cols="12"  md="2">
+                    <v-text-field :disabled="authorized.modif" v-model="negoce.client.email" label="EMAIL" variant="outlined" density="compact"
+                        style="margin: 10px;">
+                    </v-text-field>
+                </v-col>
+                <v-col cols="12"  md="2">
+                    <v-text-field :disabled="authorized.modif" v-model="negoce.client.telephone" label="TELEPHONE" variant="outlined" density="compact"
+                        style="margin: 10px">
+                    </v-text-field>
+                </v-col>
+                <v-col cols="12"  md="2">
+                    <v-text-field :disabled="authorized.modif" v-model="negoce.client.tvaSiret" label="TVA OU SIRET" variant="outlined" density="compact"
+                        style="margin: 10px;">
+                    </v-text-field>
+                </v-col>
+            </v-row>
+            <v-row>
+                 <v-col cols="12"  md="2">
+                    <v-text-field :disabled="authorized.modif" v-model="negoce.client.dateLivraison" type="date"  label="DATE DE LIVRASION" variant="outlined" density="compact"
+                        style="margin: 10px;margin-top: -40px">
+                    </v-text-field>
+                </v-col>
+                
+                <v-col cols="12"  md="5">
+                    <v-text-field prepend-inner-icon="mdi-map-marker":disabled="authorized.modif" @change="typeAdressToChange='adresseLiv';dialogAdresse={statut:true,persistent:true}" @dblclick="typeAdressToChange='adresseLiv';dialogAdresse={statut:true,persistent:false}" v-model="negoce.client.adresseLiv.adresse" label="ADRESSE DE LIVRAISON *" variant="outlined" density="compact"
+                        style="margin: 10px;margin-top: -40px">
+                    </v-text-field>
+                </v-col>
+                <v-col cols="12"  md="5">
+                    <v-text-field prepend-inner-icon="mdi-map-marker" :disabled="authorized.modif" @change="typeAdressToChange='adresseFac';dialogAdresse={statut:true,persistent:true}" @dblclick="typeAdressToChange='adresseFac';dialogAdresse={statut:true,persistent:false}" v-model="negoce.client.adresseFac.adresse" label="ADRESSE DE FACTURATION" variant="outlined" density="compact"
+                        style="margin: 10px;margin-top: -40px">
+                    </v-text-field>
+                </v-col>
+            </v-row>
+             <v-row>
+                <v-col cols="12"  md="3" style="margin: 10px;margin-top: -40px">
+                    <v-text-field :disabled="authorized.modif" v-model="negoce.fournisseur.remarque" label="CONSIGNES / REMARQUES" variant="outlined" density="compact"
+                        >
+                    </v-text-field>
+                </v-col>
+                <!-- <v-col cols="12"  md="8" style="margin: 10px;margin-top: -40px">
+                    <v-btn :disabled="authorized.modif" v-model="negoce.client.siteweb" label="SITE INTERNET" 
+                        >{{negoce.client.siteweb}}
+                    </v-btn>
+                </v-col>
+                <v-col cols="12"  md="1" style="margin: 10px;margin-top: -40px">
+                    <v-btn :disabled="authorized.modif" 
+                        >{{Exporter}}
+                    </v-btn>
+                </v-col> -->
+            </v-row>
         </v-expansion-panel-text>
       </v-expansion-panel>
-
-      <v-expansion-panel>
-        <v-expansion-panel-title>Articles</v-expansion-panel-title>
+      <v-expansion-panel :elevation="10">
+        <v-expansion-panel-title color="#ECECEC">Articles</v-expansion-panel-title>
         <v-expansion-panel-text >
         <div   style="overflow-y: auto;max-height: 900px;;min-height: 300px;">
             <div style="position: sticky;top: 0;z-index: 2">
@@ -161,7 +271,6 @@
                     </thead>
                 </table>
             </div>
-        
            <div  v-for="theme in negoce.articles"><span><v-icon class="iconAdd" icon="mdi-plus" @click="dialogaAjout=true;selectArticle()"></v-icon></span>
             {{theme[Object.keys(theme)[0]][Object.keys(theme[Object.keys(theme)[0]])[0]].theme}}
             
@@ -176,11 +285,8 @@
                                 <th width="100" >{{ refs[Object.keys(refs)[0]].designation }}</th>
                                 <th width="100" :disabled="authorized.modif" class="iconAdd"><v-icon class="iconAdd" icon="mdi-plus" @click="dialogaAjout=true;selectArticle(refs[Object.keys(refs)[0]].code_theme,refs[Object.keys(refs)[0]].reference_y2)"></v-icon></th>
                                 <th colspan="8" ></th>
-                                 
                             </tr>
-                            
                             <tr v-for="article in refs">
-                                <!-- <td width="100" ></td> -->
                                 <td width="100" ></td>
                                 <td width="100" ></td>
                                 <td width="100"  ><span @dblclick="deleteDialog=true;articleToDelete={type:'color',art:article}">{{`${article.code_couleur}-${article.couleur}`}}</span></td>
@@ -210,204 +316,41 @@
                 </table>
             </div>  
            </div>
-           <!-- <div>
-                <table  cellspacing="0" cellpadding="10">
-                    <tbody style="border: 0.1em  solid;">
-                        <tr>
-                            <td colspan="12" height="20">  </td> 
-                        </tr>
-                        <tr >   
-                            <td width="100"></td> 
-                            <td width="100"></td>
-                            <td width="100"></td>
-                            <td width="200" colspan="3" style="border: 0.1em  solid;">Conditions de commande</td>
-                            <td width="100"></td>
-                            <th width="100">TOTAL QUANTITES :</th>
-                            <th width="100">{{ totaleHtCde2(negoce.articles).qte}}</th>
-                            <th width="200" style="text-align: right; ">TOTAL CDE HT :</th>
-                            <th width="100"><input min="0" disabled size="6" style="width: 70px;" type="number" :value="totaleHtCde2(negoce.articles).totale"><span >   €</span></th>
-                        </tr>
-                        <tr >   
-                            <td width="100"></td> 
-                            <td width="100"></td>
-                            <td width="100"></td>
-                            <td width="100" colspan="2" style="border: 0.1em  solid;">Minimum de commande mise en place</td>
-                            <td width="100" style="border: 0.1em  solid;">1000 € HT</td>
-                            <td width="100"></td>
-                            <th width="100"></th>
-                            <th width="100"></th>
-                            <th width="200" style="text-align: right; ">FRAIS DE PORT:</th>
-                            <th width="100" ><input min="0"  size="6" style="width: 70px;" type="number" v-model="negoce.fraisPort">€</th>
-                        </tr>
-                        <tr >   
-                            <td width="100" ></td> 
-                            <td width="100" ></td>
-                            <td width="100" ></td>
-                            <td width="200" colspan="2" style="border: 0.1em  solid;">Minimum réassort</td>
-                            <td width="100" style="border: 0.1em  solid;">250 € HT</td>
-                            <td width="100" ></td>
-                            <th width="100" ></th>
-                            <th width="100" ></th>
-                            <th width="200" style="text-align: right; ">TOTAL CDE HT :</th>
-                            <th width="100" ><input min="0" disabled size="6" style="width: 70px;" type="number" :value="Number(totaleHtCde2(negoce.articles).totale)+negoce.fraisPort"><span >   €</span></th>
-                        </tr>
-                        
-                    </tbody>
-                </table>
-            </div> -->
-            <!-- </div> -->
              </div>
             <div>
-                <!-- <v-card class="transparent-component">
-                            <div class="card p-3 shadow-sm" >
-                            <div class="row">
-                            <div class="col-12 col-md-8 mb-4" >
-                                <div class="chart-container border rounded p-3 bg-light" @click="dataChart=chartData(marque);statDialog=true">
-                                    <Pie   :data="chartData" :options="chartOptions" />
-                                </div>
-                            </div>
-                            <div class="col-12 col-md-" >
-                                <table class="table table-sm align-middle">
-                                <tbody>
-                                    <tr class="table-active">
-                                    <td><strong>Total Quantités:</strong></td>
-                                    <td class="text-end" >
-                                        <input 
-                                            disabled
-                                            type="number"
-                                            class="form-control form-control-sm fs-6 w-75 text-end"
-                                            v-model.number="totaleHtCde2(negoce.articles).qte"
-                                        />
-                                    </td>
-                                    </tr>
-                                    <tr>
-                                    <td><strong>Total CDE HT:</strong></td>
-                                    <td class="text-end">
-                                        <div class="input-group input-group-sm w-75">
-                                        <input
-                                            type="number"
-                                            class="form-control fs-6 text-end"
-                                            v-model.number="totaleHtCde2(negoce.articles).totalht"
-                                        />
-                                        <span class="input-group-text">€</span>
-                                        </div>
-                                    </td>
-                                    </tr>
-                                    <tr>
-                                    <td><strong>Frais de Port:</strong></td>
-                                    <td class="text-end">
-                                        <div class="input-group input-group-sm w-75">
-                                        <input
-                                            type="number"
-                                            class="form-control fs-6 text-end"
-                                            placeholder="0"
-                                        />
-                                         @change="updateFraisPortRemise(fabricant, $event, 'frais_port')" 
-                                        <span class="input-group-text">€</span>
-                                        </div>
-                                    </td>
-                                    </tr>
-
-                                    <tr>
-                                    <td><strong>Remise Pied 1:</strong></td>
-                                    <td class="text-end">
-                                        <div class="input-group input-group-sm w-75">
-                                        <input 
-                                            type="number"
-                                            class="form-control fs-6 text-end"
-                                            placeholder="0"
-                                        />
-                                         @change="updateFraisPortRemise(fabricant, $event, 'remise_pied')" 
-                                        <span class="input-group-text">%</span>
-                                        </div>
-                                    </td>
-                                    </tr>
-
-                                    <tr class="table-active">
-                                    <td><strong>Total Final:</strong></td>
-                                    <td class="text-end">
-                                        <div class="input-group input-group-sm w-75">
-                                        <input
-                                            disabled
-                                            type="number"
-                                            class="form-control fs-6 text-end"
-                                            
-                                        />
-                                         v-model.number="totalCommande(fabricant).totalhtremise" 
-                                        <span class="input-group-text">€</span>
-                                        </div>
-                                    </td>
-                                    </tr>
-                                </tbody>
-                                </table>
-                            </div>
-                            </div>
-                        </div>
-                    </v-card> -->
                 <table  cellspacing="0" cellpadding="10">
                     <tbody style="border: 0.1em  solid;">
                         <tr>
-                            <td width="100px" rowspan="5" colspan="6" style="border: 0.1em  solid;" class="chart-container">
+                            <td width="100px" rowspan="5" colspan="6" style="border: 0.1em  solid;max-height:200px ;" class="chart-container">
                                 <Pie   :data="chartData" :options="chartOptions" />
                             </td>
                             <td colspan="6" height="20">  </td> 
                         </tr>
                         <tr >   
-                            <!-- <td width="100"></td>  -->
-                            <!-- <td width="100"></td> -->
-                            <!-- <td width="100"></td> -->
-                            <!-- <td width="600" rowspan="5" colspan="6" style="border: 0.1em  solid;">Conditions de commande</td> -->
                             <td width="100px"></td>
                             <th width="100px">TOTAL QUANTITES :</th>
                             <th width="100px">{{ totaleHtCde2(negoce.articles).qte}}</th>
                             <th width="100px" style="text-align: right; ">TOTAL CDE HT :</th>
                             <th width="100px">
-                                <!-- <div class="input-group input-group-sm w-75"
-                                 :value="totaleHtCde2(negoce.articles).totale"
-                                > -->
-                                <!-- <input
-                                    type="number"
-                                    size="6"
-                                    placeholder="0"
-                                    @change="updateFraisPortRemise(fabricant, $event, 'frais_port')"
-                                    
-                                /> -->
-                                <!-- @change="updateFraisPortRemise(fabricant, $event, 'frais_port')" -->
-                                <!-- <span> €</span> -->
-                                <!-- </div> -->
                                 <input min="0" :disabled="authorized.modif" disabled size="6" style="width: 70px;" type="number" :value="totaleHtCde2(negoce.articles).totale"><span >   €</span>
                             </th>
                         </tr>
                         <tr >   
-                            <!-- <td width="500" colspan="6" style="border: 0.1em  solid;">Conditions de commande</td> -->
                             <td width="100px"></td>
                             <th width="100px"></th>
                             <th width="100px"></th>
                             <th width="200px" style="text-align: right; ">FRAIS DE PORT:</th>
                             <th width="100px" >
                                 <input min="0"  size="6" style="width: 70px;" type="number" v-model="negoce.fraisPort">€
-                                <!-- <div class="currency-input-container">
-                                <input type="text" 
-                                        id="currency-input" 
-                                        name="amount" 
-                                        placeholder="0,00"
-                                        inputmode="decimal"
-                                        class="modern-currency-input"
-                                        v-model="negoce.fraisPort"
-                                        data-currency="EUR">
-                                <span class="currency-symbol">€</span>
-                                </div> -->
                             </th>
                         </tr>
                         <tr >   
-                            <!-- <td width="600"  colspan="6" style="border: 0.1em  solid;">Conditions de commande</td> -->
                             <td width="100px"></td>
                             <th width="100px" ></th>
                             <th width="100px" ></th>
                             <th width="100px" style="text-align: right; ">TOTAL CDE HT :</th>
                             <th width="100px" ><input min="0" disabled size="6" style="width: 70px;" type="number" :value="Number(totaleHtCde2(negoce.articles).totale)+negoce.fraisPort"><span >   €</span></th>
                         </tr>
-                        
                     </tbody>
                 </table>
             </div>
@@ -415,34 +358,34 @@
                 <table  cellspacing="0" cellpadding="10">
                     <tbody >
                         <tr>
-                            <td width="600px" style="text-align: center ;border: 0.1em  solid;">CONDITIONS COMMERCIALES NEGOCE - 2026 France métropolitaine (hors Corse) et Belgique <a href='https://www.edisac.com/second-life-cgv-t16037/'>voir</a></td>
+                            <td width="600px" style="text-align: center ;border: 0.1em  solid;">CONDITIONS COMMERCIALES NEGOCE - 2026 France métropolitaine (hors Corse) et Belgique <a href='https://www.edisac.com/second-life-cgv-t16037/' target="_blank">voir</a></td>
                             <td width="100px"></td>
                             <td width="500px"  >Je reconnais avoir reçu et pris connaissance des CONDITIONS GENERALES DE VENTE </td>
                         </tr>
                     </tbody>
                 </table>
             </div>
-            
             <div>
                 <table  cellspacing="0" cellpadding="10">
                     <tbody >
                          <tr>
-                            <td width="100px"   > </td>
-                            <td width="100px"  > </td>
-                            <td width="100px"   > </td>
-                            <td width="100px"   > </td>
+                            <td width="100px"> </td>
+                            <td width="100px"> </td>
+                            <td width="100px"> </td>
+                            <td width="100px"> </td>
                             <td width="100px"   > </td>
                             <td width="100px"   > </td>
                             <td width="100px"   > </td>
                             <td  width="500px"  rowspan="3">
-                                <div style="border: 0.1em  solid;" v-if="negoce.signature.exist" >
+                                <v-card :elevation="10" v-if="negoce.signature.exist" >
                                     <v-card v-if="negoce.signature.exist"  >
                                         <img :src="negoce.signature.link" ></img>
                                     </v-card>
-                                </div>
-                                <Vue3Signature  v-if="!negoce.signature.exist" style="border: 0.1em  solid;"  ref="signature1" :sigOption="state.option" :w="'500px'" :h="'100px'">
-                                </Vue3Signature>
-                                
+                                </v-card>
+                                <v-card :elevation="10" v-if="!negoce.signature.exist">
+                                    <Vue3Signature   :disabled="store.state.user.groupe!='N'"  ref="signature1" :sigOption="state.option" :w="'500px'" :h="'100px'">
+                                    </Vue3Signature>
+                                </v-card>
                             </td>
                         </tr> 
                         <tr>
@@ -463,7 +406,6 @@
                             <td width="100px" style="border: 0.1em  solid;" >20 € HT</td>
                             <td width="100px"> </td>
                         </tr>
-                        
                     </tbody>
                 </table>
             </div>
@@ -474,9 +416,9 @@
                             <td width="600px"></td>
                             <td width="100px"></td>
                             <td width="500px" >
-                                <v-bottom-sheet inset>
+                                <v-bottom-sheet  inset>
                                     <template v-slot:activator="{ props: activatorProps }">
-                                        <v-btn v-if="!negoce.signature.exist&&store.state.user.groupe=='N'"  v-bind="activatorProps" @click="save('./image.jpeg')" text="Signer"></v-btn>
+                                        <v-btn v-if="!negoce.signature.exist&&store.state.user.groupe=='N'"  style="margin: px;" v-bind="activatorProps" @click="save('./image.jpeg')" text="Signer"></v-btn>
                                     </template>
                                     <v-card
                                         title="Signature"
@@ -485,28 +427,27 @@
                                 </v-bottom-sheet>
                             </td>
                         </tr>
-                         
                     </tbody>
                 </table>
             </div>
-        
-        <div style="text-align: center;">
-             <v-row >
-                <v-col v-if="store.state.user.groupe!='N'" cols="12"  md="1">
-                    <v-btn @click="sendCommandeNegoce()" color="success"> Valider</v-btn>
-
-                </v-col> 
-                <v-col v-if="store.state.user.groupe!='N'" cols="12"  md="1">
-                    <v-btn @click="nouvelleCommande()" color="warning"> Nouvelle</v-btn>
-                </v-col> 
-                <v-col v-if="store.state.user.groupe!='N'&&negoce.numero" cols="12"  md="1">
-                    <v-btn @click="EnvoyerCommandeNegoce()" color="primary"> Envoyer</v-btn>
-                </v-col> 
-             </v-row>
-        </div>
-       
-        
-
+        <v-card v-if="store.state.user.groupe=='A'" class="actions-card">
+            <v-card-actions class="justify-center">
+                <v-btn color="success" size="large"  
+                    :disabled="store.state.user.groupe=='N'"
+                    :loading="loading" 
+                    @click="authentification=true" 
+                >
+                <v-icon icon="mdi-check" class="mr-2"></v-icon>
+                    Valider la Commande
+                </v-btn>
+                <v-btn v-if="store.state.user.groupe!='N'" @click="nouvelleCommande()" color="warning">
+                    <v-icon icon="mdi-autorenew" class="mr-2"></v-icon>
+                    Nouvelle Commande</v-btn>
+                <v-btn @click="EnvoyerCommandeNegoce()" color="primary">
+                    <v-icon icon="mdi-email" class="mr-2"></v-icon>
+                    Envoyer</v-btn>
+            </v-card-actions>
+        </v-card>
         </v-expansion-panel-text>
       </v-expansion-panel>
     </v-expansion-panels>
@@ -529,24 +470,12 @@
                     <label style="font:1rem Fira Sans,sans-serif;" for="scales">ean13</label>
                 </div>
             </div>
-            
             <div v-if="rechercherArticleStatut.statut" style="text-align: center;color: red;">
                 <p>{{ rechercherArticleStatut.msg }}</p>
             </div>
             <v-tabs-window v-model="tab" >
                 <v-tabs-window-item value="one">
                     <v-card class="scroll-box">  
-                        <!-- <div>
-                            <v-checkbox   label="EAN13"></v-checkbox>
-                            
-                        </div> -->
-                        <!-- <div class="input-group-prepend"> -->
-                            
-                        <!-- </div> -->
-                        <!-- <div>
-                            <input v-model="EAN13Choice" type="checkbox" id="scales" name="scales" checked />
-                            <label for="scales">EAN13</label>
-                        </div> -->
                         <table height="auto">
                             <tbody>
                                 <tr v-for="color in articleToAddTabFilter" >
@@ -554,17 +483,12 @@
                                         
                                         <div class="input-group input-group-sm mb-3">
                                             <button style="width: 150px;" @click="color.qte++" class="btn btn-outline-secondary" type="button" id="button-addon1">{{ `${color.taille?color.code_couleur+"-"+color.couleur+"-"+color.taille:color.code_couleur+"-"+color.couleur}` }}</button>
-                                            <!-- <span @click="color.qte++" class="input-group-text" id="inputGroup-sizing-sm">{{ `${color.taille?color.couleur+"-"+color.taille:color.couleur}` }}</span> -->
-                                            <!-- <span style="width: 200px;" @click="color.qte++" class="input-group-text" >{{ color.ean13_y2 }}</span> -->
-                                             <input  v-if="EAN13Choice" :style="[gererateEAN13(color.ean13_y2).erreur?{'color':'red','width': '120px'}:{'color':'green','width': '120px'}]" v-model="color.ean13_y2"  class="form-control form-control-sm" type="text" ></input>
+                                            <input  v-if="EAN13Choice" :style="[gererateEAN13(color.ean13_y2).erreur?{'color':'red','width': '120px'}:{'color':'green','width': '120px'}]" v-model="color.ean13_y2"  class="form-control form-control-sm" type="text" ></input>
                                             <input  style="width: 70px;" v-model="color.qte"  min="0" class="form-control form-control-sm" type="number" ></input>
                                             <span ><v-icon style="margin-top: 8px;margin-left: 8px;" :icon="etatStock(color).icon" size="small" :color="etatStock(color).color"></v-icon></span>
                                             
                                         </div>
-                                        <!-- <div style="" > -->
-                                            <p  v-if="EAN13Choice&&gererateEAN13(color.ean13_y2).erreur" style="color:red;height: 2px;text-align: center;">Vérifiez le code ean13</p>  
-                                        <!-- </div> -->
-                                             
+                                        <p  v-if="EAN13Choice&&gererateEAN13(color.ean13_y2).erreur" style="color:red;height: 2px;text-align: center;">Vérifiez le code ean13</p>    
                                     </td>
                                 </tr>
                             </tbody>
@@ -580,7 +504,6 @@
                                     
                                     <div class="input-group input-group-sm mb-3">
                                         <button style="width: 150px;" @click="tab='one';selectArticle(ref.theme,ref.code )" class="btn btn-outline-secondary" type="button" id="button-addon1">{{ ref.code  }}</button>
-                                        <!-- <span @click="tab='one';selectArticle(ref.theme,ref.code )" class="input-group-text" id="inputGroup-sizing-sm">{{ ref.code  }}</span> -->
                                         <input disabled v-model="ref.libelle"  class="form-control form-control-sm" type="text" >
                                     </div>
                                 </td>
@@ -594,7 +517,6 @@
                         <div v-for="theme in articleToAddTabFilter" style="margin-top: 1px;">
                             <div  class="input-group input-group-sm mb-3">
                                 <button style="width: 150px;" @click="tab='one';selectArticle(theme.code)" class="btn btn-outline-secondary" type="button" id="button-addon1">{{ theme.code  }}</button>
-                                <!-- <span @click="tab='one';selectArticle(theme.code)" class="input-group-text" id="inputGroup-sizing-sm">{{ theme.code }}</span> -->
                                 <input disabled="true" v-model="theme.libelle"  class="form-control form-control-sm" type="text" >
                             </div>
                         </div>
@@ -604,7 +526,6 @@
             </v-card-text>
         </v-card>
         <template v-slot:actions>
-            <!-- <v-checkbox style="height:5px;margin-top: 0px;"  label="EAN13"></v-checkbox> -->
             <v-btn class="ms-auto" text="Annuler" @click="dialogaAjout = false" style="text-align: left;"></v-btn>
             <v-btn v-if="tab!='art'" class="ms-auto" text="Ajouter" @click="addArticle();dialogaAjout = false"></v-btn>
             <v-btn v-if="tab=='art'" class="ms-auto" text="Ajouter" @click="getArticle()"></v-btn>
@@ -624,7 +545,6 @@
           title="Suppression"
         >
           <template v-slot:actions>
-
             <v-card-actions>
                 <v-btn
                     text="Annuler"
@@ -699,6 +619,91 @@
             </v-card>
         </v-dialog>
     </div>
+    <div class="text-center pa-4">
+      <v-dialog
+          v-model="authentification"
+          width="auto"
+      >
+          <v-card
+          max-width="400"
+          prepend-icon="mdi-account-check"
+          text="Veuillez saisir votre mot de passe"
+          title="Vérification"
+          >
+          <v-spacer></v-spacer>
+          <v-card-actions >
+            <input 
+            type="text" class="form-control" placeholder="mot de passe" aria-label="mot de passe" aria-describedby="basic-addon2" v-model="mdpSaisie">
+            <v-btn
+            text="Annuler"
+            @click="authentification = false"
+            color="warning"
+            ></v-btn>
+            <v-btn
+            text="Valider"
+            @click="checkingLogIn()"
+            :disabled="mdpSaisie!=''?false:true"
+            color="success"
+            ></v-btn>
+            
+            </v-card-actions>
+            <small v-if="message" style="color:red;margin-left: 0.5em;text-align: center;" >{{message}}</small>
+          </v-card>
+      </v-dialog>
+    </div>
+    <div  >
+        <v-dialog
+            v-model="dialogAdresse.statut"
+            :persistent="dialogAdresse.persistent"
+           max-width="600px" 
+        >
+            <v-card
+            title="Adresse"
+            >
+                <v-card-text>
+                    <v-row>
+                        <v-col cols="12"  md="6">
+                            <v-text-field  density="compact" v-model="negoce.client[typeAdressToChange].libelleAdresse" label="Libelle" variant="outlined"></v-text-field>
+                        </v-col>
+                    </v-row> 
+                    <v-row>
+                        <v-col>
+                            <v-text-field  density="compact" v-model="negoce.client[typeAdressToChange].adresse1" label="Adresse 1" variant="outlined"></v-text-field>
+                        </v-col>
+                    </v-row> 
+                    <v-row>
+                        <v-col>
+                            <v-text-field  density="compact" v-model="negoce.client[typeAdressToChange].adresse2" label="Adresse 2" variant="outlined"></v-text-field>
+                        </v-col>
+                    </v-row> 
+                    <v-row>
+                        <v-col>
+                            <v-text-field density="compact" v-model="negoce.client[typeAdressToChange].codePostal" label="Code Postal" variant="outlined"></v-text-field>
+                        </v-col> 
+                        <v-col>
+                            <v-text-field density="compact" v-model="negoce.client[typeAdressToChange].ville" label="Ville" variant="outlined"></v-text-field>
+                        </v-col> 
+                        <v-col>
+                            <v-text-field density="compact" v-model="negoce.client[typeAdressToChange].pays" label="Pays" variant="outlined"></v-text-field>
+                        </v-col> 
+                    </v-row>
+                </v-card-text>
+                <v-spacer></v-spacer>
+            <v-card-actions >
+                <v-btn
+                text="Annuler"
+                @click="dialogAdresse.persistent?changeAdresse():dialogAdresse.statut = false"
+                color="warning"
+                ></v-btn>
+                <v-btn
+                text="Valider"
+                @click="changeAdresse()"
+                color="success"
+                ></v-btn>
+                </v-card-actions>
+            </v-card>
+        </v-dialog>
+    </div>  
 </template>
 <script setup>
     import { reactive, onMounted, ref, computed, watch } from 'vue'
@@ -718,22 +723,29 @@
     let srcImage=ref()
     let imageDialog=ref(false)
     const zoom = ref(600)
+    let loading = ref(false)
+    let authentification=ref(false)
+    let filtre=ref({
+        saison:null,
+        marque:null,
+        rechercher:null
+    })
     let commandeNotExist=ref({exist:false,numero:''})
-    function zoomOut () {
-        zoom.value = (zoom.value - 10) || 0
-    }
-    function zoomIn () {
-        zoom.value = (zoom.value + 10) || 100
-    }
     let EAN13Choice=ref(false)
-    //
+    let typeAdressToChange=ref('')
+    function changeAdresse(){
+        negoce.value.client[typeAdressToChange.value].adresse=`${negoce.value.client[typeAdressToChange.value].adresse1} - ${negoce.value.client[typeAdressToChange.value].codePostal} - ${negoce.value.client[typeAdressToChange.value].ville} - ${negoce.value.client[typeAdressToChange.value].pays}`
+        dialogAdresse.value.statut = false
+    }
     const route = useRoute()
     const id = ref(null)
     const num = ref(null)
     const token = ref(null)
     const currentUrl = ref('')
     const error = ref('')
+    let message=ref()
     let dialogEmail=ref(false)
+    let mdpSaisie=ref('')
     defineProps({
         id: String,
         num: [String, Number],
@@ -761,6 +773,9 @@
             }
         }
     }
+    let dialogAdresse=ref({
+        statut:false
+    })
         //
     let negoce=ref({
         title:{
@@ -783,8 +798,24 @@
             raisonSociale:'test',
             tvaSiret:'TVA_TEST',
             dateLivraison:'2025-10-15',
-            adresseLiv:'Adresse liv',
-            adresseFac:'Adresse Fac',
+            adresseLiv:{
+                adresse:'30 rue national - 59270 - Bailleul - France',
+                libelleAdresse:'adresse Liv',
+                adresse1: '30 rue national',
+                adresse2: 'test',
+                codePostal: '59270',
+                ville: 'Bailleul',
+                pays: 'France'
+            },
+            adresseFac:{
+                adresse:'30 rue national - 59270 - Bailleul - France',
+                libelleAdresse:'adresse fact',
+                adresse1: '30 rue national',
+                adresse2: 'test',
+                codePostal: '59270',
+                ville: 'Bailleul',
+                pays: 'France'
+            },
             contact:'contact_test',
             email:'emailtest',
             telephone:'0769',
@@ -838,8 +869,24 @@
             raisonSociale:'test',
             tvaSiret:'TVA_TEST',
             dateLivraison:'2025-10-15',
-            adresseLiv:'Adresse liv',
-            adresseFac:'Adresse Fac',
+            adresseLiv:{
+                adresse:'30 rue national - 59270 - Bailleul - France',
+                libelleAdresse:'test',
+                adresse1: '30 rue national',
+                adresse2: 'test',
+                codePostal: '59270',
+                ville: 'Bailleul',
+                pays: 'France'
+            },
+            adresseFac:{
+                adresse:'30 rue national - 59270 - Bailleul - France',
+                libelleAdresse:'adresse Fact',
+                adresse1: '30 rue national',
+                adresse2: 'test',
+                codePostal: '59270',
+                ville: 'Bailleul',
+                pays: 'France'
+            },
             contact:'contact_test',
             email:'emailtest',
             telephone:'0769',
@@ -916,7 +963,7 @@
     ref(false)
     let tab=ref()
     let dialogaAjout=ref(false)
-    const panel = ref([0, 1])
+    const panel = ref([ 2])
     const readonly = ref(false)
     let rechercherArticle=ref()
     let rechercherArticleStatut=ref({statut:false,msg:''})
@@ -1285,15 +1332,7 @@
         return   axios.request(config)
         .then((response) => {
             store.commit('updateWaiting')
-            // console.log(response.data);
-            
             if(response.data.exist){
-                // console.log(store.state.user);
-                
-                // if(!store.state.user.groupe){
-                //     store.commit('addUser',{groupe:response.data.groupe})
-                // }
-                
                 negoce.value=response.data
                 commandeNotExist.value={exist:true,numero:numnegtoget,new:'old'}
             }else{
@@ -1354,6 +1393,38 @@
         })
         .catch((error) => {
         console.log(error);
+        });
+    }
+    function checkingLogIn(){
+       
+        let data = JSON.stringify({
+            "username": store.state.user.username,
+            "password": mdpSaisie.value
+        });
+
+        let config = {
+            method: 'post',
+            maxBodyLength: Infinity,
+            url: 'https://my.edisac.com/api/login',
+            headers: { 
+                'Content-Type': 'application/json'
+            },
+            data : data
+        };
+
+        axios.request(config)
+        .then((response) => {
+            // console.log(response.data);
+            if(response.data.statut=='connected'){
+                sendCommandeNegoce()
+                // validerProposition(fabricantToValidate.value)
+                authentification.value=false
+            }else {
+                message.value=`${response.data.name}, le mot de passe n'est pas correcte`
+            }
+        })
+        .catch((error) => {
+            console.log(error);
         });
     }
 
@@ -1462,6 +1533,9 @@ background-color: orange;
 
 .modern-currency-input:invalid:not(:placeholder-shown) {
   border-color: #ff4444;
+}
+.actions-card {
+  margin-top: 20px;
 }
 /*  */
 </style>

@@ -1,30 +1,12 @@
 <template>
     
   <div class="container" style="margin-top: 50px;" v-if="['A','D'].find(el=>el==store.state.user.groupe)">
-
-        <!-- <h4 style="text-align: center;">{{achat.title.libelle}}</h4>
-        <h4 style="text-align: center;">{{ achat.title.saison }}</h4>
-        <h6 style="text-align: center;">{{ achat.title.dateModif }}</h6>
-        <div  class="input-group input-group-sm mb-3">
-            <button style="width: 150px;" @click="getCommandeNegoce(numneg)" class="btn btn-outline-secondary" type="button" id="button-addon1">getCommandeNegoce</button>
-            <input v-model="numneg"  class="form-control form-control-sm" type="text" >
-        </div> -->
-        
-    <!-- </v-card> -->
     <v-progress-linear  v-if="store.state.waiting"  color="antiquewhite" indeterminate></v-progress-linear>
-    <!-- <div >
-      <v-checkbox
-        v-model="readonly"
-        label="Readonly"
-      ></v-checkbox>
-    </div> -->
-        
+   
     <v-expansion-panels
       v-model="panel"
       multiple
     >
-        
-
       <v-expansion-panel v-for="(fabricant, code_fournisseur) in achat.articles" :key="code_fournisseur">
         <v-expansion-panel-title style="background-color:whitesmoke"> {{ getLibelleFournisseur(fabricant,2).acheteur }}   {{ code_fournisseur}} - {{ getLibelleFournisseur(fabricant,2).FOURNISSEUR  }} </v-expansion-panel-title>
         <v-expansion-panel-text >
@@ -50,7 +32,6 @@
                                     </tbody>
                                 </table>
                             </div>
-                    
                         <div  v-for="theme in marque">
                             <div >
                                 <table>
@@ -66,7 +47,6 @@
                                             <th width="100" style="background-color:#FFF4D7">{{ totalTheme(theme).totalht }} €</th>
                                             <th width="200" style="background-color:#FFF4D7">Total HT Remisé Thème : </th>
                                             <th width="100" style="background-color:#FFF4D7">{{ totalTheme(theme).totalhtremise }} €</th>
-                                            
                                         </tr>
                                     </tbody>
                                 </table>
@@ -87,7 +67,6 @@
                                             <th width="100" style="border: 0.1em  solid;background-color:#DDE2ED;">Fournisseur:</th>
                                             <th width="100" style="border: 0.1em  solid;background-color:#DDE2ED;">Composition:</th>
                                             <th width="100" colspan="2" style="border: 0.1em  solid;background-color:#DDE2ED;">Désig. Compl.</th>
-                                            
                                         </tr>
                                         <tr> 
                                             <th width="100" style="border: 0.1em   solid;background-color:#DDE2ED;" >{{refs[Object.keys(refs)[0]].ref_fourn}}</th>
@@ -118,7 +97,6 @@
                                             <th width="100" style="border: 0.1em  solid;background-color:#DDE2ED;">{{ refs[Object.keys(refs)[0]].code_fournisseur }}</th>
                                             <th width="100" style="border: 0.1em  solid;background-color:#DDE2ED;">{{ refs[Object.keys(refs)[0]].composition }}</th>
                                             <th width="100" colspan="2" style="border: 0.1em  solid;background-color:#DDE2ED;">{{ refs[Object.keys(refs)[0]].designation }}</th>
-                                            <!-- <th width="100" style="border: 0.1em  solid;background-color:#DDE2ED;">{{ refs[Object.keys(refs)[0]].designation }}</th> -->
                                         </tr>
                                         <tr>
                                             <th width="100"  style="border: 0.1em solid; background-color:#E6F3E6;">Image
@@ -173,7 +151,6 @@
                             <v-divider class="border-opacity-25"></v-divider>
                         </div>
                         </v-card>
-
                         <v-card class="transparent-component">
                             <div class="card p-3 shadow-sm" >
                             <div class="row">
@@ -184,78 +161,78 @@
                             </div>
                             <div class="col-12 col-md-4" >
                                 <table class="table table-sm align-middle">
-                                <tbody>
-                                    <tr class="table-active">
-                                    <td><strong>Total Quantités:</strong></td>
-                                    <td class="text-end" >
-                                        <input 
-                                        disabled
-                                        type="number"
-                                        class="form-control form-control-sm fs-6 w-75 text-end"
-                                        v-model.number="totalCommande(fabricant).qte"
-                                        />
-                                    </td>
-                                    </tr>
-                                    <tr>
-                                    <td><strong>Total CDE HT:</strong></td>
-                                    <td class="text-end">
-                                        <div class="input-group input-group-sm w-75">
-                                        <input :disabled="getLibelleFournisseur(fabricant,2).termine"
-                                            type="number"
-                                            class="form-control fs-6 text-end"
-                                            v-model.number="totalCommande(fabricant).totalht"
-                                        />
-                                        <span class="input-group-text">€</span>
-                                        </div>
-                                    </td>
-                                    </tr>
-                                    <tr>
-                                    <td><strong>Frais de Port:</strong></td>
-                                    <td class="text-end">
-                                        <div class="input-group input-group-sm w-75">
-                                        <input
-                                            :disabled="getLibelleFournisseur(fabricant,2).termine"
-                                            type="number"
-                                            class="form-control fs-6 text-end"
-                                            placeholder="0"
-                                            @change="updateFraisPortRemise(fabricant, $event, 'frais_port')"
-                                        />
-                                        <span class="input-group-text">€</span>
-                                        </div>
-                                    </td>
-                                    </tr>
-
-                                    <tr>
-                                    <td><strong>Remise Pied 1:</strong></td>
-                                    <td class="text-end">
-                                        <div class="input-group input-group-sm w-75">
-                                        <input 
-                                            :disabled="getLibelleFournisseur(fabricant,2).termine"
-                                            type="number"
-                                            class="form-control fs-6 text-end"
-                                            placeholder="0"
-                                            @change="updateFraisPortRemise(fabricant, $event, 'remise_pied')"
-                                        />
-                                        <span class="input-group-text">%</span>
-                                        </div>
-                                    </td>
-                                    </tr>
-
-                                    <tr class="table-active">
-                                    <td><strong>Total Final:</strong></td>
-                                    <td class="text-end">
-                                        <div class="input-group input-group-sm w-75">
-                                        <input
+                                    <tbody>
+                                        <tr class="table-active">
+                                        <td><strong>Total Quantités:</strong></td>
+                                        <td class="text-end" >
+                                            <input 
                                             disabled
                                             type="number"
-                                            class="form-control fs-6 text-end"
-                                            v-model.number="totalCommande(fabricant).totalhtremise"
-                                        />
-                                        <span class="input-group-text">€</span>
-                                        </div>
-                                    </td>
-                                    </tr>
-                                </tbody>
+                                            class="form-control form-control-sm fs-6 w-75 text-end"
+                                            v-model.number="totalCommande(fabricant).qte"
+                                            />
+                                        </td>
+                                        </tr>
+                                        <tr>
+                                        <td><strong>Total CDE HT:</strong></td>
+                                        <td class="text-end">
+                                            <div class="input-group input-group-sm w-75">
+                                            <input :disabled="getLibelleFournisseur(fabricant,2).termine"
+                                                type="number"
+                                                class="form-control fs-6 text-end"
+                                                v-model.number="totalCommande(fabricant).totalht"
+                                            />
+                                            <span class="input-group-text">€</span>
+                                            </div>
+                                        </td>
+                                        </tr>
+                                        <tr>
+                                        <td><strong>Frais de Port:</strong></td>
+                                        <td class="text-end">
+                                            <div class="input-group input-group-sm w-75">
+                                            <input
+                                                :disabled="getLibelleFournisseur(fabricant,2).termine"
+                                                type="number"
+                                                class="form-control fs-6 text-end"
+                                                placeholder="0"
+                                                @change="updateFraisPortRemise(fabricant, $event, 'frais_port')"
+                                            />
+                                            <span class="input-group-text">€</span>
+                                            </div>
+                                        </td>
+                                        </tr>
+
+                                        <tr>
+                                        <td><strong>Remise Pied 1:</strong></td>
+                                        <td class="text-end">
+                                            <div class="input-group input-group-sm w-75">
+                                            <input 
+                                                :disabled="getLibelleFournisseur(fabricant,2).termine"
+                                                type="number"
+                                                class="form-control fs-6 text-end"
+                                                placeholder="0"
+                                                @change="updateFraisPortRemise(fabricant, $event, 'remise_pied')"
+                                            />
+                                            <span class="input-group-text">%</span>
+                                            </div>
+                                        </td>
+                                        </tr>
+
+                                        <tr class="table-active">
+                                        <td><strong>Total Final:</strong></td>
+                                        <td class="text-end">
+                                            <div class="input-group input-group-sm w-75">
+                                            <input
+                                                disabled
+                                                type="number"
+                                                class="form-control fs-6 text-end"
+                                                v-model.number="totalCommande(fabricant).totalhtremise"
+                                            />
+                                            <span class="input-group-text">€</span>
+                                            </div>
+                                        </td>
+                                        </tr>
+                                    </tbody>
                                 </table>
                             </div>
                             </div>
@@ -432,7 +409,7 @@
           v-model="authentification"
           width="auto"
       >
-          <v-card
+        <v-card
           max-width="400"
           prepend-icon="mdi-account-check"
           text="Veuillez saisir votre mot de passe"
@@ -475,6 +452,7 @@
     ArcElement,
     } from 'chart.js'
     import { Pie } from 'vue-chartjs'
+import { Ean13 } from '@syncfusion/ej2-barcode-generator';
     let deleteDialog=ref(false)
     let message=ref()
     let srcImage=ref()
@@ -901,7 +879,18 @@
           for (const codeTheme in data[codemarque]) {
             for (const codeArticle in data[codemarque][codeTheme]) {
               for (const codeAbarre in data[codemarque][codeTheme][codeArticle]) {
-                const article = data[codemarque][codeTheme][codeArticle][codeAbarre];
+                const article = {
+                    Date: data[codemarque][codeTheme][codeArticle][codeAbarre].date,
+                    Marque: data[codemarque][codeTheme][codeArticle][codeAbarre].marque,
+                    Theme:data[codemarque][codeTheme][codeArticle][codeAbarre].theme,
+                    Reference_fournisseur:data[codemarque][codeTheme][codeArticle][codeAbarre].ref_fourn,
+                    Couleur:data[codemarque][codeTheme][codeArticle][codeAbarre].couleur,
+                    Ean13_Y2: data[codemarque][codeTheme][codeArticle][codeAbarre].ean13_y2,
+                    Qte_commande:data[codemarque][codeTheme][codeArticle][codeAbarre].qte_commande,
+                    Prix_Achat_Euro: data[codemarque][codeTheme][codeArticle][codeAbarre].achat_euro,
+                    Remise_Pied:data[codemarque][codeTheme][codeArticle][codeAbarre].remise_pied,
+                    Remise_Ligne: data[codemarque][codeTheme][codeArticle][codeAbarre].remise_ligne
+                }
                 rows.push(article);
               }
             }
@@ -919,16 +908,68 @@
         return `${year}${month}${day}`;
     }
 
-    const exportToExcel = (fabricant) => {
-      const flatData = flattenArticles(fabricant);
+    // const exportToExcel = (fabricant) => {
+    //   const flatData = flattenArticles(fabricant);
 
-      const worksheet = XLSX.utils.json_to_sheet(flatData);
-      const workbook = XLSX.utils.book_new();
+    //   const worksheet = XLSX.utils.json_to_sheet(flatData);
+    //   const workbook = XLSX.utils.book_new();
       
-      XLSX.utils.book_append_sheet(workbook, worksheet, `${getLibelleFournisseur(fabricant,2).SAISON}_${getLibelleFournisseur(fabricant,2).code_fournisseur}_${getLibelleFournisseur(fabricant,2).code_marque}`);
+    //   XLSX.utils.book_append_sheet(workbook, worksheet, `${getLibelleFournisseur(fabricant,2).marque}_${getLibelleFournisseur(fabricant,2).code_fournisseur}_${getLibelleFournisseur(fabricant,2).code_marque}`);
 
-      // Télécharger le fichier
-      XLSX.writeFile(workbook, `${getLibelleFournisseur(fabricant,2).SAISON}_${getLibelleFournisseur(fabricant,2).code_fournisseur}_${getLibelleFournisseur(fabricant,2).code_marque}_${getCurrentDateYYYYMMDD()}.xlsx`);
+    //   // Télécharger le fichier
+    //   XLSX.writeFile(workbook, `${getLibelleFournisseur(fabricant,2).marque}_${getLibelleFournisseur(fabricant,2).code_fournisseur}_${getLibelleFournisseur(fabricant,2).code_marque}_${getCurrentDateYYYYMMDD()}.xlsx`);
+    // };
+    const exportToExcel = (fabricant) => {
+        const flatData = flattenArticles(fabricant);
+
+        // Créer la feuille de calcul
+        const worksheet = XLSX.utils.json_to_sheet(flatData);
+        
+        // Définir le style pour les en-têtes
+        const headerStyle = {
+            font: {
+            bold: true,
+            color: { rgb: "FFFFFF" } // Texte blanc
+            },
+            fill: {
+            fgColor: { rgb: "4472C4" } // Fond bleu (vous pouvez changer la couleur)
+            },
+            alignment: {
+            horizontal: "center",
+            vertical: "center"
+            }
+        };
+
+        // Obtenir la plage des cellules de la feuille
+        const range = XLSX.utils.decode_range(worksheet['!ref']);
+        
+        // Appliquer le style à la première ligne (en-têtes)
+        for (let C = range.s.c; C <= range.e.c; ++C) {
+            const cellAddress = XLSX.utils.encode_cell({ r: 0, c: C });
+            
+            if (!worksheet[cellAddress]) continue;
+            
+            // Ajouter le style à la cellule d'en-tête
+            worksheet[cellAddress].s = headerStyle;
+            
+            // Optionnel: Ajuster la largeur des colonnes
+            if (!worksheet['!cols']) worksheet['!cols'] = [];
+            worksheet['!cols'][C] = { wch: 15 }; // Largeur de 15 caractères
+        }
+
+        // Créer le classeur et ajouter la feuille
+        const workbook = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(
+            workbook, 
+            worksheet, 
+            `${getLibelleFournisseur(fabricant,2).marque}_${getLibelleFournisseur(fabricant,2).code_fournisseur}_${getLibelleFournisseur(fabricant,2).code_marque}`
+        );
+
+        // Télécharger le fichier
+        XLSX.writeFile(
+            workbook, 
+            `${getLibelleFournisseur(fabricant,2).marque}_${getLibelleFournisseur(fabricant,2).code_fournisseur}_${getLibelleFournisseur(fabricant,2).code_marque}_${getCurrentDateYYYYMMDD()}.xlsx`
+        );
     };
     
 

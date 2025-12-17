@@ -12,15 +12,21 @@
                                     <v-checkbox label="Encours" v-model="inProgress" @change="finished=false;getReceptions()" style="margin-left: 1em;"></v-checkbox>
                                     <v-checkbox label="Terminé" v-model="finished" @change="inProgress=false;accepted=false;denied=false;getReceptions()"></v-checkbox> 
                                 </v-row>
-                                 <v-row v-if="inProgress">
+                                 <v-row style="margin-top: -30px;" v-if="inProgress">
                                     <v-checkbox label="ATT" v-model="attente" @change="finished=false;accepted=false;denied=false;getReceptions();" style="margin-left: 1em;"></v-checkbox> 
                                     <v-checkbox label="OK" v-model="accepted" @change="finished=false;attente=false;denied=false;getReceptions()"></v-checkbox>
                                     <v-checkbox label="KO" v-model="denied" @change="finished=false;attente=false;accepted=false;getReceptions()"></v-checkbox> 
                                 </v-row> 
-                                <v-text-field
-                                    v-model="rechercher"
-                                    label="Rechercher"
-                                ></v-text-field>
+                                <v-row style="margin-top: -30px;">
+                                    <v-text-field
+                                        v-model="rechercher"
+                                        label="Rechercher"
+                                        variant="outlined" 
+                                        density="compact"
+                                        style="margin: 20px;"
+                                    ></v-text-field>
+                                </v-row>
+                                
                                 <v-list>
                                     <v-divider></v-divider>
                                     <v-list-item 
@@ -56,33 +62,35 @@
                                         <div v-if="selected">
                                             <v-row >
                                                 <v-col cols="12"  md="1">
-                                                    <v-text-field  v-model="reception.etablissement" label="Magasin" disabled></v-text-field> 
+                                                    <v-text-field  v-model="reception.etablissement" label="Magasin" disabled variant="outlined" density="compact"></v-text-field> 
                                                 </v-col> 
                                                 <v-col cols="12"  md="1">
-                                                    <v-text-field v-model="reception.numeroBon" label="Numéro" disabled></v-text-field>
+                                                    <v-text-field v-model="reception.numeroBon" label="Numéro" disabled variant="outlined" density="compact"></v-text-field>
                                                 </v-col> 
                                                 <v-col cols="12"  md="2">
-                                                    <v-text-field  v-model="reception.date.split('T')[0]" label="Date" disabled></v-text-field> 
+                                                    <v-text-field  v-model="reception.date.split('T')[0]" label="Date" disabled variant="outlined" density="compact"></v-text-field> 
                                                 </v-col> 
                                                 <v-col cols="12" md="2">
-                                                    <v-text-field  v-model="reception.vendeur" label="Vendeuse/Vendeur" disabled></v-text-field>
+                                                    <v-text-field  v-model="reception.vendeur" label="Vendeuse/Vendeur" disabled variant="outlined" density="compact"></v-text-field>
                                                 </v-col> 
-                                                <v-col cols="12" md="2">
-                                                    <v-combobox  v-model="reception.etat" label="Status" :items="itemsStatus" :disabled="reception&&termine"></v-combobox>
+                                                <v-col cols="12" md="3">
+                                                    <v-combobox  v-model="reception.etat" label="Status" :items="itemsStatus" :disabled="reception&&termine" variant="outlined" density="compact"></v-combobox>
                                                 </v-col> 
                                                 <v-col cols="12"  md="3">
                                                     <v-text-field v-model="reception.informations" label="Motif" :disabled="reception&&termine||!reception.etat.match(/refus/gmi)"
-                                                    
+                                                     variant="outlined" density="compact"
                                                     ></v-text-field>
                                                 </v-col>
-                                                <v-col cols="12" md="2">
-                                                    <v-text-field  v-model="reception.ticket" label="Ticket?" disabled></v-text-field>
+                                            </v-row>
+                                            <v-row style="margin-top: -30px;">
+                                                <v-col cols="12" md="1">
+                                                    <v-text-field  v-model="reception.ticket" label="Ticket?" disabled variant="outlined" density="compact"></v-text-field>
                                                 </v-col> 
                                                 <v-col cols="12" md="2">
-                                                    <v-text-field  v-model="reception.bonAchat" label="Bon Achat" disabled></v-text-field>
+                                                    <v-text-field  v-model="reception.bonAchat" label="Bon Achat" disabled variant="outlined" density="compact"></v-text-field>
                                                 </v-col> 
                                                 <v-col cols="12" md="2">
-                                                    <v-text-field  v-model="reception.choixReprise" label="Choix Reprise" disabled></v-text-field>
+                                                    <v-text-field  v-model="reception.choixReprise" label="Choix Reprise" disabled variant="outlined" density="compact"></v-text-field>
                                                 </v-col>
                                             </v-row>
                                         </div>
@@ -154,41 +162,41 @@
                                             <v-row>
                                                 <v-checkbox :label="bonReception.client.sexe" v-model="checked" style="margin-left: 1em;" disabled></v-checkbox>
                                             </v-row>
-                                            <v-row>
+                                            <v-row style="margin-top: -30px;">
                                                 <v-col  cols="12" md="2">
-                                                    <v-text-field  v-model="bonReception.client.firstname" label="Prénom" disabled></v-text-field>
+                                                    <v-text-field  v-model="bonReception.client.firstname" label="Prénom" disabled variant="outlined" density="compact"></v-text-field>
                                                 </v-col>
 
                                                 <v-col cols="12" md="2" >
-                                                    <v-text-field v-model="bonReception.client.lastname" label="Nom" disabled></v-text-field>
+                                                    <v-text-field v-model="bonReception.client.lastname" label="Nom" disabled variant="outlined" density="compact"></v-text-field>
                                                 </v-col>
 
                                                 <v-col cols="12" md="2">
-                                                    <v-text-field v-model="bonReception.client.birdhDay" label="Date de naissance" disabled
+                                                    <v-text-field v-model="bonReception.client.birdhDay" label="Date de naissance" disabled variant="outlined" density="compact"
                                                     ></v-text-field>
                                                 </v-col>
 
                                                 <v-col cols="12"  md="2">
-                                                    <v-text-field v-model="bonReception.client.telephone" label="Téléphone" disabled></v-text-field>
+                                                    <v-text-field v-model="bonReception.client.telephone" label="Téléphone" disabled variant="outlined" density="compact"></v-text-field>
                                                 </v-col> 
                                                 <v-col cols="12" md="3">
-                                                    <v-text-field v-model="bonReception.client.email" label="E-mail"></v-text-field>
+                                                    <v-text-field v-model="bonReception.client.email" label="E-mail" variant="outlined" density="compact"></v-text-field>
                                                 </v-col> 
                                             </v-row>
-                                            <v-row>
+                                            <v-row style="margin-top: -30px;">
                                                 <v-col cols="12"  md="2">
-                                                    <v-text-field v-model="bonReception.client.pays" label="Pays" disabled></v-text-field>
+                                                    <v-text-field v-model="bonReception.client.pays" label="Pays" disabled variant="outlined" density="compact"></v-text-field>
                                                 </v-col> 
                                                 <v-col cols="12"  md="2">
-                                                    <v-text-field v-model="bonReception.client.codePostal" label="Code Postal" disabled></v-text-field>
+                                                    <v-text-field v-model="bonReception.client.codePostal" label="Code Postal" disabled variant="outlined" density="compact"></v-text-field>
                                                 </v-col> 
                                                 <v-col cols="12" md="2">
-                                                    <v-text-field v-model="bonReception.client.ville" label="Ville" disabled></v-text-field>
+                                                    <v-text-field v-model="bonReception.client.ville" label="Ville" disabled variant="outlined" density="compact"></v-text-field>
                                                 </v-col> 
                                             </v-row>
-                                            <v-row>
+                                            <v-row style="margin-top: -30px;">
                                                 <v-col cols="12"  md="5">
-                                                    <v-text-field v-model="bonReception.client.adresse" label="Adresse" disabled></v-text-field>
+                                                    <v-text-field v-model="bonReception.client.adresse" label="Adresse" disabled variant="outlined" density="compact"></v-text-field>
                                                 </v-col> 
                                             </v-row>
                                     </v-expansion-panel-text>
@@ -199,10 +207,10 @@
                                     <v-expansion-panel-text v-if="selected">
                                             <v-row>
                                                 <v-col cols="12" md="3">
-                                                    <v-text-field v-model="bonReception.client.email" label="E-mail"></v-text-field>
+                                                    <v-text-field v-model="bonReception.client.email" label="E-mail" variant="outlined" density="compact"></v-text-field>
                                                 </v-col> 
                                                 <v-col cols="12" md="2">
-                                                    <v-text-field v-model="reception.prenom" label="Prénom"></v-text-field>
+                                                    <v-text-field v-model="reception.prenom" label="Prénom" variant="outlined" density="compact"></v-text-field>
                                                 </v-col> 
                                                 
                                                 <v-col cols="12" md="1">
