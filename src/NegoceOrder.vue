@@ -120,9 +120,19 @@
                 </v-col>
                
                 <v-col cols="12"  md="2">
-                    <v-text-field :disabled="authorized.modif" v-model="negoce.fournisseur.codeClient" label="CODE CLIENT" variant="outlined" density="compact"
-                    style="margin: 10px;">
-                </v-text-field>
+                    <v-combobox
+                        clearable
+                        chips
+                        label="CODE CLIENT"
+                        :items="itemsClient"
+                        v-model="negoce.fournisseur.codeClient"
+                        :disabled="authorized.modif"
+                        variant="outlined"
+                        density="compact"
+                    ></v-combobox>
+                    <!-- <v-text-field :disabled="authorized.modif" v-model="negoce.fournisseur.codeClient" label="CODE CLIENT" variant="outlined" density="compact"
+                        style="margin: 10px;">
+                    </v-text-field> -->
                 </v-col>
                  <v-col cols="12"  md="3">
                     <v-text-field :disabled="authorized.modif" v-model="negoce.fournisseur.nomClient" label="NOM CLIENT" variant="outlined" density="compact"
@@ -820,15 +830,6 @@
             >
         
             <v-card-text >
-                <!-- <div class="d-flex justify-center"> -->
-                    <!-- <v-row style="margin-top: 10px">
-                        <v-col cols="12" md="4" sm="12">
-                            <v-text-field clearable type="date" label="Date Début" v-model="filtreSingleParams.date_liv_debut" variant="outlined" density="compact"></v-text-field>
-                        </v-col>
-                        <v-col  cols="12" md="4" sm="12">
-                            <v-text-field type="date" clearable  label="Date Fin" v-model="filtreSingleParams.date_liv_fin" variant="outlined" density="compact"></v-text-field>
-                        </v-col>
-                    </v-row> -->
                     <v-row  style="margin-top: 10px">
                         <v-col cols="12" md="4" sm="12">
                             <v-text-field :disabled="authorized.modif" clearable type="text" label="Code Client" style="margin-top: -40px" v-model="filtreSingleParams.gp_tiers" variant="outlined" density="compact"></v-text-field>
@@ -1337,7 +1338,74 @@
     }
   
     let articleToAdd=ref()
-    
+    // function ajoutClient(){
+    //     negoce.value.fournisseur.codeClient=negoce.value.fournisseur.codeClient.split('-')[0].trim()
+    //     let clientSelected=tiersTable.find(cl=>cl.t_tiers==negoce.value.fournisseur.codeClient)
+    //     // negoce.value.client={
+    //     // negoce.value.client.enseigne:'enseigne',
+    //     negoce.value.client.raisonSociale=clientSelected.t_prenom
+    //     negoce.value.client.tvaSiret=clientSelected.t_siret
+    //     negoce.value.client.adresseLiv={
+    //         adresse:'30 rue national - 59270 - Bailleul - France' `${clientSelected.t_adress1} - ${clientSelected.t_codepostal} - `,
+    //         libelleAdresse:'test',
+    //         adresse1: '30 rue national',
+    //         adresse2: 'test',
+    //         codePostal: '59270',
+    //         ville: 'Bailleul',
+    //         pays: 'France'
+    //     }
+    //     negoce.value.client.adresseFac={
+    //         adresse:'30 rue national - 59270 - Bailleul - France',
+    //         libelleAdresse:'adresse Fact',
+    //         adresse1: '30 rue national',
+    //         adresse2: 'test',
+    //         codePostal: '59270',
+    //         ville: 'Bailleul',
+    //         pays: 'France'
+    //     },
+    //     negoce.value.client.contact='contact_test'
+    //     negoce.value.client.email='emailtest'
+    //     negoce.value.client.telephone='0769'
+    //     negoce.value.client.siteweb='site'
+    //     negoce.value.client.remarque='Remarque'
+    // }
+    // watch(
+    //     () => negoce.value.fournisseur.codeClient,
+    //     (newStatut, oldStatut) => {
+    //         negoce.value.fournisseur.codeClient=negoce.value.fournisseur.codeClient.split('-')[0].trim()
+    //         let clientSelected=tiersTable.find(cl=>cl.t_tiers==negoce.value.fournisseur.codeClient.split('-')[0].trim())
+    //         negoce.value.client={
+    //         enseigne:'enseigne',
+    //         raisonSociale:'test',
+    //         tvaSiret:'TVA_TEST',
+    //         dateLivraison:'2025-10-15',
+    //         adresseLiv:{
+    //             adresse:'30 rue national - 59270 - Bailleul - France',
+    //             libelleAdresse:'test',
+    //             adresse1: '30 rue national',
+    //             adresse2: 'test',
+    //             codePostal: '59270',
+    //             ville: 'Bailleul',
+    //             pays: 'France'
+    //         },
+    //         adresseFac:{
+    //             adresse:'30 rue national - 59270 - Bailleul - France',
+    //             libelleAdresse:'adresse Fact',
+    //             adresse1: '30 rue national',
+    //             adresse2: 'test',
+    //             codePostal: '59270',
+    //             ville: 'Bailleul',
+    //             pays: 'France'
+    //         },
+    //         contact:'contact_test',
+    //         email:'emailtest',
+    //         telephone:'0769',
+    //         siteweb:'site',
+    //         remarque:'Remarque'
+    //        }
+    //     },
+    //     { deep: false } // deep: false car on ne watch qu'une propriété primitive
+    // );
     function addArticle(){
       for(let art in articleToAdd.value){
         if(articleToAdd.value[art].qte){
@@ -1791,7 +1859,7 @@
         
         filtreSingleParams.value.gp_tiers=tiers
         axe.value={x:'gp_librepiece3',y:'gl_qtestock'};
-         let url = `http://localhost:8282/apimyedisac/statistics/${type}`
+         let url = `https://my.edisac.com/api/statistics/${type}`
         let config = {
             method: 'post',
             url: url,
@@ -1819,6 +1887,34 @@
             })
     
     }
+    let itemsClient=ref({})
+    async function getClients(){   
+        let url=    `https://my.edisac.com/api/clients?etablissement=NEGO`
+        // console.log(url);
+        
+        let config = {
+        method: 'get',
+        url: url
+        };
+        return   axios.request(config)
+        .then((response) => {
+            // console.log(response.data);
+            
+            // store.commit('addClient',response.data) 
+            // loading.value=false   
+            itemsClient.value={
+                clientTable: response.data.map(x=>x=`${x.t_tiers} - ${x.t_prenom}`),
+                clients:response.data
+            }
+            console.log(itemsClient.value)
+            
+
+        })
+        .catch((error) => {
+        console.log(error);
+        });
+
+    }
 
     onBeforeRouteUpdate((to, from) => {
         loadParams()
@@ -1826,6 +1922,7 @@
     onMounted(()=>{
         getArticles()
         loadParams()
+        getClients()
         // console.log(router.currentRoute.value);
         
         
