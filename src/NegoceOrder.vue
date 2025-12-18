@@ -1906,7 +1906,7 @@
                 clientTable: response.data.map(x=>x=`${x.t_tiers} - ${x.t_prenom}`),
                 clients:response.data
             }
-            console.log(itemsClient.value)
+            // console.log(itemsClient.value)
             
 
         })
