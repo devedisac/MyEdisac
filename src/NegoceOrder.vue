@@ -147,8 +147,9 @@
                         clearable
                         chips
                         label="ETABLISSEMENT"
-                        :items="['DEPO','NEGO']"
+                        :items="['DEPO','NEGO','RECEP']"
                         v-model="negoce.fournisseur.etablissement"
+                        :disabled="authorized.modif"
                         variant="outlined"
                         density="compact"
                         style="margin: 10px;margin-top: -40px"
@@ -166,6 +167,7 @@
                         label="type commande"
                         :items="['Mise en place','Réassort']"
                         v-model="negoce.fournisseur.type"
+                        :disabled="authorized.modif"
                         variant="outlined"
                         density="compact"
                         style="margin: 10px;margin-top: -40px"
@@ -176,74 +178,89 @@
         </v-expansion-panel-text>
       </v-expansion-panel>
       <v-expansion-panel :elevation="10">
-        <v-expansion-panel-title  color="#ECECEC">Client</v-expansion-panel-title>
+        <v-expansion-panel-title  color="#ECECEC">
+            <template v-slot:actions="{ expanded }">
+                <v-btn 
+                @click.stop="filtreSingleParams.gp_tiers=negoce.fournisseur.codeClient;dialogueFiltreTiers=true"
+                variant="tonal"
+                size="small"
+                class="mr-2"
+                icon="mdi-google-analytics"
+                >
+                </v-btn>
+                <v-icon :icon="expanded ? 'mdi-chevron-up' : 'mdi-chevron-down'"></v-icon>
+            </template>
+            
+            <!-- Contenu du titre -->
+            <span>Client</span>
+        </v-expansion-panel-title>
         <v-expansion-panel-text>
              <v-row>
                 <v-col cols="12"  md="2">
-                    <v-text-field :disabled="authorized.modif" v-model="negoce.client.enseigne" label="ENSEIGNE" variant="outlined" density="compact"
+                    <v-text-field :disabled="authorized.signe" v-model="negoce.client.enseigne" label="ENSEIGNE" variant="outlined" density="compact"
                         style="margin: 10px">
                     </v-text-field>
                 </v-col>
                 <v-col cols="12"  md="2">
-                    <v-text-field :disabled="authorized.modif" v-model="negoce.client.contact" label="CONTACT" variant="outlined" density="compact"
+                    <v-text-field :disabled="authorized.signe" v-model="negoce.client.contact" label="CONTACT" variant="outlined" density="compact"
                         style="margin: 10px;">
                     </v-text-field>
                 </v-col>
                  <v-col cols="12"  md="2">
-                    <v-text-field :disabled="authorized.modif" v-model="negoce.client.raisonSociale" label="RAISON SOCIALE" variant="outlined" density="compact"
+                    <v-text-field :disabled="authorized.signe" v-model="negoce.client.raisonSociale" label="RAISON SOCIALE" variant="outlined" density="compact"
                         style="margin: 10px;">
                     </v-text-field>
                 </v-col>
                 <v-col cols="12"  md="2">
-                    <v-text-field :disabled="authorized.modif" v-model="negoce.client.email" label="EMAIL" variant="outlined" density="compact"
+                    <v-text-field :disabled="authorized.signe" v-model="negoce.client.email" label="EMAIL" variant="outlined" density="compact"
                         style="margin: 10px;">
                     </v-text-field>
                 </v-col>
                 <v-col cols="12"  md="2">
-                    <v-text-field :disabled="authorized.modif" v-model="negoce.client.telephone" label="TELEPHONE" variant="outlined" density="compact"
+                    <v-text-field :disabled="authorized.signe" v-model="negoce.client.telephone" label="TELEPHONE" variant="outlined" density="compact"
                         style="margin: 10px">
                     </v-text-field>
                 </v-col>
                 <v-col cols="12"  md="2">
-                    <v-text-field :disabled="authorized.modif" v-model="negoce.client.tvaSiret" label="TVA OU SIRET" variant="outlined" density="compact"
+                    <v-text-field :disabled="authorized.signe" v-model="negoce.client.tvaSiret" label="TVA OU SIRET" variant="outlined" density="compact"
                         style="margin: 10px;">
                     </v-text-field>
                 </v-col>
             </v-row>
             <v-row>
                  <v-col cols="12"  md="2">
-                    <v-text-field :disabled="authorized.modif" v-model="negoce.client.dateLivraison" type="date"  label="DATE DE LIVRASION" variant="outlined" density="compact"
+                    <v-text-field :disabled="authorized.signe" v-model="negoce.client.dateLivraison" type="date"  label="DATE DE LIVRASION" variant="outlined" density="compact"
                         style="margin: 10px;margin-top: -40px">
                     </v-text-field>
                 </v-col>
                 
                 <v-col cols="12"  md="5">
-                    <v-text-field prepend-inner-icon="mdi-map-marker":disabled="authorized.modif" @change="typeAdressToChange='adresseLiv';dialogAdresse={statut:true,persistent:true}" @dblclick="typeAdressToChange='adresseLiv';dialogAdresse={statut:true,persistent:false}" v-model="negoce.client.adresseLiv.adresse" label="ADRESSE DE LIVRAISON *" variant="outlined" density="compact"
+                    <v-text-field prepend-inner-icon="mdi-map-marker":disabled="authorized.signe" @change="typeAdressToChange='adresseLiv';dialogAdresse={statut:true,persistent:true}" @dblclick="typeAdressToChange='adresseLiv';dialogAdresse={statut:true,persistent:false}" v-model="negoce.client.adresseLiv.adresse" label="ADRESSE DE LIVRAISON *" variant="outlined" density="compact"
                         style="margin: 10px;margin-top: -40px">
                     </v-text-field>
                 </v-col>
                 <v-col cols="12"  md="5">
-                    <v-text-field prepend-inner-icon="mdi-map-marker" :disabled="authorized.modif" @change="typeAdressToChange='adresseFac';dialogAdresse={statut:true,persistent:true}" @dblclick="typeAdressToChange='adresseFac';dialogAdresse={statut:true,persistent:false}" v-model="negoce.client.adresseFac.adresse" label="ADRESSE DE FACTURATION" variant="outlined" density="compact"
+                    <v-text-field prepend-inner-icon="mdi-map-marker" :disabled="authorized.signe" @change="typeAdressToChange='adresseFac';dialogAdresse={statut:true,persistent:true}" @dblclick="typeAdressToChange='adresseFac';dialogAdresse={statut:true,persistent:false}" v-model="negoce.client.adresseFac.adresse" label="ADRESSE DE FACTURATION" variant="outlined" density="compact"
                         style="margin: 10px;margin-top: -40px">
                     </v-text-field>
                 </v-col>
             </v-row>
              <v-row>
                 <v-col cols="12"  md="3" style="margin: 10px;margin-top: -40px">
-                    <v-text-field :disabled="authorized.modif" v-model="negoce.fournisseur.remarque" label="CONSIGNES / REMARQUES" variant="outlined" density="compact"
+                    <v-text-field :disabled="authorized.signe" v-model="negoce.fournisseur.remarque" label="CONSIGNES / REMARQUES" variant="outlined" density="compact"
                         >
                     </v-text-field>
                 </v-col>
-                <!-- <v-col cols="12"  md="8" style="margin: 10px;margin-top: -40px">
+                 <!-- <v-col cols="12"  md="8" style="margin: 10px;margin-top: -40px">
                     <v-btn :disabled="authorized.modif" v-model="negoce.client.siteweb" label="SITE INTERNET" 
                         >{{negoce.client.siteweb}}
                     </v-btn>
-                </v-col>
-                <v-col cols="12"  md="1" style="margin: 10px;margin-top: -40px">
-                    <v-btn :disabled="authorized.modif" 
-                        >{{Exporter}}
-                    </v-btn>
                 </v-col> -->
+                <!-- <v-col cols="12"  md="1" style="margin: 10px;margin-top: -40px">
+                    <v-btn :disabled="authorized.modif" @click="getStatsTiers('rechercherNegoces',negoce.fournisseur.codeClient)"
+                        >Stats
+                    </v-btn>
+                </v-col>  -->
             </v-row>
         </v-expansion-panel-text>
       </v-expansion-panel>
@@ -691,44 +708,247 @@
                 <v-spacer></v-spacer>
             <v-card-actions >
                 <v-btn
-                text="Annuler"
-                @click="dialogAdresse.persistent?changeAdresse():dialogAdresse.statut = false"
-                color="warning"
+                    text="Annuler"
+                    @click="dialogAdresse.persistent?changeAdresse():dialogAdresse.statut = false"
+                    color="warning"
                 ></v-btn>
                 <v-btn
-                text="Valider"
-                @click="changeAdresse()"
-                color="success"
+                    text="Valider"
+                    @click="changeAdresse()"
+                    color="success"
                 ></v-btn>
                 </v-card-actions>
             </v-card>
         </v-dialog>
     </div>  
+    <v-dialog
+        v-model="dialogStatsTiers"
+        width="auto"
+    >
+        <v-card
+        prepend-icon="'mdi-google-analytics"
+        :title="`${statsTable[0].gp_tiers? 'Statistiques Client : '+statsTable[0].gp_tiers:'Veuillez patienter'}` "
+        >
+        <v-card-text>
+            <div width="900px">
+                <table>
+                    <tbody>
+                        <tr>
+                            <!-- <v-btn density="compact" @click="statsToGet='all';dialogueFiltre=true" icon="mdi-plus" style="margin-top: 15px;" ></v-btn> -->
+                            <td width="150px">
+                                <v-select  
+                                variant="outlined"
+                                :items="['gl_naturepieceg','gl_etablissement','numero','gp_tiers','marque','theme','rayon','famille','sousfamille','ga_codearticle','couleur','codebarre','gp_librepiece1','gp_librepiece3','gl_collection','annee']"
+                                density="compact"
+                                label="Axe X"
+                                v-model="axe.x"
+                                ></v-select>
+                            </td>
+                            <td width="150px" style="margin-left: 10px;">
+                                <v-select
+                                    variant="outlined"
+                                    :items="['gl_qtestock','gl_totalht']"
+                                    density="compact"
+                                    label="Axe Y"
+                                    v-model="axe.y"
+                                ></v-select>
+                            </td>
+                            <td width="70px">
+                                <v-switch  v-model="isBarChart" :label="isBarChart ? '📊' : '🥧'"></v-switch>
+                            </td>
+                            <td width="70px">
+                                <v-switch  v-model="axe.showPercent" :label="axe.showPercent ? '%' : '€'"></v-switch>
+                            </td>
+                            
+                            <td width="160px" style="margin-left: 10px;"> 
+                                <v-text-field :disabled="authorized.modif" density="compact" v-model="filtreSingleParams.gp_tiers" label="Code Client" type="text" variant="outlined"></v-text-field>
+                            </td>
+                            <td width="160px" style="margin-left:10px;">
+                                <v-combobox clearable    chips
+                                    label="Saison"
+                                    :items="['SAIH22','SAIH23','SAIH24','SAIH25','SAIH26','SAIE22','SAIE23','SAIE24','SAIE25','SAIE26']"
+                                    v-model="filtreSingleParams.gp_librepiece3"
+                                    variant="outlined" density="compact"
+                                ></v-combobox>
+                            </td>
+                           
+                            <v-btn style="margin-top: 15px;margin-left: 10px;"
+                                density="compact"
+                                :loading="loading"
+                                :disabled="!filtreSingleParams.gp_tiers&&!filtreSingleParams.gp_librepiece3"
+                                @click="loading=true;dialogErreur=false;getStatsTiers('rechercherNegoces',filtreSingleParams.gp_tiers)"
+                                aria-label="Refresh"
+                                icon="mdi-refresh"
+                            ></v-btn>
+                            <v-btn  density="compact" style="margin-top: 15px;;margin-left: 10px;" color="green" @click="exportToExcel(statsTable)" >
+                                <v-icon icon="mdi-file-excel"></v-icon>
+                            </v-btn>
+                            <!-- </td> -->
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div   class="chart-chart-container-pie">
+                <div v-if="!dialogErreur" style="height: 400px">
+                    <Pie  v-if="!isBarChart" :data="chartDataStats" :options="pieOptions" />
+                    <Bar  v-if="isBarChart" :data="chartDataStats" :options="barOptions" />
+                </div>
+                <div v-if="dialogErreur" class="loading-content" width="400px">
+                    <p class="mt-4 text-h6">Pas de données...</p>
+                    <p class="text-caption">Modifier le filtre</p>
+                    <!-- <template v-slot:actions> -->
+                
+                    <!-- </template> -->
+                </div>
+            </div>
+        </v-card-text>
+            <template v-slot:actions>
+                <v-btn
+                class="ms-auto"
+                text="Ok"
+                @click="dialogStatsTiers = false"
+                ></v-btn>
+            </template>
+        </v-card>
+    </v-dialog>
+    <div  class="text-center" >
+        <!-- max-width="600" width="600" -->
+        <v-dialog v-model="dialogueFiltreTiers" width="600"  >
+            <v-card  prepend-icon="mdi-shopping-search" 
+            text="Veillez changer les dates"
+            title="Filtrage"
+            >
+        
+            <v-card-text >
+                <!-- <div class="d-flex justify-center"> -->
+                    <!-- <v-row style="margin-top: 10px">
+                        <v-col cols="12" md="4" sm="12">
+                            <v-text-field clearable type="date" label="Date Début" v-model="filtreSingleParams.date_liv_debut" variant="outlined" density="compact"></v-text-field>
+                        </v-col>
+                        <v-col  cols="12" md="4" sm="12">
+                            <v-text-field type="date" clearable  label="Date Fin" v-model="filtreSingleParams.date_liv_fin" variant="outlined" density="compact"></v-text-field>
+                        </v-col>
+                    </v-row> -->
+                    <v-row  style="margin-top: 10px">
+                        <v-col cols="12" md="4" sm="12">
+                            <v-text-field :disabled="authorized.modif" clearable type="text" label="Code Client" style="margin-top: -40px" v-model="filtreSingleParams.gp_tiers" variant="outlined" density="compact"></v-text-field>
+                        </v-col>
+                        <v-col cols="12" md="4" sm="12">
+                            <v-text-field clearable type="text" label="Commercial" style="margin-top: -40px" v-model="filtreSingleParams.code_commercial" variant="outlined" density="compact"></v-text-field>
+                        </v-col>
+                        <v-col cols="12" md="4" sm="12">
+                             <v-combobox clearable    chips
+                                label="Marque"
+                                :items="['ETRIER','WOOMEN','CAMELEON']"
+                                v-model="filtreSingleParams.marque"
+                                variant="outlined" density="compact"
+                                style="margin-top: -40px"
+                            ></v-combobox>
+                        </v-col>
+                    </v-row>  
+                    <v-row>
+                        <v-col cols="12" md="4" sm="12">
+                            <v-combobox clearable    chips
+                                label="Nature"
+                                :items="['CC','BLC']"
+                                v-model="filtreSingleParams.gl_naturepieceg"
+                                variant="outlined" density="compact"
+                                style="margin-top: -40px"
+                            ></v-combobox>
+                        </v-col>
+                        <v-col cols="12" md="4" sm="12">
+                            <v-combobox clearable    chips
+                                label="Type"
+                                :items="['CATSTD','CATREA']"
+                                v-model="filtreSingleParams.gp_librepiece1"
+                                variant="outlined" density="compact"
+                                style="margin-top: -40px"
+                            ></v-combobox>
+                        </v-col>
+                        <v-col cols="12" md="4" sm="12">
+                            <v-combobox clearable    chips
+                                label="Saison"
+                                :items="['SAIH22','SAIH23','SAIH24','SAIH25','SAIH26','SAIE22','SAIE23','SAIE24','SAIE25','SAIE26']"
+                                v-model="filtreSingleParams.gp_librepiece3"
+                                variant="outlined" density="compact"
+                                style="margin-top: -40px"
+                            ></v-combobox>
+                        </v-col>
+                    </v-row>
+                     
+                </v-card-text>
+                <v-card-actions>
+                    <div class="d-flex justify-space-between w-100">
+                        <v-btn 
+                            text="Annuler"
+                            @click="dialogueFiltreTiers=false"
+                            color="warning"
+                        ></v-btn>
+                        <v-btn 
+                            text="Lancer la recherche"
+                            @click="loading=true;dialogErreur=false;getStatsTiers('rechercherNegoces',filtreSingleParams.gp_tiers);dialogueFiltreTiers=false"
+                            color="primary"
+                        ></v-btn>
+                    </div>
+                </v-card-actions>
+            </v-card>
+        </v-dialog>
+    </div>
+
 </template>
 <script setup>
     import { reactive, onMounted, ref, computed, watch } from 'vue'
     import axios from 'axios'
     import store from './store'
     import router from './router'
+    import * as XLSX from 'xlsx';
     import {
     Chart as ChartJS,
-    Title,
-    Tooltip,
-    Legend,
-    ArcElement,
+        Title,
+        Tooltip,
+        Legend,
+        ArcElement,
+        BarElement,
+        CategoryScale,
+        LinearScale 
     } from 'chart.js'
-    import { Pie } from 'vue-chartjs'
+    import { Pie, Bar } from 'vue-chartjs'
     import { useRoute, onBeforeRouteUpdate } from 'vue-router'
     let deleteDialog=ref(false)
     let srcImage=ref()
     let imageDialog=ref(false)
     const zoom = ref(600)
     let loading = ref(false)
+    let dialogStatsTiers=ref(false)
     let authentification=ref(false)
+    const isBarChart = ref(false)
+    let dialogueFiltreTiers=ref(false)
     let filtre=ref({
         saison:null,
         marque:null,
         rechercher:null
+    })
+    let axe=ref({
+        x:'gp_librepiece3',
+        y:'gl_qtestock',
+        showPercent:false
+    })
+    let filtreSingleParams=ref({
+        gp_tiers : null,
+        gl_naturepieceg : null,
+        code_commercial: null,
+        gp_librepiece1 : null,
+        gp_librepiece3 : null,
+        date_debut : null,
+        date_fin : null,
+        date_liv_debut : null,
+        date_liv_fin : null,
+        marque : null,
+        rayon : null,
+        acheteur : null,
+        codepole : null,
+        limit : null,
+        offset : 0
     })
     let commandeNotExist=ref({exist:false,numero:''})
     let EAN13Choice=ref(false)
@@ -746,6 +966,7 @@
     let message=ref()
     let dialogEmail=ref(false)
     let mdpSaisie=ref('')
+    let dialogErreur=ref(false)
     defineProps({
         id: String,
         num: [String, Number],
@@ -786,7 +1007,7 @@
         fournisseur:{
             date:'2025-10-01',
             nomClient:'Test',
-            codeClient:'code_test',
+            codeClient:'RE97SAC763',
             agent:'agent_test',
             codeAgent:'code_agent',
             libCommande:'testcommande',
@@ -928,8 +1149,16 @@
             disabled: false
         })
     // Enregistrer les composants de Chart.js nécessaires
-    ChartJS.register(Title, Tooltip, Legend, ArcElement)
-
+    // ChartJS.register(Title, Tooltip, Legend, ArcElement)
+    ChartJS.register(
+        Title,
+        Tooltip,
+        Legend,
+        ArcElement,
+        BarElement,
+        CategoryScale,
+        LinearScale
+    )
     // Données du graphique
     
     const chartData = computed(() => ({
@@ -942,16 +1171,128 @@
             },
         ],
     }))
+    const chartDataStats = computed(() => {
+            const data = chartData2()
+            return {
+                labels: data.tabTheme,
+                datasets: [{
+                label: `Données ${axe.value.showPercent?'% ':''}`,
+                data: data.tabQte,
+                backgroundColor: data.colorTab
+                }]
+            }
+        })
 
+    ChartJS.register(
+        Title,
+        Tooltip,
+        Legend,
+        ArcElement,
+        BarElement,
+        CategoryScale,
+        LinearScale
+    )
+
+    const pieOptions = {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: { position: 'right' }
+        }
+    }
+
+    const barOptions = {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+            y: { beginAtZero: true }
+        }
+    }
+    let statsTable=ref([])
+    function chartData2() {
+        const qte = { autre: 0 };
+        const colorTab = [generateRandomColor()];
+        let sum = 0;
+        
+        const data = getDataSource();
+        // const { axe.value.x, axe.value.y, showPercent } = axe.value;
+        // axe.value.x, axe.value.y, showPercent
+        // console.log({ axe.value.x, axe.value.y, showPercent } );
+        
+        // Traitement unique
+        Object.values(data).forEach(item => {
+            if (!item || item[axe.value.x] === undefined) return;
+            if(item[axe.value.x] ){
+                const xVal = item[axe.value.x].toString();
+                const yVal = Number(item[axe.value.y]) || 0;
+                
+                if (!xVal) {
+                    qte.autre += yVal;
+                } else {
+                    if (!qte[xVal]) {
+                        colorTab.push(generateRandomColor());
+                        qte[xVal] = yVal;
+                    } else {
+                        qte[xVal] += yVal;
+                    }
+                }
+                sum += yVal;
+            }
+            
+        });
+        
+        // Nettoyage et retour
+        if (qte.autre === 0) {
+            delete qte.autre;
+            colorTab.shift();
+        }
+        
+        const tabTheme = Object.keys(qte);
+        let tabQte = Object.values(qte);
+        
+        if (axe.value.showPercent) {
+            const factor = 100 / sum;
+            tabQte = tabQte.map(value => value * factor);
+        }
+        // console.log({ tabTheme, colorTab, tabQte });
+        
+        return { tabTheme, colorTab, tabQte };
+        
+        function getDataSource() {
+            return grapheType.value === 'tiers' 
+                ? tiersTable.value
+                : axe.value.source === 'GLOBAL'
+                    ? statsTable.value
+                    : statsTableFiltred.value;
+        }
+        
+        function generateRandomColor() {
+            return '#' + ((Math.random() * 0xFFFFFF) << 0).toString(16).padStart(6, '0');
+        }
+    } 
+    
+    watch(
+        axe,
+        (newValue, oldValue) => {
+            chartData2()
+        },
+        { deep: true } // Important pour surveiller les changements dans l'objet
+    )
+    let readyToExport=ref(true)
+    watch(
+        filtreSingleParams,
+        (newValue, oldValue) => {
+            readyToExport.value=false
+        },
+        { deep: true } // Important pour surveiller les changements dans l'objet
+    )
     // Options du graphique
     const chartOptions = {
     responsive: true,
     maintainAspectRatio: false,
     
     } 
-     
     const signature1 = ref(null)
-    let colorFilter=ref()
     let authorized=computed(()=>{
         return {
            modif: store.state.user.groupe=='N'?true:false,
@@ -1130,6 +1471,7 @@
             
         }
     }
+        let grapheType=ref()
     let articleToDelete=ref()
     function supprimer(){
         if(articleToDelete.value.type=='color'){
@@ -1265,6 +1607,22 @@
             articleToAddTabFilter.value=articleToAddTab.value.filter(el=>(`${el.code}${el.libelle}`).match(regex))
         } 
     })
+    const exportToExcel = (excelData) => {
+        const worksheet = XLSX.utils.json_to_sheet(excelData);
+        
+        
+        const workbook = XLSX.utils.book_new();
+        
+        XLSX.utils.book_append_sheet(workbook, worksheet, `EXPORT_STATS_`);
+        XLSX.writeFile(workbook, `negoces_${getCurrentDateYYYYMMDD()}.xlsx`);
+    };
+    function getCurrentDateYYYYMMDD() {
+        const today = new Date();
+        const year = today.getFullYear();
+        const month = String(today.getMonth() + 1).padStart(2, '0'); // Mois commence à 0
+        const day = String(today.getDate()).padStart(2, '0');
+        return `${year}${month}${day}`;
+    }
     function getArticles(){
         store.commit('updateWaiting')
         let params=
@@ -1427,6 +1785,40 @@
             console.log(error);
         });
     }
+    let statsTableFiltred=ref([])
+    async function getStatsTiers(type,tiers){
+        // console.log(type,tiers);
+        
+        filtreSingleParams.value.gp_tiers=tiers
+        axe.value={x:'gp_librepiece3',y:'gl_qtestock'};
+         let url = `http://localhost:8282/apimyedisac/statistics/${type}`
+        let config = {
+            method: 'post',
+            url: url,
+            data:filtreSingleParams.value
+        }
+       
+        return axios.request(config)
+            .then((response) => { 
+                if(response.data.statsTable.length>0){
+                    statsTable.value=response.data.statsTable
+                    statsTableFiltred.value=statsTable.value
+                    // console.log(statsTable.value);
+                    readyToExport.value=true
+                    dialogStatsTiers.value=true;
+                    loading.value=false 
+                }else{
+                    dialogErreur.value=true
+                    loading.value=false 
+
+                }
+                 
+            })
+            .catch((error) => {
+            console.log(error)
+            })
+    
+    }
 
     onBeforeRouteUpdate((to, from) => {
         loadParams()
@@ -1536,6 +1928,21 @@ background-color: orange;
 }
 .actions-card {
   margin-top: 20px;
+}
+.chart-container {
+  width: 900px;    /* Largeur souhaitée */
+  height: 400px;   /* Hauteur souhaitée */
+  position: relative;
+}
+.chart-container-pie {
+  width: 1000px;    /* Largeur souhaitée */
+  height: 400px;   /* Hauteur souhaitée */
+  position: relative;
+}
+.chart-container-bar {
+  width: 1000px;    /* Largeur souhaitée */
+  height: 400px;   /* Hauteur souhaitée */
+  position: relative;
 }
 /*  */
 </style>

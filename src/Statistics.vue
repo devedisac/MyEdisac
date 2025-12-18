@@ -447,15 +447,11 @@
     <!-- <div  class="text-center" > -->
     <v-dialog
         v-model="dialogStatsTiers"
-        
         width="auto"
-        
     >
         <v-card
-        
         :prepend-icon="`${tabTiers=='tab_3'?'mdi-account-file-text':'mdi-google-analytics'}`"
         :title="`${tabTiers=='tab_3'?'Fiche':'Statistiques'} ${filtreSingleParams.gp_tiers&&filtreSingleParams.gp_tiers.length==1?'Client : '+tiersTable[0].t_prenom+' '+tiersTable[0].t_libelle+ ' '+tiersTable[0].gp_tiers:' Générale' }` "
-        
         >
         <v-card-text>
                 <v-tabs v-model="tabTiers" bg-color="grey" height="30">
@@ -705,9 +701,9 @@
         
     <div  class="text-center" >
         <v-dialog 
-        v-model="dialogueFiltreTiers"
-        max-width="600"
-        width="600" >
+            v-model="dialogueFiltreTiers"
+            max-width="600"
+            width="600" >
             <v-card  prepend-icon="mdi-shopping-search" 
             text="Veillez changer les dates"
             title="Filtrage"
@@ -768,11 +764,9 @@
             :text="typeFiltre(tab)"
             title="Filtrage"
             >
-            
                 <v-card-text >
                     <v-tabs-window v-model="tab" >
                         <v-tabs-window-item value="tab_1">
-                            <!-- <div class="d-flex justify-center"> -->
                                 <v-row style="margin-top: 10px">
                                     <v-col  cols="12" md="5" sm="12">
                                         <v-text-field clearable type="date" label="Date Début" v-model="filtreParams.date_debut" variant="outlined"></v-text-field>
@@ -781,8 +775,6 @@
                                         <v-text-field type="date" clearable  label="Date Fin" v-model="filtreParams.date_fin" variant="outlined"></v-text-field>
                                     </v-col>
                                 </v-row>
-                            <!-- </div> -->
-                            <!-- <div > -->
                                 <v-row>
                                     <v-col  cols="12" md="5" sm="12">
                                         <v-checkbox style="margin-top: -45px"
@@ -1317,7 +1309,7 @@ function filterStatsTable() {
     // console.log(`${statsTableFiltred.value.length} éléments filtrés sur ${data.length}`)
     return statsTableFiltred.value
 }
-    let readyToExport=ref(true)
+    
     watch(
         filterTiers,
         (newValue, oldValue) => {
@@ -1325,6 +1317,7 @@ function filterStatsTable() {
         },
         { deep: true } // Important pour surveiller les changements dans l'objet
     )
+    let readyToExport=ref(true)
     watch(
         filtreSingleParams,
         (newValue, oldValue) => {
@@ -1568,22 +1561,6 @@ let itemMagasinsOriginalOrder = computed(() => {
     return result
 })
 const exportToExcel = (excelData) => {
-    // console.log(excelData);
-    
-    // const flatData = flattenArticles(fabricant);
-    // console.log(store.state.listeReceptions.data);
-    // let excelData=statsTableFiltred.value
-    // for (let tiers in stats.value){
-    //     // console.log(stats.value[tiers]);
-    //     stats.value[tiers][Object.keys(stats.value[tiers])[0]]
-    //     excelData.push(stats.value[tiers][Object.keys(stats.value[tiers])[0]])
-    //     // for (let etab in stats.value[tiers]){
-    //     //     // console.log(stats.value[tiers][etab]);
-    //     //     excelData.push(stats.value[tiers][etab])
-    //     // }
-    // }
-    // console.log(excelData);
-    
     const worksheet = XLSX.utils.json_to_sheet(excelData);
     
     
@@ -1805,11 +1782,7 @@ async function getStatsTiers(type,tiers){
         ga_familleniv2: filtreSingleParams.value.ga_familleniv2?filtreSingleParams.value.ga_familleniv2.map(x=>x=x.split('-')[0].trim()):null  ,
         ga_familleniv3: filtreSingleParams.value.ga_familleniv3?filtreSingleParams.value.ga_familleniv3.map(x=>x=x.split('-')[0].trim()):null 
     }
-    // else{
-    //     filtreSingleParams.value.gp_tiers=null
-    // }
-    // console.log(filtreSingleParams.value);
-    // if(filtreSingleParams.value.gp_tiers.length>0){
+
         grapheType.value='tiers';
         axe.value={x:'gl_etablissement',y:'gl_totalttc'};
          let url = `https://my.edisac.com/api/statistics/${type}`
