@@ -143,7 +143,7 @@
             ></v-combobox> -->
             <v-row style="margin-top: 10px">
                 <v-col  cols="12" md="2" sm="12">
-                    <v-btn @click="getArticles()"
+                    <v-btn @click="marque=filtreParams.code_marque.split('-')[0].trim();getArticles()"
                         color="success"
                     >
                         getmarque
@@ -2426,6 +2426,8 @@
             // console.log(response.data.articles);
             
             store.commit('addArticles',response.data.articles) 
+            console.log(response.data.articles);
+            
             taillesToAddTab.value=response.data.taillesToAddTab
             colorsToAddTab.value=response.data.colorsToAddTab
             taillesToAddTabFilter.value=response.data.taillesToAddTab.sort((a,b)=>{ return a.code_taille-b.code_taille})
