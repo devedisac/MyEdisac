@@ -120,7 +120,7 @@
                 </v-col>
                
                 <v-col cols="12"  md="2">
-                    <v-combobox
+                    <!-- <v-combobox
                         clearable
                         chips
                         label="CODE CLIENT"
@@ -129,10 +129,10 @@
                         :disabled="authorized.modif"
                         variant="outlined"
                         density="compact"
-                    ></v-combobox>
-                    <!-- <v-text-field :disabled="authorized.modif" v-model="negoce.fournisseur.codeClient" label="CODE CLIENT" variant="outlined" density="compact"
+                    ></v-combobox> -->
+                    <v-text-field :disabled="authorized.modif" v-model="negoce.fournisseur.codeClient" label="CODE CLIENT" variant="outlined" density="compact"
                         style="margin: 10px;">
-                    </v-text-field> -->
+                    </v-text-field>
                 </v-col>
                  <v-col cols="12"  md="3">
                     <v-text-field :disabled="authorized.modif" v-model="negoce.fournisseur.nomClient" label="NOM CLIENT" variant="outlined" density="compact"
