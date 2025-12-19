@@ -42,34 +42,34 @@ export default defineConfig({
           }
         ]
       },
-      workbox: {
-        globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
-        runtimeCaching: [
-          {
-            urlPattern: /^https:\/\/my\.edisac\.com\/api\/.*/i,
-            handler: 'NetworkFirst',
-            options: {
-              cacheName: 'api-cache',
-              expiration: {
-                maxEntries: 50,
-                maxAgeSeconds: 24 * 60 * 60 // 24 heures
-              },
-              networkTimeoutSeconds: 10
-            }
-          },
-          {
-            urlPattern: /^https:\/\/my\.edisac\.com\/.*/i,
-            handler: 'StaleWhileRevalidate',
-            options: {
-              cacheName: 'static-cache',
-              expiration: {
-                maxEntries: 100,
-                maxAgeSeconds: 30 * 24 * 60 * 60 // 30 jours
-              }
-            }
-          }
-        ]
-      }
+      // workbox: {
+      //   globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
+      //   runtimeCaching: [
+      //     {
+      //       urlPattern: /^https:\/\/my\.edisac\.com\/api\/.*/i,
+      //       handler: 'NetworkFirst',
+      //       options: {
+      //         cacheName: 'api-cache',
+      //         expiration: {
+      //           maxEntries: 50,
+      //           maxAgeSeconds: 24 * 60 * 60 // 24 heures
+      //         },
+      //         networkTimeoutSeconds: 10
+      //       }
+      //     },
+      //     {
+      //       urlPattern: /^https:\/\/my\.edisac\.com\/.*/i,
+      //       handler: 'StaleWhileRevalidate',
+      //       options: {
+      //         cacheName: 'static-cache',
+      //         expiration: {
+      //           maxEntries: 100,
+      //           maxAgeSeconds: 30 * 24 * 60 * 60 // 30 jours
+      //         }
+      //       }
+      //     }
+      //   ]
+      // }
     })
   ],
   build: {
