@@ -751,7 +751,7 @@
                             <td width="150px">
                                 <v-select  
                                 variant="outlined"
-                                :items="['gl_naturepieceg','gl_etablissement','numero','gp_tiers','marque','theme','rayon','famille','sousfamille','ga_codearticle','couleur','codebarre','gp_librepiece1','gp_librepiece3','gl_collection','annee']"
+                                :items="['gl_naturepieceg','gl_etablissement','numero','gp_tiers','code_commercial','marque','theme','rayon','famille','sousfamille','ga_codearticle','couleur','codebarre','gp_librepiece1','gp_librepiece3','gl_collection','annee']"
                                 density="compact"
                                 label="Axe X"
                                 v-model="axe.x"
@@ -774,7 +774,7 @@
                             </td>
                             
                             <td width="160px" style="margin-left: 10px;"> 
-                                <v-text-field :disabled="authorized.modif" density="compact" v-model="filtreSingleParams.gp_tiers" label="Code Client" type="text" variant="outlined"></v-text-field>
+                                <v-text-field :disabled="authorized.modif" density="compact" v-model="filtreSingleParams.gp_tiers" label="Code Client" type="text" variant="outlined" clearable></v-text-field>
                             </td>
                             <td width="160px" style="margin-left:10px;">
                                 <v-combobox clearable    chips    multiple
@@ -826,7 +826,7 @@
     </v-dialog>
     <div  class="text-center" >
         <!-- max-width="600" width="600" -->
-        <v-dialog v-model="dialogueFiltreTiers" width="600"  >
+        <v-dialog v-model="dialogueFiltreTiers" width="600"  :persistent="loading">
             <v-card  prepend-icon="mdi-shopping-search" 
             text="Veillez changer les dates"
             title="Filtrage"
