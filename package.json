@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite --host",
     "build": "vite build",
+    "build:pwa": "vite build --mode production",
     "preview": "vite preview"
   },
   "dependencies": {
@@ -37,6 +38,7 @@
     "vuedraggable": "^4.1.0",
     "vuetify": "^3.7.6",
     "vuex": "^4.0.2",
+    "workbox-window": "^7.4.0",
     "xlsx": "^0.18.5"
   },
   "devDependencies": {
@@ -45,6 +47,7 @@
     "postcss": "^8.5.3",
     "tailwindcss": "^4.0.8",
     "vite": "^6.0.5",
+    "vite-plugin-pwa": "^1.2.0",
     "vite-plugin-vue-devtools": "^7.6.8"
   }
 }

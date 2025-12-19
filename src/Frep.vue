@@ -150,7 +150,6 @@
                     </v-btn>
                 </v-col>
                 <v-col  cols="12" md="2" sm="12">
-                    
                     <v-combobox
                         clearable
                         chips
@@ -2426,8 +2425,6 @@
             // console.log(response.data.articles);
             
             store.commit('addArticles',response.data.articles) 
-            console.log(response.data.articles);
-            
             taillesToAddTab.value=response.data.taillesToAddTab
             colorsToAddTab.value=response.data.colorsToAddTab
             taillesToAddTabFilter.value=response.data.taillesToAddTab.sort((a,b)=>{ return a.code_taille-b.code_taille})
