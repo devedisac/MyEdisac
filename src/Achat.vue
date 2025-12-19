@@ -1917,7 +1917,7 @@ import { Ean13 } from '@syncfusion/ej2-barcode-generator';
     let couleursTab=ref([])
     let ean13Tab=ref([])
     async function getArticles(marque){
-        console.log(marque)
+        // console.log(marque)
         colorsToAddTab.value=[]
         colorsToAddTabFilter.value=[]
         colorsToAddTabFilterSelected.value=[]
@@ -1937,7 +1937,7 @@ import { Ean13 } from '@syncfusion/ej2-barcode-generator';
         };
         return   axios.request(config)
         .then((response) => {
-            console.log(response.data);
+            // console.log(response.data);
             
             store.commit('addArticles',response.data.articles) 
             taillesToAddTab.value=response.data.taillesToAddTab
@@ -2033,7 +2033,7 @@ import { Ean13 } from '@syncfusion/ej2-barcode-generator';
         };
         return   axios.request(config)
         .then((response) => {
-            console.log(response.data);
+            // console.log(response.data);
             // achat.value.articles=response.data.data
             // store.commit('addArticlesFrep',response.data)
 
@@ -2051,7 +2051,7 @@ import { Ean13 } from '@syncfusion/ej2-barcode-generator';
         };
         return   axios.request(config)
         .then((response) => {
-            console.log(response.data);
+            // console.log(response.data);
             achat.value.articles=response.data.data
             // store.commit('addArticlesFrep',response.data)
 
@@ -2073,11 +2073,11 @@ import { Ean13 } from '@syncfusion/ej2-barcode-generator';
         },
         data : data
         }
-        console.log(data);
+        // console.log(data);
         
         return axios.request(config)
         .then((response) => { 
-            console.log(response.data);
+            // console.log(response.data);
 
             updateExportDateQte(fabricant)
             repartEdited.value=[]
@@ -2098,11 +2098,11 @@ import { Ean13 } from '@syncfusion/ej2-barcode-generator';
         },
         data : data
         }
-        console.log(data);
+        // console.log(data);
         
         return axios.request(config)
         .then((response) => { 
-            console.log(response.data);
+            // console.log(response.data);
             updateExportDateQte()
         })
         .catch((error) => {
@@ -2110,7 +2110,7 @@ import { Ean13 } from '@syncfusion/ej2-barcode-generator';
         });
     }
     function checkingLogIn(){
-        console.log(store.state.user);
+        // console.log(store.state.user);
         
         let data = JSON.stringify({
             "username": store.state.user.username,

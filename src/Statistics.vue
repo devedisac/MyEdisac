@@ -1802,7 +1802,7 @@ async function getStatsTiers(type,tiers){
                 }else{
                     statsTiers.value=response.data.stats
                     tiersTable.value=response.data.tiersTable
-                    console.log(tiersTable.value);
+                    // console.log(tiersTable.value);
                     
                     dialogStatsTiers.value=true;
                     loading.value=false

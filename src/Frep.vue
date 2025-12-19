@@ -2402,7 +2402,7 @@
         })
     }
     async function getArticles(){
-        console.log(filtreParams.value.code_marque.split(" - ").splice(0,1));
+        // console.log(filtreParams.value.code_marque.split(" - ").splice(0,1));
         
         colorsToAddTab.value=[]
         colorsToAddTabFilter.value=[]
@@ -2423,7 +2423,7 @@
         };
         return   axios.request(config)
         .then((response) => {
-            console.log(response.data.articles);
+            // console.log(response.data.articles);
             
             store.commit('addArticles',response.data.articles) 
             taillesToAddTab.value=response.data.taillesToAddTab

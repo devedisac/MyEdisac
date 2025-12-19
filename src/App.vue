@@ -103,7 +103,7 @@ const getArticles=()=>{
         };
         return   axios.request(config)
         .then((response) => {
-            console.log( 'fetching recherche');    
+            // console.log( 'fetching recherche');    
         store.commit('addmarques',Object.keys(response.data).map((x) => x +" - " +response.data[x][Object.keys(response.data[x])[0]].marque));
         themes.value=[]
         for (const keys in response.data) {
@@ -113,7 +113,7 @@ const getArticles=()=>{
             }
         }
         store.commit('addThemes',themes) 
-        console.log( 'fetched');        
+        // console.log( 'fetched');        
         store.commit('updateWaiting') 
         })
         .catch((error) => {
@@ -147,7 +147,7 @@ const getArticles=()=>{
             store.commit('addRayons',rayons)
             store.commit('addFamilles',familles)
             store.commit('addSousFamilles',sousFamilles)
-            console.log( 'fetched'); 
+            // console.log( 'fetched'); 
             
 
         })
@@ -159,7 +159,7 @@ const getArticles=()=>{
         };
         return   axios.request(config)
         .then((response) => {
-          console.log(response.data);
+          // console.log(response.data);
           
           store.commit('addThemes',response.data.recherche.themesList) 
           store.commit('addmarques',response.data.recherche.marquesList) //Object.keys(response.data).map((x) => x +" - " +response.data[x][Object.keys(response.data[x])[0]].marque));
@@ -178,7 +178,7 @@ const getArticles=()=>{
 
     const sendGlobalID=()=>{
     let data = {countId:store.state.countId}
-    console.log(data);
+    // console.log(data);
     
     let config = {
     method: 'post',
@@ -191,7 +191,7 @@ const getArticles=()=>{
     }
     return axios.request(config)
     .then((response) => { 
-        console.log(response);
+        // console.log(response);
         
     })
     .catch((error) => {

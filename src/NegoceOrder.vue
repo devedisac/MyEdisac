@@ -19,6 +19,7 @@
             <v-combobox
                 clearable
                 chips
+                multiple
                 label="Saison"
                 :items="['E24','E25','E26','H24','H25','H26']"
                 v-model="filtre.saison"
@@ -29,6 +30,7 @@
             <v-combobox
                 clearable
                 chips
+                multiple
                 label="Marque"
                 :items="['ETRIER','CAMELEON','WOOMEN']"
                 v-model="filtre.marque"
