@@ -736,6 +736,7 @@
     <v-dialog
         v-model="dialogStatsTiers"
         width="auto"
+        persistent
     >
         <v-card
         prepend-icon="'mdi-google-analytics"
@@ -884,12 +885,14 @@
                     <div class="d-flex justify-space-between w-100">
                         <v-btn 
                             text="Annuler"
-                            @click="dialogueFiltreTiers=false"
+                            @click="loading=false;dialogueFiltreTiers=false"
                             color="warning"
                         ></v-btn>
                         <v-btn 
                             text="Lancer la recherche"
-                            @click="loading=true;dialogErreur=false;getStatsTiers('rechercherNegoces',filtreSingleParams.gp_tiers);dialogueFiltreTiers=false"
+                            :loading="loading"
+                            :disabled="loading"
+                            @click="loading=true;dialogErreur=false;getStatsTiers('rechercherNegoces',filtreSingleParams.gp_tiers)"
                             color="primary"
                         ></v-btn>
                     </div>
@@ -1789,7 +1792,7 @@
         const fileName = `negoces_export_${getCurrentDateYYYYMMDD()}.xlsx`;
         XLSX.writeFile(workbook, fileName);
         
-        console.log(`✅ Fichier exporté : ${fileName} avec ${filteredData.length} lignes`);
+        // console.log(`✅ Fichier exporté : ${fileName} avec ${filteredData.length} lignes`);
     };
 
     // Version simplifiée sans styles avancés
@@ -2012,7 +2015,8 @@
     async function getStatsTiers(type,tiers){
         filtreSingleParams.value.gp_tiers=tiers
         axe.value={x:'gp_librepiece3',y:'gl_qtestock'};
-         let url = `https://my.edisac.com/api/statistics/${type}`
+        let url = `http://localhost:8282/apimyedisac/statistics/${type}`
+        // let url = `https://my.edisac.com/api/statistics/${type}`
         let config = {
             method: 'post',
             url: url,
@@ -2024,9 +2028,11 @@
                     statsTable.value=response.data.statsTable
                     statsTableFiltred.value=statsTable.value
                     // console.log(statsTable.value);
+                    loading.value=false 
+                    dialogueFiltreTiers.value=false
                     readyToExport.value=true
                     dialogStatsTiers.value=true;
-                    loading.value=false 
+                    
                 }else{
                     dialogErreur.value=true
                     loading.value=false 
