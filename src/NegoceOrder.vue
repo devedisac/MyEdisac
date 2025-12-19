@@ -774,7 +774,7 @@
                                 <v-text-field :disabled="authorized.modif" density="compact" v-model="filtreSingleParams.gp_tiers" label="Code Client" type="text" variant="outlined"></v-text-field>
                             </td>
                             <td width="160px" style="margin-left:10px;">
-                                <v-combobox clearable    chips
+                                <v-combobox clearable    chips    multiple
                                     label="Saison"
                                     :items="['SAIH22','SAIH23','SAIH24','SAIH25','SAIH26','SAIE22','SAIE23','SAIE24','SAIE25','SAIE26']"
                                     v-model="filtreSingleParams.gp_librepiece3"
@@ -838,7 +838,7 @@
                             <v-text-field clearable type="text" label="Commercial" style="margin-top: -40px" v-model="filtreSingleParams.code_commercial" variant="outlined" density="compact"></v-text-field>
                         </v-col>
                         <v-col cols="12" md="4" sm="12">
-                             <v-combobox clearable    chips
+                             <v-combobox clearable    chips    multiple
                                 label="Marque"
                                 :items="['ETRIER','WOOMEN','CAMELEON']"
                                 v-model="filtreSingleParams.marque"
@@ -849,9 +849,9 @@
                     </v-row>  
                     <v-row>
                         <v-col cols="12" md="4" sm="12">
-                            <v-combobox clearable    chips
+                            <v-combobox clearable    chips    multiple
                                 label="Nature"
-                                :items="['CC','BLC']"
+                                :items="['CC - Commande','BLC - Livraison','AVS - Avoir Stock','AVC - Avoir Client']"
                                 v-model="filtreSingleParams.gl_naturepieceg"
                                 variant="outlined" density="compact"
                                 style="margin-top: -40px"
@@ -867,7 +867,7 @@
                             ></v-combobox>
                         </v-col>
                         <v-col cols="12" md="4" sm="12">
-                            <v-combobox clearable    chips
+                            <v-combobox clearable    chips    multiple
                                 label="Saison"
                                 :items="['SAIH22','SAIH23','SAIH24','SAIH25','SAIH26','SAIE22','SAIE23','SAIE24','SAIE25','SAIE26']"
                                 v-model="filtreSingleParams.gp_librepiece3"
@@ -1676,14 +1676,167 @@
         } 
     })
     const exportToExcel = (excelData) => {
-        const worksheet = XLSX.utils.json_to_sheet(excelData);
+    // Définir les champs à exporter avec leurs en-têtes en français
+        const fieldsToExport = [
+            { key: 'gl_naturepieceg', header: 'Nature Document' },
+            { key: 'date_livraison', header: 'Date Livraison' },
+            { key: 'numero', header: 'Numéro' },
+            { key: 'gp_librepiece3', header: 'Saison' },
+            { key: 'etablissement', header: 'Établissement' },
+            { key: 'marque', header: 'Marque' },
+            { key: 'rayon', header: 'Rayon' },
+            { key: 'ga_familleniv3', header: 'Code-Sous-Famille' },
+            { key: 'sousfamille', header: 'Sous-Famille' },
+            { key: 'theme', header: 'Thème' },
+            { key: 'ga_codearticle', header: 'Code Article' },
+            { key: 'codefourn', header: 'Réf Fournisseur' },
+            { key: 'couleur', header: 'Couleur' },
+            { key: 'taille', header: 'Taille' },
+            { key: 'codebarre', header: 'Code-barres' },
+            { key: 'cab_secondaire', header: 'CAB Secondaire' },
+            { key: 'gl_qtestock', header: 'Quantité' },    
+            { key: 'gl_puhtnet', header: 'PU HT Net' },
+            { key: 'gl_totalht', header: 'TOTAL HT Net' }
+        ];
+
+        // Filtrer et formater les données
+        const filteredData = excelData.map(item => {
+            const row = {};
+            fieldsToExport.forEach(field => {
+                const value = item[field.key];
+                
+                // Formater les dates si nécessaire
+                if (field.key === 'date_livraison' && value) {
+                    // Convertir la date en format lisible
+                    const date = new Date(value);
+                    if (!isNaN(date.getTime())) {
+                        row[field.header] = date.toLocaleDateString('fr-FR');
+                    } else {
+                        row[field.header] = value;
+                    }
+                } else if (field.key === 'gl_qtestock' || field.key === 'gl_puhtnet' || field.key ===  'gl_totalht') {
+                    // Formater les nombres
+                    const numValue = parseFloat(value);
+                    row[field.header] = isNaN(numValue) ? 0 : numValue;
+                } else {
+                    // Valeur textuelle
+                    row[field.header] = value !== undefined && value !== null ? value : '';
+                }
+            });
+            return row;
+        });
+
+        // Créer la feuille Excel
+        const worksheet = XLSX.utils.json_to_sheet(filteredData);
         
+        // Appliquer les styles aux en-têtes
+        const range = XLSX.utils.decode_range(worksheet['!ref']);
+        const headerStyle = {
+            font: { bold: true, color: { rgb: "FFFFFF" } },
+            fill: { fgColor: { rgb: "2E75B6" } }, // Bleu
+            alignment: { horizontal: "center", vertical: "center" },
+            border: {
+                top: { style: "thin", color: { rgb: "000000" } },
+                bottom: { style: "thin", color: { rgb: "000000" } },
+                left: { style: "thin", color: { rgb: "000000" } },
+                right: { style: "thin", color: { rgb: "000000" } }
+            }
+        };
+
+        // Appliquer le style aux en-têtes (première ligne)
+        for (let C = range.s.c; C <= range.e.c; ++C) {
+            const cellAddress = XLSX.utils.encode_cell({ r: 0, c: C });
+            if (worksheet[cellAddress]) {
+                worksheet[cellAddress].s = headerStyle;
+            }
+        }
+
+        // Ajuster la largeur des colonnes automatiquement
+        const colWidths = [];
+        for (let C = range.s.c; C <= range.e.c; ++C) {
+            let maxLength = 0;
+            
+            // Vérifier la longueur de l'en-tête
+            const headerCell = XLSX.utils.encode_cell({ r: 0, c: C });
+            if (worksheet[headerCell] && worksheet[headerCell].v) {
+                maxLength = Math.max(maxLength, worksheet[headerCell].v.toString().length);
+            }
+            
+            // Vérifier la longueur des données
+            for (let R = 1; R <= range.e.r; ++R) {
+                const cellAddress = XLSX.utils.encode_cell({ r: R, c: C });
+                if (worksheet[cellAddress] && worksheet[cellAddress].v) {
+                    maxLength = Math.max(maxLength, worksheet[cellAddress].v.toString().length);
+                }
+            }
+            
+            // Ajouter un peu de marge
+            colWidths.push({ wch: Math.min(Math.max(maxLength + 2, 10), 50) });
+        }
+        worksheet['!cols'] = colWidths;
+
+        // Ajouter un filtre automatique
+        worksheet['!autofilter'] = { ref: XLSX.utils.encode_range(range) };
+
+        // Créer le classeur
+        const workbook = XLSX.utils.book_new();
+        const sheetName = `Export_Negoces_${getCurrentDateYYYYMMDD()}`;
+        XLSX.utils.book_append_sheet(workbook, worksheet, sheetName.substring(0, 31)); // Limite à 31 caractères
+
+        // Exporter le fichier
+        const fileName = `negoces_export_${getCurrentDateYYYYMMDD()}.xlsx`;
+        XLSX.writeFile(workbook, fileName);
         
+        console.log(`✅ Fichier exporté : ${fileName} avec ${filteredData.length} lignes`);
+    };
+
+    // Version simplifiée sans styles avancés
+    const exportToExcelSimple = (excelData) => {
+        const fieldsToExport = [
+            'gl_naturepieceg',
+            'date_livraison',
+            'numero',
+            'gp_librepiece3',
+            'etablissement',
+            'marque',
+            'rayon',
+            'ga_familleniv3',
+            'sousfamille',
+            'theme',
+            'ga_codearticle',
+            'codefourn',
+            'couleur',
+            'taille',
+            'codebarre',
+            'cab_secondaire',
+            'gl_qtestock',
+            'gl_pmrp'
+        ];
+
+        // Filtrer les données
+        const filteredData = excelData.map(item => {
+            const row = {};
+            fieldsToExport.forEach(field => {
+                row[field] = item[field] !== undefined ? item[field] : '';
+            });
+            return row;
+        });
+
+        const worksheet = XLSX.utils.json_to_sheet(filteredData);
         const workbook = XLSX.utils.book_new();
         
-        XLSX.utils.book_append_sheet(workbook, worksheet, `EXPORT_STATS_`);
+        XLSX.utils.book_append_sheet(workbook, worksheet, 'Export');
         XLSX.writeFile(workbook, `negoces_${getCurrentDateYYYYMMDD()}.xlsx`);
     };
+
+// Fonction pour obtenir la date au format YYYYMMDD
+// function getCurrentDateYYYYMMDD() {
+//     const now = new Date();
+//     const year = now.getFullYear();
+//     const month = String(now.getMonth() + 1).padStart(2, '0');
+//     const day = String(now.getDate()).padStart(2, '0');
+//     return `${year}${month}${day}`;
+// }
     function getCurrentDateYYYYMMDD() {
         const today = new Date();
         const year = today.getFullYear();
@@ -1855,17 +2008,14 @@
     }
     let statsTableFiltred=ref([])
     async function getStatsTiers(type,tiers){
-        // console.log(type,tiers);
-        
         filtreSingleParams.value.gp_tiers=tiers
         axe.value={x:'gp_librepiece3',y:'gl_qtestock'};
-         let url = `https://my.edisac.com/api/statistics/${type}`
+         let url = `http://localhost:8282/apimyedisac/statistics/${type}`
         let config = {
             method: 'post',
             url: url,
             data:filtreSingleParams.value
         }
-       
         return axios.request(config)
             .then((response) => { 
                 if(response.data.statsTable.length>0){
