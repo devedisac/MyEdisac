@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Edisac Hors Ligne</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            padding: 50px;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        h1 { color: #666; }
+        button {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>⚠️ Mode Hors Ligne</h1>
+        <p>Vous êtes actuellement hors ligne. Certaines fonctionnalités sont limitées.</p>
+        <p>Les données seront synchronisées dès que la connexion sera rétablie.</p>
+        <button onclick="location.reload()">Réessayer</button>
+        <button onclick="window.history.back()">Retour</button>
+    </div>
+</body>
+</html>
