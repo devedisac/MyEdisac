@@ -2012,7 +2012,7 @@
     async function getStatsTiers(type,tiers){
         filtreSingleParams.value.gp_tiers=tiers
         axe.value={x:'gp_librepiece3',y:'gl_qtestock'};
-         let url = `http://localhost:8282/apimyedisac/statistics/${type}`
+         let url = `https://my.edisac.com/api/statistics/${type}`
         let config = {
             method: 'post',
             url: url,
