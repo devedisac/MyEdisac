@@ -412,14 +412,15 @@
                 </v-tabs-window-item>
                 <v-tabs-window-item value="tab_3">
                     <div width="1000px">
-                        <v-data-table v-if="false"
+                        <!-- <v-data-table v-if="false"
                             :headers="headers"
                             :items="statsTable"
                             
                             density="compact"
                             item-key="name"
                         ></v-data-table>
-                        <Pivot></Pivot>
+                        <Pivot></Pivot> -->
+                        <PivotTable></PivotTable>
                     </div>
                 </v-tabs-window-item>
             </v-tabs-window> 
@@ -1073,7 +1074,7 @@ import {
         LinearScale 
     } from 'chart.js'
 import { Pie, Bar } from 'vue-chartjs'
-import Pivot from './components/Pivot.vue';
+import PivotTable from './components/PivotTable.vue';
 // import Achat12 from './Achat12.vue';
 
 const isBarChart = ref(false)

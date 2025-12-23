@@ -57,7 +57,22 @@
                             multiple
                             >
                                 <v-expansion-panel >
-                                    <v-expansion-panel-title color="primary">Réception</v-expansion-panel-title>
+                                    <v-expansion-panel-title color="primary">
+                                        <template v-slot:actions="{ expanded }">
+                                            <v-btn 
+                                            @click.stop="dialogStatsTiers=true"
+                                            variant="tonal"
+                                            size="small"
+                                            class="mr-2"
+                                            icon="mdi-google-analytics"
+                                            >
+                                            </v-btn>
+                                            <v-icon :icon="expanded ? 'mdi-chevron-up' : 'mdi-chevron-down'"></v-icon>
+                                        </template>
+                                        
+                                        <!-- Contenu du titre -->
+                                        <span>Réception</span>
+                                    </v-expansion-panel-title>
                                     <v-expansion-panel-text v-if="selected">
                                         <div v-if="selected">
                                             <v-row >
@@ -303,14 +318,107 @@
         </v-card>
       </v-dialog>
     </div>
+     <v-dialog
+        v-model="dialogStatsTiers"
+        width="auto"
+        persistent
+    >
+        <v-card
+        prepend-icon="'mdi-google-analytics"
+        title="Statistiques Second Life"
+        >
+        <v-card-text>
+            <div width="900px">
+                <table>
+                    <tbody>
+                        <tr>
+                            <!-- <v-btn density="compact" @click="statsToGet='all';dialogueFiltre=true" icon="mdi-plus" style="margin-top: 15px;" ></v-btn> -->
+                            <td width="150px">
+                                <v-select  
+                                variant="outlined"
+                                :items="['etablissement','marque','code_sousfamille','code_famille','couleur','statut','grade']"
+                                density="compact"
+                                label="Axe X"
+                                v-model="axe.x"
+                                ></v-select>
+                            </td>
+                            <td width="150px" style="margin-left: 10px;">
+                                <v-select
+                                    variant="outlined"
+                                    :items="['achat_euro','vte_euro','qte']"
+                                    density="compact"
+                                    label="Axe Y"
+                                    v-model="axe.y"
+                                ></v-select>
+                            </td>
+                            <td width="70px">
+                                <v-switch  v-model="isBarChart" :label="isBarChart ? '📊' : '🥧'"></v-switch>
+                            </td>
+                            <td width="70px">
+                                <v-switch  v-model="axe.showPercent" :label="axe.showPercent ? '%' : '€'"></v-switch>
+                            </td>
+                            <!-- <td width="160px" style="margin-left: 10px;"> 
+                                <v-text-field :disabled="authorized.modif" density="compact" v-model="filtreSingleParams.gp_tiers" label="Code Client" type="text" variant="outlined" clearable></v-text-field>
+                            </td>
+                            <td width="160px" style="margin-left:10px;">
+                                <v-combobox clearable    chips    multiple
+                                    label="Saison"
+                                    :items="['SAIH22','SAIH23','SAIH24','SAIH25','SAIH26','SAIE22','SAIE23','SAIE24','SAIE25','SAIE26']"
+                                    v-model="filtreSingleParams.gp_librepiece3"
+                                    variant="outlined" density="compact"
+                                ></v-combobox>
+                            </td> -->
+                            <!-- <v-btn style="margin-top: 15px;margin-left: 10px;"
+                                density="compact"
+                                :loading="loading"
+                                :disabled="!filtreSingleParams.gp_tiers&&!filtreSingleParams.gp_librepiece3"
+                                @click="loading=true;dialogErreur=false;getStatsTiers('rechercherNegoces',filtreSingleParams.gp_tiers)"
+                                aria-label="Refresh"
+                                icon="mdi-refresh"
+                            ></v-btn>
+                            <v-btn  density="compact" style="margin-top: 15px;;margin-left: 10px;" color="green" @click="exportToExcel(statsTable)" >
+                                <v-icon icon="mdi-file-excel"></v-icon>
+                            </v-btn> -->
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div   class="chart-chart-container-pie">
+                <div style="height: 400px">
+                    <Pie  v-if="!isBarChart" :data="chartDataStats" :options="pieOptions" />
+                    <Bar  v-if="isBarChart" :data="chartDataStats" :options="barOptions" />
+                </div>
+            </div>
+        </v-card-text>
+            <template v-slot:actions>
+                <v-btn
+                class="ms-auto"
+                text="Ok"
+                @click="dialogStatsTiers = false"
+                ></v-btn>
+            </template>
+        </v-card>
+    </v-dialog>
 </template>
 <script setup>
 import { ref,watch } from 'vue';
 import store from './store';
-import { onMounted } from 'vue';
+import { onMounted, computed } from 'vue';
 import axios from 'axios';
+import {
+    Chart as ChartJS,
+        Title,
+        Tooltip,
+        Legend,
+        ArcElement,
+        BarElement,
+        CategoryScale,
+        LinearScale 
+    } from 'chart.js'
+    import { Pie, Bar } from 'vue-chartjs'
 
 let rechercher=ref()
+let grapheType=ref()
 let listeReceptions=ref(store.state.listeReceptions.receptions.sort((a,b)=>{return b.reception.numeroBon-a.reception.numeroBon}))
 watch(rechercher,()=>{
     let regex = new RegExp(rechercher.value, "i")
@@ -335,7 +443,13 @@ let itemsStatus=ref(['En cours','Refusé','Validé','Proposition'])
 let bonReception=ref()
 let title=ref()
 let mdpSaisie=ref()
-
+let dialogStatsTiers=ref(false)
+let axe=ref({
+        x:'etablissement',
+        y:'qte',
+        showPercent:false
+    })
+const isBarChart = ref(false)
 let headers=ref([
     { key: 'marque',title: 'Marque'},
     { key: 'theme', title: 'Thème' },
@@ -409,6 +523,8 @@ function getReceptions(){
     return   axios.request(config)
     .then((response) => {
         store.commit('addListeReceptions',response.data)
+        statsTable.value=response.data
+        statsTableFiltred.value=response.data
         listeReceptions.value=store.state.listeReceptions.receptions.sort((a,b)=>{return b.reception.numeroBon-a.reception.numeroBon})
         store.commit('updateWaiting')  
 
@@ -417,7 +533,112 @@ function getReceptions(){
     console.log(error);
     });
 }
+const chartDataStats = computed(() => {
+            const data = chartData2()
+            return {
+                labels: data.tabTheme,
+                datasets: [{
+                label: `Données ${axe.value.showPercent?'% ':''}`,
+                data: data.tabQte,
+                backgroundColor: data.colorTab
+                }]
+            }
+        })
 
+    ChartJS.register(
+        Title,
+        Tooltip,
+        Legend,
+        ArcElement,
+        BarElement,
+        CategoryScale,
+        LinearScale
+    )
+
+    const pieOptions = {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: { position: 'right' }
+        }
+    }
+
+    const barOptions = {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+            y: { beginAtZero: true }
+        }
+    }
+    let statsTable=ref([])
+    let statsTableFiltred=ref([])
+    function chartData2() {
+        const qte = { autre: 0 };
+        const colorTab = [generateRandomColor()];
+        let sum = 0;
+        
+        const data = statsTableFiltred.value.data;
+        
+        
+        // Traitement unique
+        Object.values(data).forEach(item => {
+            if (!item || item[axe.value.x] === undefined) return;
+            if(item[axe.value.x] ){
+                const xVal = item[axe.value.x].toString();
+                const yVal = Number(item[axe.value.y]) || 0;
+                
+                if (!xVal) {
+                    qte.autre += yVal;
+                } else {
+                    if (!qte[xVal]) {
+                        colorTab.push(generateRandomColor());
+                        qte[xVal] = yVal;
+                    } else {
+                        qte[xVal] += yVal;
+                    }
+                }
+                sum += yVal;
+            }
+            
+        });
+        
+        // Nettoyage et retour
+        if (qte.autre === 0) {
+            delete qte.autre;
+            colorTab.shift();
+        }
+        
+        const tabTheme = Object.keys(qte);
+        let tabQte = Object.values(qte);
+        
+        if (axe.value.showPercent) {
+            const factor = 100 / sum;
+            tabQte = tabQte.map(value => value * factor);
+        }
+        // console.log({ tabTheme, colorTab, tabQte });
+        
+        return { tabTheme, colorTab, tabQte };
+        
+        // function getDataSource() {
+        //     return grapheType.value === 'tiers' 
+        //         ? tiersTable.value
+        //         : axe.value.source === 'GLOBAL'
+        //             ? statsTable.value
+        //             : statsTableFiltred.value;
+        // }
+        
+        function generateRandomColor() {
+            return '#' + ((Math.random() * 0xFFFFFF) << 0).toString(16).padStart(6, '0');
+        }
+    } 
+    
+    watch(
+        axe,
+        (newValue, oldValue) => {
+            chartData2()
+        },
+        { deep: true } // Important pour surveiller les changements dans l'objet
+    )
 async  function getPhotos (el){
 
     let config = {

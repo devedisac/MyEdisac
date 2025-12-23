@@ -6,6 +6,7 @@
     </div>
     <div class="col-11">
       <v-progress-linear  v-if="store.state.waiting"  color="antiquewhite" indeterminate></v-progress-linear>
+        <JsonToExcel v-if="['A'].find(el=>el==store.state.user.groupe)"></JsonToExcel>
         <div v-for="marque in store.state.articles">
           <div v-for="theme in marque">
             <h4 style="color:grey"> {{ theme[Object.keys(theme)[0]][Object.keys(theme[Object.keys(theme)[0]])[0]].marque }} | {{ theme[Object.keys(theme)[0]][Object.keys(theme[Object.keys(theme)[0]])[0]].theme }} </h4> 

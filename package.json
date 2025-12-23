@@ -10,6 +10,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@he-tree/vue3": "^1.2.9",
     "@mdi/font": "^7.4.47",
     "@mdi/js": "^7.4.47",
     "@popperjs/core": "^2.11.8",
@@ -26,6 +27,8 @@
     "fs-web": "^1.0.1",
     "html2pdf.js": "^0.10.2",
     "material-design-icons-iconfont": "^6.7.0",
+    "pivottable": "^2.23.0",
+    "plotly.js": "^3.3.1",
     "primevue": "^4.3.2",
     "vue": "^3.5.25",
     "vue-barcode-reader": "^1.0.3",
