@@ -55,10 +55,10 @@
                     <v-combobox density="compact" variant="outlined"  small-chips solo label="Promo" :items="itemPromos" v-model="codePromo" ></v-combobox>
                   </v-col>
                   <v-col>
-                    <v-text-field density="compact" prefix="%" label="Promo" type="number" solo v-model="promo" variant="outlined" ></v-text-field>
+                    <v-text-field density="compact" prefix="%" min="0" label="Promo" type="number" solo v-model="promo" variant="outlined" ></v-text-field>
                   </v-col>
                   <v-col>
-                    <v-btn   color="green" text="Exporter" @click="downloadFile('promo')"  ></v-btn>
+                    <v-btn  prepend-icon="mdi-file-excel" color="green" text="Exporter" @click="downloadFile('promo')"  ></v-btn>
                   </v-col>
                 <!-- <v-btn density="compact"  text="Annuler"  @click="exportDialog = false"  variant="plain"  color="secondary"></v-btn> -->
                 <!-- <v-autocomplete  chips  clearable small-chips  solo label="Promo" :items="itemPromos" v-model="codePromo"></v-autocomplete> -->
@@ -220,7 +220,7 @@ function downloadFile(type) {
                   CORRECTION: ''
                 }
                 data.push(soldeData)
-                fileName = `SOLDE_${date}_M.BENHAMADA`
+                fileName = `SOLDES_H25_${date}_${store.state.user.username}`
               }
             }
           }
