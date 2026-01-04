@@ -15,6 +15,7 @@ import Achat12 from "@/Achat12.vue";
 import Test from "@/Test.vue";
 import Stats from "@/Statistics.vue";
 import VirtualTable from '@/components/PivotInfo.vue';
+import Crosspoint from "@/components/Crosspoint.vue";
 
 const routes=[
   // {path:'/' , name: 'reception',component : ReceptionFripeMag},
@@ -34,6 +35,7 @@ const routes=[
   {path:'/validation' ,name: 'validationReception', component : ValidationReception},
   {path:'/crm' ,name: 'Statistics', component : Stats},
   {path:'/table' ,name: 'Table', component : VirtualTable},
+  {path:'/crp' ,name: 'Table', component : Crosspoint},
   {path: '/:pathMatch(.*)*', name: 'NotFound', component: Login}
   ]
 

@@ -27,7 +27,8 @@
                 <!-- <v-tab value="tab_0">Vuetify</v-tab> -->
                 <v-tab value="tab_1">TCD</v-tab>
                 <v-tab value="tab_2" @click="grapheType='etab';axe={x:'t_etablissement',y:'total_ttc_global'}"> Graphe</v-tab>
-                <!-- <v-tab value="tab_3">Tableau</v-tab> -->
+                <v-tab v-if="false" @click="dialogFields=true" >Tableau</v-tab>
+                <v-tab value="tab_4" >CrossPoint</v-tab>
             </v-tabs>
             <v-tabs-window v-model="tabEtabs">
                 <v-tabs-window-item value="tab_1">
@@ -54,7 +55,7 @@
                             <th width="50px" style="border: 0.1em solid">Nb.pass</th>
                             <th width="70px" style="border: 0.1em solid">D.Création</th>
                             <th width="70px" style="border: 0.1em solid">D.Modif</th>
-                            <th width="50px" style="border: 0.1em solid">Etab</th>
+                            <!-- <th width="50px" style="border: 0.1em solid">Etab</th> -->
                             <th width="70px" style="border: 0.1em solid">Prem.ACHAT</th>
                             <th width="70px" style="border: 0.1em solid">Dern.Achat</th>
                             <th width="50px" style="border: 0.1em solid">Nbre</th>
@@ -101,13 +102,13 @@
                             <td width="50px" style="border: 0.1em solid">
                                 <!-- <input type="text" size="4" v-model="filterTiers.gl_etablissement" @input="applyFilters"> -->
                             </td>
-                            <td width="70px" style="border: 0.1em solid"></td>
+                            <!-- <td width="70px" style="border: 0.1em solid"></td> -->
                             <td width="70px" style="border: 0.1em solid"></td>
                             <td width="50px" style="border: 0.1em solid">
                                 <input type="text" size="4" v-model="filterTiers.nb_ventes_global" @input="applyFilters">
                             </td>
                             <td width="50px" style="border: 0.1em solid">
-                                <input type="text" size="4" v-model="filterTiers.total_qtestock_global" @input="applyFilters">
+                                <input type="text" size="4" v-model="filterTiers.nb_qtestock_global" @input="applyFilters">
                             </td>
                             <td width="100px" style="border: 0.1em solid">
                                 <input type="text" size="4" v-model="filterTiers.total_ttc_global" @input="applyFilters">
@@ -151,11 +152,13 @@
                                 {{ tiers.t_datecreation ? tiers.t_datecreation.split('T')[0] : '' }}
                                 </td>
                                 <td width="70px" style="border: 0.1em solid">
-                                {{ tiers.t_datemodif ? tiers.t_datemodif.split('T')[0] : '' }}
+                                    {{ tiers.t_datemodif ? tiers.t_datemodif.split('T')[0] : '' }}
                                 </td>
-                                <td width="50px" style="border: 0.1em solid" @click="setVisible(tiers, 'allstats')" class="clickable">
-                                <v-icon class="iconAdd" icon="mdi-plus"></v-icon>
-                                </td>
+                                <!-- <td width="50px" style="border: 0.1em solid" 
+                                    @click="setVisible(tiers, 'allstats')" class="clickable"
+                                >
+                                    <v-icon class="iconAdd" icon="mdi-plus"></v-icon>
+                                </td> -->
                                 <td width="70px" style="border: 0.1em solid">
                                 {{ tiers.datepremachat.split('T')[0] }}
                                 </td>
@@ -163,15 +166,15 @@
                                 {{ tiers.datedernachat.split('T')[0] }}
                                 </td>
                                 <td width="50px" style="border: 0.1em solid">{{ tiers.nb_ventes_global }}</td>
-                                <td width="50px" style="border: 0.1em solid">{{ Number(tiers.total_qtestock_global).toFixed(0) }}</td>
+                                <td width="50px" style="border: 0.1em solid">{{ Number(tiers.nb_qtestock_global).toFixed(0) }}</td>
                                 <td width="100px" style="text-align: left; border: 0.1em solid">
                                 <span style="text-align: left;">€ </span>{{ tiers.total_ttc_global }}
                                 </td>
-                                <td width="100px" v-if="tiers.rayon_unique" style="border: 0.1em solid">{{ tiers.rayon_unique }}</td>
+                                <!-- <td width="100px" v-if="tiers.rayon_unique" style="border: 0.1em solid">{{ tiers.rayon_unique }}</td> -->
                             </tr>
                             
                             <!-- Lignes des établissements -->
-                            <tr v-for="etab in getVisibleEtabs(tiers.t_tiers)" :key="etab.gl_etablissement">
+                            <!-- <tr v-for="etab in getVisibleEtabs(tiers.t_tiers)" :key="etab.gl_etablissement">
                                 <td width="20px"></td>
                                 <td width="120px"></td>
                                 <td width="150px"></td>
@@ -197,7 +200,7 @@
                                 <td width="100px" style="text-align: left; border: 0.1em solid">
                                 <span style="text-align: left;">€ </span>{{ etab.total_ttc_etablissement }}
                                 </td>
-                            </tr>
+                            </tr> -->
                             </tbody>
                         </table>
                         </div>
@@ -370,7 +373,7 @@
                                         <v-select
                                             style="margin-left: 5px;"
                                             variant="outlined"
-                                            :items="['nb_ventes_global','total_ttc_global','total_qtestock_global']"
+                                            :items="['nb_ventes_global','total_ttc_global','nb_qtestock_global']"
                                             density="compact"
                                             label="Axe Y"
                                             v-model="axe.y"
@@ -411,17 +414,20 @@
                     </div>
                 </v-tabs-window-item>
                 <v-tabs-window-item value="tab_3">
-                    <div width="1000px">
-                        <!-- <v-data-table v-if="false"
-                            :headers="headers"
+                    <div max-width="1000px">
+                        <v-data-table 
+                            :headers="filtredHeadears"
                             :items="statsTable"
                             
                             density="compact"
                             item-key="name"
                         ></v-data-table>
-                        <Pivot></Pivot> -->
-                        <PivotTable></PivotTable>
+                        <!-- <Pivot></Pivot> -->
+                        <!-- <PivotTable></PivotTable> -->
                     </div>
+                </v-tabs-window-item>
+                <v-tabs-window-item value="tab_4">
+                    <Crosspoint></Crosspoint>
                 </v-tabs-window-item>
             </v-tabs-window> 
         </div>
@@ -907,11 +913,14 @@
                         </v-tabs-window-item>
                         <v-tabs-window-item value="tab_5">
                             <div class="d-flex justify-center">
-                                <v-col  cols="12" md="6" sm="12">
+                                <v-col  >
+                                    <v-checkbox label="Emailing" v-model="filtreParams.emailing"></v-checkbox>
+                                </v-col>
+                                <v-col  >
                                     <v-checkbox label="Téléphone" v-model="filtreParams.numTel"></v-checkbox>
                                 
                                 </v-col>
-                                <v-col  cols="12" md="6" sm="12">
+                                <v-col  >
                                     <v-checkbox label="Email" v-model="filtreParams.email"></v-checkbox>
                                 </v-col>
                             </div>
@@ -937,7 +946,14 @@
                         <v-btn 
                             v-if="tab == 'tab_6' && statsToGet!='all'"
                             text="Lancer la recherche"
-                            @click="tab=`tab_1`;getStats('statistiques_ventes_tiers_etablissement',1);dialogueFiltre=false"
+                            @click="tab=`tab_1`;getStats('statistiques_ventes_tiers',1);dialogueFiltre=false"
+                            color="primary"
+                        ></v-btn>
+                         <v-btn 
+                            prepend-icon="mdi-file-excel"
+                            v-if="tab == 'tab_6' && statsToGet!='all'"
+                            text="Export"
+                            @click="tab=`tab_1`;statsToGet='excel';getStats('statistiques_ventes_tiers',1);dialogueFiltre=false"
                             color="primary"
                         ></v-btn>
                         <v-btn 
@@ -946,6 +962,7 @@
                             @click="tab=`tab_1`;filtreSingleParams=filtreParams;filtreSingleParams.gp_tiers=null;getStatsTiers('search_ventes');dialogueFiltre=false"
                             color="primary"
                         ></v-btn>
+                        
                     </div>
                 </template>
             </v-card>
@@ -970,6 +987,88 @@
             </v-card>
             </v-dialog>
         </div> -->
+        <!-- <div  class="text-center">
+            <v-dialog
+                v-model="dialogExcel"
+                width="100"
+            >
+            <v-card>
+                <v-card-text >
+                    <v-tabs-window v-model="tabExcel" >
+                        <v-tabs-window-item value="tab_1">
+                                <v-row style="margin-top: 10px">
+                                    <v-col  cols="12" md="5" sm="12">
+                                        <v-text-field clearable type="date" label="Date Début" v-model="filtreParams.date_debut" variant="outlined"></v-text-field>
+                                    </v-col>
+                                    <v-col  cols="12" md="5" sm="12">
+                                        <v-text-field type="date" clearable  label="Date Fin" v-model="filtreParams.date_fin" variant="outlined"></v-text-field>
+                                    </v-col>
+                                </v-row>
+                                <v-row>
+                                    <v-col  cols="12" md="5" sm="12">
+                                        <v-checkbox style="margin-top: -45px"
+                                            v-model="exclureDate"
+                                            label="Exclure des dates"
+                                        ></v-checkbox>
+                                    </v-col>
+                                </v-row>
+                         
+                                <v-row v-if="exclureDate" style="margin-top: -45px;">
+                                    <v-col  cols="12" md="5" sm="12">
+                                        <v-text-field clearable type="date" label="Date Début Exclu" v-model="filtreParams.date_debut_exclu" variant="outlined"></v-text-field>
+                                    </v-col>
+                                    <v-col  cols="12" md="5" sm="12">
+                                        <v-text-field type="date" clearable  label="Date Fin Exclu" v-model="filtreParams.date_fin_exclu" variant="outlined"></v-text-field>
+                                    </v-col>
+                                </v-row>
+                        
+                        </v-tabs-window-item>
+                        <v-tabs-window-item value="tab_2">
+                                <v-row style="margin-top: 10px;">
+                                    <v-col  cols="12" md="6" sm="12">
+                                    </v-col>
+                                </v-row>
+                        </v-tabs-window-item>
+                    </v-tabs-window>
+                </v-card-text>                      
+                <template v-slot:actions>
+                    <div class="d-flex justify-space-between w-100">
+                        <v-btn
+                            text="Ok"
+                            @click="dialogExcel=false;statsToGet='TEL';dialogueFiltre=true"
+                        ></v-btn>
+                    </div>
+                </template>
+            </v-card>
+            </v-dialog>
+        </div> -->
+        <div  class="text-center">
+            <v-dialog
+                v-model="dialogFields"
+                width="400"
+            >
+            <v-card>
+                <v-card-title fixed>Champs ajoutés</v-card-title>
+                <v-card-text>
+                    <v-btn density="compact" style="margin: 2px;" v-for="value in filtredHeadears" @click="filtredHeadears=filtredHeadears.filter(el=>el.key!=value.key);headers.push(value)">{{ value.title }}</v-btn>
+                </v-card-text>
+                
+                <v-divider></v-divider>
+                <v-card-title fixed>Ajoutez des champs</v-card-title>
+                <v-card-text style="overflow-y: auto; max-height: 400px;">
+                    <v-btn density="compact" style="margin: 2px;" v-for="value in headers" @click="headers=headers.filter(el=>el.key!=value.key);filtredHeadears.push(value)">{{ value.title }}</v-btn>
+                </v-card-text>
+                <template v-slot:actions>
+                    <div class="d-flex justify-space-between w-100">
+                        <v-btn
+                            text="Ok"
+                            @click="dialogFields=false;tabEtabs='tab_3'"
+                        ></v-btn>
+                    </div>
+                </template>
+            </v-card>
+            </v-dialog>
+        </div>
         <div class="text-center">
             <v-dialog persistent v-model="dialogSpin" 
                 max-width="600"
@@ -1055,6 +1154,7 @@
                 ></v-img>
             </v-card>
         </v-dialog>
+        
     </div>
 </template>
 
@@ -1075,8 +1175,10 @@ import {
     } from 'chart.js'
 import { Pie, Bar } from 'vue-chartjs'
 import PivotTable from './components/PivotTable.vue';
-// import Achat12 from './Achat12.vue';
+import Crosspoint from './components/Crosspoint.vue';
 
+// import Achat12 from './Achat12.vue';
+let dialogFields=ref(false)
 const isBarChart = ref(false)
 let isPercent = ref(false)
 const stats = ref([])
@@ -1102,8 +1204,8 @@ let dialogErreur=ref(false)
 //     {code:'nb_ventes_etablissement Asc',libelle:'Qté Asc'},
 //     {code:'nb_ventes_etablissement Desc',libelle:'Qté Desc'}])
 let filtreParams=ref({
-        date_debut:'2025-10-01' ,
-        date_fin:'2025-10-31' ,
+        date_debut: getFirstAndLastDayOfMonth().firstDay ,
+        date_fin: getFirstAndLastDayOfMonth().lastDay ,
         date_debut_exclu: exclureDate.value?'2025-10-01':null ,
         date_fin_exclu: exclureDate.value?'2025-10-01':null ,
         gp_tiers:[] ,
@@ -1120,12 +1222,13 @@ let filtreParams=ref({
         cab_secondaire: null ,
         gl_collection: null ,
         motif_remise: null,
+        emailing:null,
         numTel: null,
         email: null,
-        orderby: null,
-        limit : 100
+        orderby: 'total_ttc_desc',
+        limit : null
 })
-const headers = [
+let headers =ref([
     { title: 'Cde Client', align: 'start', key: 'gp_tiers' },
     { title: 'Nom', align: 'end', key: 't_libelle' },
     { title: 'Prénom', align: 'end', key: 't_prenom' },
@@ -1138,10 +1241,48 @@ const headers = [
     { title: 'Nb.pass', align: 'end', key: 'nbrpassages'},
     { title: 'D.Création', align: 'end', key: 't_datecreation' },
     { title: 'D.Modif', align: 'end', key: 't_datemodif' },
-]
+    // { title: 'Rayon', align: 'end', key: 'rayon_unique' },
+])
+// let headers = [
+//     {  key: 'gp_tiers' },
+//     {  key: 't_libelle' },
+//     {  key: 't_prenom' },
+//     {  key: 't_sexe'},
+//     {  key: 't_anneenaissance' },
+//     { title: 'email', align: 'end', key: 't_telephone' },
+//     { title: 'email', align: 'end', key: 't_email' },
+//     { title: 'code Postal', align: 'end', key: 't_codepostal' },
+//     { title: 'Ratach', align: 'end', key: 't_etablissement' },
+//     { title: 'Nb.pass', align: 'end', key: 'nbrpassages'},
+//     { title: 'D.Création', align: 'end', key: 't_datecreation' },
+//     { title: 'D.Modif', align: 'end', key: 't_datemodif' },
+//     { title: 'Rayon', align: 'end', key: 'rayon_unique' },
+// ]
+function getFirstAndLastDayOfMonth(date = new Date()) {
+    // Premier jour du mois
+    const firstDay = new Date(date.getFullYear(), date.getMonth(), 1);
+    
+    // Dernier jour du mois
+    const lastDay = new Date(date.getFullYear(), date.getMonth() + 1, 0);
+    
+    // Formater en 'YYYY-MM-DD'
+    const formatDate = (dateObj) => {
+        const year = dateObj.getFullYear();
+        const month = String(dateObj.getMonth() + 1).padStart(2, '0');
+        const day = String(dateObj.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+    };
+    
+    return {
+        firstDay: formatDate(firstDay),
+        lastDay: formatDate(lastDay),
+        firstDayObj: firstDay,
+        lastDayObj: lastDay
+    };
+}
 let filtreSingleParams=ref({
-        date_debut:'2025-10-01' ,
-        date_fin:'2025-12-31' ,
+        date_debut: filtreParams.value.date_debut ,
+        date_fin:filtreParams.value.date_fin ,
         date_debut_exclu: exclureDate.value?'2025-10-01':null ,
         date_fin_exclu: exclureDate.value?'2025-10-01':null ,
         gp_tiers:[] ,
@@ -1158,6 +1299,7 @@ let filtreSingleParams=ref({
         cab_secondaire: null ,
         gl_collection: null ,
         motif_remise: null,
+        emailing:null,
         numTel: null,
         email: null,
         orderby: null,
@@ -1176,7 +1318,7 @@ let filterTiers=ref({
     gl_etablissement:null,
     t_codepostal:null,
     gl_totalttc:null,
-    total_qtestock_global:null,
+    nb_qtestock_global:null,
     total_ttc_global:null,
     nb_ventes_global:null
 
@@ -1201,113 +1343,198 @@ function checkTiers(value){
         }   
     }   
 }
+// function filterStatsTable() {
+//     const filters = filterTiers.value
+//     const data = statsTable.value
+//     // .slice(0, 5000)
+    
+//     // Filtrer le tableau
+//     statsTableFiltred.value = data.filter(item => { 
+//         if(item.t_tiers){
+//             return Object.keys(filters).every(key => {
+//                 const filterValue = filters[key]
+//                 let itemValue = item[key]
+                
+//                 // Si le filtre est null, undefined ou vide string, on ignore cette condition
+//                 if (filterValue === null || 
+//                     filterValue === undefined || 
+//                     filterValue === '' ||
+//                     (typeof filterValue === 'number' && isNaN(filterValue))) {
+//                     return true
+//                 }
+                
+//                 // Comparaison insensible à la casse pour les strings
+//                 itemValue?itemValue=itemValue.toString()
+//                 if (typeof filterValue === 'string' && typeof itemValue === 'string') {
+//                     // Vérification des opérateurs de comparaison (numérique ou textuel)
+//                     // Ajout de "!=" dans la regex de détection
+//                     if (filterValue.trim().match(/^[<>!]=?|=/)) {
+//                         try {
+//                             // Extraction de l'opérateur et de la valeur
+//                             // Modifié pour capturer tout ce qui suit l'opérateur (pas juste des nombres)
+//                             const match = filterValue.match(/^([<>!]=?|=)?\s*(.+)$/);
+                            
+//                             if (match) {
+//                                 const operator = match[1] || '=';
+//                                 const compareValueStr = match[2].trim();
+                                
+//                                 // Essayer de convertir en nombre pour les comparaisons numériques
+//                                 const compareValueNum = parseFloat(compareValueStr);
+//                                 const itemNum = parseFloat(itemValue);
+                                
+//                                 // Si les deux sont des nombres valides, faire une comparaison numérique
+//                                 if (!isNaN(compareValueNum) && !isNaN(itemNum)) {
+//                                     // Comparaison numérique
+//                                     switch (operator) {
+//                                         case '>':
+//                                             return itemNum > compareValueNum;
+//                                         case '>=':
+//                                             return itemNum >= compareValueNum;
+//                                         case '<':
+//                                             return itemNum < compareValueNum;
+//                                         case '<=':
+//                                             return itemNum <= compareValueNum;
+//                                         case '=':
+//                                             return itemNum === compareValueNum;
+//                                         case '!':
+//                                             return itemNum !== compareValueNum;
+//                                         case '<>':
+//                                             return itemNum != compareValueNum;
+//                                         default:
+//                                             return itemValue.toLowerCase().includes(filterValue.toLowerCase());
+//                                     }
+//                                 } else {
+//                                     // Comparaison textuelle avec opérateurs
+//                                     switch (operator) {
+//                                         case '=':
+//                                             // Égalité textuelle (insensible à la casse)
+//                                             return itemValue.toLowerCase() === compareValueStr.toLowerCase();
+//                                         case '!':
+//                                             // Différence textuelle (insensible à la casse)
+//                                             return itemValue.toLowerCase() !== compareValueStr.toLowerCase();
+//                                         case '<>':
+//                                             // Différence textuelle (insensible à la casse) - alias de !=
+//                                             return itemValue.toLowerCase() !== compareValueStr.toLowerCase();
+//                                         case '>':
+//                                             // Supérieur à (comparaison lexicographique)
+//                                             return itemValue.toLowerCase() > compareValueStr.toLowerCase();
+//                                         case '>=':
+//                                             // Supérieur ou égal à (comparaison lexicographique)
+//                                             return itemValue.toLowerCase() >= compareValueStr.toLowerCase();
+//                                         case '<':
+//                                             // Inférieur à (comparaison lexicographique)
+//                                             return itemValue.toLowerCase() < compareValueStr.toLowerCase();
+//                                         case '<=':
+//                                             // Inférieur ou égal à (comparaison lexicographique)
+//                                             return itemValue.toLowerCase() <= compareValueStr.toLowerCase();
+//                                         default:
+//                                             return itemValue.toLowerCase().includes(filterValue.toLowerCase());
+//                                     }
+//                                 }
+//                             }
+//                         } catch (e) {
+//                             // En cas d'erreur, retourne à la comparaison textuelle
+//                             console.warn('Erreur dans la comparaison:', e);
+//                         }
+//                     }
+                    
+//                     // Par défaut: comparaison textuelle insensible à la casse (contains)
+//                     return itemValue.toLowerCase().includes(filterValue.toLowerCase());
+//                 }
+                
+//                 // Comparaison exacte pour les autres types
+//                 return itemValue == filterValue
+//             })
+//         }
+//         // Vérifier chaque propriété du filtre
+        
+//     })
+    
+//     // console.log(`${statsTableFiltred.value.length} éléments filtrés sur ${data.length}`)
+//     return statsTableFiltred.value
+// }
 function filterStatsTable() {
     const filters = filterTiers.value
-    const data = statsTable.value.slice(0, 5000)
+    const data = statsTable.value
     
     // Filtrer le tableau
     statsTableFiltred.value = data.filter(item => { 
-        if(item.t_tiers){
-            return Object.keys(filters).every(key => {
-                const filterValue = filters[key]
-                let itemValue = item[key]
-                
-                // Si le filtre est null, undefined ou vide string, on ignore cette condition
-                if (filterValue === null || 
-                    filterValue === undefined || 
-                    filterValue === '' ||
-                    (typeof filterValue === 'number' && isNaN(filterValue))) {
-                    return true
-                }
-                
-                // Comparaison insensible à la casse pour les strings
-                itemValue=itemValue.toString()
-                if (typeof filterValue === 'string' && typeof itemValue === 'string') {
-                    // Vérification des opérateurs de comparaison (numérique ou textuel)
-                    // Ajout de "!=" dans la regex de détection
-                    if (filterValue.trim().match(/^[<>!]=?|=/)) {
-                        try {
-                            // Extraction de l'opérateur et de la valeur
-                            // Modifié pour capturer tout ce qui suit l'opérateur (pas juste des nombres)
-                            const match = filterValue.match(/^([<>!]=?|=)?\s*(.+)$/);
-                            
-                            if (match) {
-                                const operator = match[1] || '=';
-                                const compareValueStr = match[2].trim();
-                                
-                                // Essayer de convertir en nombre pour les comparaisons numériques
-                                const compareValueNum = parseFloat(compareValueStr);
-                                const itemNum = parseFloat(itemValue);
-                                
-                                // Si les deux sont des nombres valides, faire une comparaison numérique
-                                if (!isNaN(compareValueNum) && !isNaN(itemNum)) {
-                                    // Comparaison numérique
-                                    switch (operator) {
-                                        case '>':
-                                            return itemNum > compareValueNum;
-                                        case '>=':
-                                            return itemNum >= compareValueNum;
-                                        case '<':
-                                            return itemNum < compareValueNum;
-                                        case '<=':
-                                            return itemNum <= compareValueNum;
-                                        case '=':
-                                            return itemNum === compareValueNum;
-                                        case '!':
-                                            return itemNum !== compareValueNum;
-                                        case '<>':
-                                            return itemNum != compareValueNum;
-                                        default:
-                                            return itemValue.toLowerCase().includes(filterValue.toLowerCase());
-                                    }
-                                } else {
-                                    // Comparaison textuelle avec opérateurs
-                                    switch (operator) {
-                                        case '=':
-                                            // Égalité textuelle (insensible à la casse)
-                                            return itemValue.toLowerCase() === compareValueStr.toLowerCase();
-                                        case '!':
-                                            // Différence textuelle (insensible à la casse)
-                                            return itemValue.toLowerCase() !== compareValueStr.toLowerCase();
-                                        case '<>':
-                                            // Différence textuelle (insensible à la casse) - alias de !=
-                                            return itemValue.toLowerCase() !== compareValueStr.toLowerCase();
-                                        case '>':
-                                            // Supérieur à (comparaison lexicographique)
-                                            return itemValue.toLowerCase() > compareValueStr.toLowerCase();
-                                        case '>=':
-                                            // Supérieur ou égal à (comparaison lexicographique)
-                                            return itemValue.toLowerCase() >= compareValueStr.toLowerCase();
-                                        case '<':
-                                            // Inférieur à (comparaison lexicographique)
-                                            return itemValue.toLowerCase() < compareValueStr.toLowerCase();
-                                        case '<=':
-                                            // Inférieur ou égal à (comparaison lexicographique)
-                                            return itemValue.toLowerCase() <= compareValueStr.toLowerCase();
-                                        default:
-                                            return itemValue.toLowerCase().includes(filterValue.toLowerCase());
-                                    }
-                                }
-                            }
-                        } catch (e) {
-                            // En cas d'erreur, retourne à la comparaison textuelle
-                            console.warn('Erreur dans la comparaison:', e);
-                        }
-                    }
-                    
-                    // Par défaut: comparaison textuelle insensible à la casse (contains)
-                    return itemValue.toLowerCase().includes(filterValue.toLowerCase());
-                }
-                
-                // Comparaison exacte pour les autres types
-                return itemValue == filterValue
-            })
+        // Vérifier que l'item existe et a un t_tiers
+        if (!item || !item.t_tiers) {
+            return false
         }
-        // Vérifier chaque propriété du filtre
         
+        // Vérifier chaque propriété du filtre
+        return Object.keys(filters).every(key => {
+            const filterValue = filters[key]
+            let itemValue = item[key]
+            
+            // Si le filtre est vide, on ignore
+            if (filterValue == null || filterValue === '' || 
+                (typeof filterValue === 'number' && isNaN(filterValue))) {
+                return true
+            }
+            
+            // Gérer les valeurs null/undefined dans l'item
+            if (itemValue == null) {
+                itemValue = ''
+            }
+            
+            // Convertir en string pour la comparaison
+            const itemStr = String(itemValue)
+            const filterStr = String(filterValue)
+            
+            // Gestion des opérateurs de comparaison
+            const trimmedFilter = filterStr.trim()
+            
+            // Vérifier si c'est une comparaison avec opérateur
+            const operatorMatch = trimmedFilter.match(/^([<>!]=?|=)(.+)$/)
+            if (operatorMatch) {
+                const operator = operatorMatch[1]
+                const compareValue = operatorMatch[2].trim()
+                
+                // Essayer de comparer comme nombres
+                const itemNum = parseFloat(itemStr)
+                const compareNum = parseFloat(compareValue)
+                
+                if (!isNaN(itemNum) && !isNaN(compareNum)) {
+                    // Comparaison numérique
+                    switch (operator) {
+                        case '>': return itemNum > compareNum
+                        case '>=': return itemNum >= compareNum
+                        case '<': return itemNum < compareNum
+                        case '<=': return itemNum <= compareNum
+                        case '=': return itemNum === compareNum
+                        case '!=':
+                        case '!':
+                        case '<>': return itemNum !== compareNum
+                        default: return itemStr.toLowerCase().includes(compareValue.toLowerCase())
+                    }
+                } else {
+                    // Comparaison textuelle
+                    const itemLower = itemStr.toLowerCase()
+                    const compareLower = compareValue.toLowerCase()
+                    let regex=new RegExp(compareLower,'gmi')
+                    switch (operator) {
+                        case '=': return itemLower === compareLower
+                        case '!=':
+                        case '!': return !itemLower.match(regex)
+                        case '<>': return itemLower !== compareLower
+                        case '>': return itemLower > compareLower
+                        case '>=': return itemLower >= compareLower
+                        case '<': return itemLower < compareLower
+                        case '<=': return itemLower <= compareLower
+                        default: return itemLower.includes(compareLower)
+                    }
+                }
+            }
+            
+            // Recherche textuelle simple (contient)
+            return itemStr.toLowerCase().includes(trimmedFilter.toLowerCase())
+        })
     })
     
-    // console.log(`${statsTableFiltred.value.length} éléments filtrés sur ${data.length}`)
+    console.log(`${statsTableFiltred.value.length} éléments filtrés sur ${data.length}`)
     return statsTableFiltred.value
 }
     
@@ -1818,6 +2045,50 @@ async function getStatsTiers(type,tiers){
     // }
     
 }
+function validerFormatTelephone(numero) {
+  // Vérifie si le numéro est au format français ou belge
+  return numero.startsWith('33') || numero.startsWith('32');
+}
+function formaterTelephoneComplet(numero) {
+  if (!numero) return '';
+  
+  // Supprimer tous les caractères non numériques
+  const numeroNettoye = numero.toString().replace(/\D/g, '');
+  
+  // Si le numéro est déjà au format international avec +
+  if (numeroNettoye.startsWith('33') && numeroNettoye.length === 11) {
+    return '' + numeroNettoye;
+  }
+  
+  if (numeroNettoye.startsWith('32') && numeroNettoye.length === 11) {
+    return '' + numeroNettoye;
+  }
+  
+  // Si le numéro est au format international avec 00
+  if (numeroNettoye.startsWith('0033') && numeroNettoye.length === 13) {
+    return '33' + numeroNettoye.substring(4);
+  }
+  
+  if (numeroNettoye.startsWith('0032') && numeroNettoye.length === 13) {
+    return '32' + numeroNettoye.substring(4);
+  }
+  
+  // Appliquer les règles pour les numéros français et belges
+  if (numeroNettoye.startsWith('06') || numeroNettoye.startsWith('07')) {
+    // Vérifier que c'est un numéro français complet (10 chiffres)
+    if (numeroNettoye.length === 10) {
+      return '33' + numeroNettoye.substring(1);
+    }
+  } else if (numeroNettoye.startsWith('04')) {
+    // Vérifier que c'est un numéro belge complet (10 chiffres)
+    if (numeroNettoye.length === 10) {
+      return '32' + numeroNettoye.substring(1);
+    }
+  }
+  
+  // Retourner le numéro nettoyé pour les autres cas
+  return numeroNettoye;
+}
 async function getClients(code_tiers){   
 
     let url=    `https://my.edisac.com/api/clients`
@@ -1840,8 +2111,12 @@ async function getClients(code_tiers){
     });
 
 }
+let filtredHeadears=ref([])
+let excelDataToExport=ref([])
 async function getStats(type,page = 1){
 //   store.commit('updateWaiting')
+    filtredHeadears.value=[]
+    headers.value=[]
     dialogSpin.value=true
     let params = {
         ...filtreParams.value,
@@ -1852,12 +2127,14 @@ async function getStats(type,page = 1){
         ga_familleniv1: filtreParams.value.ga_familleniv1?filtreParams.value.ga_familleniv1.map(x=>x=x.split('-')[0].trim()):null  ,
         ga_familleniv2: filtreParams.value.ga_familleniv2?filtreParams.value.ga_familleniv2.map(x=>x=x.split('-')[0].trim()):null  ,
         ga_familleniv3: filtreParams.value.ga_familleniv3?filtreParams.value.ga_familleniv3.map(x=>x=x.split('-')[0].trim()):null ,
+        emailing: filtreParams.value.emailing?true:null,
         numTel: filtreParams.value.numTel?true:null,
         email: filtreParams.value.email?true:null
     }
-//   console.log(params);
+  console.log(params);
   
-  let url = `https://my.edisac.com/api/statistics/${type}?page=${page}`
+//   let url = `http://localhost:8282/apimyedisac/statistics/${type}?page=${page},statsToGet=${statsToGet.value}` 
+  let url = `https://my.edisac.com/api/statistics/${type}?page=${page},statsToGet=${statsToGet.value}`
   let config = {
     method: 'get',
     url: url,
@@ -1866,26 +2143,44 @@ async function getStats(type,page = 1){
   
   return axios.request(config)
     .then((response) => { 
+        // headers.value=Object.keys(response.data.tiersTable[0]).map(x=>x={title:x,key:x})
       const newData = response.data[Object.keys(response.data)[0]]
       const newDataTable = response.data.tiersTable
-      if (page === 1) {
-        // Première page .slice(0, 5000)
-        stats.value = newData
-        statsTable.value =newDataTable
-        statsTableFiltred.value=statsTable.value.slice(0, 5000)
-        // console.log(statsTableFiltred.value);
-        isVisible.value = true
-      } else {
-        // Pages suivantes
-        if (newData && newData.length > 0) {
-          stats.value = [...stats.value, ...newData]
-          statsTable.value = [...statsTable.value, ...newData]
-          statsTableFiltred.value=statsTable.value.slice(0, 5000)
-          
-          
-        } else {
-          hasMoreData.value = false
+      if(statsToGet.value=='excel'){
+        if(filtreParams.value.numTel&&!filtreParams.value.email){
+            excelDataToExport.value=newDataTable.map(x=>x={telephone:formaterTelephoneComplet(x.t_telephone)}).filter(item => validerFormatTelephone(item.telephone));
+        }else if(filtreParams.value.email){
+            excelDataToExport.value=newDataTable.map(x=>x={Prenom:x.t_prenom,Nom:x.t_libelle,Email:x.t_email,Telephone:formaterTelephoneComplet(x.t_telephone),Etablissement:x.t_etablissement}).filter(item => item.Email!='')
         }
+        else{
+            excelDataToExport.value=newDataTable.map(x=>x={Prenom:x.t_prenom,Nom:x.t_libelle,Email:x.t_email,Telephone:formaterTelephoneComplet(x.t_telephone),Etablissement:x.t_etablissement})
+        }
+        
+        exportToExcel(excelDataToExport.value)
+      }else{
+            // console.log(response.data.tiersTable)
+            stats.value = newData
+            statsTable.value =newDataTable
+            statsTableFiltred.value=statsTable.value
+            isVisible.value = true
+        // if (page === 1) {
+        //     console.log(response.data.tiersTable);
+            
+        //     stats.value = newData
+        //     statsTable.value =newDataTable
+        //     statsTableFiltred.value=statsTable.value
+        //     // .slice(0, 5000)
+        //     isVisible.value = true
+        // } else {
+        //     // Pages suivantes
+        //     if (newData && newData.length > 0) {
+        //     stats.value = [...stats.value, ...newData]
+        //     statsTable.value = [...statsTable.value, ...newData]
+        //     statsTableFiltred.value=statsTable.value
+        //     } else {
+        //     hasMoreData.value = false
+        //     }
+        // }
       }
       dialogSpin.value=false
     //   store.commit('updateWaiting')
@@ -2084,12 +2379,13 @@ const lastPage = () => {
 
 onMounted(() => {
   // Initialiser l'observer après le montage
-  setTimeout(() => {
-    initObserver()
-  }, 100)
+//   setTimeout(() => {
+//     initObserver()
+//   }, 100)
   
-  // Charger les premières données
-  loadInitialData()
+  // Charger les premières données 
+//   loadInitialData()
+getStats('statistiques_ventes_tiers',1)
 })
 
 onUnmounted(() => {

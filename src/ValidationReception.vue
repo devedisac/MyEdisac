@@ -274,11 +274,7 @@
                                 </template>
                             </v-dialog>
                             <div class="text-center pa-4">
-                                <!-- <v-btn @click="validerArticles();dialogFinale=true;terminer=true"  block  color="success" :disabled="terminer||store.state.articlesFripe.length==0||!email||!store.state.signature.exist" >
-                                Valider 
-                                </v-btn> -->
-                                
-                            
+
                                 <v-dialog
                                     v-model="dialogEmail"
                                     width="auto"
@@ -336,7 +332,7 @@
                             <td width="150px">
                                 <v-select  
                                 variant="outlined"
-                                :items="['etablissement','marque','code_sousfamille','code_famille','couleur','statut','grade']"
+                                :items="['etablissement','marque','code_sousfamille','designation','code_famille','famille','couleur','statut','grade']"
                                 density="compact"
                                 label="Axe X"
                                 v-model="axe.x"
