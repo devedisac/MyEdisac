@@ -2264,7 +2264,7 @@ import { Ean13 } from '@syncfusion/ej2-barcode-generator';
         });
     }
     async function getAchat (){
-        let url=    `http://localhost:8282/apimyedisac/getachat`
+        let url=    `https://my.edisac.com/api/getachat`
         let config = {
         method: 'get',
         url: url,
@@ -2288,7 +2288,7 @@ import { Ean13 } from '@syncfusion/ej2-barcode-generator';
         let config = {
         method: 'post',
         maxBodyLength: Infinity,
-        url: 'http://localhost:8282/apimyedisac/getachat',
+        url: 'https://my.edisac.com/api/getachat',
         headers: { 
             'Content-Type': 'application/json'
         },

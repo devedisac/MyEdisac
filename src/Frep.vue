@@ -2414,7 +2414,7 @@
         {   
             marques:filtreParams.value.code_marque.split(" - ").splice(0,1)
         }
-        let url=    `http://localhost:8282/apimyedisac/articlesdeep`
+        let url=    `https://my.edisac.com/api/articlesdeep`
         let config = {
         method: 'get',
         url: url,
@@ -2537,7 +2537,7 @@
         let config = {
             method: 'post',
             maxBodyLength: Infinity,
-            url: 'http://localhost:8282/apimyedisac/freparticles',
+            url: 'https://my.edisac.com/api/freparticles',
             headers: { 
                 'Content-Type': 'application/json'
             },

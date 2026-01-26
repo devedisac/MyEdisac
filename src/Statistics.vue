@@ -2108,7 +2108,7 @@ async function getStatsFiltres(typeStats,type){
     }
   console.log(params);
   
-  let url = `http://localhost:8282/apimyedisac/statistics/${typeStats}` 
+  let url = `https://my.edisac.com/api/statistics/${typeStats}` 
 //   let url = `https://my.edisac.com/api/statistics/${type}?page=${page},statsToGet=${statsToGet.value}`
   let config = {
     method: 'get',
@@ -2131,7 +2131,7 @@ async function getStatsFiltres(typeStats,type){
     })
 }
 async function exportClient(){
-  let url = `http://localhost:8282/apimyedisac/clients` 
+  let url = `https://my.edisac.com/api/clients` 
 //   let url = `https://my.edisac.com/api/statistics/${type}?page=${page},statsToGet=${statsToGet.value}`
   let config = {
     method: 'post',
@@ -2164,7 +2164,7 @@ async function getStats(type,page = 1){
     }
   console.log(params);
   
-  let url = `http://localhost:8282/apimyedisac/statistics/${type}?page=${page},statsToGet=${statsToGet.value}` 
+  let url = `https://my.edisac.com/api/statistics/${type}?page=${page},statsToGet=${statsToGet.value}` 
 //   let url = `https://my.edisac.com/api/statistics/${type}?page=${page},statsToGet=${statsToGet.value}`
   let config = {
     method: 'get',
