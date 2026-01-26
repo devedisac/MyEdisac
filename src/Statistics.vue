@@ -459,7 +459,7 @@
     >
         <v-card
         :prepend-icon="`${tabTiers=='tab_3'?'mdi-account-file-text':'mdi-google-analytics'}`"
-        :title="`${tabTiers=='tab_3'?'Fiche':'Statistiques'} ${filtreSingleParams.gp_tiers&&filtreSingleParams.gp_tiers.length==1?'Client : '+tiersTable[0].t_prenom+' '+tiersTable[0].t_libelle+ ' '+tiersTable[0].gp_tiers:' Générale' }` "
+        :title="`${tabTiers=='tab_3'?'Fiche':'Statistiques'} ${filtreSingleParams.gp_tiers&&filtreSingleParams.gp_tiers.length==1?'Client : '+(tiersTable[0].t_prenom?tiersTable[0].t_prenom:'')+' '+tiersTable[0].t_libelle+ ' '+tiersTable[0].gp_tiers:' Générale' }` "
         >
         <v-card-text v-if="statsTiersDialog">
                 <v-tabs v-model="tabTiers" bg-color="grey" height="30">
@@ -648,7 +648,7 @@
                             </v-col> 
                             
                             <v-col  cols="12"  md="2">
-                                <v-text-field density="compact" variant="outlined" label="TVA" v-model="tiers.t_siret"></v-text-field>
+                                <v-text-field density="compact" variant="outlined" label="TVA" v-model="tiers.t_siret" :rules="[v => !v || /^BE\d{10}$/.test(v) || 'Format: BE0123456789']"></v-text-field>
                             </v-col>
                              <v-col  cols="12"  md="1">
                                 <v-checkbox density="compact" variant="outlined" label="Emailing" v-model="tiers.t_emailing"></v-checkbox>
