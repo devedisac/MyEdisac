@@ -2,13 +2,13 @@
     
   <div class="container" width="400" v-if="['A'].find(el=>el==store.state.user.groupe)">
 
-        <h4 style="text-align: center;">{{store.state.frep.title.libelle}}</h4>
+        <!-- <h4 style="text-align: center;">{{store.state.frep.title.libelle}}</h4>
         <h4 style="text-align: center;">{{ store.state.frep.title.saison }}</h4>
         <h6 style="text-align: center;">{{ store.state.frep.title.dateModif }}</h6>
         <div  class="input-group input-group-sm mb-3">
             <button style="width: 150px;" @click="getCommandeNegoce(numneg)" class="btn btn-outline-secondary" type="button" id="button-addon1">getCommandeNegoce</button>
             <input v-model="numneg"  class="form-control form-control-sm" type="text" >
-        </div>
+        </div> -->
         
     <!-- </v-card> -->
     <v-progress-linear  v-if="store.state.waiting"  color="antiquewhite" indeterminate></v-progress-linear>
@@ -2414,12 +2414,14 @@
         {   
             marques:filtreParams.value.code_marque.split(" - ").splice(0,1)
         }
-        let url=    `https://my.edisac.com/api/articlesdeep`
+        let url=    `http://localhost:8282/apimyedisac/articlesdeep`
         let config = {
         method: 'get',
         url: url,
         params:params
         };
+        console.log(config);
+        
         return   axios.request(config)
         .then((response) => {
             // console.log(response.data.articles);
@@ -2535,7 +2537,7 @@
         let config = {
             method: 'post',
             maxBodyLength: Infinity,
-            url: 'https://my.edisac.com/api/freparticles',
+            url: 'http://localhost:8282/apimyedisac/freparticles',
             headers: { 
                 'Content-Type': 'application/json'
             },

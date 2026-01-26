@@ -41,11 +41,20 @@
             <div class="upload-icon">🏗️</div>
             <h3>Base FREP</h3>
             <p>Chargez les données FREP depuis l'API ou un fichier</p>
-            <input v-model="marque"  class="form-control form-control-sm" type="text" >
+             <v-combobox
+                  clearable
+                  chips
+                  label="Marque"
+                  :items="store.state.marques"
+                  v-model="filtreParams.code_marque"
+                  variant="outlined"
+                  density="compact"
+              ></v-combobox> 
+            <!-- <input v-model="marque"  class="form-control form-control-sm" type="text" > -->
             
             <div class="frep-actions">
               <button 
-                @click="getArticles()" 
+                @click="marque=filtreParams.code_marque.split('-')[0].trim();getArticles()" 
                 :disabled="isLoadingFrep"
                 class="action-btn primary"
               >
@@ -463,28 +472,28 @@ watch(marque,()=>{
     store.commit('addmarque',marque.value)
 })
 async function getArticles(){
-        isLoadingFrep.value = true
-        let params=
-        {   
-            marques:store.state.marque
-        }
-        let url=    `https://my.edisac.com/api/articlesdeep`
-        let config = {
-        method: 'get',
-        url: url,
-        params:params
-        };
-        return   axios.request(config)
-        .then((response) => {
-            console.log(response.data);
-            frepData.value=response.data.articles
-            isLoadingFrep.value = false
-        })
-        .catch((error) => {
-        console.log(error);
-        });
-        
+    isLoadingFrep.value = true
+    let params=
+    {   
+        marques:filtreParams.value.code_marque.split(" - ").splice(0,1)
     }
+    let url=    `https://my.edisac.com/api/articlesdeep`
+    let config = {
+    method: 'get',
+    url: url,
+    params:params
+    };
+    return   axios.request(config)
+    .then((response) => {
+        console.log(response.data);
+        frepData.value=response.data.articles
+        isLoadingFrep.value = false
+    })
+    .catch((error) => {
+    console.log(error);
+    });
+    
+}
 
 
 
@@ -579,6 +588,20 @@ function convertTabToStructuredJSON(tab) {
     
     return result;
 }
+  let filtreParams=ref({
+      etablissement: [] ,
+      code_acheteur: null ,
+      code_pole: null ,
+      code_marque: '731 - ETRIER',
+      code_theme:null ,
+      code_rayon: null ,
+      code_famille: null ,
+      code_sousfamille: null ,
+      reference:null ,
+      collection: null ,
+      enStock : null,
+      monStock : null
+  })
 let newCAB=ref('CAB0')
 const findInFrep = (article) => {
   const codemarque = article.CODE_MARQUE

@@ -1,6 +1,6 @@
 <template>
-    
-  <div class="container" style="margin-top: 50px;" v-if="['A','D'].find(el=>el==store.state.user.groupe)">
+    <!-- v-if="['A','D'].find(el=>el==store.state.user.groupe)" -->
+  <div class="container" style="margin-top: 50px;" >
     <v-progress-linear  v-if="store.state.waiting"  color="antiquewhite" indeterminate></v-progress-linear>
    
     <v-expansion-panels
@@ -37,7 +37,7 @@
                                 <table>
                                     <tbody>
                                         <tr>
-                                            <th width="100" style="background-color:#FFF4D7">Thème : </th>
+                                            <th width="100" style="background-color:#FFF4D7"> <span><v-icon class="iconAdd" icon="mdi-plus" @click="store.state.marque=theme[Object.keys(theme)[0]][Object.keys(theme[Object.keys(theme)[0]])[0]].code_marque;dialogAjout=true;fournisseur=theme[Object.keys(theme)[0]][Object.keys(theme[Object.keys(theme)[0]])[0]].code_fournisseur;selectArticle()"></v-icon></span>Thème : </th>
                                             <th width="200" style="background-color:#FFF4D7">{{theme[Object.keys(theme)[0]][Object.keys(theme[Object.keys(theme)[0]])[0]].theme}} </th>
                                             <th width="100" style="background-color:#FFF4D7">Code Thème :</th>
                                             <th width="100" style="background-color:#FFF4D7">{{theme[Object.keys(theme)[0]][Object.keys(theme[Object.keys(theme)[0]])[0]].code_theme}}</th>
@@ -70,7 +70,7 @@
                                         </tr>
                                         <tr> 
                                             <th width="100" style="border: 0.1em   solid;background-color:#DDE2ED;" >{{refs[Object.keys(refs)[0]].ref_fourn}}</th>
-                                            <th width="100" colspan="1" style="border: 0.1em  solid;background-color:#DDE2ED;">{{refs[Object.keys(refs)[0]].codearticle  }}</th>
+                                            <th width="100" colspan="1" style="border: 0.1em  solid;background-color:#DDE2ED;"><v-icon @click="store.state.marque=refs[Object.keys(refs)[0]].code_marque;dialogAjout=true;fournisseur=refs[Object.keys(refs)[0]].code_fournisseur;articleRef=refs[Object.keys(refs)[0]];selectArticle(refs[Object.keys(refs)[0]].code_theme,null,refs[Object.keys(refs)[0]].code_fournisseur)" class="iconAdd" icon="mdi-plus" ></v-icon>{{refs[Object.keys(refs)[0]].codearticle  }}</th>
                                             <th width="50" style="border: 0.1em  solid;background-color:#DDE2ED;">{{ refs[Object.keys(refs)[0]].code_rayon }}
                                             </th>
                                             <th width="50" style="border: 0.1em  solid;background-color:#DDE2ED;">{{ refs[Object.keys(refs)[0]].code_sousfamille }}
@@ -101,7 +101,7 @@
                                         <tr>
                                             <th width="100"  style="border: 0.1em solid; background-color:#E6F3E6;">Image
                                             </th>
-                                            <th width="50" :colspan="refs[Object.keys(refs)[0]].taille?0:3"  style="border: 0.1em  solid; background-color:#E6F3E6;" class="iconAdd">couleur </th>
+                                            <th width="50" :colspan="refs[Object.keys(refs)[0]].taille?0:3"  style="border: 0.1em  solid; background-color:#E6F3E6;" class="iconAdd" @click="store.state.marque=refs[Object.keys(refs)[0]].code_marque;dialogAjout=true;fournisseur=refs[Object.keys(refs)[0]].code_fournisseur;articleRef=refs[Object.keys(refs)[0]];selectArticle(refs[Object.keys(refs)[0]].code_theme,refs[Object.keys(refs)[0]].codearticle,refs[Object.keys(refs)[0]].code_fournisseur)" ><v-icon icon="mdi-plus" ></v-icon>couleur </th>
                                             <th v-if="refs[Object.keys(refs)[0]].taille" width="50" style="border: 0.1em  solid; background-color:#E6F3E6;">taille</th>
                                             <th v-if="refs[Object.keys(refs)[0]].taille" width="50" style="border: 0.1em  solid; background-color:#E6F3E6;">T. Fourn</th>
                                             <th width="50" style="border: 0.1em  solid; background-color:#E6F3E6;">Repart</th>
@@ -211,6 +211,7 @@
                                                 type="number"
                                                 class="form-control fs-6 text-end"
                                                 placeholder="0"
+                                                v-model="getLibelleFournisseur(fabricant,2).remise_pied"
                                                 @change="updateFraisPortRemise(fabricant, $event, 'remise_pied')"
                                             />
                                             <span class="input-group-text">%</span>
@@ -436,7 +437,88 @@
           </v-card>
       </v-dialog>
     </div>
-  
+  <div  class="text-center" >
+      <v-dialog  v-model="dialogAjout" width="auto" >
+        <v-card  prepend-icon="mdi-plus" 
+        :text="tab=='art'?`Veulliez saisir l'article à ajouter`:(tab=='three'?`Veulliez choisir le thème à ajouter`:(tab=='two'?`Veulliez choisir la référence à ajouter`:`Veuillez saisir la qté de chaque couleur`))"
+        title="Ajout Articles"
+        >
+        <v-card>
+            <v-card-text >
+                <div v-if="tab=='art'" class="input-group input-group-sm mb-3">
+                    <input size="5"  v-model="rechercherArticle"  class="form-control form-control-sm" type="text" :style="[rechercherArticleStatut.statut?{'color':'red'}:{}]"> 
+                </div>
+                <div v-if="tab!='art'" class="input-group input-group-sm mb-3" height="10px">
+                    <input size="5"  v-model="rechercher"  class="form-control form-control-sm" type="text" >
+                    <div v-if="tab=='one'">
+                        <input v-model="EAN13Choice" style="margin: 0.4rem;" type="checkbox" id="scales" name="scales" checked />
+                        <label style="font:1rem Fira Sans,sans-serif;" for="scales">ean13</label>
+                    </div>
+                </div>
+                <div v-if="rechercherArticleStatut.statut" style="text-align: center;color: red;">
+                    <p>{{ rechercherArticleStatut.msg }}</p>
+                </div>
+            <v-tabs-window v-model="tab" >
+                <v-tabs-window-item value="one">
+                    <v-card class="scroll-box">  
+                        <table height="auto">
+                            <tbody>
+                                <tr v-for="color in articleToAddTabFilter" >
+                                    <td  >
+                                        
+                                        <div class="input-group input-group-sm mb-3">
+                                            <button style="width: 150px;" @click="color.qte_commande++" class="btn btn-outline-secondary" type="button" id="button-addon1">{{ `${color.taille?color.code_couleur+"-"+color.couleur+"-"+color.taille:color.code_couleur+"-"+color.couleur}` }}</button>
+                                            <input  v-if="EAN13Choice" :style="[gererateEAN13(color.ean13_y2).erreur?{'color':'red','width': '120px'}:{'color':'green','width': '120px'}]" v-model="color.ean13_y2"  class="form-control form-control-sm" type="text" ></input>
+                                            <input  style="width: 70px;" v-model="color.qte_commande"  min="0" class="form-control form-control-sm" type="number" ></input>
+                                            <input disabled style="width: 50px;" v-model="color.stock.DEPO"  min="0" class="form-control form-control-sm" type="number" ></input>
+                                            <!-- <span ><v-icon style="margin-top: 8px;margin-left: 8px;" :icon="etatStock(color).icon" size="small" :color="etatStock(color).color"></v-icon></span> -->
+                                            
+                                        </div>
+                                        <p  v-if="EAN13Choice&&gererateEAN13(color.ean13_y2).erreur" style="color:red;height: 2px;text-align: center;">Vérifiez le code ean13</p>    
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </v-card>   
+                </v-tabs-window-item>
+                <v-tabs-window-item value="two" scrollable>
+                   <v-card class="scroll-box">
+                    <table height="auto">
+                        <tbody>
+                            <tr v-for="ref in articleToAddTabFilter">
+                                <td  width="300" >
+                                    
+                                    <div class="input-group input-group-sm mb-3">
+                                        <button style="width: 150px;" @click="tab='one';selectArticle(ref.theme,ref.code,null )" class="btn btn-outline-secondary" type="button" id="button-addon1">{{ ref.code  }}</button>
+                                        <input disabled v-model="ref.libelle"  class="form-control form-control-sm" type="text" >
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                   </v-card> 
+                </v-tabs-window-item>
+                <v-tabs-window-item value="three" height="400">
+                    <v-card class="scroll-box">
+                        <div v-for="theme in articleToAddTabFilter" style="margin-top: 1px;">
+                            <div  class="input-group input-group-sm mb-3">
+                                <button style="width: 150px;" @click="tab='one';selectArticle(theme.code)" class="btn btn-outline-secondary" type="button" id="button-addon1">{{ theme.code  }}</button>
+                                <input disabled="true" v-model="theme.libelle"  class="form-control form-control-sm" type="text" >
+                            </div>
+                        </div>
+                    </v-card>
+                </v-tabs-window-item>
+            </v-tabs-window>
+            </v-card-text>
+        </v-card>
+        <template v-slot:actions>
+            <v-btn class="ms-auto" text="Annuler" @click="dialogAjout = false" style="text-align: left;"></v-btn>
+            <v-btn v-if="tab!='art'" class="ms-auto" text="Ajouter" @click="addArticle();dialogAjout = false"></v-btn>
+            <v-btn v-if="tab=='art'" class="ms-auto" text="Ajouter" @click="getArticle()"></v-btn>
+        </template>
+        </v-card>
+      </v-dialog>
+    </div> 
 </template>
 <script setup>
     import { reactive, onMounted, ref, computed, watch, toRaw } from 'vue'
@@ -456,6 +538,7 @@ import { Ean13 } from '@syncfusion/ej2-barcode-generator';
     let deleteDialog=ref(false)
     let message=ref()
     let srcImage=ref()
+    let fournisseur=ref()
     let imageDialog=ref(false)
     let commandeNotExist=ref({exist:false,numero:''})
     let statDialog=ref(false)
@@ -520,9 +603,13 @@ import { Ean13 } from '@syncfusion/ej2-barcode-generator';
             tab.value='dup2'
         }
     }
-    let marque=ref()
-    watch(marque,()=>{
-        store.commit('addmarque',marque.value)
+    let code_marque=ref()
+    
+    
+    watch(code_marque,()=>{
+        console.log(code_marque.value);
+        
+        store.commit('addmarque',code_marque.value)
     })
     function validerModifRef(){
         console.log(newRef.value);
@@ -907,7 +994,15 @@ import { Ean13 } from '@syncfusion/ej2-barcode-generator';
         const day = String(today.getDate()).padStart(2, '0');
         return `${year}${month}${day}`;
     }
+    function gererateEAN13(cab){
 
+        let ean=Number(cab)
+        let ean13=ean.toString().substring(0,12)
+        let c=Number(ean13[0])+Number(ean13[2])+Number(ean13[4])+Number(ean13[6])+Number(ean13[8])+Number(ean13[10])
+        let b= 3*(Number(ean13[1])+Number(ean13[3])+Number(ean13[5])+Number(ean13[7])+Number(ean13[9])+Number(ean13[11]))
+        let cle=(10-(b+c)%10)%10
+        return ean13+cle.toString()!=cab&&cab!=''?{erreur:true,color:'red'}: {erreur:false}
+    }
     // const exportToExcel = (fabricant) => {
     //   const flatData = flattenArticles(fabricant);
 
@@ -1212,6 +1307,43 @@ import { Ean13 } from '@syncfusion/ej2-barcode-generator';
     }
     const loading = ref(false)
     function addArticle(){
+        // console.log(fournisseur.value)
+        // console.log(store.state.marque)
+        // console.log(articleToAdd.value)
+        console.log(achat.value.articles[fournisseur.value])
+      for(let art in articleToAdd.value){
+        if(articleToAdd.value[art].qte_commande){
+            if(!achat.value.articles[fournisseur.value][store.state.marque][articleToAdd.value[art].code_theme]){
+                console.log('1')
+                achat.value.articles[fournisseur.value][store.state.marque]={
+                    ...achat.value.articles[fournisseur.value][store.state.marque],
+                    [articleToAdd.value[art].code_theme]: achat.value.articles[fournisseur.value][store.state.marque][articleToAdd.value[art].code_theme]=
+                    {...achat.value.articles[fournisseur.value][store.state.marque][articleToAdd.value[art].code_theme],
+                        [articleToAdd.value[art].reference_y2]:{
+                            [articleToAdd.value[art].codebarre]:articleToAdd.value[art]
+                        }
+                    }
+                }
+                
+            }else if(!achat.value.articles[fournisseur.value][store.state.marque][articleToAdd.value[art].code_theme][articleToAdd.value[art].reference_y2]){               
+                console.log('2')
+                achat.value.articles[fournisseur.value][store.state.marque][articleToAdd.value[art].code_theme]=
+                {...achat.value.articles[fournisseur.value][store.state.marque][articleToAdd.value[art].code_theme],
+                    [articleToAdd.value[art].reference_y2]:{
+                        [articleToAdd.value[art].codebarre]:articleToAdd.value[art]
+                    }
+                }
+            }else if(!achat.value.articles[fournisseur.value][store.state.marque][articleToAdd.value[art].code_theme][articleToAdd.value[art].reference_y2][articleToAdd.value[art].codebarre]){             
+                console.log('3')
+                achat.value.articles[fournisseur.value][store.state.marque][articleToAdd.value[art].code_theme][articleToAdd.value[art].reference_y2]=
+                {...achat.value.articles[fournisseur.value][store.state.marque][articleToAdd.value[art].code_theme][articleToAdd.value[art].reference_y2],
+                    [articleToAdd.value[art].codebarre]:articleToAdd.value[art]
+                }
+            }
+        }
+      }
+    }
+    function addArticle1(){
         if(calculQte().statut){
         for(let art in articleToAddTabFilter.value){
             if(calculQteColor(articleToAddTabFilter.value[art]).statut){
@@ -1356,7 +1488,109 @@ import { Ean13 } from '@syncfusion/ej2-barcode-generator';
     }
     let articleRef=ref()
     let newRef=ref()
-    function selectArticle(article,theme,codeArticle){
+    function selectArticle(theme,codeArticle){
+        console.log(theme,codeArticle)
+        
+        rechercher.value=''
+        rechercherArticleStatut=ref({statut:false,msg:''})
+        if(codeArticle){
+            articleToAddTab.value=[]
+
+            tab.value="one"
+            for(let art in store.state.articles[store.state.marque][theme][codeArticle]){
+                if(!achat.value.articles[fournisseur.value][store.state.marque][theme]){
+                    store.state.articles[store.state.marque][theme][codeArticle][art]={
+                        ...store.state.articles[store.state.marque][theme][codeArticle][art],
+                        date: articleRef.value.date,
+                        saison: articleRef.value.saison,
+                        refinterne: articleRef.value.refinterne,
+                        type_commande: articleRef.value.type_commande,
+                        code_fournisseur: articleRef.value.code_fournisseur,
+                        etablissement: articleRef.etablissement,
+                        codearticle: store.state.articles[store.state.marque][theme][codeArticle][art].reference_y2,
+                        qte_commande:0,
+                        promo: {base: 0, promo: 0, code: ''},
+                        remise_pied:articleRef.value.remise_pied,
+                        remise_ligne:0,
+                        stock_DEPO:store.state.articles[store.state.marque][theme][codeArticle][art].stock.DEPO?store.state.articles[store.state.marque][theme][codeArticle][art].stock.DEPO:0,
+                        frais_port: 0
+                        }
+                        articleToAddTab.value.push(store.state.articles[store.state.marque][theme][codeArticle][art])
+                }else{
+                    if(!achat.value.articles[fournisseur.value][store.state.marque][theme][codeArticle]){
+                    store.state.articles[store.state.marque][theme][codeArticle][art]={
+                        ...store.state.articles[store.state.marque][theme][codeArticle][art],
+                        date: articleRef.value.date,
+                        saison: articleRef.value.saison,
+                        refinterne: articleRef.value.refinterne,
+                        type_commande: articleRef.value.type_commande,
+                        code_fournisseur: articleRef.value.code_fournisseur,
+                        etablissement: articleRef.value.etablissement,
+                        codearticle: store.state.articles[store.state.marque][theme][codeArticle][art].reference_y2,
+                        qte_commande:0,
+                        promo: {base: 0, promo: 0, code: ''},
+                        remise_pied:articleRef.value.remise_pied,
+                        remise_ligne:0,
+                        stock_DEPO:store.state.articles[store.state.marque][theme][codeArticle][art].stock.DEPO?store.state.articles[store.state.marque][theme][codeArticle][art].stock.DEPO:0,
+                        frais_port: 0
+                        }
+                        articleToAddTab.value.push(store.state.articles[store.state.marque][theme][codeArticle][art])
+                    }else{
+                        if(!achat.value.articles[fournisseur.value][store.state.marque][theme][codeArticle][art]){
+                            store.state.articles[store.state.marque][theme][codeArticle][art]={
+                                ...store.state.articles[store.state.marque][theme][codeArticle][art],
+                                date: articleRef.value.date,
+                                saison: articleRef.value.saison,
+                                refinterne: articleRef.value.refinterne,
+                                type_commande: articleRef.value.type_commande,
+                                code_fournisseur: articleRef.value.code_fournisseur,
+                                etablissement: articleRef.value.etablissement,
+                                codearticle: store.state.articles[store.state.marque][theme][codeArticle][art].reference_y2,
+                                qte_commande:0,
+                                promo: {base: 0, promo: 0, code: ''},
+                                remise_pied:articleRef.value.remise_pied,
+                                remise_ligne:0,
+                                stock_DEPO:store.state.articles[store.state.marque][theme][codeArticle][art].stock.DEPO?store.state.articles[store.state.marque][theme][codeArticle][art].stock.DEPO:0,
+                                frais_port: 0
+                                }
+                            articleToAddTab.value.push(store.state.articles[store.state.marque][theme][codeArticle][art])
+                        }  
+                    }
+                }  
+            }
+            articleToAdd.value= store.state.articles[store.state.marque][theme][codeArticle]
+            articleToAddTabFilter.value=articleToAddTab.value
+          
+        }else{
+            if(theme){
+                articleToAddTab.value=[]
+                tab.value="two"
+                articleToAdd.value= store.state.articles[store.state.marque][theme]
+                for(let ref in store.state.articles[store.state.marque][theme]  ){
+                    if(!achat.value.articles[fournisseur.value][store.state.marque][theme]){
+                        articleToAddTab.value.push({code:ref,libelle:store.state.articles[store.state.marque][theme][ref][Object.keys(store.state.articles[store.state.marque][theme][ref])[0]].designation,theme:store.state.articles[store.state.marque][theme][ref][Object.keys(store.state.articles[store.state.marque][theme][ref])[0]].code_theme})
+                    }else{
+                        if(!achat.value.articles[fournisseur.value][store.state.marque][theme][ref]){
+                          articleToAddTab.value.push({code:ref,libelle:store.state.articles[store.state.marque][theme][ref][Object.keys(store.state.articles[store.state.marque][theme][ref])[0]].designation,theme:store.state.articles[store.state.marque][theme][ref][Object.keys(store.state.articles[store.state.marque][theme][ref])[0]].code_theme})  
+                        }
+                    }
+                }
+                articleToAddTabFilter.value=articleToAddTab.value
+            }
+            else{            
+                articleToAddTab.value=[]
+                tab.value="three"
+                articleToAdd.value= store.state.articles[store.state.marque]
+                for(let th in store.state.articles[store.state.marque] ){
+                    if(!achat.value.articles[fournisseur.value][store.state.marque][th]){
+                        articleToAddTab.value.push({code:th,libelle:store.state.articles[store.state.marque][th][Object.keys(store.state.articles[store.state.marque][th])[0]][Object.keys(store.state.articles[store.state.marque][th][Object.keys(store.state.articles[store.state.marque][th])[0]])[0]].theme})
+                    }
+                }
+                articleToAddTabFilter.value=articleToAddTab.value
+            }
+        }
+    }
+    function selectArticle1(article,theme,codeArticle){
         rechercher.value=''
         qteStatut.value=false
         ean13Statut.value=false
@@ -1368,32 +1602,14 @@ import { Ean13 } from '@syncfusion/ej2-barcode-generator';
         chekingArt.value={statut:false,msg:``}
         taillesToAddTabFilterSelected.value=[]
         colorsToAddTabFilterSelected.value=[]
-        
-        if(article){
-            articleRef.value=article
-            if(!article.NEWREF){
-                newRef.value={...toRaw(articleRef.value)}
-            }
-            let regex=new RegExp(`^${articleRef.value.codearticle?articleRef.value.codearticle.substring(0,3):''}`,"i")
-            colorsTabFilter.value=couleursTab.value.filter(el=>el.match(regex))
-        }
         if(codeArticle){
             articleToAddTab.value=[]
             tab.value="one"
-            if(!store.state.articles[store.state.marque][theme][codeArticle]){
-                newRef.value.codebarre=newCAB.value
-                store.state.articles[store.state.marque][theme]={
-                    ...store.state.articles[store.state.marque][theme],
-                    [codeArticle]:{
-                        [newCAB.value]:newRef.value
-                    }
-                }
-            }
             for(let art in store.state.articles[store.state.marque][theme][codeArticle]){
                 if(!store.state.articles[store.state.marque][theme][codeArticle][art] || store.state.articles[store.state.marque][theme][codeArticle][art].ean13_y2=='' ){
                     EAN13Choice.value=true
                 }
-                if(!achat.articles[theme]){
+                if(!achat.value.articles[article.code_fournisseur][store.state.marque][theme]){
                     for(let date in store.state.dateLivraisons){
                         store.state.articles[store.state.marque][theme][codeArticle][art]={
                         ...store.state.articles[store.state.marque][theme][codeArticle][art],[store.state.dateLivraisons[date]]:{qte:0,export:false}
@@ -1401,9 +1617,8 @@ import { Ean13 } from '@syncfusion/ej2-barcode-generator';
                         
                     }
                     articleToAddTab.value.push(store.state.articles[store.state.marque][theme][codeArticle][art])
-                    
                 }else{
-                    if(!achat.articles[theme][codeArticle]){
+                    if(!achat.value.articles[article.code_fournisseur][store.state.marque][theme][codeArticle]){
                         for(let date in store.state.dateLivraisons){
                             store.state.articles[store.state.marque][theme][codeArticle][art]={
                             ...store.state.articles[store.state.marque][theme][codeArticle][art],[store.state.dateLivraisons[date]]:{qte:0,export:false}
@@ -1411,24 +1626,21 @@ import { Ean13 } from '@syncfusion/ej2-barcode-generator';
                         }
                         articleToAddTab.value.push(store.state.articles[store.state.marque][theme][codeArticle][art])
                     }else{
-                        if(!achat.articles[theme][codeArticle][art]){
+                        
+                        if(!achat.value.articles[article.code_fournisseur][store.state.marque][theme][codeArticle][art]){
                             for(let date in store.state.dateLivraisons){
                                 store.state.articles[store.state.marque][theme][codeArticle][art]={
                                 ...store.state.articles[store.state.marque][theme][codeArticle][art],[store.state.dateLivraisons[date]]:{qte:0,export:false}
                                 }
                             }
+                            console.log(store.state.articles[store.state.marque][theme][codeArticle][art])
                             articleToAddTab.value.push(store.state.articles[store.state.marque][theme][codeArticle][art])
                         }  
                     }
                 }        
             }
-            // console.log('store3',store.state.articles[store.state.marque][theme][codeArticle]);
-            
-            articleToAdd.value= store.state.articles[store.state.marque][theme][codeArticle]
             articleToAddTabFilter.value=articleToAddTab.value
-            // console.log(articleToAddTabFilter.value);
-            
-            
+            articleToAdd.value= store.state.articles[store.state.marque][theme][codeArticle]
         }else{
             if(theme){
                 articleToAddTab.value=[]
@@ -1860,6 +2072,14 @@ import { Ean13 } from '@syncfusion/ej2-barcode-generator';
         achat.signature.link=signature1.value.save(t)      
     }
     let rechercher=ref()
+    watch(rechercher,()=>{
+        let regex = new RegExp(rechercher.value, "i")
+        if(tab.value=='one'){
+            articleToAddTabFilter.value=articleToAddTab.value.filter(el=>(`${el.code_couleur}${el.couleur}${el.codebarre}${el.ean13_y2}`).match(regex))
+        }else{
+            articleToAddTabFilter.value=articleToAddTab.value.filter(el=>(`${el.code}${el.libelle}`).match(regex))
+        } 
+    })
     let articleToAddTabFilter=ref([])
     function getArticle(){
         for (let theme in store.state.articles[store.state.marque]){
@@ -1937,7 +2157,7 @@ import { Ean13 } from '@syncfusion/ej2-barcode-generator';
         };
         return   axios.request(config)
         .then((response) => {
-            // console.log(response.data);
+            console.log(response.data);
             
             store.commit('addArticles',response.data.articles) 
             taillesToAddTab.value=response.data.taillesToAddTab
@@ -2044,7 +2264,7 @@ import { Ean13 } from '@syncfusion/ej2-barcode-generator';
         });
     }
     async function getAchat (){
-        let url=    `https://my.edisac.com/api/getachat`
+        let url=    `http://localhost:8282/apimyedisac/getachat`
         let config = {
         method: 'get',
         url: url,
@@ -2053,6 +2273,7 @@ import { Ean13 } from '@syncfusion/ej2-barcode-generator';
         .then((response) => {
             // console.log(response.data);
             achat.value.articles=response.data.data
+            getArticles(['74','1199'])
             // store.commit('addArticlesFrep',response.data)
 
             // couleursTab.value=response.data
@@ -2067,7 +2288,7 @@ import { Ean13 } from '@syncfusion/ej2-barcode-generator';
         let config = {
         method: 'post',
         maxBodyLength: Infinity,
-        url: 'https://my.edisac.com/api/getachat',
+        url: 'http://localhost:8282/apimyedisac/getachat',
         headers: { 
             'Content-Type': 'application/json'
         },

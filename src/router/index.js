@@ -16,10 +16,12 @@ import Test from "@/Test.vue";
 import Stats from "@/Statistics.vue";
 import VirtualTable from '@/components/PivotInfo.vue';
 import Crosspoint from "@/components/Crosspoint.vue";
-
+import Statistiques from "@/components/Statistiques.vue";
+import Home from "@/components/Home.vue";
 const routes=[
-  // {path:'/' , name: 'reception',component : ReceptionFripeMag},
+  
   {path:'/' , name: 'login',component : Login},
+  {path:'/home' , name: 'home',component : Home},
   {path:'/login' , name: 'login1',component : Login},
   {path:'/edisac' ,name: 'produits', component : Produits},
   {path:'/fripe' , name: 'fripe',component : Fripe},
@@ -36,6 +38,7 @@ const routes=[
   {path:'/crm' ,name: 'Statistics', component : Stats},
   {path:'/table' ,name: 'Table', component : VirtualTable},
   {path:'/crp' ,name: 'Table', component : Crosspoint},
+  {path:'/statistiques' ,name: 'Statistiques', component : Statistiques},
   {path: '/:pathMatch(.*)*', name: 'NotFound', component: Login}
   ]
 
@@ -44,6 +47,24 @@ const router=createRouter({
   history:createWebHashHistory (import.meta.env.BASE_URL),
   routes});
 
-
+router.beforeEach(async (to, from, next) => {
+  try {
+    // Récupérer l'IP via une API
+    const response = await fetch('https://api.ipify.org?format=json')
+    const data = await response.json()
+    
+    // Stocker dans les meta de la route
+    to.meta.clientIP = data.ip
+    console.log(data);
+    
+    // Ou dans le store si vous en avez un
+    // store.commit('setClientIP', data.ip)
+  } catch (error) {
+    console.error('Erreur récupération IP:', error)
+    to.meta.clientIP = 'unknown'
+  }
+  
+  next()
+})
 
 export default router;

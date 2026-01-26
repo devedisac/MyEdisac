@@ -423,7 +423,7 @@ const availableEtablissements = ref(['MN01', 'EN11', 'FT04', 'DK03', 'RO06', 'AR
 const loading = ref(false)
 
 const filters = ref({
-  annee: ['2024','2025'],
+  annee: ['2024','2025','2026'],
   mois: [],
   jour: [],
   semaine: []
@@ -579,7 +579,7 @@ const loadData = () => {
 
 const resetFilters = () => {
   filters.value = {
-    annee: ['2024','2025'],
+    annee: ['2024','2025','2026'],
     mois: [],
     jour: [],
     semaine: []
@@ -1001,7 +1001,31 @@ defineProps({
 import store from '@/store'
 import router from '@/router'
 let etab =ref([])
+let type =ref([])
 let currentUrl=ref()
+function getLastWeekAndMonth() {
+    const maintenant = new Date();
+    
+    // 1. Numéro de la semaine dernière
+    const ilYa7Jours = new Date(maintenant);
+    ilYa7Jours.setDate(maintenant.getDate() - 7);
+    
+    // Calcul semaine ISO
+    const date = new Date(ilYa7Jours);
+    date.setDate(date.getDate() + 4 - (date.getDay() || 7));
+    const semainePassee = Math.ceil(((date - new Date(date.getFullYear(), 0, 1)) / 86400000 + 1) / 7);
+    
+    // 2. Nom du mois dernier
+    const moisDernier = new Date(maintenant);
+    moisDernier.setMonth(maintenant.getMonth() - 1);
+    const nomMois = ['Janvier','Février','Mars','Avril','Mai','Juin',
+                     'Juillet','Août','Septembre','Octobre','Novembre','Décembre'][moisDernier.getMonth()];
+    
+    return {
+        semainePassee,
+        moisDernier: nomMois
+    };
+}
  const loadParams = () => {
         // console.log(route.query.etab);
         if(route.query.etab){
@@ -1009,8 +1033,27 @@ let currentUrl=ref()
             try {
                 etab.value=[]
                 etab.value.push(route.query.etab.toUpperCase())
+                type.value=route.query.type
                 currentUrl.value = window.location.href
                 if(route.query.etab){
+                    switch (route.query.type) {
+                      case 'heb':
+                        // console.log(filters.value);
+                        
+                        filters.value.semaine=[]
+                        filters.value.semaine.push(getLastWeekAndMonth().semainePassee.toString())
+                        chartGrouping.value='jour'
+                        // console.log(filters.value);
+                        break;
+                      case 'mens':
+                        filters.value.mois=[]
+                        filters.value.mois.push(getLastWeekAndMonth().moisDernier.toUpperCase())
+                        chartGrouping.value='semaine'
+                        break;
+                    
+                      default:
+                        // chartGrouping.value='etab'
+                    }
                     store.commit('addUser',{groupe:'N'})
                     availableEtablissements.value = etab.value
                     selectedEtab.value=route.query.etab.toUpperCase()

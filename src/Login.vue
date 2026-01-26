@@ -83,7 +83,7 @@ let user=ref()
 const getURL=(user)=>{
     let url=''
     switch (user.groupe) {
-        case 'A':   url='/fripe'
+        case 'A':   url='/home'
         break;
         case 'B':   url='/validation'
         break;

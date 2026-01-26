@@ -51,6 +51,8 @@
                     <td  >
                         <v-main  >
                             <div class="container" style="margin-top: 50px;min-width: 1200px;" >
+                                
+                            <v-btn style="display: block;margin-right: auto;margin-bottom: 5px;" @click="exportToExcel()" density="compact" color="success" ><v-icon icon="mdi-file-excel"></v-icon></v-btn> 
                             <v-expansion-panels
                             v-model="panel"
                             :disabled="disabled"
@@ -332,7 +334,7 @@
                             <td width="150px">
                                 <v-select  
                                 variant="outlined"
-                                :items="['etablissement','marque','code_sousfamille','designation','code_famille','famille','couleur','statut','grade']"
+                                :items="['etablissement','marque','code_sousfamille','designation','code_famille','famille','couleur','statut','grade','annee','mois','mois_annee']"
                                 density="compact"
                                 label="Axe X"
                                 v-model="axe.x"
@@ -508,7 +510,7 @@ const getReception=(item,i)=>{
     title.value=bonReception.value.title
     
 }
-function getReceptions(){  
+async function getReceptions(){  
     store.commit('updateWaiting')  
     let url=    `https://my.edisac.com/api/receptions`
     let config = {
@@ -523,7 +525,6 @@ function getReceptions(){
         statsTableFiltred.value=response.data
         listeReceptions.value=store.state.listeReceptions.receptions.sort((a,b)=>{return b.reception.numeroBon-a.reception.numeroBon})
         store.commit('updateWaiting')  
-
     })
     .catch((error) => {
     console.log(error);
@@ -573,7 +574,7 @@ const chartDataStats = computed(() => {
         const colorTab = [generateRandomColor()];
         let sum = 0;
         
-        const data = statsTableFiltred.value.data;
+        const data = statsTableFiltred.value.data.map(el=>el={...el,annee:(new Date(el.date)).getFullYear(),mois:(new Date(el.date)).toLocaleString('fr-FR', { month: 'long' }),mois_annee:`${(new Date(el.date)).toLocaleString('fr-FR', { month: 'long' })}_${(new Date(el.date)).getFullYear()}`});
         
         
         // Traitement unique
@@ -702,7 +703,24 @@ async  function validerReception(){
     console.log(error);
     });
 }
+const exportToExcel = () => {
+    const worksheet = XLSX.utils.json_to_sheet(store.state.listeReceptions.data.map(el=>el={...el,annee:(new Date(el.date)).getFullYear(),mois:(new Date(el.date)).toLocaleString('fr-FR', { month: 'long' }),mois_annee:`${(new Date(el.date)).toLocaleString('fr-FR', { month: 'long' })}_${(new Date(el.date)).getFullYear()}`}));
+    
+    
+    const workbook = XLSX.utils.book_new();
+    
+    XLSX.utils.book_append_sheet(workbook, worksheet, `EXPORT_FRIPE_`);
 
+    // Télécharger le fichier
+    XLSX.writeFile(workbook, `export_secondLife_${getCurrentDateYYYYMMDD()}.xlsx`);
+};
+function getCurrentDateYYYYMMDD() {
+    const today = new Date();
+    const year = today.getFullYear();
+    const month = String(today.getMonth() + 1).padStart(2, '0'); // Mois commence à 0
+    const day = String(today.getDate()).padStart(2, '0');
+    return `${year}${month}${day}`;
+}
 
 
 onMounted(()=>{

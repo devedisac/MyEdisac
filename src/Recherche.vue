@@ -15,6 +15,7 @@
                 <h6>{{ scanBarCode }}</h6>
                 <v-text-field
                     clearable
+                    uppercase
                     v-model="filtreParams.reference"
                     label="Article"
                     variant="outlined"
@@ -103,18 +104,18 @@
     const itemsEtabs = ref(['DK03','MN01','EN11','FT04','LI02','RO06','AR09','CO18','HB21','BR08','NP10','GE22','OO10','CA24','VX05','PR25','LO07','DEPO','DWEB'])
     const article=ref('')
     let filtreParams=ref({
-            etablissement: [] ,
-            code_acheteur: null ,
-            code_pole: null ,
-            code_marque: null ,
-            code_theme:null ,
-            code_rayon: null ,
-            code_famille: null ,
-            code_sousfamille: null ,
-            reference:null ,
-            collection: null ,
-            enStock : null,
-            monStock : null
+        etablissement: [] ,
+        code_acheteur: null ,
+        code_pole: null ,
+        code_marque: null ,
+        code_theme:null ,
+        code_rayon: null ,
+        code_famille: null ,
+        code_sousfamille: null ,
+        reference:null ,
+        collection: null ,
+        enStock : null,
+        monStock : null
     })
     let itemsThemes = computed(() => {
         console.log(filtreParams.value.code_marque);
@@ -250,7 +251,7 @@
         store.commit('updateComponent',router.currentRoute.value.name)
        let url=    `https://my.edisac.com/api/articlesdeep`
         let params={
-            reference:filtreParams.value.reference?filtreParams.value.reference:null,
+            reference:filtreParams.value.reference?filtreParams.value.reference.toUpperCase():null,
             marques:filtreParams.value.code_marque?filtreParams.value.code_marque.map(x=>x=x.split("-")[0].trim()):null,
             themes:filtreParams.value.code_theme?filtreParams.value.code_theme.map(x=>x=x.split("-")[0].trim()):null,
             rayons:filtreParams.value.code_rayon?filtreParams.value.code_rayon.map(x=>x=x.split("-")[0].trim()):null,

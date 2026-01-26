@@ -23,7 +23,7 @@
             <!-- <v-tab v-if="['A'].find(el=>el==store.state.user.groupe)" text="Table" value="Table" @click="goTo('/table')"></v-tab> -->
           </v-tabs>
           <!-- <JsonToExcel></JsonToExcel> -->
-          <v-btn v-if="['A','B'].find(el=>el==store.state.user.groupe)" @click="exportToExcel()" color="success" ><v-icon icon="mdi-file-excel"></v-icon></v-btn> 
+          <!-- <v-btn v-if="['A','B'].find(el=>el==store.state.user.groupe)" @click="exportToExcel()" color="success" ><v-icon icon="mdi-file-excel"></v-icon></v-btn>  -->
           <logout-button/>
           
       </v-app-bar>
@@ -76,7 +76,7 @@ const getArticles=()=>{
     const exportToExcel = () => {
       // const flatData = flattenArticles(fabricant);
       // console.log(store.state.listeReceptions.data);
-      const worksheet = XLSX.utils.json_to_sheet(store.state.listeReceptions.data);
+      const worksheet = XLSX.utils.json_to_sheet(store.state.listeReceptions.data.map(el=>el={...el,annee:(new Date(el.date)).getFullYear(),mois:(new Date(el.date)).toLocaleString('fr-FR', { month: 'long' }),mois_annee:`${(new Date(el.date)).toLocaleString('fr-FR', { month: 'long' })}_${(new Date(el.date)).getFullYear()}`}));
       
       
       const workbook = XLSX.utils.book_new();

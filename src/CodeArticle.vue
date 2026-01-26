@@ -46,10 +46,8 @@
           </td>
           <td colspan="20"></td>
         </tr>
-        <tr>
-        </tr>
         <tr >
-          <td width="100" ><img style="border: 1px solid grey;padding: 1px;" @click="imageDialog=true;srcImage=`https://www.edisac.com/images/article_la/${props.references[Object.keys(props.references)[0]].imagename}`"  :src="`${props.references[Object.keys(props.references)[0]].imagename?'https://www.edisac.com/images/article_la/'+props.references[Object.keys(props.references)[0]].imagename:'https://www.edisac.com/images/article_la/nopic2.gif'}`" alt="Italian Trulli" width="100%" height="100%"> </td>
+          <td rowspan="30" width="100" valign="top" ><img style="border: 0.1em  solid lightgrey"  @click="imageDialog=true;srcImage=`https://www.edisac.com/images/article_la/${props.references[Object.keys(props.references)[0]].imagename}`"  :src="`${props.references[Object.keys(props.references)[0]].imagename?'https://www.edisac.com/images/article_la/'+props.references[Object.keys(props.references)[0]].imagename:'https://www.edisac.com/images/article_la/nopic2.gif'}`" alt="Italian Trulli" width="100%" height="100%"> </td>
           <td colspan="20">
             <table>
               <tbody class="tableArticle">
@@ -431,11 +429,11 @@
 
   const deletePromo=()=>{
       let solde=(d1.value||d2.value||d3.value||ot.value)?{d1:d1.value?'d1':false,d2:d2.value?'d2':false,d3:d3.value?'d3':false,ot:ot.value?'ot':false}:false
-      let data = {articles:props.references,solde:solde}
+      let data = {articles:props.references,solde:solde,user:store.state.user}
       let config = {
       method: 'post',
       maxBodyLength: Infinity,
-      url: 'https://my.edisac.com/api/deletepromo',
+      url: 'http://localhost:8282/apimyedisac/deletepromo',
       headers: { 
         'Content-Type': 'application/json'
       },
@@ -506,6 +504,7 @@ tbody{
     background-color: antiquewhite;
   }
   .tableArticle{
+    
     border: 0.1em  solid;
     border-color:lightgrey ;
   }
