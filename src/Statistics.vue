@@ -1182,6 +1182,7 @@
 import { reactive, onMounted, ref, computed, watch, toRaw, onUnmounted } from 'vue'
 import axios from 'axios'
 import store from './store'
+import router from './router'
 import draggable from 'vuedraggable'
 import * as XLSX from 'xlsx';
 import {
@@ -2141,6 +2142,9 @@ async function exportClient(){
   return axios.request(config)
     .then((response) => {
         console.log(response.data);
+        if(route.query.client_id){
+            router.replace({ path: '/login' }) 
+        }
         
      })
 }

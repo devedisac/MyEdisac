@@ -1,7 +1,11 @@
 <template>
-    <div class="home-container" v-if="['A','B','N'].find(el=>el==store.state.user.groupe)"></div>
+    <div class="center-horizontal">
+        <img  src="https://www.edisac.com/images/article_la/adint.png" alt="Image">
+    </div>
+    <!-- <div class="home-container" v-if="['A','B','N'].find(el=>el==store.state.user.groupe)"></div> -->
+    
 </template>
-<script >
+<script setup>
 import store from '../store'
 </script>
 
@@ -14,4 +18,9 @@ import store from '../store'
     width: 100%;
     height: 100vh;
 }
+.center-horizontal {
+   
+    justify-content: center; /* centrage horizontal */
+         /* centrage vertical */         /* prend toute la hauteur de la fenêtre */
+  }
 </style>
