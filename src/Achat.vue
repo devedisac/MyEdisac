@@ -1,5 +1,5 @@
 <template>
-    <div>
+    <div v-if="['A','D'].find(el=>el==store.state.user.groupe)">
     <!-- v-if="['A','D'].find(el=>el==store.state.user.groupe)" -->
          <v-navigation-drawer >
         <v-card>
