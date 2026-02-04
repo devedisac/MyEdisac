@@ -14,6 +14,7 @@
             <v-row dense>
               <v-col cols="12"  md="4" sm="6">
                 <v-text-field
+                  density="compact" variant="outlined"
                   label="Acheteur"
                   :value="props.references[Object.keys(props.references)[0]].acheteur" 
                   v-model="acheteur"
@@ -21,14 +22,14 @@
               </v-col>
               <v-col  cols="12"  md="4"  sm="6"
               >
-                <v-text-field  label="Pôle"  :value="props.references[Object.keys(props.references)[0]].pole"   v-model="pole"
+                <v-text-field  density="compact" variant="outlined" label="Pôle"  :value="props.references[Object.keys(props.references)[0]].pole"   v-model="pole"
                 ></v-text-field>
               </v-col>
   
               <v-col  cols="12"  md="4"  sm="6"
               >
                 <v-text-field
-                  label="Code dounier"
+                  label="Code dounier" density="compact" variant="outlined"
                   :value="props.references[Object.keys(props.references)[0]].code_catdouanie" 
                   v-model="douanier"
                 ></v-text-field>
@@ -37,7 +38,7 @@
               <v-col  cols="12" md="4"  sm="6"
               >
                 <v-text-field
-                  label="Composition"
+                  label="Composition" density="compact" variant="outlined"
                   :value="props.references[Object.keys(props.references)[0]].code_composition" 
                   v-model="composition"
                 ></v-text-field>
@@ -46,7 +47,7 @@
               <v-col cols="12"  md="4" sm="6"
               >
                 <v-text-field
-                  label="Pays"
+                  label="Pays" density="compact" variant="outlined"
                   :value="props.references[Object.keys(props.references)[0]].code_paysorigine" 
                   v-model="pays"
                 ></v-text-field>
@@ -55,7 +56,7 @@
               <v-col  cols="12"  md="4" sm="6"
               >
                 <v-text-field
-                  label="Fournisseur"
+                  label="Fournisseur" density="compact" variant="outlined"
                   :value="props.references[Object.keys(props.references)[0]].code_fourn" 
                   v-model="fournisseur"
                 ></v-text-field>
@@ -64,7 +65,7 @@
               <v-col  cols="12"  md="4"  sm="6"
               >
               <v-text-field
-                  label="Code Thème"
+                  label="Code Thème" density="compact" variant="outlined"
                   :value="props.references[Object.keys(props.references)[0]].code_theme" 
                   v-model="codeTheme"
                 ></v-text-field>
@@ -73,14 +74,14 @@
               <v-col cols="12" md="4"  sm="6"
               >
               <v-text-field
-                  label="Code marque"
+                  label="Code marque" density="compact" variant="outlined"
                   :value="props.references[Object.keys(props.references)[0]].code_marque" 
                   v-model="codemarque"
               ></v-text-field>
               
               </v-col>
               <v-col cols="12" md="4" sm="6">
-                <v-text-field label="Prix Achat" v-model="PrixAchat"></v-text-field>
+                <v-text-field label="Prix Achat" v-model="PrixAchat" density="compact" variant="outlined"></v-text-field>
               </v-col>
             </v-row>
             <v-row>

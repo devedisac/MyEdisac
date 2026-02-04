@@ -106,54 +106,61 @@
         ><v-card-text>
             <v-row dense>
               <v-col cols="12"  md="4" sm="6">
-                <v-text-field
+                <v-text-field 
                   label="Acheteur"
                   v-model="acheteur"
+                  density="compact" variant="outlined"
                 ></v-text-field>
               </v-col>
               <v-col  cols="12"  md="4"  sm="6">
-                <v-text-field  label="Pôle"    v-model="pole"
+                <v-text-field  label="Pôle"    v-model="pole" density="compact" variant="outlined"
                 ></v-text-field>
               </v-col>
               <v-col  cols="12"  md="4"  sm="6">
                 <v-text-field
                   label="Code dounier"
                   v-model="douanier"
+                  density="compact" variant="outlined"
                 ></v-text-field>
               </v-col>
               <v-col  cols="12" md="4"  sm="6">
                 <v-text-field
                   label="Composition"
                   v-model="composition"
+                  density="compact" variant="outlined"
                 ></v-text-field>
               </v-col>
               <v-col cols="12"  md="4" sm="6">
                 <v-text-field
                   label="Pays"
                   v-model="pays"
+                  density="compact" variant="outlined"
                 ></v-text-field>
               </v-col>
               <v-col  cols="12"  md="4" sm="6">
                 <v-text-field
                   label="Fournisseur"
                   v-model="fournisseur"
+                  density="compact" variant="outlined"
                 ></v-text-field>
               </v-col>
               <v-col  cols="12"  md="4"  sm="6">
               <v-text-field
                   label="Code Thème"
                   v-model="codeTheme"
+                  density="compact" variant="outlined"
                 ></v-text-field>
               </v-col>
               <v-col cols="12" md="4"  sm="6">
               <v-text-field
                   label="Code marque" 
                   v-model="codemarque"
+                  density="compact" variant="outlined"
               ></v-text-field>
               
               </v-col>
               <v-col cols="12" md="4" sm="6">
-                <v-text-field label="Prix Achat" v-model="PrixAchat"></v-text-field>
+                <v-text-field label="Prix Achat" v-model="PrixAchat" density="compact" variant="outlined"></v-text-field>
               </v-col>
             </v-row>
             <v-row>

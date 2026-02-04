@@ -1,15 +1,159 @@
 <template>
+    <div>
     <!-- v-if="['A','D'].find(el=>el==store.state.user.groupe)" -->
+         <v-navigation-drawer >
+        <v-card>
+            <v-list-item title="Liste de Commandes" subtitle="Fournisseur"></v-list-item>
+            <v-row>
+                <v-col style="margin: 10px">
+                    <v-combobox
+                    clearable
+                    label="Saison"
+                    :items="filtreCommandesItems.saison"
+                    v-model="filtreCommandes.saison"
+                    variant="outlined"
+                    density="compact"
+                    style="margin: 10px;margin-top: 10px"
+                    ></v-combobox>
+                </v-col>
+                
+            </v-row>
+            <v-row>
+                <v-col style="margin: 10px;margin-top: -20px">
+                    <v-combobox
+                    clearable
+                    label="Fournisseur"
+                    :items="filtreCommandesItems.fournisseur"
+                    v-model="filtreCommandes.fournisseur"
+                    variant="outlined"
+                    density="compact"
+                    style="margin: 10px;margin-top: -20px"
+                    ></v-combobox>
+
+                </v-col>
+                
+            </v-row>
+            <v-row>
+                <v-col style="margin: 10px;margin-top: -20px">
+                    <v-combobox
+                    clearable
+                    label="Marque"
+                    :items="filtreCommandesItems.marque"
+                    v-model="filtreCommandes.marque"
+                    variant="outlined"
+                    density="compact"
+                    style="margin: 10px;margin-top: -20px"
+                    ></v-combobox>
+                </v-col>
+                
+            </v-row>
+            <v-row >
+                <v-col style="margin: 10px;margin-top: -20px">
+                    <v-text-field
+                    v-model="filtreCommandes.rechercher"
+                    label="Rechercher"
+                    variant="outlined"
+                    density="compact"
+                    style="margin: 10px;margin-top: -20px"
+                    ></v-text-field>
+                </v-col>
+                
+            </v-row>
+            <!-- <v-row > -->
+                <!-- <v-checkbox label="Encours"   style="margin-left: 1em;"></v-checkbox>
+                <v-checkbox label="Expédié"  ></v-checkbox>  -->
+                <!-- <div  class="input-group input-group-sm mb-3" style="margin:20px;">
+                    <button style="width: 50px;" @click="getCommandeFournisseur(numcommande,'test','test')" class="btn btn-outline-secondary" type="button" id="button-addon1">get</button>
+                    <input v-model="numcommande"  class="form-control form-control-sm" type="text" >
+                </div> -->
+            <!-- </v-row> -->
+            <!-- <v-row v-if="inProgress">
+                <v-checkbox label="ATT" v-model="attente" @change="finished=false;accepted=false;denied=false;getReceptions();" style="margin-left: 1em;"></v-checkbox> 
+                <v-checkbox label="OK" v-model="accepted" @change="finished=false;attente=false;denied=false;getReceptions()"></v-checkbox>
+                <v-checkbox label="KO" v-model="denied" @change="finished=false;attente=false;accepted=false;getReceptions()"></v-checkbox> 
+            </v-row>  -->
+            
+            
+            <v-list style="margin-top: -50px">
+                <v-divider ></v-divider>
+                <v-list-item 
+                    v-for="(item, i) in itemsCommandesFournFiltred"
+                    :key="i"
+                    :value="item.refinterne"
+                    color="primary"
+                    variant="plain"
+                >
+                <button type="button" @click="getCommandeFournisseur(item.refinterne,item.code_marque)" 
+                    :class="getButtonColor(item.statut)" style="margin-left: 10px;width: 200px;">
+                    <span>{{`${item.code_fournisseur}-${item.code_marque}-${item.refinterne}-${item.saison}` }}</span><br>
+                    <!-- <span v-if="item.reception.informations" :style="[(item.reception.informations.match(/ref/gmi)||item.reception.etat.match(/ref/gmi))?{'color':'red'}:{'color':'green'}]">
+                        {{ `${item.reception.informations?''+item.reception.informations:''}`}}
+                    </span>  -->
+                </button>
+                </v-list-item>
+            </v-list>
+        </v-card> 
+    </v-navigation-drawer>
   <div class="container" style="margin-top: 50px;" >
     <v-progress-linear  v-if="store.state.waiting"  color="antiquewhite" indeterminate></v-progress-linear>
-   
+    <!-- <v-card v-if="noOrderGetted">
+        <div class="no-orders">
+            <div class="no-orders__icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path>
+                <path d="M3 6h18"></path>
+                <path d="M16 10a4 4 0 0 1-8 0"></path>
+            </svg>
+            </div>
+            <h3 class="no-orders__title">Aucune commande en cours</h3>
+            <p class="no-orders__message">
+            Vous n'avez pas de commande active pour le moment.
+            </p>
+        </div>
+    </v-card> -->
+    <v-container v-if="noOrderGetted" class="d-flex justify-center align-center" style="height: 400px;">
+        <v-row justify="center">
+        <v-col cols="12" class="text-center">
+            <v-icon size="64" color="grey-lighten-1" icon="mdi-cart-off"></v-icon>
+            <h3 class="text-h5 font-weight-medium mt-4">
+            Aucune commande en cours
+            </h3>
+            <p class="text-body-1 text-grey mt-2">
+            Vous n'avez pas de commande active pour le moment.
+            </p>
+            <!-- Optionnel : bouton pour créer une commande -->
+            
+        </v-col>
+        </v-row>
+    </v-container>
     <v-expansion-panels
       v-model="panel"
       multiple
+      v-if="!noOrderGetted"
     >
-      <v-expansion-panel v-for="(fabricant, code_fournisseur) in achat.articles" :key="code_fournisseur">
-        <v-expansion-panel-title style="background-color:whitesmoke"> {{ getLibelleFournisseur(fabricant,2).acheteur }}   {{ code_fournisseur}} - {{ getLibelleFournisseur(fabricant,2).FOURNISSEUR  }} </v-expansion-panel-title>
-        <v-expansion-panel-text >
+      <v-expansion-panel v-for="(fabricant, code_fournisseur) in achat.articles" :key="code_fournisseur" >
+        <!-- <v-expansion-panel-title  style="background-color:whitesmoke"> {{ getLibelleFournisseur(fabricant,2).acheteur }}   {{ code_fournisseur}} - {{ getLibelleFournisseur(fabricant,2).fournisseur  }}  
+            <template v-slot:actions="{ expanded }">
+                <span :style="[getOrderStatus(getLibelleFournisseur(fabricant,2).refinterne).color]">{{ getOrderStatus(getLibelleFournisseur(fabricant,2).refinterne).statut }}</span> 
+            </template> 
+            :color="getOrderStatus(getLibelleFournisseur(fabricant,2).refinterne).color"
+                :text-color="getTextColor(getOrderStatus(getLibelleFournisseur(fabricant,2).refinterne).color)"
+        </v-expansion-panel-title> -->
+        <v-expansion-panel-title style="background-color:whitesmoke">
+        {{ getLibelleFournisseur(fabricant,2).acheteur }} {{ code_fournisseur }} - {{ getLibelleFournisseur(fabricant,2).fournisseur }}
+        
+            <template v-slot:actions="{ expanded }">
+                <v-chip
+                :style="[getOrderStatus(getLibelleFournisseur(fabricant,2).refinterne).color]"
+                
+                size="small"
+                class="ml-2"
+                >
+                {{ getOrderStatus(getLibelleFournisseur(fabricant,2).refinterne).statut }}
+                </v-chip>
+            </template>
+        </v-expansion-panel-title>
+        <v-expansion-panel-text>
             <v-card class="glass-card pa-4" elevation="16">  
                 <div style="overflow-y: auto;max-height: 700px;min-height: 300px;" class="container">
                     <div v-for="(marque,code_marque) in fabricant " :key="code_marque" class="upload-card">  
@@ -519,6 +663,7 @@
         </v-card>
       </v-dialog>
     </div> 
+    </div>
 </template>
 <script setup>
     import { reactive, onMounted, ref, computed, watch, toRaw } from 'vue'
@@ -796,7 +941,7 @@ import { Ean13 } from '@syncfusion/ej2-barcode-generator';
                         "CODEABARRE": "1000006315640",
                         "EAN13": "3555030176081",
                         "code_fournisseur": "903060",
-                        "FOURNISSEUR": "LIBELLE_903060",
+                        "fournisseur": "LIBELLE_903060",
                         "QUANTITEPROP": "20",
                         "achat_euro": "30.5",
                         "promo": {base: 0, promo: 0, code: ''},
@@ -831,7 +976,7 @@ import { Ean13 } from '@syncfusion/ej2-barcode-generator';
                         "CODEABARRE": "1000006315626",
                         "EAN13": "3555030176067",
                         "code_fournisseur": "903060",
-                        "FOURNISSEUR": "LIBELLE_903060",
+                        "fournisseur": "LIBELLE_903060",
                         "QUANTITEPROP": "20",
                         "achat_euro": "30.5",
                         "promo": {base: 0, promo: 0, code: ''},
@@ -868,7 +1013,7 @@ import { Ean13 } from '@syncfusion/ej2-barcode-generator';
                         "CODEABARRE": "1000006315589",
                         "EAN13": "3555030176029",
                         "code_fournisseur": "903060",
-                        "FOURNISSEUR": "LIBELLE_903060",
+                        "fournisseur": "LIBELLE_903060",
                         "QUANTITEPROP": "20",
                         "achat_euro": "30.5",
                         "promo": {base: 0, promo: 0, code: ''},
@@ -909,8 +1054,79 @@ import { Ean13 } from '@syncfusion/ej2-barcode-generator';
         }
         
     }
+    function getOrderStatus(refinterne){
+        // getLibelleFournisseur(fabricant,2).refinterne
+        let statut=itemsCommandesFourn.value.find(el=>el.refinterne==refinterne)
+        let result ={
+            statut:'📝 En Saisie',
+            color:{
+                color:'black'
+            },
+            date:''
+        }
+        if (statut) {
+            switch (statut.statut) {
+                case 'IMPORTED': 
+                result ={
+                    statut:`✅ Importé le ${statut.datemodif.split('T')[0]} - Numéro Y2 : ${statut.numero_y2}`,
+                    color:{
+                        color:'blue'
+                    },
+                    date:statut.datemodif.split('T')[0],
+                    numero:statut.numero_y2
+                }
+                    
+                break;
+                case 'INTRANSIT': 
+                result ={
+                    statut:`🔄 En cours - Numéro Y2 : ${statut.numero_y2} reliquat :${statut.totalqtereste} `,
+                    color:{
+                        color:'orange'
+                    },
+                    date:statut.datemodif.split('T')[0],
+                    numero:statut.numero_y2
+                }
+                    
+                break;
+                case 'DELIVERED': 
+                result ={
+                    statut:`📦 Livré le ${statut.datemodif.split('T')[0]} - Numéro Y2 : ${statut.numero_y2}`,
+                    color:{
+                        color:'green'
+                    },
+                    date:statut.datemodif.split('T')[0],
+                    numero:statut.numero_y2
+                }
+                    
+                break;
+                case 'DELETED': 
+                result ={
+                    statut:`❌ Supprimé le ${statut.datemodif.split('T')[0]} - Numéro Y2 : ${statut.numero_y2}`,
+                    color:{
+                        color:'red'
+                    },
+                    date:statut.datemodif.split('T')[0],
+                    numero:statut.numero_y2
+                }
+                    
+                break;
+                default:
+                result ={
+                    statut:'📝 En Saisie',
+                    color:{
+                        color:'black'
+                    },
+                    date:''
+                }
+                break;
+            }
+        }
+        
+        return result
+    }
+    
     function getLibelleFournisseur(element,niv) {
-      // Parcours de l'objet imbriqué jusqu'au champ FOURNISSEUR
+      // Parcours de l'objet imbriqué jusqu'au champ fournisseur
       const niveau1 = Object.values(element)[0]; // "231"
       const niveau2 = Object.values(niveau1)[0];       // "AA060"
       const niveau3 = Object.values(niveau2)[0];       // "350-2158-424"
@@ -1215,6 +1431,7 @@ import { Ean13 } from '@syncfusion/ej2-barcode-generator';
         };
     }
     let newColor=ref({code_couleur:'',couleur:''})
+    let noOrderGetted=ref(true)
     function addNewColor(){
         if(newColor.value.code_couleur!=''&&newColor.value.couleur!=''){
             colorsToAddTab.value.push(newColor.value)
@@ -2157,7 +2374,7 @@ import { Ean13 } from '@syncfusion/ej2-barcode-generator';
         };
         return   axios.request(config)
         .then((response) => {
-            console.log(response.data);
+            console.log(response.data.articles);
             
             store.commit('addArticles',response.data.articles) 
             taillesToAddTab.value=response.data.taillesToAddTab
@@ -2239,6 +2456,169 @@ import { Ean13 } from '@syncfusion/ej2-barcode-generator';
         console.log(error);
         });
     }
+    let filtreCommandes=ref({
+        saison:'',
+        fournisseur:'',
+        marque:'',
+        rechercher:''
+    })
+    let filtreCommandesItems=ref({
+        saison:[],
+        fournisseur:[],
+        marque:[]
+    })
+    let itemsCommandesFournFiltred=ref([])
+    watch(filtreCommandes, () => {
+        console.log("Filtres mis à jour :", filtreCommandes.value);
+        
+        // Créer le regex seulement si on a une recherche
+        let regexRecherche = null;
+        if (filtreCommandes.value.rechercher && filtreCommandes.value.rechercher.trim() !== "") {
+            try {
+                // Échapper les caractères spéciaux pour le regex
+                const escapedSearch = filtreCommandes.value.rechercher.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                regexRecherche = new RegExp(escapedSearch, "i"); // "i" pour insensible à la casse, pas besoin de "gm" pour .match()
+            } catch (error) {
+                console.error("Erreur dans l'expression régulière :", error);
+                regexRecherche = null;
+            }
+        }
+        
+        itemsCommandesFournFiltred.value = itemsCommandesFourn.value.filter(el => {
+            // 1. Filtrer par recherche texte
+            let matchRecherche = true;
+            if (regexRecherche) {
+                const texteRecherche = `${el.code_marque}${el.marque}${el.code_fournisseur}${el.fournisseur}${el.utilisateur}`;
+                matchRecherche = regexRecherche.test(texteRecherche);
+            }
+            
+            // 2. Filtrer par fournisseur (si spécifié)
+            let matchFournisseur = true;
+            if (filtreCommandes.value.fournisseur && filtreCommandes.value.fournisseur !== "") {
+                const codeFournisseur = filtreCommandes.value.fournisseur.split('-')[0]?.trim();
+                matchFournisseur = el.code_fournisseur == codeFournisseur;
+            }
+            
+            // 3. Filtrer par marque (si spécifiée)
+            let matchMarque = true;
+            if (filtreCommandes.value.marque && filtreCommandes.value.marque !== "") {
+                const codeMarque = filtreCommandes.value.marque.split('-')[0]?.trim();
+                matchMarque = el.code_marque == codeMarque;
+            }
+            
+            // 4. Filtrer par saison (si spécifiée)
+            let matchSaison = true;
+            if (filtreCommandes.value.saison && filtreCommandes.value.saison !== "") {
+                matchSaison = el.saison == filtreCommandes.value.saison;
+            }
+            
+            return matchRecherche && matchFournisseur && matchMarque && matchSaison;
+        });
+        
+        console.log("Éléments filtrés :", itemsCommandesFournFiltred.value.length);
+    }, { deep: true });
+    let numcommande=ref()
+    async function getCommandeFournisseur(refInterne,marque){
+        let url=    `https://my.edisac.com/api/fournisseur`
+        let config = {
+        method: 'get',
+        url: url,
+        params:{refInterne:refInterne}
+        };
+        return   axios.request(config)
+        .then((response) => {
+        if(response.data.exist){
+            achat.value.articles=response.data.articles
+            achat.value.file=response.data.file
+            panel.value=[0]
+           console.log(response.data);
+           console.log(achat.value);
+            getArticles(Array.of(marque))
+           
+        }else{
+            // fripeNotExist.value=true
+        }
+        })
+        .catch((error) => {
+        console.log(error);
+        });
+    }
+    function getButtonColor(key){
+        let result ='btn btn-outline-secondary btn-sm'
+        switch (key) {
+            case 'IMPORTED': 
+             result ='btn btn-outline-primary btn-sm'
+                
+            break;
+            case 'INTRANSIT': 
+             result ='btn btn-outline-warning btn-sm'
+                
+            break;
+            case 'DELIVERED': 
+             result ='btn btn-outline-success btn-sm'
+                
+            break;
+            case 'DELETED': 
+             result ='btn btn-outline-danger btn-sm'
+                
+            break;
+            default:
+            result ='btn btn-outline-secondary btn-sm'
+            break;
+        }
+        return result
+    }
+    async function getCommandeFournisseurs (){
+        store.commit('updateWaiting')
+        let url=    `https://my.edisac.com/api/fournisseur`
+        let config = {
+            method: 'get',
+            url: url
+        };
+        return   axios.request(config)
+        .then((response) => {
+            store.commit('updateWaiting')
+            if(response.data.exist){
+                articles.value.articles=response.data
+                // commandeNotExist.value={exist:true,numero:numcommande.value,new:'old'}
+            }
+            // else{
+            //     router.replace({ path: '/login' }) 
+            //     commandeNotExist.value={exist:true,numero:numnegtoget,new:'rien'}
+            // }
+        })
+        .catch((error) => {
+        console.log(error);
+        });
+    }
+    // async function getCommandeFournisseur (){
+    //     store.commit('updateWaiting')
+    //     let url=    `https://my.edisac.com/api/fournisseur`
+    //     let config = {
+    //         method: 'get',
+    //         url: url,
+    //         params:{
+    //             // id:id,
+    //             numero:numcommande,
+    //             // token:token
+    //         }
+    //     };
+    //     return   axios.request(config)
+    //     .then((response) => {
+    //         store.commit('updateWaiting')
+    //         if(response.data.exist){
+    //             articles.value.articles=response.data
+    //             // commandeNotExist.value={exist:true,numero:numcommande.value,new:'old'}
+    //         }
+    //         // else{
+    //         //     router.replace({ path: '/login' }) 
+    //         //     commandeNotExist.value={exist:true,numero:numnegtoget,new:'rien'}
+    //         // }
+    //     })
+    //     .catch((error) => {
+    //     console.log(error);
+    //     });
+    // }
     async function getCurrencyRates(){
         let url=    "https://currencyapi.nethttps://my.edisac.com/api/v1/rates"
         let params = {
@@ -2253,16 +2633,13 @@ import { Ean13 } from '@syncfusion/ej2-barcode-generator';
         };
         return   axios.request(config)
         .then((response) => {
-            // console.log(response.data);
-            // achat.value.articles=response.data.data
-            // store.commit('addArticlesFrep',response.data)
-
-            // couleursTab.value=response.data
+            
         })
         .catch((error) => {
         console.log(error);
         });
     }
+    let itemsCommandesFourn=ref([])
     async function getAchat (){
         let url=    `https://my.edisac.com/api/getachat`
         let config = {
@@ -2271,12 +2648,25 @@ import { Ean13 } from '@syncfusion/ej2-barcode-generator';
         };
         return   axios.request(config)
         .then((response) => {
-            // console.log(response.data);
-            achat.value.articles=response.data.data
-            getArticles(['74','1199'])
-            // store.commit('addArticlesFrep',response.data)
-
-            // couleursTab.value=response.data
+            if(response.data.success){
+                achat.value.articles=response.data.data
+                noOrderGetted.value=false
+            }
+            else{
+                noOrderGetted.value=true
+            }
+            itemsCommandesFourn.value=response.data.commandes
+            itemsCommandesFournFiltred.value=itemsCommandesFourn.value
+            filtreCommandesItems.value.saison=[...new Set(itemsCommandesFourn.value.map(commande => commande.saison))]
+            filtreCommandesItems.value.fournisseur=[...new Set(itemsCommandesFourn.value.map(commande => `${commande.code_fournisseur} - ${commande.fournisseur}`))]
+            filtreCommandesItems.value.marque=[...new Set(itemsCommandesFourn.value.map(commande => `${commande.code_marque} - ${commande.marque}`))]
+            let marquesItems=(commandes) => [...new Set( Object.values(commandes).flatMap(commande => Object.keys(commande)))]
+            if(marquesItems(achat.value.articles).length>0){
+                getArticles(marquesItems(achat.value.articles))
+            }
+            console.log(response.data);
+            
+            
         })
         .catch((error) => {
         console.log(error);
@@ -2284,7 +2674,8 @@ import { Ean13 } from '@syncfusion/ej2-barcode-generator';
     }
     let sousFamilleTab=ref([])
     async function validerProposition(fabricant){
-        let data = {fabricant:fabricant,repartEdited:repartEdited.value}
+        updateExportDateQte(fabricant)
+        let data = {fabricant:fabricant,repartEdited:repartEdited.value,user:store.state.user,file:achat.value.file}
         let config = {
         method: 'post',
         maxBodyLength: Infinity,
@@ -2298,10 +2689,12 @@ import { Ean13 } from '@syncfusion/ej2-barcode-generator';
         
         return axios.request(config)
         .then((response) => { 
-            // console.log(response.data);
-
-            updateExportDateQte(fabricant)
             repartEdited.value=[]
+            if(!achat.value.file){
+                // itemsCommandesFournFiltred.value.push(response.data)
+                itemsCommandesFourn.value.push(response.data)
+            }
+            
         })
         .catch((error) => {
         console.log(error);
@@ -2493,5 +2886,39 @@ background-color: orange;
 }
 .transparent-background {
   background-color: rgba(255, 255, 255, 0.5); /* blanc à 50% de transparence */
+}
+.no-orders {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem 2rem;
+  text-align: center;
+  background-color: #f9fafb;
+  border-radius: 12px;
+  border: 1px dashed #e5e7eb;
+}
+
+.no-orders__icon {
+  color: #9ca3af;
+  margin-bottom: 1.5rem;
+}
+
+.no-orders__icon svg {
+  width: 64px;
+  height: 64px;
+}
+
+.no-orders__title {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #374151;
+  margin-bottom: 0.5rem;
+}
+
+.no-orders__message {
+  color: #6b7280;
+  max-width: 300px;
+  line-height: 1.5;
 }
 </style>
