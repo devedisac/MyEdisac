@@ -401,12 +401,12 @@
                         <v-icon icon="mdi-export" class="mr-2"></v-icon>
                             Exporter
                         </v-btn>
-                        <v-btn 
+                        <!-- <v-btn 
                             color="primary" 
                             @click="showComposer = true"
                             prepend-icon="mdi-email">
                             Nouvel email
-                        </v-btn>
+                        </v-btn> -->
                     </v-card-actions>
                 </v-card>
             </v-card>
