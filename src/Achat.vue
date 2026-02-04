@@ -2531,8 +2531,7 @@ import { Ean13 } from '@syncfusion/ej2-barcode-generator';
             achat.value.articles=response.data.articles
             achat.value.file=response.data.file
             panel.value=[0]
-           console.log(response.data);
-           console.log(achat.value);
+            noOrderGetted.value=false
             getArticles(Array.of(marque))
            
         }else{
