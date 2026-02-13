@@ -485,12 +485,12 @@ async function getArticles(){
     };
     return   axios.request(config)
     .then((response) => {
-        console.log(response.data);
+        //console.log(response.data);
         frepData.value=response.data.articles
         isLoadingFrep.value = false
     })
     .catch((error) => {
-    console.log(error);
+    //console.log(error);
     });
     
 }
@@ -544,8 +544,8 @@ const verifyArticles = () => {
   qteDateLivraison(Frep.value)
   Frep.value=convertTabToStructuredJSON(Frep.value)
   store.commit('addArticlesFrep',Frep.value[store.state.marque])
-  console.log('storeFripe',store.state.frep.articles);
-  console.log('storeDates',store.state.dateLivraisons);  
+  //console.log('storeFripe',store.state.frep.articles);
+  //console.log('storeDates',store.state.dateLivraisons);  
 }
 let qteDateLivraison=(articles)=>{
       for( let date in store.state.dateLivraisons){

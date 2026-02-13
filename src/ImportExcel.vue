@@ -731,7 +731,7 @@ async function getArticles(){
         };
         return   axios.request(config)
         .then((response) => {
-            console.log(response.data);
+            //console.log(response.data);
             Frep.value=response.data.articles
             // store.commit('addArticles',response.data.articles) 
             // taillesToAddTab.value=response.data.taillesToAddTab
@@ -743,7 +743,7 @@ async function getArticles(){
             // store.commit('updateWaiting')
         })
         .catch((error) => {
-        console.log(error);
+        //console.log(error);
         });
         
     }
@@ -751,8 +751,8 @@ async function getArticles(){
 // Chargement initial
 onMounted(() => {
     getArticles()
-//   console.log('Composant monté, Frep chargé:', Frep.value);
-//   console.log('Articles Frep aplatis:', flattenFrepArticles.value);
+//   //console.log('Composant monté, Frep chargé:', Frep.value);
+//   //console.log('Articles Frep aplatis:', flattenFrepArticles.value);
 });
 </script>
 

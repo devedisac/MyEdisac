@@ -33,7 +33,7 @@
     let exportFilename=ref('my-custom-file.pdf') 
     const pdf = ref()
     const download = () => {
-        console.log(pdf.value);
+        //console.log(pdf.value);
         
         pdf.value.download()
     }

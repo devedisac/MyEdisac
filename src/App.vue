@@ -39,18 +39,17 @@ import axios from 'axios'
 import {onBeforeMount, onMounted, onUpdated, ref} from 'vue'
 import store from './store'
 import router from './router'
-import JsonToExcel from './JsonToExcel.vue';
 import * as XLSX from 'xlsx';
 import LogoutButton from '@/components/LogoutButton.vue'
 let navBar=ref(false)
 // let groupe=ref(['A','',''])
 const handleBeforeLogout = async () => {
-  console.log('Déconnexion en cours...')
+  // console.log('Déconnexion en cours...')
   // Sauvegarder des données si nécessaire
 }
 
 const handleAfterLogout = async () => {
-  console.log('Déconnecté avec succès')
+  // console.log('Déconnecté avec succès')
   // Notification ou autre action
 }
 const goTo=(link)=>{
@@ -70,7 +69,7 @@ const getArticles=()=>{
     })
     .catch((error) => {
     // store.commit('updateWaiting')
-    console.log(error);
+    // console.log(error);
     });
   }
     const exportToExcel = () => {
@@ -96,14 +95,12 @@ const getArticles=()=>{
 
   const getRecherche=()=>{
         let themes=[]
-        // store.commit('updateWaiting')
         let config = {
         method: 'get',
         url: 'https://my.edisac.com/api/recherche'
         };
         return   axios.request(config)
-        .then((response) => {
-            // console.log( 'fetching recherche');    
+        .then((response) => {   
         store.commit('addmarques',Object.keys(response.data).map((x) => x +" - " +response.data[x][Object.keys(response.data[x])[0]].marque));
         themes.value=[]
         for (const keys in response.data) {
@@ -112,12 +109,11 @@ const getArticles=()=>{
               themes.push([key] +' - '+ response.data[keys][key].theme +' | '+  keys)
             }
         }
-        store.commit('addThemes',themes) 
-        // console.log( 'fetched');        
+        store.commit('addThemes',themes)  
         store.commit('updateWaiting') 
         })
         .catch((error) => {
-        console.log(error);
+        //console.log(error);
         });
     }
     
@@ -131,25 +127,21 @@ const getArticles=()=>{
         };
         return   axios.request(config)
         .then((response) => {
-            console.log( 'fetching classes'); 
+            // console.log( 'fetching classes'); 
             for (const mar in response.data) {
-                for (const ray in response.data[mar]) {
+              for (const ray in response.data[mar]) {
                 rayons.push([mar] +'|'+ [ray])
-                    for (const fam in response.data[mar][ray]) {
-                        familles.push([mar] +'|'+ [ray]+'|'+[fam])
-                        for (const sfam in response.data[mar][ray][fam]) {
-                            sousFamilles.push([mar] +'|'+ [ray]+'|'+[fam]+'|'+[sfam])
-                        }
-                    }
-
+                for (const fam in response.data[mar][ray]) {
+                  familles.push([mar] +'|'+ [ray]+'|'+[fam])
+                  for (const sfam in response.data[mar][ray][fam]) {
+                    sousFamilles.push([mar] +'|'+ [ray]+'|'+[fam]+'|'+[sfam])
+                  }
                 }
+              }
             }
             store.commit('addRayons',rayons)
             store.commit('addFamilles',familles)
             store.commit('addSousFamilles',sousFamilles)
-            // console.log( 'fetched'); 
-            
-
         })
     }
     async function getClassifications () {
@@ -159,8 +151,6 @@ const getArticles=()=>{
         };
         return   axios.request(config)
         .then((response) => {
-          // console.log(response.data);
-          
           store.commit('addThemes',response.data.recherche.themesList) 
           store.commit('addmarques',response.data.recherche.marquesList) //Object.keys(response.data).map((x) => x +" - " +response.data[x][Object.keys(response.data[x])[0]].marque));
           store.commit('addRayons',response.data.classification.lists.rayons)
@@ -168,9 +158,35 @@ const getArticles=()=>{
           store.commit('addSousFamilles',response.data.classification.lists.sousFamilles)
           store.commit('updateWaiting') 
         }
-      )}
+    )}
+    async function getTokenY2 () {
+      let data = {
+        client_id: 'CegidRetailResourceFlowClient',
+        username: 'DEVELOPPEUR@98661025_001_PROD',
+        password: '!UiP73h',
+        grant_type: 'password',
+        scope: 'RetailBackendApi offline_access' 
+      };
 
+      let config = {
+        method: 'post',
+        maxBodyLength: Infinity,
+        url: 'https://retail-services.cegid.cloud/p/as/connect/token',
+        headers: { 
+          'Content-Type': 'application/x-www-form-urlencoded', 
+        },
+        data : data
+      };
 
+      axios.request(config)
+      .then((response) => {
+        store.commit('setTokenY2',response.data.access_token)
+      })
+      .catch((error) => {
+        //console.log(error);
+      });
+
+    }
 
     const waiting=()=>{
       store.commit('updateWaiting') 
@@ -195,7 +211,7 @@ const getArticles=()=>{
         
     })
     .catch((error) => {
-    console.log(error);
+    //console.log(error);
     });
   }
 
@@ -215,7 +231,7 @@ const getArticles=()=>{
     // let exportFilename=ref('my-custom-file.pdf') 
     // const pdf = HtmlToPdf
     // const download = () => {
-    //     console.log(HtmlToPdf);
+    //     //console.log(HtmlToPdf);
         
     // // HtmlToPdf.value.download()
     // }
@@ -227,6 +243,7 @@ const getArticles=()=>{
   onMounted(() => {
     // getRecherche()
     getClassifications()
+    getTokenY2 ()
   })
 
 </script>

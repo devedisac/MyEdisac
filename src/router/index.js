@@ -55,7 +55,7 @@ router.beforeEach(async (to, from, next) => {
     
     // Stocker dans les meta de la route
     to.meta.clientIP = data.ip
-    console.log(data);
+    //console.log(data);
     
     // Ou dans le store si vous en avez un
     // store.commit('setClientIP', data.ip)

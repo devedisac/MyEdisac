@@ -34,7 +34,7 @@ import { ref,watch } from "vue";
 const decodedText = ref("");
 
 const onLoaded = () => {
-  console.log("loaded");
+  // console.log("loaded");
 };
 
 const onDecode = (text) => {
@@ -44,7 +44,7 @@ const onDecode = (text) => {
 const dialog=ref(false)
 
 watch(decodedText,()=>{
-    console.log(decodedText.value);
+    // console.log(decodedText.value);
     getArticles(decodedText.value)
 })
 
@@ -52,7 +52,7 @@ watch(decodedText,()=>{
 function getArticles(article){   
         store.commit('updateWaiting')
         let url=    `https://my.edisac.com/api/articlesdeep?reference=${article}`
-        console.log(url);
+        //console.log(url);
         
         let config = {
         method: 'get',
@@ -64,7 +64,7 @@ function getArticles(article){
             store.commit('updateWaiting')      
         })
         .catch((error) => {
-        console.log(error);
+        //console.log(error);
         });
         
     }

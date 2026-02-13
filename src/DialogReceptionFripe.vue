@@ -320,7 +320,7 @@
    let poid=ref()
    let qteCommande=ref(1)
    let cab=ref()
-  //  console.log(composition.value);
+  //  //console.log(composition.value);
    function gererateEAN13(){
     
       let ean=Number(store.state.cab)+10
@@ -445,7 +445,7 @@
         store.commit('updateglobalID',response.data)
     })
     .catch((error) => {
-    console.log(error);
+    //console.log(error);
     });
 
   }
@@ -466,14 +466,14 @@
         
     })
     .catch((error) => {
-    console.log(error);
+    //console.log(error);
     });
   }
   const sendArticle=()=>{
     
     let data ={article:article.value}
     // let data ={test:'test',test2:'TEST2'}
-    console.log(data);
+    //console.log(data);
     
     let config = {
     method: 'post',
@@ -486,7 +486,7 @@
     }
     return axios.request(config)
     .then((response) => { 
-        console.log(response);
+        //console.log(response);
         for(let i=0;i<response.data.length;i++){
           store.commit('addRowArticle',response.data[i])
         }
@@ -494,7 +494,7 @@
         
     })
     .catch((error) => {
-    console.log(error);
+    //console.log(error);
     });
   }
   
@@ -511,7 +511,7 @@
       store.commit('updateCAB',response.data)   
     })
     .catch((error) => {
-    console.log(error);
+    //console.log(error);
     });
   }
   const sendCAB=()=>{
@@ -533,7 +533,7 @@
         
     })
     .catch((error) => {
-    console.log(error);
+    //console.log(error);
     });
   }
 

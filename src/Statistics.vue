@@ -25,10 +25,8 @@
 
         <div >
             <v-tabs v-model="tabEtabs" bg-color="grey" height="30">
-                <!-- <v-tab value="tab_0">Vuetify</v-tab> -->
                 <v-tab value="tab_1">TCD</v-tab>
                 <v-tab value="tab_2" @click="grapheType='etab';axe={x:'t_etablissement',y:'total_ttc_global'}"> Graphe</v-tab>
-                <!-- <v-tab >Tableau</v-tab> -->
                 <v-tab value="tab_4" >CrossPoint</v-tab>
                 <v-tab value="tab_5" >Stats</v-tab>
             </v-tabs>
@@ -1460,7 +1458,7 @@ function filterStatsTable() {
         })
     })
     
-    console.log(`${statsTableFiltred.value.length} éléments filtrés sur ${data.length}`)
+    //console.log(`${statsTableFiltred.value.length} éléments filtrés sur ${data.length}`)
     return statsTableFiltred.value
 }
     
@@ -1626,7 +1624,7 @@ let  formattedBirthDate = ()=>{
   const year = String(tiers.value.t_anneenaissance);
   const month = String(tiers.value.t_moisnaissance).padStart(2, '0');
   const day = String(tiers.value.t_journaissance).padStart(2, '0');
-//   console.log(`${year}-${month}-${day}`);
+//   //console.log(`${year}-${month}-${day}`);
   
   return `${year}-${month}-${day}`;
 };
@@ -1895,10 +1893,10 @@ let itemsRayons = computed(() => {
   return [...new Set(store.state.rayons
     .filter(Rayon => {
       const RayonsParts = Rayon.split('|')
-    //   console.log(RayonsParts);
+    //   //console.log(RayonsParts);
       
       if (RayonsParts.length < 2) return false
-    //   console.log(codesMarquesSelectionnes);
+    //   //console.log(codesMarquesSelectionnes);
       
       const codeMarqueRayons = RayonsParts[0].trim()
       return codesMarquesSelectionnes.includes(codeMarqueRayons)
@@ -1921,10 +1919,10 @@ let itemsFamilles = computed(() => {
   return [...new Set(store.state.familles
     .filter(Famille => {
       const FamillesParts = Famille.split('|')
-    //   console.log(RayonsParts);
+    //   //console.log(RayonsParts);
       
       if (FamillesParts.length < 2) return false
-    //   console.log(codesMarquesSelectionnes);
+    //   //console.log(codesMarquesSelectionnes);
       
       const codeMarqueFamilles = FamillesParts[0].trim()
       return codesMarquesSelectionnes.includes(codeMarqueFamilles)
@@ -1947,10 +1945,10 @@ let itemsSousFamilles = computed(() => {
   return [...new Set(store.state.sousFamilles
     .filter(SousFamille => {
       const SousFamillesParts = SousFamille.split('|')
-    //   console.log(RayonsParts);
+    //   //console.log(RayonsParts);
       
       if (SousFamillesParts.length < 2) return false
-    //   console.log(codesMarquesSelectionnes);
+    //   //console.log(codesMarquesSelectionnes);
       
       const codeMarqueSousFamilles = SousFamillesParts[0].trim()
       return codesMarquesSelectionnes.includes(codeMarqueSousFamilles)
@@ -1995,7 +1993,7 @@ async function getStatsTiers(type,tiers){
                 }else if (response.data.tiersTable.length==0){
                     dialogueFiltreTiers.value=true
                 }else{
-                    console.log(response.data.tiersTable);
+                    //console.log(response.data.tiersTable);
                     
                     statsTiers.value=response.data.stats
                     tiersTable.value=response.data.tiersTable
@@ -2004,7 +2002,7 @@ async function getStatsTiers(type,tiers){
                     loading.value=false
                     readyToExport.value=true
                     dialogSpin.value=false
-                    console.log(filtreSingleParams.value.gp_tiers);
+                    //console.log(filtreSingleParams.value.gp_tiers);
                     
                     if(filtreSingleParams.value.gp_tiers.length==1){
                         getClients(filtreSingleParams.value.gp_tiers[0])
@@ -2014,7 +2012,7 @@ async function getStatsTiers(type,tiers){
                 
             })
             .catch((error) => {
-            console.log(error)
+            //console.log(error)
             })
     // }
     
@@ -2075,14 +2073,14 @@ async function getClients(code_tiers){
     };
     return   axios.request(config)
     .then((response) => {
-        console.log(response.data[0]);
+        //console.log(response.data[0]);
         
         tiers.value=response.data[0] 
         tiers.value.t_datenaissance=formattedBirthDate()
         
     })
     .catch((error) => {
-    console.log(error);
+    //console.log(error);
     });
 
 }
@@ -2107,7 +2105,7 @@ async function getStatsFiltres(typeStats,type){
     let params = {
         type:type
     }
-  console.log(params);
+  //console.log(params);
   
   let url = `https://my.edisac.com/api/statistics/${typeStats}` 
 //   let url = `https://my.edisac.com/api/statistics/${type}?page=${page},statsToGet=${statsToGet.value}`
@@ -2121,13 +2119,13 @@ async function getStatsFiltres(typeStats,type){
     .then((response) => { 
             statsTableFilters.value=response.data.tiersTable
             headers.value=Object.keys(response.data.tiersTable[0]).map(x=>x={title:x,key:x})
-            console.log(response.data.tiersTable)
+            //console.log(response.data.tiersTable)
             dialogSpin.value=false
             // dialogTiers.value=true
             // dialogueFiltreTiers
     })
     .catch((error) => {
-      console.log(error)
+      //console.log(error)
       dialogSpin.value=false
     })
 }
@@ -2141,7 +2139,7 @@ async function exportClient(){
   }
   return axios.request(config)
     .then((response) => {
-        console.log(response.data);
+        //console.log(response.data);
         if(route.query.client_id){
             router.replace({ path: '/login' }) 
         }
@@ -2166,7 +2164,7 @@ async function getStats(type,page = 1){
         numTel: filtreParams.value.numTel?true:null,
         email: filtreParams.value.email?true:null
     }
-  console.log(params);
+  //console.log(params);
   
   let url = `https://my.edisac.com/api/statistics/${type}?page=${page},statsToGet=${statsToGet.value}` 
 //   let url = `https://my.edisac.com/api/statistics/${type}?page=${page},statsToGet=${statsToGet.value}`
@@ -2206,7 +2204,7 @@ async function getStats(type,page = 1){
       dialogSpin.value=false
     })
     .catch((error) => {
-      console.log(error)
+      //console.log(error)
       dialogSpin.value=false
       hasMoreData.value = false
     })
@@ -2249,7 +2247,7 @@ async function getArticles(reference){
             imageDialog.value=true
         })
         .catch((error) => {
-        console.log(error);
+        //console.log(error);
         });
         
     }
@@ -2309,7 +2307,7 @@ const filteredItems = computed(() => {
 
 // const setVisible = (tiers, type) => {
 //   // Votre logique existante
-//   console.log('setVisible', tiers, type)
+//   //console.log('setVisible', tiers, type)
 // }
 
 const getVisibleEtabs = (tiersCode) => {
@@ -2400,14 +2398,14 @@ const lastPage = () => {
 import { useRoute, onBeforeRouteUpdate } from 'vue-router'
 const route = useRoute()
 const loadParams = () => {
-      console.log(route.query);
+      //console.log(route.query);
       if(route.query.client_id){
           try {
               // currentUrl.value = window.location.href
             if(route.query.client_id){
             getStatsTiers('search_ventes',route.query.client_id)
             getClients(route.query.client_id)
-            console.log(route);
+            //console.log(route);
             store.commit('addUser',{groupe:'N'})
             tabTiers.value="tab_3"
             statsTiersDialog.value=true

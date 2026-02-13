@@ -243,7 +243,7 @@ const props=defineProps({
  let poids=ref()
  let qteCommande=ref(1)
  let cab=ref()
-//  console.log(composition.value);
+//  //console.log(composition.value);
  
   function gererateEAN13(){
     // console.log('test',store.state.cab);
@@ -365,7 +365,7 @@ const props=defineProps({
         store.commit('updateglobalID',response.data)
     })
     .catch((error) => {
-    console.log(error);
+    //console.log(error);
     });
 
   }
@@ -388,7 +388,7 @@ const props=defineProps({
         
     })
     .catch((error) => {
-    console.log(error);
+    //console.log(error);
     });
   }
   const sendArticle=()=>{
@@ -452,7 +452,7 @@ const props=defineProps({
         qteCommande=ref(1)
     })
     .catch((error) => {
-    console.log(error);
+    //console.log(error);
     });
   }
 
@@ -468,7 +468,7 @@ const props=defineProps({
         store.commit('updateCAB',response.data)
     })
     .catch((error) => {
-    console.log(error);
+    //console.log(error);
     });
   }
   const sendCAB=()=>{
@@ -487,11 +487,11 @@ const props=defineProps({
     }
     return axios.request(config)
     .then((response) => { 
-        console.log(response);
+        //console.log(response);
         
     })
     .catch((error) => {
-    console.log(error);
+    //console.log(error);
     });
   }
 

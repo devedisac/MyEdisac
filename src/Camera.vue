@@ -50,6 +50,6 @@ function takePicture(){
     link.href=canvas.value.toDataURL()
     link.click()
     store.commit('addPhotos',{exist:true,links:link.href,id:`vue-cam-${store.state.articlesFripe[0].id}${Math.round(new Date().getTime() / 1000)}.png`})
-    console.log(store.state.photoLinks.link.href);
+    //console.log(store.state.photoLinks.link.href);
 }
 </script>

@@ -547,7 +547,7 @@ const supprimer=(item)=>{
 
 let sum=(object,value)=>{
   let sum=0
-//   console.log(object,value);
+//   //console.log(object,value);
   
   for(let key in object){
     sum=sum+(object[key][value]?Number(object[key][value]):0)
@@ -560,7 +560,7 @@ async  function validerArticles(){
     await getNumBon()
     // console.log('getnum bon');
     sendImages()
-    console.log('images send');
+    //console.log('images send');
     let data = { 
         title:magasin.value+'-'+store.state.numeroBon,
         reception:{
@@ -616,7 +616,7 @@ async  function validerArticles(){
         
     })
     .catch((error) => {
-    console.log(error);
+    //console.log(error);
     });
 
 
@@ -647,7 +647,7 @@ async  function validerArticles(){
             loading.value=false   
         })
         .catch((error) => {
-        console.log(error);
+        //console.log(error);
         });
 
     }
@@ -674,11 +674,11 @@ async  function validerArticles(){
             
         })
         .catch((error) => {
-        console.log(error);
+        //console.log(error);
         });
     }
     async function addImages(event){
-        console.log(event);
+        //console.log(event);
         const formData = new FormData();
         formData.append('file', event);
         let config = {
@@ -692,13 +692,13 @@ async  function validerArticles(){
         }
         return axios.request(config)
         .then((response) => { 
-            console.log(response);
+            //console.log(response);
 
             store.commit('addPhotos',{exist:true,link:response.data.file,id:response.data.file})
             
         })
         .catch((error) => {
-        console.log(error);
+        //console.log(error);
         });
     }
 
@@ -721,7 +721,7 @@ async  function validerArticles(){
         dialogReceptions.value=true
     })
     .catch((error) => {
-    console.log(error);
+    //console.log(error);
     });
 }
 
@@ -760,7 +760,7 @@ const addClient=()=>{
 
     })
     .catch((error) => {
-    console.log(error);
+    //console.log(error);
     });
 }
 
@@ -776,7 +776,7 @@ async function getNumBon(){
         // sendNumBon()
     })
     .catch((error) => {
-    console.log(error);
+    //console.log(error);
     });
 }
 const supprimerPhoto=(el)=>{
@@ -800,7 +800,7 @@ async function getPhotos(el){
         
     })
     .catch((error) => {
-    console.log(error);
+    //console.log(error);
     });
 }
 

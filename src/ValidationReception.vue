@@ -527,7 +527,7 @@ async function getReceptions(){
         store.commit('updateWaiting')  
     })
     .catch((error) => {
-    console.log(error);
+    //console.log(error);
     });
 }
 const chartDataStats = computed(() => {
@@ -655,7 +655,7 @@ async  function getPhotos (el){
         
     })
     .catch((error) => {
-    console.log(error);
+    //console.log(error);
     });
 }
 
@@ -677,7 +677,7 @@ async  function validerReception(){
     .then((response) => {    
     })
     .catch((error) => {
-    console.log(error);
+    //console.log(error);
     });
  }
  async function reSendEmail(){
@@ -700,7 +700,7 @@ async  function validerReception(){
 
     })
     .catch((error) => {
-    console.log(error);
+    //console.log(error);
     });
 }
 const exportToExcel = () => {

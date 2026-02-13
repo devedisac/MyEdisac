@@ -164,7 +164,7 @@
         ga_familleniv2: filtreParams.value.ga_familleniv2?filtreParams.value.ga_familleniv2.map(x=>x=x.split('-')[0].trim()):null  ,
         ga_familleniv3: filtreParams.value.ga_familleniv3?filtreParams.value.ga_familleniv3.map(x=>x=x.split('-')[0].trim()):null 
     }
-//   console.log(params);
+//   //console.log(params);
   
   let url = `https://my.edisac.com/api/statistics/${type}`
   let config = {
@@ -178,11 +178,11 @@
     
         statsTable.value=response.data.tiersTable
         statsTableFiltred.value=statsTable.value.slice(0, 3000)
-        console.log(statsTableFiltred.value.length);
+        //console.log(statsTableFiltred.value.length);
         
     })
     .catch((error) => {
-      console.log(error)
+      //console.log(error)
     //   store.commit('updateWaiting')
     })
 }

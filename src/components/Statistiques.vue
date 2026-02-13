@@ -783,7 +783,7 @@ const fetchData = async (type,etablissement) => {
       salesData.value = response.data.data.map(el=>el={...el,qn:Number(el.qn),qn1:Number(el.qn1),vtn:Number(el.vtn),vtn1:Number(el.vtn1)})
     // console.log(salesData.value);
       globalEvol.value=transformData(salesData.value )
-      console.log(globalEvol.value);
+      //console.log(globalEvol.value);
       showSnackbar('Données chargées avec succès', 'success')
     //   resetFilters()
       updateGroupedData()
@@ -1016,7 +1016,7 @@ import store from '@/store'
 import { useRoute, onBeforeRouteUpdate } from 'vue-router'
 const route = useRoute()
 const loadParams = () => {
-      console.log(route.query);
+      //console.log(route.query);
       if(route.query.etab){
           
           try {
@@ -1031,8 +1031,8 @@ const loadParams = () => {
                       selectedEstablishment.value=route.query.etab
                       establishments.value=[]
                       establishments.value.push(route.query.etab)
-                      console.log(establishments.value);
-                      console.log(route);
+                      //console.log(establishments.value);
+                      //console.log(route);
                       
                       
                       break;

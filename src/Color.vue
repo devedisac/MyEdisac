@@ -227,7 +227,7 @@
         }    
       })
       .catch((error) => {
-      console.log(error);
+      //console.log(error);
       });
     }
     const updatePrix=(value)=>{
@@ -271,7 +271,7 @@
             referenceCol={...referenceCol,type_promo:i,prix_promo:codebarre.value.vte_euro*(1-demarque.value[i]/100).toFixed(1)}
              
         }  
-        console.log(referenceCol); 
+        //console.log(referenceCol); 
     }
     const addTypePromo=(value)=>{
         store.commit('updateIsChangedCol',{key:'promo',value:true})
@@ -295,7 +295,7 @@
     const validerArticles=()=>{
         let referenceCol=codebarre.value
         let data = {articles:{[referenceCol.codebarre]:store.state.articles[referenceCol.code_marque][referenceCol.code_theme][referenceCol.reference_y2][referenceCol.codebarre]}}
-        console.log(data);
+        //console.log(data);
         let config = {
         method: 'post',
         maxBodyLength: Infinity,
@@ -317,7 +317,7 @@
             // localChangedCol.value={ficheArticle:false,prixBase:false,promo:false,repart:false}
         })
         .catch((error) => {
-        console.log(error);
+        //console.log(error);
         });
     }
 </script>

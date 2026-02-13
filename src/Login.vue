@@ -126,7 +126,7 @@ const logIn=()=>{
         }
     })
     .catch((error) => {
-        console.log(error);
+        //console.log(error);
     });
 }
 
@@ -148,7 +148,7 @@ const sendEmail=()=>{
     
     })
     .catch((error) => {
-        console.log(error);
+        //console.log(error);
     });
 }
 

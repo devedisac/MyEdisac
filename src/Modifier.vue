@@ -293,7 +293,7 @@
             store.commit('editRowArticleFripe',response.data[0])
         })
         .catch((error) => {
-        console.log(error);
+        //console.log(error);
         });
         }else{
             store.commit('editRowArticleFripe',props.itemtoEdit)

@@ -27,9 +27,9 @@
 import { computed } from 'vue';
 import store from './store';
 let dialog=computed(()=>{
-    console.log('fait');
+    //console.log('fait');
     
-    console.log(store.state.dialogPrixReprise);
+    //console.log(store.state.dialogPrixReprise);
     
     return store.state.dialogPrixReprise
 })

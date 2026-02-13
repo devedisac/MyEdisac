@@ -598,7 +598,7 @@ const updateMainChart = () => {
   
   // Préparer les données selon le regroupement choisi
   const groupedData = {}
-  //   console.log(filteredData.value);
+  //   //console.log(filteredData.value);
   
   filteredData.value.forEach(item => {
     // Créer une clé composite: année + groupe (mois, semaine, etc.)
@@ -665,7 +665,7 @@ const sortedGroups = allGroups.sort((a, b) => {
 });
   // Extraire toutes les années disponibles
   const allYears = [...new Set(Object.values(groupedData).map(g => g.year))]
-//   console.log(sortedGroups);
+//   //console.log(sortedGroups);
   
   const labels = sortedGroups
   const datasets = []

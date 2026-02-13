@@ -719,13 +719,13 @@ import { Ean13 } from '@syncfusion/ej2-barcode-generator';
                 }
             }
         }else{
-            console.log('la date exite déjà');
+            // console.log('la date exite déjà');
             
         }      
     }
     const showComposer = ref(false)
     const handleEmailSent = () => {
-    console.log('Email envoyé avec succès!')
+    // console.log('Email envoyé avec succès!')
     showComposer.value = false
     }
     function excelDateToYYYYMMDD(excelDate) {
@@ -752,12 +752,12 @@ import { Ean13 } from '@syncfusion/ej2-barcode-generator';
     
     
     watch(code_marque,()=>{
-        console.log(code_marque.value);
+        // console.log(code_marque.value);
         
         store.commit('addmarque',code_marque.value)
     })
     function validerModifRef(){
-        console.log(newRef.value);
+        // console.log(newRef.value);
     }
     let modifRef=ref(false)
     async function dupplicateReference(){
@@ -1527,11 +1527,11 @@ import { Ean13 } from '@syncfusion/ej2-barcode-generator';
         // console.log(fournisseur.value)
         // console.log(store.state.marque)
         // console.log(articleToAdd.value)
-        console.log(achat.value.articles[fournisseur.value])
+        // console.log(achat.value.articles[fournisseur.value])
       for(let art in articleToAdd.value){
         if(articleToAdd.value[art].qte_commande){
             if(!achat.value.articles[fournisseur.value][store.state.marque][articleToAdd.value[art].code_theme]){
-                console.log('1')
+                // console.log('1')
                 achat.value.articles[fournisseur.value][store.state.marque]={
                     ...achat.value.articles[fournisseur.value][store.state.marque],
                     [articleToAdd.value[art].code_theme]: achat.value.articles[fournisseur.value][store.state.marque][articleToAdd.value[art].code_theme]=
@@ -1543,7 +1543,7 @@ import { Ean13 } from '@syncfusion/ej2-barcode-generator';
                 }
                 
             }else if(!achat.value.articles[fournisseur.value][store.state.marque][articleToAdd.value[art].code_theme][articleToAdd.value[art].reference_y2]){               
-                console.log('2')
+                // console.log('2')
                 achat.value.articles[fournisseur.value][store.state.marque][articleToAdd.value[art].code_theme]=
                 {...achat.value.articles[fournisseur.value][store.state.marque][articleToAdd.value[art].code_theme],
                     [articleToAdd.value[art].reference_y2]:{
@@ -1551,7 +1551,7 @@ import { Ean13 } from '@syncfusion/ej2-barcode-generator';
                     }
                 }
             }else if(!achat.value.articles[fournisseur.value][store.state.marque][articleToAdd.value[art].code_theme][articleToAdd.value[art].reference_y2][articleToAdd.value[art].codebarre]){             
-                console.log('3')
+                // console.log('3')
                 achat.value.articles[fournisseur.value][store.state.marque][articleToAdd.value[art].code_theme][articleToAdd.value[art].reference_y2]=
                 {...achat.value.articles[fournisseur.value][store.state.marque][articleToAdd.value[art].code_theme][articleToAdd.value[art].reference_y2],
                     [articleToAdd.value[art].codebarre]:articleToAdd.value[art]
@@ -1706,7 +1706,7 @@ import { Ean13 } from '@syncfusion/ej2-barcode-generator';
     let articleRef=ref()
     let newRef=ref()
     function selectArticle(theme,codeArticle){
-        console.log(theme,codeArticle)
+        // console.log(theme,codeArticle)
         
         rechercher.value=''
         rechercherArticleStatut=ref({statut:false,msg:''})
@@ -1850,7 +1850,7 @@ import { Ean13 } from '@syncfusion/ej2-barcode-generator';
                                 ...store.state.articles[store.state.marque][theme][codeArticle][art],[store.state.dateLivraisons[date]]:{qte:0,export:false}
                                 }
                             }
-                            console.log(store.state.articles[store.state.marque][theme][codeArticle][art])
+                            // console.log(store.state.articles[store.state.marque][theme][codeArticle][art])
                             articleToAddTab.value.push(store.state.articles[store.state.marque][theme][codeArticle][art])
                         }  
                     }
@@ -2374,7 +2374,7 @@ import { Ean13 } from '@syncfusion/ej2-barcode-generator';
         };
         return   axios.request(config)
         .then((response) => {
-            console.log(response.data.articles);
+            // console.log(response.data.articles);
             
             store.commit('addArticles',response.data.articles) 
             taillesToAddTab.value=response.data.taillesToAddTab
@@ -2386,7 +2386,7 @@ import { Ean13 } from '@syncfusion/ej2-barcode-generator';
             store.commit('updateWaiting')
         })
         .catch((error) => {
-        console.log(error);
+        // console.log(error);
         });
         
     }
@@ -2412,7 +2412,7 @@ import { Ean13 } from '@syncfusion/ej2-barcode-generator';
     //             achat.signature.file=response.data.signature        
     //         })
     //         .catch((error) => {
-    //         console.log(error);
+    //         //console.log(error);
     //         });
     //    }
         
@@ -2439,7 +2439,7 @@ import { Ean13 } from '@syncfusion/ej2-barcode-generator';
     //         }
     //     })
     //     .catch((error) => {
-    //     console.log(error);
+    //     //console.log(error);
     //     });
     // }
     async function getColors (){
@@ -2453,7 +2453,6 @@ import { Ean13 } from '@syncfusion/ej2-barcode-generator';
             couleursTab.value=response.data
         })
         .catch((error) => {
-        console.log(error);
         });
     }
     let filtreCommandes=ref({
@@ -2469,7 +2468,7 @@ import { Ean13 } from '@syncfusion/ej2-barcode-generator';
     })
     let itemsCommandesFournFiltred=ref([])
     watch(filtreCommandes, () => {
-        console.log("Filtres mis à jour :", filtreCommandes.value);
+        // console.log("Filtres mis à jour :", filtreCommandes.value);
         
         // Créer le regex seulement si on a une recherche
         let regexRecherche = null;
@@ -2515,7 +2514,7 @@ import { Ean13 } from '@syncfusion/ej2-barcode-generator';
             return matchRecherche && matchFournisseur && matchMarque && matchSaison;
         });
         
-        console.log("Éléments filtrés :", itemsCommandesFournFiltred.value.length);
+        // console.log("Éléments filtrés :", itemsCommandesFournFiltred.value.length);
     }, { deep: true });
     let numcommande=ref()
     async function getCommandeFournisseur(refInterne,marque){
@@ -2539,7 +2538,7 @@ import { Ean13 } from '@syncfusion/ej2-barcode-generator';
         }
         })
         .catch((error) => {
-        console.log(error);
+        // console.log(error);
         });
     }
     function getButtonColor(key){
@@ -2587,7 +2586,7 @@ import { Ean13 } from '@syncfusion/ej2-barcode-generator';
             // }
         })
         .catch((error) => {
-        console.log(error);
+        // console.log(error);
         });
     }
     // async function getCommandeFournisseur (){
@@ -2615,7 +2614,7 @@ import { Ean13 } from '@syncfusion/ej2-barcode-generator';
     //         // }
     //     })
     //     .catch((error) => {
-    //     console.log(error);
+    //     //console.log(error);
     //     });
     // }
     async function getCurrencyRates(){
@@ -2635,7 +2634,7 @@ import { Ean13 } from '@syncfusion/ej2-barcode-generator';
             
         })
         .catch((error) => {
-        console.log(error);
+        // console.log(error);
         });
     }
     let itemsCommandesFourn=ref([])
@@ -2663,12 +2662,12 @@ import { Ean13 } from '@syncfusion/ej2-barcode-generator';
             if(marquesItems(achat.value.articles).length>0){
                 getArticles(marquesItems(achat.value.articles))
             }
-            console.log(response.data);
+            // console.log(response.data);
             
             
         })
         .catch((error) => {
-        console.log(error);
+        // console.log(error);
         });
     }
     let sousFamilleTab=ref([])
@@ -2696,7 +2695,7 @@ import { Ean13 } from '@syncfusion/ej2-barcode-generator';
             
         })
         .catch((error) => {
-        console.log(error);
+        // console.log(error);
         });
     }
     async function sendCommandeFrep(){
@@ -2719,7 +2718,7 @@ import { Ean13 } from '@syncfusion/ej2-barcode-generator';
             updateExportDateQte()
         })
         .catch((error) => {
-        console.log(error);
+        //console.log(error);
         });
     }
     function checkingLogIn(){
@@ -2751,7 +2750,7 @@ import { Ean13 } from '@syncfusion/ej2-barcode-generator';
         }
     })
     .catch((error) => {
-        console.log(error);
+        //console.log(error);
     });
     //  validerProposition(fabricant)
     }

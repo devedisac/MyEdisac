@@ -30,16 +30,18 @@
           <td><input type="text" style="text-align:center" :value="props.references[Object.keys(props.references)[0]].ref_fourn" @change.prevent="updateReference('ref_fourn',$event.target.value)"/></td>
           <td><input type="text" style="text-align:center" :value="props.references[Object.keys(props.references)[0]].designation" @change.prevent="updateReference('designation',$event.target.value)"/></td>
           <td> 
-              <select name="collections" id="collections" v-model="collectionRef" >
-                <option  v-for="key in collections">{{key}}</option>
-              </select>
+            <select name="collections" id="collections" v-model="collectionRef" >
+              <option  v-for="key in collections">{{key}}</option>
+            </select>
           </td>
           <td>{{ sumAD(etabDEPO.etabliss) }}</td>
           <td>{{ sumAD(etabEdiFrNord.etabliss)+sumAD(etabEdiPDC.etabliss)+sumAD(etabEdiBE.etabliss)+sumAD(etabLc.etabliss)+sumAD(etabEtrier.etabliss)   }}</td>
           <td>€<input type="text" id="name" name="name"  :value="props.references[Object.keys(props.references)[0]].vte_euro" @change.prevent="updatePrix($event.target.value)" size="4"  /></td>
         </tr>
         <tr>
-          <td width="100" ></td>
+          <td width="100" class="iconrefresh" @click="refreshPrices()">
+            <v-icon color="primary" class="iconrefresh" icon="mdi-refresh"  ></v-icon>
+          </td>
           <td colspan="20" style="text-align:left">
             <input type="text"  :value="props.references[Object.keys(props.references)[0]].dimension" @change.prevent="updateReference('dimension',$event.target.value)"  size="6"/> //
             <input type="text"  :value="Number(props.references[Object.keys(props.references)[0]].POIDSNET).toFixed(3)" @change.prevent="updateReference('POIDSNET',$event.target.value)"  size="2"/>  Kg
@@ -407,7 +409,7 @@
         
     })
     .catch((error) => {
-    console.log(error);
+    //console.log(error);
     });
 
 
@@ -435,31 +437,72 @@
 
 
   const deletePromo=()=>{
-      let solde=(d1.value||d2.value||d3.value||ot.value)?{d1:d1.value?'d1':false,d2:d2.value?'d2':false,d3:d3.value?'d3':false,ot:ot.value?'ot':false}:false
-      let data = {articles:props.references,solde:solde,user:store.state.user}
-      let config = {
-      method: 'post',
-      maxBodyLength: Infinity,
-      url: 'https://my.edisac.com/api/deletepromo',
-      headers: { 
-        'Content-Type': 'application/json'
-      },
-      data : data
-      }
-      return axios.request(config)
-      .then((response) => { 
-        if(response){
-          store.commit('deletePromo',{marque:props.references[Object.keys(props.references)[0]].code_marque,theme:props.references[Object.keys(props.references)[0]].code_theme,reference:props.references[Object.keys(props.references)[0]].reference_y2})
-          d1.value=false;
-          d2.value=false;
-          d3.value=false;
-          ot.value=false;
-        }    
-      })
-      .catch((error) => {
-      console.log(error);
-      });
+    let solde=(d1.value||d2.value||d3.value||ot.value)?{d1:d1.value?'d1':false,d2:d2.value?'d2':false,d3:d3.value?'d3':false,ot:ot.value?'ot':false}:false
+    let data = {articles:props.references,solde:solde,user:store.state.user}
+    let config = {
+    method: 'post',
+    maxBodyLength: Infinity,
+    url: 'http://localhost:8282/apimyedisac/deletepromo',
+    headers: { 
+      'Content-Type': 'application/json'
+    },
+    data : data
     }
+    return axios.request(config)
+    .then((response) => { 
+      if(response){
+        store.commit('deletePromo',{marque:props.references[Object.keys(props.references)[0]].code_marque,theme:props.references[Object.keys(props.references)[0]].code_theme,reference:props.references[Object.keys(props.references)[0]].reference_y2})
+        d1.value=false;
+        d2.value=false;
+        d3.value=false;
+        ot.value=false;
+      }    
+    })
+    .catch((error) => {
+    //console.log(error);
+    });
+  }
+  async function getBarCodes(){
+    let barCodes=''
+    for (let barcode in props.references ){
+      barCodes=barCodes+`&barcodes=${props.references[barcode].codebarre}`
+    }
+    return barCodes
+  }
+  async function refreshPrices(){
+    let referenceCol= props.references[Object.keys(props.references)[0]]
+    let config = {
+      method: 'get',
+      maxBodyLength: Infinity,
+      url: `/cegid-api/Y2/98661025_001_PROD/api/stores/${store.state.etablissement}/selling-prices/v1?taxExcluded=false&date=${store.state.date}${ await getBarCodes()}`, //
+      
+      
+      headers: { 
+        'Authorization': `Bearer ${store.state.token_y2}`, 
+        'Content-Type': 'application/json'
+      }
+    };
+    // console.log(config.url);
+    axios.request(config)
+    .then((response) => {
+      for( let price in response.data.prices){
+        // if(response.data.prices[price].periodId!=store.state.articles[referenceCol.code_marque][referenceCol.code_theme][referenceCol.reference_y2][response.data.prices[price].barcode].type_promo){
+          if(response.data.prices[price].unitPrice.base!=response.data.prices[price].unitPrice.current){
+            store.state.articles[referenceCol.code_marque][referenceCol.code_theme][referenceCol.reference_y2][response.data.prices[price].barcode].prix_promo=response.data.prices[price].unitPrice.current.toFixed(1)
+            store.state.articles[referenceCol.code_marque][referenceCol.code_theme][referenceCol.reference_y2][response.data.prices[price].barcode].type_promo=response.data.prices[price].periodId
+            store.state.articles[referenceCol.code_marque][referenceCol.code_theme][referenceCol.reference_y2][response.data.prices[price].barcode].vte_euro=response.data.prices[price].unitPrice.base.toFixed(3)
+          }else{
+            store.state.articles[referenceCol.code_marque][referenceCol.code_theme][referenceCol.reference_y2][response.data.prices[price].barcode].prix_promo=0
+            store.state.articles[referenceCol.code_marque][referenceCol.code_theme][referenceCol.reference_y2][response.data.prices[price].barcode].type_promo=''
+            store.state.articles[referenceCol.code_marque][referenceCol.code_theme][referenceCol.reference_y2][response.data.prices[price].barcode].vte_euro=response.data.prices[price].unitPrice.base.toFixed(3)
+          }
+        // }
+      }
+    })
+    .catch((error) => {
+      //console.log(error);
+    })  
+  }
 
   onMounted(() => {
     // console.log(props.references[Object.keys(props.references)[0]].value);
@@ -509,6 +552,12 @@ tbody{
   }
   .iconplus:hover{
     background-color: antiquewhite;
+  }
+  .iconrefresh{
+    cursor: pointer;
+  }
+  .iconrefresh:hover{
+    background-color: rgb(164, 223, 228);
   }
   .tableArticle{
     

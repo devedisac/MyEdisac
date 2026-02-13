@@ -1868,7 +1868,7 @@
             store.commit('updateWaiting')    
         })
         .catch((error) => {
-        console.log(error);
+        //console.log(error);
         });
         
     }
@@ -1895,7 +1895,7 @@
                 sendCommandeNegoce()     
             })
             .catch((error) => {
-            console.log(error);
+            //console.log(error);
             });
        }
         
@@ -1925,7 +1925,7 @@
             }
         })
         .catch((error) => {
-        console.log(error);
+        //console.log(error);
         });
     }
     
@@ -1954,7 +1954,7 @@
             negoce.value=response.data.donnes
         })
         .catch((error) => {
-        console.log(error);
+        //console.log(error);
         });
     }
     async  function EnvoyerCommandeNegoce(){
@@ -1976,7 +1976,7 @@
 
         })
         .catch((error) => {
-        console.log(error);
+        //console.log(error);
         });
     }
     function checkingLogIn(){
@@ -2008,7 +2008,7 @@
             }
         })
         .catch((error) => {
-            console.log(error);
+            //console.log(error);
         });
     }
     let statsTableFiltred=ref([])
@@ -2041,7 +2041,7 @@
                  
             })
             .catch((error) => {
-            console.log(error)
+            //console.log(error)
             })
     
     }
@@ -2069,7 +2069,7 @@
 
         })
         .catch((error) => {
-        console.log(error);
+        //console.log(error);
         });
 
     }

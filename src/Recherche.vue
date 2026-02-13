@@ -4,10 +4,20 @@
         <form action="" @submit.prevent="getArticles()">
             <v-sheet style="margin-top: 2em;margin-left:2em" width="200">
                 <v-form  @submit.prevent>
+                    <v-text-field 
+                        clearable 
+                        type="date" 
+                        v-model="store.state.date"
+                        label="Date" 
+                        density="compact"
+                        variant="outlined"
+                        @change.prevent="setDate($event.target.value)" 
+                    >
+                    </v-text-field>
                     <v-combobox 
                     label="Point de vente"
                     :items="itemsEtabs"
-                    v-model="filtreParams.etablissement"
+                    v-model="store.state.etablissement"
                     variant="outlined"
                     density="compact"
                 ></v-combobox>
@@ -96,12 +106,8 @@
     import store from './store'
     import barcodeScanner from './barcodeScanner.vue';
     import router from './router'
-
-    let itemsmarques=ref()
-    let enStock=ref(true)
-    let monStock=ref(false)
-    let itemsCollections=ref(['E23','E24','E25','E26','H23','H24','H25','H26','R26','R24','R25','R26'])
-    const itemsEtabs = ref(['DK03','MN01','EN11','FT04','LI02','RO06','AR09','CO18','HB21','BR08','NP10','GE22','OO10','CA24','VX05','PR25','LO07','DEPO','DWEB'])
+    let itemsCollections=ref(['E23','E24','E25','E26','E27','H23','H24','H25','H26','H27','R23','R24','R25','R26','R27'])
+    const itemsEtabs = ref(['DK03','MN01','EN11','FT04','LI02','RO06','AR09','CO18','HB21','BR08','NP10','GE22','OO10','CA24','VX05','PR25','LO07','WEDI','WENL','WEBE','WOOM','WETR','WCAM','DEPO','DWEB'])
     const article=ref('')
     let filtreParams=ref({
         etablissement: [] ,
@@ -118,7 +124,7 @@
         monStock : null
     })
     let itemsThemes = computed(() => {
-        console.log(filtreParams.value.code_marque);
+        //console.log(filtreParams.value.code_marque);
         
     if (!filtreParams.value.code_marque || filtreParams.value.code_marque.length === 0) {
         return [...new Set(store.state.themes.map(theme => theme.split('|')[0].trim()))]
@@ -158,10 +164,10 @@
     return [...new Set(store.state.rayons
         .filter(Rayon => {
         const RayonsParts = Rayon.split('|')
-        //   console.log(RayonsParts);
+        //   //console.log(RayonsParts);
         
         if (RayonsParts.length < 2) return false
-        //   console.log(codesMarquesSelectionnes);
+        //   //console.log(codesMarquesSelectionnes);
         
         const codeMarqueRayons = RayonsParts[0].trim()
         return codesMarquesSelectionnes.includes(codeMarqueRayons)
@@ -184,10 +190,10 @@
     return [...new Set(store.state.familles
         .filter(Famille => {
         const FamillesParts = Famille.split('|')
-        //   console.log(RayonsParts);
+        //   //console.log(RayonsParts);
         
         if (FamillesParts.length < 2) return false
-        //   console.log(codesMarquesSelectionnes);
+        //   //console.log(codesMarquesSelectionnes);
         
         const codeMarqueFamilles = FamillesParts[0].trim()
         return codesMarquesSelectionnes.includes(codeMarqueFamilles)
@@ -210,10 +216,10 @@
     return [...new Set(store.state.sousFamilles
         .filter(SousFamille => {
         const SousFamillesParts = SousFamille.split('|')
-        //   console.log(RayonsParts);
+        //   //console.log(RayonsParts);
         
         if (SousFamillesParts.length < 2) return false
-        //   console.log(codesMarquesSelectionnes);
+        //   //console.log(codesMarquesSelectionnes);
         
         const codeMarqueSousFamilles = SousFamillesParts[0].trim()
         return codesMarquesSelectionnes.includes(codeMarqueSousFamilles)
@@ -240,16 +246,16 @@
     // })
 
     let scanBarCode=computed(()=>{
-        console.log('recherche', store.state.scanBarCode);
+        //console.log('recherche', store.state.scanBarCode);
         
         return store.state.scanBarCode
     })
     
     async function getArticles(){   
-        router.replace({ path: '/edisac' })
+        
         store.commit('updateWaiting')
         store.commit('updateComponent',router.currentRoute.value.name)
-       let url=    `https://my.edisac.com/api/articlesdeep`
+        let url=    `https://my.edisac.com/api/articlesdeep`
         let params={
             reference:filtreParams.value.reference?filtreParams.value.reference.toUpperCase():null,
             marques:filtreParams.value.code_marque?filtreParams.value.code_marque.map(x=>x=x.split("-")[0].trim()):null,
@@ -261,7 +267,7 @@
             enStock:filtreParams.value.enStock?filtreParams.value.enStock:null,
             monStock:filtreParams.value.monStock?filtreParams.value.monStock:null
         }
-        console.log(params);
+        //console.log(params);
         
         let config = {
         method : 'get',
@@ -270,14 +276,13 @@
         };
         return   axios.request(config)
         .then((response) => {
-            console.log(response.data);
-            
+            router.replace({ path: '/edisac' })
             store.commit('addArticles',response.data.articles) 
             store.commit('updateComponent',router.currentRoute.value.name)
             store.commit('updateWaiting')      
         })
         .catch((error) => {
-        console.log(error);
+        //console.log(error);
         });
         
     }
@@ -298,12 +303,11 @@
         //     return store.state.sousFamilles
         // })
         // }
-    
+    function setDate(date){
+        store.commit('setDate',date) 
+    }
     onMounted(() => {
-
-        // getData()
-        // getRecherche()
-        // getClassification()
+        setDate(new Date().toISOString().split('T')[0])
     })
 
 </script>

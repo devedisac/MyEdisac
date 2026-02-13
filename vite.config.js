@@ -79,5 +79,18 @@ export default defineConfig({
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url))
     }
+  },
+  server: {
+    proxy: {
+      '/cegid-api': {
+        target: 'https://98661025-retail-ondemand.cegid.cloud',
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/cegid-api/, ''),
+        secure: false,
+        headers: {
+          'Access-Control-Allow-Origin': '*'
+        }
+      }
+    }
   }
 })

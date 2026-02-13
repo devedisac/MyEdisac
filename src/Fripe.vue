@@ -311,7 +311,7 @@ let editDialog=ref(false)
     .then((response) => { 
     })
     .catch((error) => {
-    console.log(error);
+    //console.log(error);
     });
  }
  async  function exportReception(){
@@ -351,7 +351,7 @@ let editDialog=ref(false)
     .then((response) => {     
     })
     .catch((error) => {
-    console.log(error);
+    //console.log(error);
     });
  }
 
@@ -368,7 +368,7 @@ let editDialog=ref(false)
         singleRec.value=response.data
     })
     .catch((error) => {
-    console.log(error);
+    //console.log(error);
     });
   }
 
@@ -389,7 +389,7 @@ let editDialog=ref(false)
     .then((response) => { 
     })
     .catch((error) => {
-    console.log(error);
+    //console.log(error);
     });
   }
 
@@ -414,7 +414,7 @@ let editDialog=ref(false)
       }
     })
     .catch((error) => {
-    console.log(error);
+    //console.log(error);
     });
   }
   const duppliquer=(item)=>{
@@ -433,7 +433,7 @@ let editDialog=ref(false)
       store.commit('addRowArticle',response.data[0])
     })
     .catch((error) => {
-    console.log(error);
+    //console.log(error);
     });
   }
 

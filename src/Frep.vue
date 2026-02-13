@@ -1055,7 +1055,7 @@
                 }
             }
         }else{
-            console.log('la date exite déjà');
+            //console.log('la date exite déjà');
             
         }      
     }
@@ -1098,7 +1098,7 @@
         store.commit('addmarque',marque.value)
     })
     function validerModifRef(){
-        console.log(newRef.value);
+        //console.log(newRef.value);
     }
     let modifRef=ref(false)
     async function dupplicateReference(){
@@ -1497,7 +1497,7 @@
     }
     let newColor=ref({code_couleur:'',couleur:''})
     function addNewColor(){
-        console.log(couleursTab.value);
+        //console.log(couleursTab.value);
         
         if(newColor.value.code_couleur!=''&&newColor.value.couleur!=''){
             colorsToAddTab.value.push(newColor.value)
@@ -1516,7 +1516,7 @@
                 couleursTab.value.push(newColor.value.code_couleur)
                 let couleur=1
                 let codecouleur=''
-                console.log(couleursTab.value);
+                //console.log(couleursTab.value);
                 while(couleursTab.value.find(el=>el==articleRef.value.reference_y2.substring(0,3)+couleur.toString().padStart(3, '0'))){
                     couleur++
                     codecouleur=articleRef.value.reference_y2.substring(0,3)+couleur.toString().padStart(3, '0')
@@ -1528,7 +1528,7 @@
                     codebarre:articleRef.value.codebarre,
                     code_theme:articleRef.value.code_theme
                 }
-                console.log(newColor.value);
+                //console.log(newColor.value);
                 
             }else{
                 maxcouleur.value=newColor.value.code_couleur
@@ -1947,7 +1947,7 @@
     let chekingArt=ref({statut:false,msg:''})
     function chekingArtToAdd(type){
         let artTab={}
-        console.log('newRef',newRef.value)
+        //console.log('newRef',newRef.value)
         // console.log('Object.keys(articleRef.value)[0]',Object.keys(articleRef.value)[0])
         if(Object.keys(articleRef.value).length>2){
             artTab=articleRef.value
@@ -1964,7 +1964,7 @@
             if(colorsToAddTabFilterSelected.value.length>0){    
                 for(let art in artTab){
                     for (let color in colorsToAddTabFilterSelected.value){
-                        console.log('artTab[art]',artTab[art])
+                        //console.log('artTab[art]',artTab[art])
                         if(artTab[art].code_couleur==colorsToAddTabFilterSelected.value[color].code_couleur){
                             chekingArt.value.statut=true
                             chekingArt.value.msg=`la couleur ${colorsToAddTabFilterSelected.value[color].code_couleur}-${colorsToAddTabFilterSelected.value[color].couleur} existe déjà pour la ref ${articleRef.value.reference_y2}`
@@ -2295,7 +2295,7 @@
         }  
     })
     // watch(articleToAddTabFilter,()=>{
-    //    console.log(articleToAddTabFilter.value);
+    //    //console.log(articleToAddTabFilter.value);
        
     // })
     let articleFinded=ref()
@@ -2396,7 +2396,7 @@
         return   axios.request(config)
         .then((response) => {
             rates.value=response.data
-            console.log(response.data);
+            //console.log(response.data);
             
         })
     }
@@ -2420,7 +2420,7 @@
         url: url,
         params:params
         };
-        console.log(config);
+        //console.log(config);
         
         return   axios.request(config)
         .then((response) => {
@@ -2443,7 +2443,7 @@
             store.commit('updateWaiting')
         })
         .catch((error) => {
-        console.log(error);
+        //console.log(error);
         });
         
     }
@@ -2469,7 +2469,7 @@
                 store.state.frep.signature.file=response.data.signature        
             })
             .catch((error) => {
-            console.log(error);
+            //console.log(error);
             });
        }
     }
@@ -2494,7 +2494,7 @@
             }
         })
         .catch((error) => {
-        console.log(error);
+        //console.log(error);
         });
     }
     async function getColors (){
@@ -2508,7 +2508,7 @@
             couleursTab.value=response.data
         })
         .catch((error) => {
-        console.log(error);
+        //console.log(error);
         });
     }
     let rayonTab=ref([])
@@ -2527,7 +2527,7 @@
             sousFamilleTab.value=response.data.sousFamille
         })
         .catch((error) => {
-        console.log(error);
+        //console.log(error);
         });
     }
     async function sendCommandeFrep(){
@@ -2543,7 +2543,7 @@
             },
             data : data
         }
-        console.log(data);
+        //console.log(data);
         
         return axios.request(config)
         .then((response) => { 
@@ -2551,7 +2551,7 @@
             updateExportDateQte()
         })
         .catch((error) => {
-        console.log(error);
+        //console.log(error);
         });
     }
     function getarticlefrep(){

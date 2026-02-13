@@ -251,7 +251,7 @@ function downloadFile(type) {
             item.PROMO,
             item.PRIX_PROMO
           ]
-          console.log(row);
+          //console.log(row);
           
           let rowNum = index + 2; // Commencer à la ligne 3
           if(codePromo.value.code == 'SOLDES'){

@@ -8,6 +8,9 @@ import {createStore}  from 'vuex'
     state(){
         return {
            count:1,
+           etablissement:'DEPO',
+           token_y2:'',
+           date:'',
            articles: {},
            stockArticles:{},
            clients:[],
@@ -76,6 +79,12 @@ import {createStore}  from 'vuex'
         }
     },
     mutations: {
+        setTokenY2(state,payload){
+          state.token_y2=payload
+        } ,
+        setDate(state,payload){
+          state.date=payload
+        },
         addmarque (state,payload){
           state.marque=payload
         },
@@ -229,7 +238,7 @@ import {createStore}  from 'vuex'
               state.articlesFripe[item].totalBrut=state.articlesFripe[item].qteCommande*state.articlesFripe[item].prixAchatHT,
               state.articlesFripe[item].coefBrut=state.articlesFripe[item].prixAchatHT&&state.articlesFripe[item].prixPublicTTC?Number(state.articlesFripe[item].prixPublicTTC/state.articlesFripe[item].prixAchatHT).toFixed(2):0,
               state.articlesFripe[item].totalPVpublic=state.articlesFripe[item].qteCommande&&state.articlesFripe[item].prixPublicTTC?state.articlesFripe[item].qteCommande*state.articlesFripe[item].prixPublicTTC:0
-              console.log(state.articlesFripe[item]);
+              //console.log(state.articlesFripe[item]);
             }
           }
           

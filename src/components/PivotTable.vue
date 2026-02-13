@@ -648,7 +648,7 @@ async function getStats(type,page = 1){
         numTel: filtreParams.value.numTel?true:null,
         email: filtreParams.value.email?true:null
     }
-  console.log(params);
+  //console.log(params);
   
   let url = `https://my.edisac.com/api/statistics/${type}?page=${page}`
   let config = {
@@ -664,11 +664,11 @@ async function getStats(type,page = 1){
         statsTableFiltred.value=statsTable.value.slice(0, 50)
         sampleData.value=statsTable.value.slice(0, 50)
 
-        console.log(sampleData.value);
+        //console.log(sampleData.value);
         
     })
     .catch((error) => {
-      console.log(error)
+      //console.log(error)
    
     })
 }
