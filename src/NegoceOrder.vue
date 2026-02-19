@@ -2185,7 +2185,7 @@
         return axios.request(config)
         .then((response) => {
             store.commit('addArticles',response.data.articles) 
-            console.log(response.data.articles);
+            // console.log(response.data.articles);
             
             store.commit('updateWaiting')    
         })
@@ -2249,7 +2249,7 @@
         return   axios.request(config)
         .then((response) => {
             store.commit('updateWaiting')
-            console.log(response.data);
+            // console.log(response.data);
             
             if(response.data.exist){
                 negoce.value=response.data
