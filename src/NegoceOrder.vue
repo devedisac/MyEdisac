@@ -44,6 +44,7 @@
                     </v-expansion-panel-text>
                 </v-expansion-panel>
             </v-expansion-panels>
+            <v-divider></v-divider>
             <v-expansion-panels
                 v-model="panelCommandes"
                  multiple
@@ -64,6 +65,7 @@
                     </v-expansion-panel-text>
                 </v-expansion-panel>
             </v-expansion-panels>
+            <v-divider></v-divider>
             <v-expansion-panels
                 v-model="panelFilter"
                  multiple
@@ -343,7 +345,7 @@
         <v-expansion-panel-title  color="#ECECEC">
             <template v-slot:actions="{ expanded }">
                 <v-btn 
-                @click.stop="filtreSingleParams.gp_tiers=negoce.fournisseur.codeClient;dialogueFiltreTiers=true"
+                @click.stop="filtreSingleParams.gp_tiers=negoce.fournisseur.codeClient.t_tiers?negoce.fournisseur.codeClient.t_tiers:negoce.fournisseur.codeClient;dialogueFiltreTiers=true"
                 variant="tonal"
                 size="small"
                 class="mr-2"
