@@ -1,10 +1,11 @@
 <template>
+    <!-- v-if="['A','D'].find(el=>el==store.state.user.groupe)" -->
     <v-navigation-drawer v-if="['A','D'].find(el=>el==store.state.user.groupe)">
         <v-card>
             <v-list-item title="Liste de Commandes" subtitle="Négoce"></v-list-item>
             <v-row >
-                <v-checkbox label="Encours"   style="margin-left: 1em;"></v-checkbox>
-                <v-checkbox label="Expédié"  ></v-checkbox> 
+                <!-- <v-checkbox label="Encours"   style="margin-left: 1em;"></v-checkbox> -->
+                <!-- <v-checkbox label="Expédié"  ></v-checkbox>  -->
                 <div  class="input-group input-group-sm mb-3" style="margin:20px;">
                     <button style="width: 50px;" @click="getCommandeNegoce(numneg,'test','test')" class="btn btn-outline-secondary" type="button" id="button-addon1">get</button>
                     <!-- <span @click="tab='one';selectArticle(theme.code)" class="input-group-text" id="inputGroup-sizing-sm">{{ theme.code }}</span> -->
@@ -16,52 +17,149 @@
                 <v-checkbox label="OK" v-model="accepted" @change="finished=false;attente=false;denied=false;getReceptions()"></v-checkbox>
                 <v-checkbox label="KO" v-model="denied" @change="finished=false;attente=false;accepted=false;getReceptions()"></v-checkbox> 
             </v-row>  -->
-            <v-combobox
-                clearable
-                chips
-                multiple
-                label="Saison"
-                :items="['E24','E25','E26','H24','H25','H26']"
-                v-model="filtre.saison"
-                variant="outlined"
-                density="compact"
-                style="margin: 10px"
-            ></v-combobox>
-            <v-combobox
-                clearable
-                chips
-                multiple
-                label="Marque"
-                :items="['ETRIER','CAMELEON','WOOMEN']"
-                v-model="filtre.marque"
-                variant="outlined"
-                density="compact"
-                style="margin: 10px;margin-top: -20px"
-            ></v-combobox>
+           
+
+            <v-expansion-panels
+                v-model="panelModeles"
+                 multiple
+                >
+                <v-expansion-panel>
+                    <v-expansion-panel-title>Modèles</v-expansion-panel-title>
+                    <v-expansion-panel-text>
+                        <v-list-item 
+                            link
+                            title="Modèle Etrier SS26"
+                            @click="getCommandeNegoce('15','test','test');codeMarque='731';getArticles(['731'])">
+                        </v-list-item>
+                        <v-list-item 
+                            link
+                            title="Modèle Woomen SS26"
+                            @click="getCommandeNegoce('15','test','test');codeMarque='742';getArticles(['742'])">
+                        </v-list-item> 
+                         <v-list-item 
+                            link
+                            title="Modèle Caméléon SS26"
+                            @click="getCommandeNegoce('15','test','test');codeMarque='737';getArticles(['737'])">
+                        </v-list-item> 
+                    </v-expansion-panel-text>
+                </v-expansion-panel>
+            </v-expansion-panels>
+            <v-expansion-panels
+                v-model="panelCommandes"
+                 multiple
+                >
+                <v-expansion-panel>
+                    <v-expansion-panel-title>Commandes encours</v-expansion-panel-title>
+                    <v-expansion-panel-text>
+                        <v-list-item 
+                        v-for="(item, i) in negocesCommandes"
+                        :key="i"
+                        :value="item"
+                        link
+                        :title="`NEGOCE ${item.numero}`"
+                        color="primary"
+                        @click="getCommandeNegoce(item.numero,'test','test');codeMarque=Object.keys(item.articles)[0];getArticles(Array.of(Object.keys(item.articles)[0]))"
+                    ></v-list-item>
+                        
+                    </v-expansion-panel-text>
+                </v-expansion-panel>
+            </v-expansion-panels>
+            <v-expansion-panels
+                v-model="panelFilter"
+                 multiple
+                >
+                <v-expansion-panel>
+                    <v-expansion-panel-title>Filtres</v-expansion-panel-title>
+                    <v-expansion-panel-text>
+                        <v-combobox
+                            clearable
+                            chips
+                            multiple
+                            label="Saison"
+                            :items="['E24','E25','E26','H24','H25','H26']"
+                            v-model="filtre.gp_librepiece3"
+                            variant="outlined"
+                            density="compact"
+                            style="margin: 10px"
+                        ></v-combobox>
+                        <v-combobox
+                            clearable
+                            chips
+                            multiple
+                            label="Marque"
+                            :items="['ETRIER','CAMELEON','WOOMEN','BASILIC PEPPER']"
+                            item-title="libelle"  
+                            item-value="libelle"
+                            v-model="filtre.marque"
+                            variant="outlined"
+                            density="compact"
+                            style="margin: 10px;margin-top: -20px"
+                        ></v-combobox>
+                        <v-combobox
+                            clearable     
+                            chips
+                            label="Client"
+                            :items="itemsClient"
+                            item-title="t_title"  
+                            item-value="t_tiers"
+                            v-model="filtre.codeClient"
+                            variant="outlined"
+                            density="compact"
+                            style="margin: 10px;margin-top: -20px"
+                        ></v-combobox>
+                        <v-combobox
+                            clearable    
+                            chips
+                            label="Agent"
+                            :items="commercialItem"
+                            item-title="libelle"  
+                            item-value="code"
+                            v-model="filtre.code_commercial"
+                            variant="outlined"
+                            density="compact"
+                            style="margin: 10px;margin-top: -20px"
+                        ></v-combobox>
+                        <v-btn @click="getNegocesTable();panelFilter=[]" 
+                            variant="outlined"
+                            density="compact"
+                            color="primary"
+                            style="margin: 10px;margin-top: -20px"
+                            >get Negoces
+                        </v-btn>
+                    </v-expansion-panel-text>
+                </v-expansion-panel>
+            </v-expansion-panels>
             <v-text-field
                 v-model="filtre.rechercher"
                 label="Rechercher"
                 variant="outlined"
                 density="compact"
-                style="margin: 10px;margin-top: -20px"
+                style="margin: 10px"
             ></v-text-field>
-            
-            <v-list>
+            <v-chip style="margin-left: 50px;margin-top: -45px" color="secondary">
+                {{ negocesTableFiltred.length }} commandes
+            </v-chip>
+            <v-list style="margin-top: -30px">
                 <v-divider></v-divider>
+                <v-progress-linear  v-if="waiting"  color="antiquewhite" indeterminate></v-progress-linear>
                 <v-list-item 
-                    v-for="(item, i) in ['NEGO_1','NEGO_2','NEGO_9','NEGO_11','NEGO_12','NEGO_13','NEGO_14','NEGO_15','NEGO_16','NEGO_17','NEGO_18','NEGO_19','NEGO_20']"
+                    v-for="(item, i) in negocesTableFiltred"
                     :key="i"
                     :value="item"
+                    link
+                    :title="item.title.title"
                     color="primary"
-                    variant="plain"
+                    @click="getCmdNeg(item)"
                 >
-                <button type="button" @click="getCommandeNegoce(item.split('_')[1],'test','test')" 
-                    class="btn btn-outline-secondary btn-sm" style="width: 200px;">
-                    <span>{{ item}}</span><br>
-                    <!-- <span v-if="item.reception.informations" :style="[(item.reception.informations.match(/ref/gmi)||item.reception.etat.match(/ref/gmi))?{'color':'red'}:{'color':'green'}]">
-                        {{ `${item.reception.informations?''+item.reception.informations:''}`}}
-                    </span>  -->
-                </button>
+                <!-- color="primary"
+                    variant="plain" -->
+                    <!-- <button type="button" @click="getCommandeNegoce(item.split('_')[1],'test','test')" 
+                        class="btn btn-outline-secondary btn-sm" style="width: 200px;">
+                        <span>{{ item.title.title}}</span><br> -->
+                        <!-- <span v-if="item.reception.informations" :style="[(item.reception.informations.match(/ref/gmi)||item.reception.etat.match(/ref/gmi))?{'color':'red'}:{'color':'green'}]">
+                            {{ `${item.reception.informations?''+item.reception.informations:''}`}}
+                        </span>  -->
+                    <!-- </button> -->
                 </v-list-item>
             </v-list>
         </v-card> 
@@ -122,34 +220,70 @@
                 </v-col>
                
                 <v-col cols="12"  md="2">
-                    <!-- <v-combobox
-                        clearable
+                    <v-combobox
+                        
                         chips
                         label="CODE CLIENT"
                         :items="itemsClient"
+                        item-title="t_tiers"  
+                        item-value="t_tiers"
                         v-model="negoce.fournisseur.codeClient"
                         :disabled="authorized.modif"
                         variant="outlined"
                         density="compact"
-                    ></v-combobox> -->
-                    <v-text-field :disabled="authorized.modif" v-model="negoce.fournisseur.codeClient" label="CODE CLIENT" variant="outlined" density="compact"
-                        style="margin: 10px;">
-                    </v-text-field>
+                        style="margin: 10px"
+                    ></v-combobox>
                 </v-col>
                  <v-col cols="12"  md="3">
-                    <v-text-field :disabled="authorized.modif" v-model="negoce.fournisseur.nomClient" label="NOM CLIENT" variant="outlined" density="compact"
-                    style="margin: 10px;">
-                    </v-text-field>
+                    <v-combobox
+                        
+                        chips
+                        label="NOM CLIENT"
+                        :items="itemsClient"
+                        item-title="t_libelle"  
+                        item-value="t_tiers"
+                        v-model="negoce.fournisseur.nomClient"
+                        :disabled="authorized.modif"
+                        variant="outlined"
+                        density="compact"
+                        style="margin: 10px"
+                    ></v-combobox>
                 </v-col>
                 <v-col cols="12"  md="2">
-                    <v-text-field :disabled="authorized.modif" v-model="negoce.fournisseur.codeAgent" label="CODE AGENT" variant="outlined" density="compact"
+                <!-- <v-text-field :disabled="authorized.modif" v-model="negoce.fournisseur.codeAgent" label="CODE AGENT" variant="outlined" density="compact"
                     style="margin: 10px;">
-                </v-text-field>
+                </v-text-field> -->
+                    <v-combobox
+                        
+                        chips
+                        label="CODE AGENT"
+                        :items="commercialItem"
+                        item-title="code"  
+                        item-value="code"
+                        v-model="negoce.fournisseur.codeAgent"
+                        :disabled="authorized.modif"
+                        variant="outlined"
+                        density="compact"
+                        style="margin: 10px"
+                    ></v-combobox>
                 </v-col>
                 <v-col cols="12"  md="3">
-                    <v-text-field :disabled="authorized.modif" v-model="negoce.fournisseur.agent" label="AGENT" variant="outlined" density="compact"
+                <!-- <v-text-field :disabled="authorized.modif" v-model="negoce.fournisseur.agent" label="AGENT" variant="outlined" density="compact"
                     style="margin: 10px;">
-                </v-text-field>
+                </v-text-field> -->
+                    <v-combobox
+                        
+                        chips
+                        label="AGENT"
+                        :items="commercialItem"
+                        item-title="libelle"  
+                        item-value="code"
+                        v-model="negoce.fournisseur.agent"
+                        :disabled="authorized.modif"
+                        variant="outlined"
+                        density="compact"
+                        style="margin: 10px"
+                    ></v-combobox>
                 </v-col>
                
             </v-row>
@@ -177,14 +311,30 @@
                         clearable
                         chips
                         label="type commande"
-                        :items="['Mise en place','Réassort']"
+                        :items="[{code:'STD',libelle:'Standard'},{code:'MEP',libelle:'Mise en place'},{code:'REA',libelle:'Réassort'}]"
                         v-model="negoce.fournisseur.type"
+                        item-title="libelle"
+                        item-value="code"
                         :disabled="authorized.modif"
                         variant="outlined"
                         density="compact"
                         style="margin: 10px;margin-top: -40px"
                     ></v-combobox>
                 </v-col>
+                <v-col cols="12"  md="2">
+                    <v-combobox
+                            clearable
+                            chips
+                            multiple
+                            label="Saison"
+                            :items="['E24','E25','E26','H24','H25','H26']"
+                            v-model="negoce.fournisseur.saison"
+                            variant="outlined"
+                            density="compact"
+                            style="margin: 10px;margin-top: -40px"
+                    ></v-combobox>
+                </v-col>
+                 
                 
             </v-row>            
         </v-expansion-panel-text>
@@ -930,8 +1080,11 @@
     const isBarChart = ref(false)
     let dialogueFiltreTiers=ref(false)
     let filtre=ref({
-        saison:null,
+        gl_naturepieceg:['CC'],
+        gp_librepiece3:null,
         marque:null,
+        code_commercial:null,
+        codeClient:'FR51CAC372',
         rechercher:null
     })
     let axe=ref({
@@ -956,6 +1109,35 @@
         limit : null,
         offset : 0
     })
+    let commercialItem=ref([
+        {code:'COMMM'   ,libelle:'COMMERCIAL'},
+        {code:'REPBAS13',libelle:'2R ACCESS'},
+        {code:'REPBAS15',libelle:'TEWES'},
+        {code:'REPBAS22',libelle:'GEORGELIN'},
+        {code:'REPCAM01',libelle:'VAN MEIRSSCHE'},
+        {code:'REPCAM03',libelle:'GEORGELIN '},
+        {code:'REPCAM05',libelle:'TEWES'},
+        {code:'REPCAM06',libelle:'BUSOLIN'},
+        {code:'REPCAM07',libelle:'YEUM'},
+        {code:'REPCAM11',libelle:'2R ACCESS DISTRIBUTION'},
+        {code:'REPCAM21',libelle:'INTERNE'},
+        {code:'REPETR10',libelle:'VAN GOMPEL'},
+        {code:'REPETR16',libelle:'GEORGELIN'},
+        {code:'REPETR17',libelle:'TEWES'},
+        {code:'REPETR18',libelle:'2R ACCESS DISTRIBUTION'},
+        {code:'REPETR20',libelle:'INTERNE'},
+        {code:'REPETR21',libelle:'SERVANT'},
+        {code:'REPETR24',libelle:'MORET'},
+        {code:'REPWOO02',libelle:'SILVAN'},
+        {code:'REPWOO04',libelle:'GEORGELIN'},
+        {code:'REPWOO08',libelle:'YEUM'},
+        {code:'REPWOO09',libelle:'VAN GOMPEL'},
+        {code:'REPWOO12',libelle:'TEWES'},
+        {code:'REPWOO14',libelle:'2R ACCESS DISTRIBUTION'},
+        {code:'REPWOO19',libelle:'INTERNE'},
+        {code:'REPWOO23',libelle:'SERVANT'},
+        {code:'REPWOO25',libelle:'MORET'}
+    ])
     let commandeNotExist=ref({exist:false,numero:''})
     let EAN13Choice=ref(false)
     let typeAdressToChange=ref('')
@@ -1146,6 +1328,140 @@
         signature:{exist:false,link:'',file:''}
         }
     }
+    watch(
+        () => filtre.value.rechercher,
+        (newCode, oldCode) => {
+            if (newCode) {
+                let regex = new RegExp(filtre.value.rechercher, "i")
+                negocesTableFiltred.value=negocesTable.value.filter(el=>(`${el.title.title}${el.fournisseur.codeAgent}${el.fournisseur.agent}${el.fournisseur.etablissement}`).match(regex))
+            }
+        },
+        { immediate: true }
+    )
+    watch(
+        () => negoce.value.fournisseur.codeAgent,
+        (newCode, oldCode) => {
+            if (newCode) {
+                const client = commercialItem.value.find(item => item.code === newCode.code)
+                if (client && negoce.value.fournisseur.agent !== client.libelle) {
+                    negoce.value.fournisseur.agent=client.libelle
+                }
+            } else {
+            // Si le code est effacé, effacer aussi le nom
+            negoce.value.fournisseur.agent = ''
+            }
+        },
+        { immediate: true }
+    )
+    watch(
+        () => negoce.value.fournisseur.agent,
+        (newCode, oldCode) => {
+            if (newCode) {
+                
+                // console.log(newCode);
+                const client = commercialItem.value.find(item => item.code === newCode.code)
+                
+                
+                if (client && negoce.value.fournisseur.codeAgent !== client.code) {
+                    negoce.value.fournisseur.codeAgent=client.code
+                }
+            } else {
+            // Si le code est effacé, effacer aussi le nom
+            negoce.value.fournisseur.codeAgent = ''
+            }
+        },
+        { immediate: true }
+    )
+    let itemsClient=ref([])
+    // Watcher pour le code client
+    watch(
+        () => negoce.value.fournisseur.codeClient,
+        (newCode, oldCode) => {
+            if (newCode) {
+            const client = itemsClient.value.find(item => item.t_tiers === newCode.t_tiers)
+            if (client && negoce.value.fournisseur.nomClient !== client.t_libelle) {
+                negoce.value.fournisseur.nomClient = client.t_libelle
+                negoce.value.client={
+                    enseigne:client.t_libelle,
+                    raisonSociale:client.t_libelle,
+                    tvaSiret:client.t_siret,
+                    adresseLiv:{
+                        adresse:`${client.t_adresse1} - ${client.t_codepostal} - ${client.t_ville} - ${client.t_pays}`,
+                        libelleAdresse:client.t_libelle,
+                        adresse1: client.t_adresse1,
+                        adresse2: client.t_adresse2,
+                        codePostal: client.t_codepostal,
+                        ville: client.t_ville,
+                        pays: client.t_pays
+                    },
+                    adresseFac:{
+                        adresse:`${client.t_adresse1} - ${client.t_codepostal} - ${client.t_ville} - ${client.t_pays}`,
+                        libelleAdresse:client.t_libelle,
+                        adresse1: client.t_adresse1,
+                        adresse2: client.t_adresse2,
+                        codePostal: client.t_codepostal,
+                        ville: client.t_ville,
+                        pays: client.t_pays
+                    },
+                    contact:'',
+                    email:client.t_email,
+                    telephone:client.t_telephone,
+                    siteweb:'',
+                    remarque:''
+                }
+            }
+            } else {
+            // Si le code est effacé, effacer aussi le nom
+            negoce.value.fournisseur.nomClient = ''
+            }
+        },
+        { immediate: true }
+    )
+
+    // Watcher pour le nom client
+    watch(
+        () => negoce.value.fournisseur.nomClient,
+        (newNom, oldNom) => {
+            if (newNom) {
+            const client = itemsClient.value.find(item => item.t_tiers === newNom.t_tiers)
+            if (client && negoce.value.fournisseur.codeClient !== client.t_tiers) {
+                negoce.value.fournisseur.codeClient = client.t_tiers
+                negoce.value.client={
+                    enseigne:client.t_libelle,
+                    raisonSociale:client.t_libelle,
+                    tvaSiret:client.t_siret,
+                    adresseLiv:{
+                        adresse:`${client.t_adresse1} - ${client.t_codepostal} - ${client.t_ville} - ${client.t_pays}`,
+                        libelleAdresse:client.t_libelle,
+                        adresse1: client.t_adresse1,
+                        adresse2: client.t_adresse2,
+                        codePostal: client.t_codepostal,
+                        ville: client.t_ville,
+                        pays: client.t_pays
+                    },
+                    adresseFac:{
+                        adresse:`${client.t_adresse1} - ${client.t_codepostal} - ${client.t_ville} - ${client.t_pays}`,
+                        libelleAdresse:client.t_libelle,
+                        adresse1: client.t_adresse1,
+                        adresse2: client.t_adresse2,
+                        codePostal: client.t_codepostal,
+                        ville: client.t_ville,
+                        pays: client.t_pays
+                    },
+                    contact:'',
+                    email:client.t_email,
+                    telephone:client.t_telephone,
+                    siteweb:'',
+                    remarque:''
+                }
+            }
+            } else {
+            // Si le nom est effacé, effacer aussi le code
+            negoce.value.fournisseur.codeClient = ''
+            }
+        },
+        { immediate: true }
+    )
     const state = reactive({
         count: 0,
         option: {
@@ -1310,24 +1626,27 @@
     ref(false)
     let tab=ref()
     let dialogaAjout=ref(false)
-    const panel = ref([ 2])
+    const panel = ref([2])
+    const panelFilter= ref([])
+    const panelModeles=ref([])
+    const panelCommandes=ref([])
     const readonly = ref(false)
     let rechercherArticle=ref()
     let rechercherArticleStatut=ref({statut:false,msg:''})
     function getArticle(){
-        for (let theme in store.state.articles[731]){
-            for(let ref in store.state.articles[731][theme]){
+        for (let theme in store.state.articles[codeMarque.value]){
+            for(let ref in store.state.articles[codeMarque.value][theme]){
                 if(ref==rechercherArticle.value){
                     selectArticle(theme,ref)
                     rechercherArticle.value=''
                     rechercherArticleStatut.value={statut:false}
                     return
                 }
-                for(let cab in store.state.articles[731][theme][ref]){
-                    if(cab==rechercherArticle.value || rechercherArticle.value==store.state.articles[731][theme][ref][cab].ean13_y2){                    
+                for(let cab in store.state.articles[codeMarque.value][theme][ref]){
+                    if(cab==rechercherArticle.value || rechercherArticle.value==store.state.articles[codeMarque.value][theme][ref][cab].ean13_y2){                    
                         articleToAdd.value={[cab]:
                             {
-                            ...store.state.articles['731'][theme][ref][cab],qte:1
+                            ...store.state.articles[codeMarque.value][theme][ref][cab],qte:1
                             }
                         }
                         addArticle()
@@ -1486,44 +1805,44 @@
             articleToAddTab.value=[]
 
             tab.value="one"
-            for(let art in store.state.articles['731'][theme][codeArticle]){
+            for(let art in store.state.articles[codeMarque.value][theme][codeArticle]){
                 if(!negoce.value.articles[theme]){
-                    store.state.articles['731'][theme][codeArticle][art]={
-                        ...store.state.articles['731'][theme][codeArticle][art],qte:0
+                    store.state.articles[codeMarque.value][theme][codeArticle][art]={
+                        ...store.state.articles[codeMarque.value][theme][codeArticle][art],qte:0
                         }
-                        articleToAddTab.value.push(store.state.articles['731'][theme][codeArticle][art])
+                        articleToAddTab.value.push(store.state.articles[codeMarque.value][theme][codeArticle][art])
                 }else{
                     if(!negoce.value.articles[theme][codeArticle]){
-                    store.state.articles['731'][theme][codeArticle][art]={
-                        ...store.state.articles['731'][theme][codeArticle][art],qte:0
+                    store.state.articles[codeMarque.value][theme][codeArticle][art]={
+                        ...store.state.articles[codeMarque.value][theme][codeArticle][art],qte:0
                         }
-                        articleToAddTab.value.push(store.state.articles['731'][theme][codeArticle][art])
+                        articleToAddTab.value.push(store.state.articles[codeMarque.value][theme][codeArticle][art])
                     }else{
                         if(!negoce.value.articles[theme][codeArticle][art]){
-                            store.state.articles['731'][theme][codeArticle][art]={
-                            ...store.state.articles['731'][theme][codeArticle][art],qte:0
+                            store.state.articles[codeMarque.value][theme][codeArticle][art]={
+                            ...store.state.articles[codeMarque.value][theme][codeArticle][art],qte:0
                             }
-                            articleToAddTab.value.push(store.state.articles['731'][theme][codeArticle][art])
+                            articleToAddTab.value.push(store.state.articles[codeMarque.value][theme][codeArticle][art])
                         }  
                     }
                 }
                 
                 
             }
-            articleToAdd.value= store.state.articles['731'][theme][codeArticle]
+            articleToAdd.value= store.state.articles[codeMarque.value][theme][codeArticle]
             articleToAddTabFilter.value=articleToAddTab.value
           
         }else{
             if(theme){
                 articleToAddTab.value=[]
                 tab.value="two"
-                articleToAdd.value= store.state.articles['731'][theme]
-                for(let ref in store.state.articles['731'][theme]  ){
+                articleToAdd.value= store.state.articles[codeMarque.value][theme]
+                for(let ref in store.state.articles[codeMarque.value][theme]  ){
                     if(!negoce.value.articles[theme]){
-                        articleToAddTab.value.push({code:ref,libelle:store.state.articles['731'][theme][ref][Object.keys(store.state.articles['731'][theme][ref])[0]].designation,theme:store.state.articles['731'][theme][ref][Object.keys(store.state.articles['731'][theme][ref])[0]].code_theme})
+                        articleToAddTab.value.push({code:ref,libelle:store.state.articles[codeMarque.value][theme][ref][Object.keys(store.state.articles[codeMarque.value][theme][ref])[0]].designation,theme:store.state.articles[codeMarque.value][theme][ref][Object.keys(store.state.articles[codeMarque.value][theme][ref])[0]].code_theme})
                     }else{
                         if(!negoce.value.articles[theme][ref]){
-                          articleToAddTab.value.push({code:ref,libelle:store.state.articles['731'][theme][ref][Object.keys(store.state.articles['731'][theme][ref])[0]].designation,theme:store.state.articles['731'][theme][ref][Object.keys(store.state.articles['731'][theme][ref])[0]].code_theme})  
+                          articleToAddTab.value.push({code:ref,libelle:store.state.articles[codeMarque.value][theme][ref][Object.keys(store.state.articles[codeMarque.value][theme][ref])[0]].designation,theme:store.state.articles[codeMarque.value][theme][ref][Object.keys(store.state.articles[codeMarque.value][theme][ref])[0]].code_theme})  
                         }
                     }
                 }
@@ -1533,10 +1852,10 @@
                 // console.log(articleToAddTabFilter.value);             
                 articleToAddTab.value=[]
                 tab.value="three"
-                articleToAdd.value= store.state.articles['731']
-                for(let th in store.state.articles['731'] ){
+                articleToAdd.value= store.state.articles[codeMarque.value]
+                for(let th in store.state.articles[codeMarque.value] ){
                     if(!negoce.value.articles[th]){
-                        articleToAddTab.value.push({code:th,libelle:store.state.articles['731'][th][Object.keys(store.state.articles['731'][th])[0]][Object.keys(store.state.articles['731'][th][Object.keys(store.state.articles['731'][th])[0]])[0]].theme})
+                        articleToAddTab.value.push({code:th,libelle:store.state.articles[codeMarque.value][th][Object.keys(store.state.articles[codeMarque.value][th])[0]][Object.keys(store.state.articles[codeMarque.value][th][Object.keys(store.state.articles[codeMarque.value][th])[0]])[0]].theme})
                     }
                 }
                 articleToAddTabFilter.value=articleToAddTab.value
@@ -1849,12 +2168,13 @@
         const day = String(today.getDate()).padStart(2, '0');
         return `${year}${month}${day}`;
     }
-    function getArticles(){
+    async function getArticles(marque){
         store.commit('updateWaiting')
         let params=
         {   
-            marques:['731'],
-            collections:['H25','E25','E24','H24','E26','H26']
+            marques:marque
+            // ,
+            // collections:['H25','E25','E24','H24','E26','H26']
         }
         let url=    `https://my.edisac.com/api/articlesdeep`
         let config = {
@@ -1865,6 +2185,8 @@
         return axios.request(config)
         .then((response) => {
             store.commit('addArticles',response.data.articles) 
+            console.log(response.data.articles);
+            
             store.commit('updateWaiting')    
         })
         .catch((error) => {
@@ -1901,6 +2223,17 @@
         
     }
     let numneg=ref()
+    let codeMarque=ref('731')
+    function getCmdNeg(item){
+        negoce.value=item
+        if(codeMarque.value!=negoce.value.fournisseur.code_marque){
+            codeMarque.value=negoce.value.fournisseur.code_marque
+            getArticles(Array.of(negoce.value.fournisseur.code_marque))
+        }
+        // codeMarque.value=negoce.value.fournisseur.code_marque
+        
+        
+    }
     async function getCommandeNegoce (numnegtoget,id,token){
         store.commit('updateWaiting')
         let url=    `https://my.edisac.com/api/negoce`
@@ -1916,6 +2249,8 @@
         return   axios.request(config)
         .then((response) => {
             store.commit('updateWaiting')
+            console.log(response.data);
+            
             if(response.data.exist){
                 negoce.value=response.data
                 commandeNotExist.value={exist:true,numero:numnegtoget,new:'old'}
@@ -1928,14 +2263,24 @@
         //console.log(error);
         });
     }
-    
+    let negocesCommandes=ref([
+        {numero:1},
+        {numero:2},
+        {numero:3},
+        {numero:4},
+        {numero:5},
+        {numero:7},
+        {numero:8},
+        {numero:9}
+    ])
     async  function sendCommandeNegoce(){
         // await sendImages()
         
         let data = {...negoce.value} 
         if(store.state.user.groupe!='N'){
             data = {...negoce.value,
-                token:store.state.user.token
+                token:store.state.user.token,
+                user:store.state.user
             } 
         }
         let config = {
@@ -1952,6 +2297,7 @@
         .then((response) => { 
             commandeNotExist.value={exist:true,numero:response.data.numero,new:'new'}
             negoce.value=response.data.donnes
+            negocesCommandes.value.push(response.data.donnes)
         })
         .catch((error) => {
         //console.log(error);
@@ -2045,28 +2391,41 @@
             })
     
     }
-    let itemsClient=ref({})
+    // FR51CAC372
+    let negocesTable=ref([])
+    let negocesTableFiltred=ref([])
+    let waiting=ref(false)
+    async function getNegocesTable(){
+        // let url = `https://my.edisac.com/api/`
+        waiting.value=true
+        let url = `https://my.edisac.com/api/getnegoces`
+        let config = {
+            method: 'get',
+            url: url,
+            params:filtre.value
+        }
+        return axios.request(config)
+        .then((response) => { 
+            negocesTable.value=response.data.negoces
+            negocesTableFiltred.value=response.data.negoces
+            waiting.value=false
+        })
+        .catch((error) => {
+        })
+    
+    }
+  
     async function getClients(){   
         let url=    `https://my.edisac.com/api/clients?etablissement=NEGO`
-        // console.log(url);
-        
+       
         let config = {
         method: 'get',
         url: url
         };
         return   axios.request(config)
         .then((response) => {
-            // console.log(response.data);
-            
-            // store.commit('addClient',response.data) 
-            // loading.value=false   
-            itemsClient.value={
-                clientTable: response.data.map(x=>x=`${x.t_tiers} - ${x.t_prenom}`),
-                clients:response.data
-            }
-            // console.log(itemsClient.value)
-            
 
+            itemsClient.value=response.data.map(x=>x={...x,t_title:`${x.t_tiers} - ${x.t_libelle}`})
         })
         .catch((error) => {
         //console.log(error);
@@ -2078,13 +2437,10 @@
         loadParams()
     })
     onMounted(()=>{
-        getArticles()
+        getArticles(['731'])
         loadParams()
         getClients()
-        // console.log(router.currentRoute.value);
-        
-        
-        
+     
     })
     
 </script>

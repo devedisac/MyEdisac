@@ -44,7 +44,7 @@
           </td>
           <td colspan="20" style="text-align:left">
             <input type="text"  :value="props.references[Object.keys(props.references)[0]].dimension" @change.prevent="updateReference('dimension',$event.target.value)"  size="6"/> //
-            <input type="text"  :value="Number(props.references[Object.keys(props.references)[0]].POIDSNET).toFixed(3)" @change.prevent="updateReference('POIDSNET',$event.target.value)"  size="2"/>  Kg
+            <input type="text"  :value="Number(props.references[Object.keys(props.references)[0]].poidsnet).toFixed(3)" @change.prevent="updateReference('POIDSNET',$event.target.value)"  size="2"/>  Kg
           </td>
           <td colspan="20"></td>
         </tr>
