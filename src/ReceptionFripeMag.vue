@@ -726,7 +726,7 @@ async  function validerArticles(){
 }
 
 
-const addClient=()=>{
+async function addClient(){
     let data = JSON.stringify({
         firstname:firstname.value,
         lastname:lastname.value,
@@ -747,7 +747,7 @@ const addClient=()=>{
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
-    url: 'https://my.edisac.com/api/clients',
+    url: 'https://my.edisac.com/api/client',
     headers: { 
         'Content-Type': 'application/json'
     },
@@ -756,7 +756,7 @@ const addClient=()=>{
     // loading.value=false
     return axios.request(config)
     .then((response) => { 
-        tiers.value=response.data
+        tiers.value=response.data.tiers
 
     })
     .catch((error) => {
