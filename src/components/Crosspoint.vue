@@ -275,7 +275,7 @@
       <v-card-title class="d-flex align-center justify-space-between">
         <div class="d-flex align-center">
           <v-icon class="mr-2">mdi-table</v-icon>
-          Données Filtées ({{ filteredData.length }} enregistrements)
+          Données Filtrées ({{ filteredData.length }} enregistrements)
         </div>
         
         <v-btn 

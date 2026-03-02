@@ -403,6 +403,7 @@ import { ref,watch } from 'vue';
 import store from './store';
 import { onMounted, computed } from 'vue';
 import axios from 'axios';
+import * as XLSX from 'xlsx';
 import {
     Chart as ChartJS,
         Title,
