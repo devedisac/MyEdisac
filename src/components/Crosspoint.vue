@@ -1050,9 +1050,11 @@ function getLastWeekAndMonth() {
 }
  const loadParams = () => {
         // console.log(route.query.etab);
-      if( route.query.etab && route.query.token && tokens.value[route.query.etab]==route.query.token){
+      if(['A','D'].find(el=>el==store.state.user.groupe) ||
+       (route.query.etab && route.query.token && tokens.value[route.query.etab]==route.query.token)){
         console.log(tokens.value[route.query.etab]);
         console.log(route.query.token);
+        console.log(store.state.user.groupe);
         
         
           try {
@@ -1089,7 +1091,10 @@ function getLastWeekAndMonth() {
               
           } catch (err) {
               // error.value = err.message
-              router.replace({ path: '/login' })
+              if(!['A','D'].find(el=>el==store.state.user.groupe)){
+                router.replace({ path: '/login' })
+              }
+              // router.replace({ path: '/login' })
           }
         }
         else{
@@ -1105,7 +1110,7 @@ onMounted(() => {
   // Charger un établissement par défaut
   if (availableEtablissements.value.length > 0) {
     selectedEtab.value = availableEtablissements.value[0]
-    // loadData()
+    loadData()
     loadParams()
   }
   

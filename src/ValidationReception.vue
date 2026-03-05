@@ -146,6 +146,7 @@
                                                     <td>{{ item.libCouleur }}</td>
                                                     <td >€{{ item.prixAchatHT }}</td>
                                                     <td>€{{ item.prixAchatOrigine }}</td>
+                                                    <!-- <td>€<input type="text"  :value="item.prixAchatOrigine!=0?item.prixAchatOrigine:''"  style="text-align: center;" size="3" @change="modifier($event.target.value,title,item.id,'prixAchatOrigine')"></input></td> -->
                                                     <td><input type="text"  :value="item.qteCommande" style="text-align: center;" size="2" @change="modifier($event.target.value,title,item.id,'qteCommande')"> </td>
                                                     <td><ul ><li v-for="el in item.accessoires">{{ el }}</li></ul></td>
                                                     <td>{{ item.poidnet }}</td>
