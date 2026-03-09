@@ -419,7 +419,7 @@ let mainChartInstance = null
 // États
 const rawData = ref([])
 const selectedEtab = ref([])
-const availableEtablissements = ref(['MN01', 'EN11', 'FT04', 'DK03', 'RO06', 'AR09','CO18', 'HB21', 'VX05',  'CA24', 'PR25',  'LO07','NP19','BR08','GE22',  'OO10'])
+const availableEtablissements = ref(['MN01','LI02', 'EN11', 'FT04', 'DK03', 'RO06', 'AR09','CO18', 'HB21', 'VX05',  'CA24', 'PR25',  'LO07','NP19','BR08','GE22',  'OO10'])
 const loading = ref(false)
 
 const filters = ref({
