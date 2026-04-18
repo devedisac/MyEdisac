@@ -675,7 +675,7 @@ const getReception=(item,i)=>{
 }
 async function getReceptions(){  
     store.commit('updateWaiting')  
-    let url=    `http://localhost:8282/apimyedisac/receptions`
+    let url=    `https://my.edisac.com/api/receptions`
     let config = {
     method: 'get',
     url: url,

@@ -235,7 +235,7 @@
   
 </template>
   <script setup>
-  import {onMounted,computed, ref, watch, reactive} from 'vue'
+  import {onMounted,computed, ref, watch, toRefs} from 'vue'
   import Color from './Color.vue';
   import store from './store'
   import axios from 'axios'
@@ -255,6 +255,7 @@
     references:Object
   })
   let photo_name=ref(props.references[Object.keys(props.references)[0]].photo_name)
+  // let { photo_name } = toRefs(props.references[Object.keys(props.references)[0]].photo_name);
   const ordered=(referenced) =>{
     return Object.keys(referenced).sort().reduce(
         (obj, key) => { 
