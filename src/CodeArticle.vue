@@ -49,7 +49,7 @@
           <td colspan="20"></td>
         </tr>
         <tr >
-          <td rowspan="30" width="100" valign="top" ><img style="border: 0.1em  solid lightgrey"  @click="imageDialog=true;srcImage=`https://www.edisac.com/images/article_la/${props.references[Object.keys(props.references)[0]].imagename}`"  :src="`${props.references[Object.keys(props.references)[0]].imagename?'https://www.edisac.com/images/article_la/'+props.references[Object.keys(props.references)[0]].imagename:'https://www.edisac.com/images/article_la/nopic2.gif'}`" alt="Italian Trulli" width="100%" height="100%"> </td>
+          <td rowspan="30" width="100" valign="top" ><img style="border: 0.1em  solid lightgrey"  @click="imageDialog=true;srcImage=`https://www.edisac.com/images/article_la/${photo_name}`"  :src="`${photo_name?'https://www.edisac.com/images/article_la/'+photo_name:'https://www.edisac.com/images/article_la/nopic2.gif'}`" alt="Italian Trulli" width="100%" height="100%"> </td>
           <td colspan="20">
             <table>
               <tbody class="tableArticle">
@@ -83,7 +83,10 @@
                     :repart 
                     v-model="visible" 
                     :visiblefunction 
-                    @isChangedCol="()=>{isChanged=true}">
+                    @isChangedCol="()=>{isChanged=true}"
+                    @photo_name="(name)=>{photo_name=name}"
+                    
+                    >
                   </Color>
               </tbody>
             </table> 
@@ -251,6 +254,7 @@
   const props= defineProps({
     references:Object
   })
+  let photo_name=ref(props.references[Object.keys(props.references)[0]].photo_name)
   const ordered=(referenced) =>{
     return Object.keys(referenced).sort().reduce(
         (obj, key) => { 

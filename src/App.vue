@@ -235,7 +235,9 @@ const getArticles=()=>{
         
     // // HtmlToPdf.value.download()
     // }
-    
+  setInterval(() => {
+    getTokenY2();
+  }, 3600000);
 
   onBeforeMount(()=>{
     waiting()

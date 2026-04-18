@@ -18,7 +18,7 @@ import vue3ToPdf from 'vue3-to-pdf'
 // import PrimeVue from 'primevue/config';
 // import Toast from 'primevue/toast';
 // import ToastService from 'primevue/toastservice';
-
+import i18n from './i18n'
 
 import App from './App.vue'
 import router  from './router/index'
@@ -39,6 +39,7 @@ app.use(router)
 app.use(Vue3Signature)
 app.use(VueExcelEditor)
 app.use(vue3ToPdf)
+app.use(i18n) 
 // app.use(PrimeVue);
 // app.use(ToastService);
 // app.use(Toast);

@@ -30,6 +30,7 @@
                     label="Article"
                     variant="outlined"
                     density="compact"
+                    @change.prevent=" store.commit('addBarcode',$event.target.value)" 
                 ></v-text-field>
                 <v-combobox
                     clearable
@@ -120,7 +121,7 @@
         code_sousfamille: null ,
         reference:null ,
         collection: null ,
-        enStock : null,
+        enStock : true,
         monStock : null
     })
     let itemsThemes = computed(() => {

@@ -11,6 +11,7 @@ import {createStore}  from 'vuex'
            etablissement:'DEPO',
            token_y2:'',
            date:'',
+           barcodeFinded:'',
            articles: {},
            stockArticles:{},
            clients:[],
@@ -206,6 +207,9 @@ import {createStore}  from 'vuex'
         addmarques(state,payload){
           state.marques=payload
         },
+        addBarcode(state,payload){
+          state.barcodeFinded=payload
+        },
         addRayons(state,payload){
           state.rayons=payload
         },
@@ -255,11 +259,20 @@ import {createStore}  from 'vuex'
             if(state.listeReceptions.receptions[reception].title==payload.title){
               for(let article in state.listeReceptions.receptions[reception].articles){
                 if(state.listeReceptions.receptions[reception].articles[article].id==payload.id){
+                  
                   if(payload.champs=='prixPublicTTC'){
                     state.listeReceptions.receptions[reception].articles[article].prixPublicTTC=payload.value
                     state.listeReceptions.receptions[reception].articles[article].prixAchatHT=(payload.value/1.8).toFixed(1)
-                  }else if(payload.champs=='grade'){
-                    switch (payload.value){
+                  }else if(payload.champs=='grade' || payload.champs=='prixAchatOrigine'){
+                    // console.log(state.listeReceptions.receptions[reception].articles[article]);
+                    if(payload.champs=='prixAchatOrigine'){
+                      state.listeReceptions.receptions[reception].articles[article].prixAchatOrigine=payload.value
+                    }else if(payload.champs=='grade'){
+                      state.listeReceptions.receptions[reception].articles[article].grade=payload.value
+                    }
+                    
+                    
+                    switch (state.listeReceptions.receptions[reception].articles[article].grade.split('-')[0]){
                       case "A":   state.listeReceptions.receptions[reception].articles[article].prixAchatHT= Number(state.listeReceptions.receptions[reception].articles[article].prixAchatOrigine*0.35).toFixed(1);
                         state.listeReceptions.receptions[reception].articles[article].grade='A-Excellent état'
                       break

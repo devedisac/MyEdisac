@@ -1,6 +1,6 @@
 <template>
-    <tr style="border-bottom: 0.1em  solid;border-color:lightgrey ;">
-        <td  width="100" style="background-color: antiquewhite;">
+    <tr :style="[codebarre.codebarre==store.state.barcodeFinded||codebarre.ean13_y2==store.state.barcodeFinded?{'border-bottom': '0.1em solid','border-color':'lightgrey' ,'font-weight': 'bold'}:{'border-bottom': '0.1em solid','border-color':'lightgrey'}]">
+        <td @dblclick="emit('photo_name', codebarre.photo_name)"  width="100" style="background-color: antiquewhite;">
             <span >{{ codebarre.code_couleur }}/{{ codebarre.couleur }}</span><br><span>{{codebarre.ean13_y2&&!cab?codebarre.ean13_y2:codebarre.codebarre}}</span>
         </td>
         <td>{{ codebarre.taille }}</td>
@@ -144,7 +144,7 @@
     let toDelete=ref(false)
     let dialogAjoutSolde=ref(false)
     let visible= defineModel()
-    const emit = defineEmits(['isChangedCol'])
+    const emit = defineEmits(['isChangedCol','photo_name'])
     let codebarre=computed(()=>{
         return props.article
     })
@@ -182,6 +182,8 @@
         depo=depo?depo:0
         return etab-repart<0&&etab-depo<0?true:false
     }
+    // const emit = defineEmits(['photo_name'])
+        
     const etabclass2 = ref({
         'background-color': 'pink',
         'cursor': 'pointer'

@@ -6,7 +6,7 @@
         </Vue3Signature>
         <template v-slot:actions>
           <!-- <v-btn @click="handleDisabled()" block  color="success">Valider</v-btn>  -->
-          <v-btn style="margin-top: -100px;" @click="save('./image.jpeg')" block  color="success">Signer</v-btn>
+          <v-btn style="margin-top: -100px;" @click="save('./image.jpeg')" block  color="success">{{ $t('signer') }}</v-btn>
           <!-- <v-btn @click="undo()" block  color="warning">Annuler</v-btn> -->
         </template>
       </v-card>

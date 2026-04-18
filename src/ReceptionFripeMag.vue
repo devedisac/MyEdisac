@@ -1,28 +1,47 @@
 <template>
 <v-form v-model="valid" :disabled="terminer">
+    
     <v-container v-if="store.state.user.token&&groupe.find(g=>g==store.state.user.groupe)">
+        
         <v-progress-linear  v-if="store.state.waiting"  color="antiquewhite" indeterminate></v-progress-linear>
+         <v-sheet :elevation="10"  width="600" style="margin-top: 0.5em;" :disabled="terminer">
+            <v-toolbar color="#008080" height="30"><v-toolbar-title>{{ $t('magasin') }}</v-toolbar-title></v-toolbar>
+            <v-card-text>
+                <v-row>
+                    <v-col cols="12" md="4">
+                    <v-combobox clearable :label="$t('magasin')" :items="itemMagasin" v-model="magasin" variant="outlined" density="compact"></v-combobox>
+                    </v-col>
+                    <v-col cols="12" md="4">
+                        <v-text-field v-model="vendeur" :label="$t('vendeur')" :disabled="terminer" variant="outlined" density="compact"></v-text-field>
+                    </v-col>
+                    <v-col cols="12" md="4">
+                        <LangSwitcher @selectedLocale="(langue)=>{language=langue=='nl'?{value:'nl',libelle:'Nederlands'}:{value:'fr',libelle:'Français'}}"></LangSwitcher>
+                    </v-col>
+                </v-row>
+            </v-card-text>
+
+        </v-sheet>
         <v-sheet :elevation="10"  width="600" :disabled="terminer" style="margin-top: 0.5em;">
-            <v-toolbar color="#008080" height="30"><v-toolbar-title>Ticket?</v-toolbar-title></v-toolbar>
+            <v-toolbar color="#008080" height="30"><v-toolbar-title>{{ $t('ticket') }}</v-toolbar-title></v-toolbar>
             <v-card-text>
                 <v-row>
                     <v-col cols="12" md="6">
-                        <v-checkbox label="Avec ticket" v-model="ticket" @change="sTicket=false"></v-checkbox>
-                        <v-checkbox label="Sans ticket" style="margin-top: -40px;" v-model="sTicket" @change="ticket=false"></v-checkbox>
+                        <v-checkbox :label="$t('avec_ticket')" v-model="ticket" @change="sTicket=false"></v-checkbox>
+                        <v-checkbox :label="$t('sans_ticket')" style="margin-top: -40px;" v-model="sTicket" @change="ticket=false"></v-checkbox>
                     </v-col>
                 </v-row>
             </v-card-text>
         </v-sheet>
         <div v-if="sTicket||ticket">
         <v-sheet :elevation="10"  width="600" style="margin-top: 0.5em;" >
-            <v-toolbar color="#008080" height="30"><v-toolbar-title>Articles</v-toolbar-title></v-toolbar>
+            <v-toolbar color="#008080" height="30"><v-toolbar-title>{{$t('articles')}}</v-toolbar-title></v-toolbar>
             <DialogReceptionFripe :terminer :ticket></DialogReceptionFripe>
             <v-table>
                 <thead >
                     <tr >
-                        <th>Action</th>
+                        <th>{{ $t('action') }}</th>
                         <th v-for="item in headers"
-                            :key="item.name">{{ item.title }}
+                            :key="item.name">{{ $t(`${item.title}`) }}
                         </th>
                     </tr>
                 </thead>
@@ -50,7 +69,7 @@
                         <td style="text-align: center;" size="2">€ {{ item.totalBrut }}</td>
                     </tr>
                     <tr>
-                        <td><h6>Total</h6> </td>
+                        <td><h6>{{ $t('total') }}</h6> </td>
                         <td v-for="i in 9"
                             :key="i">
                         </td>
@@ -69,7 +88,7 @@
                 <div class="text-center pa-4">
                     <v-file-input
                         accept="image/png, image/jpeg, image/bmp"
-                        label="Photos"
+                        :label="$t('photos')"
                         variant="outlined"
                         multiple
                         placeholder="importer les photos"
@@ -92,17 +111,17 @@
             </v-card>
         </v-sheet>
         <v-sheet :elevation="10"  width="600" :disabled="terminer" style="margin-top: 0.5em;">
-            <v-toolbar color="#008080" height="30"><v-toolbar-title>Bon du {{ date }}</v-toolbar-title></v-toolbar>
+            <v-toolbar color="#008080" height="30"><v-toolbar-title>{{ $t('bon_du') }} {{ date }}</v-toolbar-title></v-toolbar>
             <v-card-text>
                 <v-row>
 
                     <v-col cols="12" md="6">
-                        <v-text-field v-model="informations" label="Réf de Suivi" ></v-text-field>
+                        <v-text-field v-model="informations" :label="$t('ref_suivi')" variant="outlined" density="compact"></v-text-field>
                     </v-col>
                     <!-- <v-col cols="12" md="6"> -->
                         <div class="text-center pa-4">
                             <v-btn @click="getReceptions()"  color="#008080">
-                                Réceptions 
+                                 {{ $t('receptions') }}
                             </v-btn>
                             <v-dialog
                                 v-model="dialogReceptions"
@@ -111,7 +130,7 @@
                                 <v-card
                                 max-width="300"
                                 prepend-icon="mdi-update"
-                                title="Réceptions en cours"
+                                :title="$t('receptions')"
                                 >
                                 <v-list :items="receptions"></v-list>
                                 <template v-slot:actions>
@@ -129,60 +148,51 @@
                 </v-row>
             </v-card-text>
         </v-sheet>
-        <v-sheet :elevation="10"  width="600" style="margin-top: 0.5em;" :disabled="terminer">
-            <v-toolbar color="#008080" height="30"><v-toolbar-title>Magasin</v-toolbar-title></v-toolbar>
-            <v-card-text>
-                <v-row>
-                    <v-col cols="12" md="3">
-                    <v-combobox clearable label="Magasin" :items="itemMagasin" v-model="magasin" ></v-combobox>
-                    </v-col>
-                    <v-col cols="12" md="3">
-                        <v-text-field v-model="vendeur" label="Vendeuse/Vendeur" :disabled="terminer"></v-text-field>
-                    </v-col>
-                    
-                </v-row>
-            </v-card-text>
-
-        </v-sheet>
+       
         <v-sheet :elevation="10"  width="600" style="margin-top: 0.5em;">
-            <v-toolbar color="#008080" height="30"><v-toolbar-title>Client</v-toolbar-title></v-toolbar>
+            <v-toolbar color="#008080" height="30"><v-toolbar-title>{{ $t('client') }}</v-toolbar-title></v-toolbar>
             <v-tabs v-model="tab" bg-color="grey" height="30">
-            <v-tab value="one" :disabled="terminer">Recherche Client</v-tab>
-            <v-tab value="two" :disabled="terminer"> {{ creationClient }}</v-tab>
+            <v-tab value="one" :disabled="terminer" @click="store.state.clients=[];creationClient=`nouveau_client`;affichageClient=false;firstname='';lastname='';telephone='';ville='';tiers='';email='';adresse='';codePostal='';pays=''">{{ $t('recherche_client') }} </v-tab>
+            <v-tab value="two" :disabled="terminer"> {{ $t(`${creationClient}`) }}</v-tab>
             </v-tabs>               
             <v-card-text>
                 <v-tabs-window v-model="tab">
                     <v-tabs-window-item value="one">
                         <form action="" @submit.prevent="getClients()">
                             <v-card >
-                                <v-row>
+                                <v-row style="margin-top: 5px;">
                                     <v-col cols="12" md="3">
-                                        <v-text-field v-model="lastname" label="Nom"></v-text-field>
+                                        <v-text-field v-model="lastname" :label="$t('nom')" variant="outlined" density="compact"></v-text-field>
                                     </v-col>
                                     <v-col cols="12" md="3">
-                                        <v-text-field v-model="firstname" label="Prénom"></v-text-field>
+                                        <v-text-field v-model="firstname" :label="$t('prenom')" variant="outlined" density="compact"></v-text-field>
                                     </v-col>
                                     <v-col cols="12" md="3">
-                                        <v-text-field v-model="telephone" label="Téléphone"></v-text-field>
+                                        <v-text-field v-model="telephone" :label= "$t('telephone')" variant="outlined" density="compact"></v-text-field>
                                     </v-col>
                                     <v-col cols="12" md="3">
-                                        <v-text-field v-model="ville" label="Ville"></v-text-field>
+                                        <v-text-field v-model="ville" :label="$t('ville')" variant="outlined" density="compact"></v-text-field>
                                     </v-col>
                                 </v-row>
-                                <v-btn v-if="telephone||lastname||firstname" 
-                                    style="margin-bottom: 2em;" :disabled="terminer"
-                                    :loading="loading" block color="#008080"
-                                    @click="loading = true;affichageClient=true"
-                                        type="submit">
-                                    Rechercher
-                                        <v-progress-linear indeterminate ></v-progress-linear>
-                                </v-btn>
-                                <v-row >
-                                    <v-card style="margin-top: 2em;" v-if="affichageClient">
-                                        <v-list-item link v-for="item in store.state.clients" :width="900" @click="choixClient(item);affichageClient=false;creationClient='Modifier client'">
-                                            {{ `${item.t_libelle} - ${item.t_prenom} - ${item.t_telephone} - ${item.t_ville} - ${item.t_pays} - ${item.t_tiers}` }}
+                                <v-row style="margin-top: -20px;" justify="center">
+                                    <v-col cols="12" md="4">
+                                        <v-btn v-if="telephone||lastname||firstname" 
+                                            style="margin-bottom: 2em;" :disabled="terminer"
+                                            :loading="loading" block color="#008080"
+                                            @click="loading = true;affichageClient=true"
+                                            type="submit">
+                                                {{ $t('rechercher') }}
+                                            <v-progress-linear indeterminate ></v-progress-linear>
+                                        </v-btn>
+                                    </v-col>
+                                </v-row>
+                                <v-row  style="margin-top: -20px;margin-bottom: 10px;" v-if="affichageClient" >
+                                        <v-list-item link v-for="(item, i) in store.state.clients" :key="i" width="600px"  @click="choixClient(item);affichageClient=false;creationClient=`modifier_client`">
+                                                <v-icon icon="mdi-account" :style="[item&&item.t_email?{color:'green'}:{color:'red'}]"></v-icon>
+                                                <v-chip style="margin-left: -20px;"  size="small" class="ml-2">
+                                                {{ item?(`${item.t_libelle} - ${item.t_prenom} - ${item.t_telephone} - ${item.t_ville} - ${item.t_email?item.t_email:'Pas d’email'} - ${item.t_pays?item.t_pays.substring(0,2):''}`).substring(0,78):'' }}
+                                            </v-chip>
                                         </v-list-item>
-                                    </v-card>
                                 </v-row>
                             </v-card> 
                         </form>
@@ -191,58 +201,71 @@
                     <v-tabs-window-item value="two" id="element-to-convert2">
                         <v-card>
                             <v-row>
-                                <v-checkbox label="Mme." v-model="mme" @change="mr=false" style="margin-left: 1em;"></v-checkbox><v-checkbox label="M." v-model="mr" @change="mme=false"></v-checkbox> 
+                                <v-col cols="12" md="3">
+                                    <v-checkbox :label="$t('madame')" v-model="mme" @change="mr=false" style="margin-left: 1em;"></v-checkbox>
+                                </v-col>  
+                                <v-col cols="12" md="3">     
+                                    <v-checkbox :label="$t('monsieur')" v-model="mr" @change="mme=false"></v-checkbox> 
+                                </v-col>
+                                
                             </v-row>
                             <v-row>
-                                <v-col  cols="12" md="3">
-                                    <v-text-field  v-model="firstname" label="Prénom"></v-text-field>
+
+                            </v-row>
+                            <v-row style="margin-top: -20px;">
+                                <v-col  cols="12" md="4">
+                                    <v-text-field  v-model="firstname" :label="$t('prenom')" variant="outlined" density="compact"></v-text-field>
                                 </v-col>
 
-                                <v-col cols="12" md="3" >
-                                    <v-text-field v-model="lastname" label="Nom"></v-text-field>
+                                <v-col cols="12" md="4" >
+                                    <v-text-field v-model="lastname" :label="$t('nom')" variant="outlined" density="compact"></v-text-field>
                                 </v-col>
 
-                                <v-col cols="12" md="3">
-                                <v-text-field
+                                <v-col cols="12" md="4">
+                                    <v-text-field variant="outlined" density="compact"
                                         v-model="birdhDay"
-                                        label="Date de naissance"
+                                        :label="$t('date_naissance')"
+                                        type="date"
                                     ></v-text-field>
                                 </v-col>
-                                <v-col cols="12" md="3">
-                                </v-col>
-                                <v-row>
-                                    <v-col cols="12"  md="3">
-                                        <v-text-field v-model="telephone" label="Téléphone"></v-text-field>
-                                    </v-col> 
-                                    <v-col cols="12" md="4">
-                                        <v-text-field v-model="email" label="E-mail" ></v-text-field>
-                                    </v-col> 
-                                </v-row>
                             </v-row>
-                            <v-row>
-                                <v-col cols="12"  md="3">
-                                    <v-combobox clearable v-model="pays" label="Pays" :items="itemsPays"></v-combobox>
+                            <v-row style="margin-top: -20px;">
+                                <v-col cols="12"  md="4">
+                                    <v-text-field v-model="telephone" :label="$t('telephone')" variant="outlined" density="compact"></v-text-field>
+                                </v-col> 
+                                <v-col cols="12" md="8">
+                                    <v-text-field v-model="email" label="E-mail" variant="outlined" density="compact" ></v-text-field>
+                                </v-col> 
+                                
+                            </v-row>
+                          
+                            <v-row style="margin-top: -20px;">
+                                <v-col cols="12"  md="4">
+                                    <v-combobox clearable v-model="pays" :label="$t('pays')" :items="itemsPays" variant="outlined" density="compact"></v-combobox>
                                     <!-- <v-text-field v-model="pays" label="Pays"></v-text-field> -->
                                 </v-col> 
-                                <v-col cols="12"  md="3">
-                                    <v-text-field v-model="codePostal" label="Code Postal"></v-text-field>
+                                <v-col cols="12"  md="4">
+                                    <v-text-field v-model="codePostal" :label="$t('code_postal')" variant="outlined" density="compact"></v-text-field>
                                 </v-col> 
-                                <v-col cols="12" md="3">
-                                    <v-text-field v-model="ville" label="Ville" ></v-text-field>
+                                <v-col cols="12" md="4">
+                                    <v-text-field v-model="ville" :label="$t('ville')" variant="outlined" density="compact"></v-text-field>
                                 </v-col> 
                             </v-row>
-                            <v-row>
-                                <v-col cols="12"  md="5">
-                                    <v-text-field v-model="adresse" label="Adresse"></v-text-field>
+                            <v-row style="margin-top: -20px;">
+                                <v-col cols="12"  md="12">
+                                    <v-text-field v-model="adresse" :label="$t('adresse')" variant="outlined" density="compact"></v-text-field>
                                 </v-col> 
 
                             </v-row>
-                            <v-btn block color="#008080"  :disabled="terminer||libelleAjout=='Modifié'||libelleAjout=='Ajouté'"
-                                        
-                                        @click="(libelleAjout=='Modifier'?validerClient():addClient());(libelleAjout=libelleAjout=='Modifier'?'Modifié':'Ajouté')">
-                                        {{libelleAjout}}
-                                            <!-- <v-progress-linear loading = true; indeterminate ></v-progress-linear ||libelleAjout=='Modifié'||libelleAjout=='Ajouté'> -->
-                            </v-btn>
+                            <v-row style="margin-top: -20px;" justify="center">
+                                <v-col cols="12"  md="4" style="justify-content: center;">
+                                    <v-btn block color="#008080"  :disabled="terminer||libelleAjout==`modifier`||libelleAjout==`ajoute`"
+                                        @click="(libelleAjout==`modifier`?validerClient():addClient());(libelleAjout=libelleAjout==`modifier`?`modifie`:`ajoute`)">
+                                        {{$t(`${libelleAjout}`) }}            
+                                    </v-btn>
+                                </v-col> 
+                            </v-row>
+                            
                             
                         </v-card> 
                        
@@ -250,19 +273,24 @@
                 </v-tabs-window>
             </v-card-text>
         </v-sheet>
-        <v-sheet :elevation="10"  width="600" style="margin-top: 0.5em;">
-            <v-btn @click="signature=!signature"  block  color="#008080"  style="margin-top: 0.5em;" v-if="!store.state.signature.exist">Signature</v-btn>
-            <v-card v-if="signature"  style="margin-top: 0.5em;" >
-                <p style="margin: 0.5em;">Je soussigné(e) {{firstname}} {{lastname}} certifie transférer mon article dans l'état déclaré et accepte les Conditions Générales d'Utilisation liées au service de seconde main d'Edisac disponibles sur le site edisac.com.</p>
-                <p style="margin: 0.5em;">J'atteste également céder la propriété de mon article à Edisac pour expertise et mise en vente, sous réserve d'une expertise favorable.</p>
-                <h6 style="margin: 0.5em;color:red">Signature:</h6>
+        <v-sheet :elevation="10"  width="600" style="margin-top: 0.6em;" >
+            <v-toolbar color="#008080" height="30"><v-toolbar-title>{{ $t('signature') }}</v-toolbar-title></v-toolbar>
+            <!-- <v-row justify="center">
+                <v-col cols="12" md="8">
+                    <v-btn @click="signature=!signature"  block  color="#008080"  style="margin-top: 0.5em;" v-if="!store.state.signature.exist">{{ $t('signature') }}</v-btn>
+                </v-col>
+            </v-row> -->
+            <v-card   style="margin-top: 0.5em;" >
+                <p style="margin: 0.5em;">{{ $t('je_sousigne') }}{{firstname}} {{lastname}}{{ $t('certificat_transfert') }}</p>
+                <p style="margin: 0.5em;">{{ $t('ceder_propriete') }}</p>
+                <h6 style="margin: 0.5em;color:red">{{ $t('signature') }}:</h6>
                 <v-row>
-                    <v-checkbox label="Retour de l'article en magasin pour le récupérer" v-model="choixReprise1" @change="choixReprise2=false;choixReprise='reprendre'" style="margin-left: 1em;"></v-checkbox>
+                    <v-checkbox :label="$t('retour_article')" v-model="choixReprise1" @change="choixReprise2=false;choixReprise='reprendre'" style="margin-left: 1em;"></v-checkbox>
                 </v-row>
                 <v-row style="margin-top: -40px ;">
-                    <v-checkbox label="Don à une association" v-model="choixReprise2" @change="choixReprise1=false;choixReprise='association'" style="margin-left: 1em;"></v-checkbox> 
+                    <v-checkbox :label="$t('don_association')" @change="choixReprise1=false;choixReprise='association'" style="margin-left: 1em;"></v-checkbox> 
                 </v-row>
-                <div class="text-center pa-4" v-if="signature&&!store.state.signature.exist">
+                <div class="text-center pa-4" v-if="!store.state.signature.exist">
                     <v-card elevation="16" >
                         <Signature  ></Signature>
                     </v-card>
@@ -278,16 +306,32 @@
             </v-card>
 
         </v-sheet>
-        <v-sheet :elevation="10"  width="600" style="margin-top: 0.5em;">
-            <div class="text-center pa-4">
-                <v-text-field   v-model="email" label="E-mail"></v-text-field> 
-            </div>
-            <div class="text-center pa-4">
+        <v-sheet :elevation="10"  width="600" style="margin-top: 0.8em;" height="330px">
+            <v-toolbar color="#008080" height="30"><v-toolbar-title>{{ $t('validation') }}</v-toolbar-title></v-toolbar>
+            <!-- <div class="text-center pa-8"> -->
+                <v-row justify="center" style="margin-top: 10px;">
+                    <v-col cols="12" md="8">
+                        <v-text-field   v-model="email" label="E-mail" variant="outlined" density="compact"></v-text-field> 
+                    </v-col>
+                </v-row>
                 
-                <v-btn style="margin-top: -20px;" @click="validerArticles();dialogFinale=true;terminer=true"  block  color="success" :disabled="terminer||store.state.articlesFripe.length==0||!email||!store.state.signature.exist" >
-                Valider 
-                </v-btn>
-                
+                <v-row style="margin-top: -20px;" justify="center">
+                    <v-col cols="12" md="8">
+                        <v-combobox v-model="language" :label="$t('langue_client')" item-title="libelle"  
+                        item-value="value" :items="[{value:'fr',libelle:'Français'},{value:'nl',libelle:'Nederlands'}]" 
+                        variant="outlined" density="compact" 
+                        ></v-combobox>
+                    </v-col>
+                </v-row>
+            <!-- </div> -->
+            <!-- <div class="text-center"> -->
+                <v-row justify="center">
+                    <v-col cols="12" md="8">
+                        <v-btn style="margin-top: -20px;" @click="validerArticles();dialogFinale=true;terminer=true"  block  color="success" :disabled="terminer||store.state.articlesFripe.length==0||!email||!store.state.signature.exist" >
+                        {{ $t('valider') }}
+                        </v-btn>
+                    </v-col>
+                </v-row>
             
                 <v-dialog
                     v-model="dialogFinale"
@@ -296,8 +340,8 @@
                     <v-card
                     max-width="400"
                     prepend-icon="mdi-update"
-                    :text="`La reception numéro: ${store.state.numeroBon} a été créé correctement. Elle est encours de traitement auprès de notre service d'expertise`"
-                    title="Vérification en cours"
+                    :text="`${$t('reception_num')} ${store.state.numeroBon} ${$t('reception_num_reste')}`"
+                    :title="$t('verif_encours')"
                     >
                     <template v-slot:actions>
                         <v-btn
@@ -308,15 +352,18 @@
                     </template>
                     </v-card>
                 </v-dialog>
-            </div>
+            <!-- </div> -->
             <!-- <v-btn @click="NouvelleReception()" block  color="warning" style="margin-bottom: 5em;">
                 Nouvelle Reception
             </v-btn> -->
-            <div class="text-center pa-4">
-                <v-btn @click="dialogNewReception=true" block  color="warning" style="margin-bottom: 5em;">
-                    Nouvelle Reception
-                </v-btn>
-                
+            <!-- <div class="text-center"> -->
+                <v-row justify="center">
+                    <v-col cols="12" md="8">
+                        <v-btn @click="dialogNewReception=true" block  color="warning" style="margin-bottom: 5em;">
+                            {{ $t('nouvelle_reception') }}
+                        </v-btn>
+                    </v-col>
+                </v-row>
             
                 <v-dialog
                     v-model="dialogNewReception"
@@ -325,26 +372,27 @@
                     <v-card
                     max-width="400"
                     prepend-icon="mdi-update"
-                    :text="`C'est pour le même client?`"
-                    title="Nouvelle réception"
+                    :text="$t('meme_client')"
+                    :title="$t('nouvelle_reception')"
                     >
                     <template v-slot:actions>
+                        
                         <v-btn
                         class="ms-auto"
-                        text="Oui"
-                        color="green"
-                        @click="NouvelleReception(true);dialogNewReception = false"
+                        :text="$t('non')"
+                        color="red"
+                        @click="NouvelleReception(false);dialogNewReception = false"
                         ></v-btn>
                         <v-btn
                         class="ms-auto"
-                        text="Non"
-                        color="red"
-                        @click="NouvelleReception(false);dialogNewReception = false"
+                        :text="$t('oui')"
+                        color="green"
+                        @click="NouvelleReception(true);dialogNewReception = false"
                         ></v-btn>
                     </template>
                     </v-card>
                 </v-dialog>
-            </div>
+            <!-- </div> -->
                 <!-- <v-btn @click="sendEmail()">
                     sendEmail
                 </v-btn> -->
@@ -374,6 +422,9 @@ import DialogReceptionFripe from './DialogReceptionFripe.vue'
 import Supprimer from './Supprimer.vue'
 import axios from 'axios'
 import Signature from './Signature.vue'
+import LangSwitcher from './components/LangSwitcher.vue'
+import { useI18n } from 'vue-i18n'
+const { t } = useI18n()
 let sTicket=ref(false)
 let ticket=ref(false)
 let dialogFinale=ref(false)
@@ -387,7 +438,7 @@ let terminer=ref(false)
 let photo=ref(false)
 let signature=ref(false)
 let affichageClient=ref(true)
-let creationClient='Nouveau client'
+let creationClient=ref(`nouveau_client`)
 let informations=ref()
 let valid=ref()
 let vendeur=ref()
@@ -395,11 +446,12 @@ let tab=ref(null)
 let choixReprise1=ref(null)
 let choixReprise2=ref(null)
 let firstname=ref()
+let language=ref({value:store.state.user.language,libelle:`${store.state.user.language.match(/'nl'/gmi)?'Nederlands':'Français'}`})
 let lastname=ref()
 let telephone=ref()
 let ville=ref()
 let tiers=ref()
-let libelleAjout=ref('Ajouter')
+let libelleAjout=ref('ajouter')
 let email=ref()
 let birdhDay=ref()
 let adresse=ref()
@@ -410,10 +462,9 @@ let mme=ref(false)
 let mr=ref(false)
 let choixReprise=ref()
 let groupe=ref(['A','B','C'])
-
- let deleteDialog=ref()
+let deleteDialog=ref()
 let loading=ref(false)
-let itemMagasin=ref([``,'MN01','DK03','EN11','FT04','LI02','RO06','AR09','CO18','HB21'])
+let itemMagasin=ref([``,'MN01','DK03','EN11','FT04','LI02','RO06','AR09','CO18','HB21','BR08','OO10','NP19','GE22'])
 
 let itemsPays=ref(['France','Belgique','Pays Bas','Luxembourg','Espagne','Suisse'])
 const validerClient=()=>{
@@ -448,32 +499,33 @@ let rules1=()=>{
 }
 // let valid=ref(false)
 let headers=ref([
-    { key: 'marque',title: 'MARQUE'},
-    { key: 'grade', title: 'GRADE' },
-    { key: 'composition', title: 'COMPOSITION' },
-    { key: 'sousFamille', title: 'SOUS_FAMILLE' },
-    { key: 'libCouleur', title: 'COULEUR' },
-    { key: 'prixAchatHT', title: 'PRIX_REPRISE' },
-    { key: 'prixAchatOrigine', title: 'PRIX_ORIGINE' },
-    { key: 'qteCommande', title: 'QTE' },
-    { key: 'accessoires', title: 'ACCESSOIRES' },
-    { key: 'totalBrut', title: 'TOTAL_BRUT' } 
+    { key: 'marque',title:  'marque'},
+    { key: 'grade', title:  'grade' },
+    { key: 'composition', title:  'composition' },
+    { key: 'sousFamille', title:  'sous_famille' },
+    { key: 'libCouleur', title:  'couleur' },
+    { key: 'prixAchatHT', title:  'prix_reprise' },
+    { key: 'prixAchatOrigine', title:  'prix_origine' },
+    { key: 'qteCommande', title:  'qte' },
+    { key: 'accessoires', title:  'accessoires' },
+    { key: 'totalBrut', title:  'total' } 
     ]) 
     // const filen = document.getElementById("fileItem").files[0];
 const NouvelleReception=(oui)=>{
     if(!oui){
         affichageClient.value=true
-        creationClient='Nouveau client'
+        creationClient.value=`nouveau_client`
         informations.value=''
         valid.value=''
         vendeur.value=''
         tab.value=null
         firstname.value=''
+        language.value={value:store.state.user.language,libelle:`${store.state.user.language.match(/'fr'/gmi)?'Français':'Nederlands'}`}
         lastname.value=''
         telephone.value=''
         ville.value=''
         tiers.value=''
-        libelleAjout.value='Ajouter'
+        libelleAjout.value=`ajouter` 
         email.value=''
         birdhDay.value=''
         adresse.value=''
@@ -489,28 +541,9 @@ const NouvelleReception=(oui)=>{
     tab.value="one"
     photo.value=false
     signature.value=false
-    // affichageClient.value=true
-    // creationClient='Nouveau client'
-    // informations.value=''
-    // valid.value=''
-    // vendeur.value=''
-    // tab.value=null
-    // firstname.value=''
-    // lastname.value=''
-    // telephone.value=''
-    // ville.value=''
-    // tiers.value=''
-    // libelleAjout.value='Ajouter'
-    // email.value=''
-    // birdhDay.value=''
-    // adresse.value=''
-    // codePostal.value=''
-    // pays.value=''
+
     choixReprise2.value=false
     choixReprise1.value=false
-    // mme.value=false
-    // mr.value=false
-    // store.commit('addClient',[]) 
     store.commit('updatephoto',true)
     store.commit('deleteArticles')
     store.commit('addSignature',{exist:false,link:''})
@@ -523,7 +556,7 @@ const handleFileUpload=( event )=>{
 
 
 const choixClient=(item)=>{
-    libelleAjout.value='Modifier'
+    libelleAjout.value=`modifier`
     tab.value="two"
     store.state.clients=item
     firstname.value=item.t_prenom
@@ -556,11 +589,8 @@ let sum=(object,value)=>{
  }
  
 async  function validerArticles(){
-    
     await getNumBon()
-    // console.log('getnum bon');
     sendImages()
-    //console.log('images send');
     let data = { 
         title:magasin.value+'-'+store.state.numeroBon,
         reception:{
@@ -571,7 +601,8 @@ async  function validerArticles(){
             vendeur:vendeur.value,choixReprise:choixReprise.value,
             type:'SL',
             ticket:ticket.value,
-            prenom:firstname.value},
+            prenom:firstname.value,
+            language:language.value.value},
         articles:store.state.articlesFripe,
         client:{
             "tiers":tiers.value,
@@ -589,20 +620,20 @@ async  function validerArticles(){
             "magasin": magasin.value
         },
         photos:{
-            // signature:store.state.signature.link,
             photos:store.state.photoLinks.id
-            // signature:'',
-            // photos:''
         },
         termine:false,
-        token:store.state.user.token
+        token:store.state.user.token,
+        user:store.state.user
         
     }
+    console.log(data);
         
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
     url: 'https://my.edisac.com/api/recordsfripe',
+    // url: 'http://localhost:8282/apimyedisac/recordsfripe',
     headers: { 
         'Content-Type': 'application/json'
     },
@@ -618,9 +649,6 @@ async  function validerArticles(){
     .catch((error) => {
     //console.log(error);
     });
-
-
-
  }
 
     async function getClients(){   
@@ -657,8 +685,8 @@ async  function validerArticles(){
         let data = {
             reception:magasin.value+'-'+store.state.numeroBon,
             signature:store.state.signature.link,
-            photos:store.state.photoLinks}
-        // console.log(data);
+            photos:store.state.photoLinks
+        }
         let config = {
         method: 'post',
         maxBodyLength: Infinity,
@@ -763,7 +791,41 @@ async function addClient(){
     //console.log(error);
     });
 }
+let emailStatus=ref({
+    email:email,
+    status:true,
+    message:'Email Validé'
+})
+async function verifierEmail(email) {
+  
+    let config = {
+    method: 'get',
+    maxBodyLength: Infinity,
+    url: `https://rapid-email-verifier.fly.dev/api/validate?email=${encodeURIComponent(email)}`,
+    headers: { }
+    };
 
+    axios.request(config)
+    .then((response) => {
+    console.log(JSON.stringify(response.data));
+        if(response.data.status=='VALID'){
+            emailStatus.value= {
+                email:email,
+                status:true,
+                message:'Email Validé'
+            }
+        }else{
+            emailStatus= {
+                email:email,
+                status:false,
+                message:'L’adresse e-mail n’existe pas'
+            }
+        }
+    })
+    .catch((error) => {
+    console.log(error);
+    });
+}
 async function getNumBon(){  
     let url=    `https://my.edisac.com/api/numbon`
     let config = {
@@ -803,10 +865,6 @@ async function getPhotos(el){
     //console.log(error);
     });
 }
-
-onMounted   (()=>{
-
-})
 
 </script>
 <style>

@@ -10,8 +10,11 @@
         <v-col cols="1">
           <JsonToExcel v-if="['A'].find(el=>el==store.state.user.groupe)"></JsonToExcel>
         </v-col>
-         <v-col cols="1">
+        <v-col cols="1">
           <v-btn density="compact" @click="refreshPrices()" color="primary" ><v-icon icon="mdi-refresh"></v-icon></v-btn>   
+        </v-col>
+        <v-col cols="1">
+          <v-btn density="compact" @click="importExport()" color="grey" ><v-icon icon="mdi-database-export-outline"></v-icon></v-btn>   
         </v-col>
       </v-row>
         <div v-for="marque in store.state.articles">
@@ -30,6 +33,22 @@
       <template v-slot:default> {{ cpt }} % </template>
     </v-progress-circular>
   </v-dialog>
+   <div class="text-center pa-4">
+      <v-dialog v-model="importDialog" width="600">
+        <v-card title="Import Exopéra" width="600">
+            <v-card-text>
+              <h6> Les modifications de prix seront importés dans Exopéra à {{ getNextHalfHour() }}.</h6>
+            </v-card-text>
+            <template v-slot:actions>
+                <v-btn
+                class="ms-auto"
+                text="Ok"
+                @click="importDialog = false"
+                ></v-btn>
+            </template>
+        </v-card>
+      </v-dialog>
+    </div>
 </div> 
 
 </template>
@@ -41,6 +60,45 @@
   import JsonToExcel from './JsonToExcel.vue';
   let progressDialog=ref(false)
   let cpt=ref(0)
+  let importDialog=ref(false)
+  async function importExport(){
+    let config = {
+    method: 'post',
+    maxBodyLength: Infinity,
+    url: 'https://my.edisac.com/api/scheduledTasksY2',
+    headers: { 
+        'Content-Type': 'application/json'
+      }
+    }
+
+    return axios.request(config)
+    .then((response) => { 
+      if(response.data.statut=='ok'){
+        importDialog.value=true
+      }
+    })
+    .catch((error) => {
+    //console.log(error);
+    });
+  }
+  function getNextHalfHour(dateInput = new Date()) {
+    // Conversion en objet Date si nécessaire
+    const date = new Date(dateInput);
+    
+    // Récupérer les heures et minutes
+    let hours = date.getHours();
+    const minutes = date.getMinutes();
+    
+    // Déterminer si on passe à l'heure suivante
+    if (minutes >= 30) {
+      hours = (hours + 1) % 24; // % 24 pour gérer le passage à minuit
+    }
+    
+    // Formatage avec padding à 2 chiffres pour les heures
+    const formattedHours = hours.toString().padStart(2, '0');
+    
+    return `${formattedHours}h30`;
+  }
   async function refreshPrices(){
     progressDialog.value=true
     let max=Object.values(store.state.articles)

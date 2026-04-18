@@ -26,6 +26,24 @@
                                         style="margin: 20px;"
                                     ></v-text-field>
                                 </v-row>
+                                <v-row style="margin-top: -40px;">
+                                    <v-col>
+                                        <v-btn style="display: block;margin-right: auto;margin-left: 50px;" @click="exportToExcel()"   color="success" >
+                                            <v-icon icon="mdi-file-excel"></v-icon>
+                                        </v-btn> 
+                                    </v-col>
+                                    <v-col>
+                                        <v-btn 
+                                            @click.stop="dialogStatsTiers=true"
+                                            variant="tonal"
+                                            size="small"
+                                            class="mr-2"
+                                            icon="mdi-google-analytics"
+                                            >
+                                        </v-btn>
+                                    </v-col>
+                                </v-row>
+                                
                                 
                                 <v-list>
                                     <v-divider></v-divider>
@@ -52,7 +70,7 @@
                         <v-main  >
                             <div class="container" style="margin-top: 50px;min-width: 1200px;" >
                                 
-                            <v-btn style="display: block;margin-right: auto;margin-bottom: 5px;" @click="exportToExcel()" density="compact" color="success" ><v-icon icon="mdi-file-excel"></v-icon></v-btn> 
+                            
                             <v-expansion-panels
                             v-model="panel"
                             :disabled="disabled"
@@ -61,14 +79,6 @@
                                 <v-expansion-panel >
                                     <v-expansion-panel-title color="primary">
                                         <template v-slot:actions="{ expanded }">
-                                            <v-btn 
-                                            @click.stop="dialogStatsTiers=true"
-                                            variant="tonal"
-                                            size="small"
-                                            class="mr-2"
-                                            icon="mdi-google-analytics"
-                                            >
-                                            </v-btn>
                                             <v-icon :icon="expanded ? 'mdi-chevron-up' : 'mdi-chevron-down'"></v-icon>
                                         </template>
                                         
@@ -79,35 +89,41 @@
                                         <div v-if="selected">
                                             <v-row >
                                                 <v-col cols="12"  md="1">
-                                                    <v-text-field  v-model="reception.etablissement" label="Magasin" disabled variant="outlined" density="compact"></v-text-field> 
+                                                    <v-text-field  v-model="reception.etablissement" label="Magasin" readonly variant="outlined" density="compact"></v-text-field> 
                                                 </v-col> 
                                                 <v-col cols="12"  md="1">
-                                                    <v-text-field v-model="reception.numeroBon" label="Numéro" disabled variant="outlined" density="compact"></v-text-field>
+                                                    <v-text-field v-model="reception.numeroBon" label="Numéro" readonly variant="outlined" density="compact"></v-text-field>
                                                 </v-col> 
                                                 <v-col cols="12"  md="2">
-                                                    <v-text-field  v-model="reception.date.split('T')[0]" label="Date" disabled variant="outlined" density="compact"></v-text-field> 
+                                                    <v-text-field  v-model="reception.date.split('T')[0]" label="Date" readonly variant="outlined" density="compact"></v-text-field> 
                                                 </v-col> 
                                                 <v-col cols="12" md="2">
-                                                    <v-text-field  v-model="reception.vendeur" label="Vendeuse/Vendeur" disabled variant="outlined" density="compact"></v-text-field>
+                                                    <v-text-field  v-model="reception.vendeur" label="Vendeuse/Vendeur" readonly variant="outlined" density="compact"></v-text-field>
                                                 </v-col> 
                                                 <v-col cols="12" md="3">
                                                     <v-combobox  v-model="reception.etat" label="Status" :items="itemsStatus" :disabled="reception&&termine" variant="outlined" density="compact"></v-combobox>
                                                 </v-col> 
                                                 <v-col cols="12"  md="3">
-                                                    <v-text-field v-model="reception.informations" label="Motif" :disabled="reception&&termine||!reception.etat.match(/refus/gmi)"
+                                                    <v-text-field v-model="reception.informations" label="Motif" :disabled="reception&&termine&&!reception.etat.match(/refus/gmi)||!reception.etat.match(/refus|valid/gmi)"
                                                      variant="outlined" density="compact"
                                                     ></v-text-field>
                                                 </v-col>
                                             </v-row>
                                             <v-row style="margin-top: -30px;">
                                                 <v-col cols="12" md="1">
-                                                    <v-text-field  v-model="reception.ticket" label="Ticket?" disabled variant="outlined" density="compact"></v-text-field>
+                                                    <v-text-field  v-model="reception.ticket" label="Ticket?" readonly variant="outlined" density="compact"></v-text-field>
                                                 </v-col> 
                                                 <v-col cols="12" md="2">
-                                                    <v-text-field  v-model="reception.bonAchat" label="Bon Achat" disabled variant="outlined" density="compact"></v-text-field>
+                                                    <v-text-field  v-model="reception.bonAchat" label="Bon Achat" readonly variant="outlined" density="compact"></v-text-field>
                                                 </v-col> 
                                                 <v-col cols="12" md="2">
-                                                    <v-text-field  v-model="reception.choixReprise" label="Choix Reprise" disabled variant="outlined" density="compact"></v-text-field>
+                                                    <v-text-field  v-model="reception.choixReprise" label="Choix Reprise" readonly variant="outlined" density="compact"></v-text-field>
+                                                </v-col>
+                                                <v-col cols="12" md="2">
+                                                    <v-combobox v-model="reception.language" label="Langue"  
+                                                    :items="['fr','nl']" 
+                                                    variant="outlined" density="compact" 
+                                                    ></v-combobox>
                                                 </v-col>
                                             </v-row>
                                         </div>
@@ -117,104 +133,140 @@
                                 <v-expansion-panel>
                                     <v-expansion-panel-title color="primary">Articles</v-expansion-panel-title>
                                     <v-expansion-panel-text v-if="selected">
-                                        <v-table v-if="selected">
-                                            <thead >
-                                                <tr >
-                                                    <th v-for="item in headers"
-                                                        :key="item.name">{{ item.title }}
-                                                    </th>
-                                                </tr>
-                                            </thead>
-                                            <tbody v-if="selected">
-                                                <tr
-                                                    v-for="item in articles"
-                                                    :key="item"
-                                                >
-                                                    <td>{{ item.marque }}</td> 
-                                                    <td>{{ item.theme }}</td>
-                                                    <td>
-                                                        <select @change="modifier($event.target.value,title,item.id,'grade')"> 
-                                                            <option > {{ item.grade }}
-                                                            </option>
-                                                            <option v-for="el in itemsGrade" >{{ el }}
-                                                            </option>
-                                                        </select>
-                                                    </td>
-                                                    <td>{{ item.composition }}</td>
-                                                    <td>€<input type="text"  :value="item.prixPublicTTC!=0?item.prixPublicTTC:''" :style="[item.prixPublicTTC!=0?{'text-align': 'center' ,'size':3}:{'background-color':'pink','text-align': 'center' ,'size':3}]" style="text-align: center;" size="3" @change="modifier($event.target.value,title,item.id,'prixPublicTTC')"></td>
-                                                    <td>{{ item.sousFamille }}</td>
-                                                    <td>{{ item.libCouleur }}</td>
-                                                    <td >€{{ item.prixAchatHT }}</td>
-                                                    <td>€{{ item.prixAchatOrigine }}</td>
-                                                    <!-- <td>€<input type="text"  :value="item.prixAchatOrigine!=0?item.prixAchatOrigine:''"  style="text-align: center;" size="3" @change="modifier($event.target.value,title,item.id,'prixAchatOrigine')"></input></td> -->
-                                                    <td><input type="text"  :value="item.qteCommande" style="text-align: center;" size="2" @change="modifier($event.target.value,title,item.id,'qteCommande')"> </td>
-                                                    <td><ul ><li v-for="el in item.accessoires">{{ el }}</li></ul></td>
-                                                    <td>{{ item.poidnet }}</td>
-                                                    <td>{{ item.dimensions }}</td>
-                                                    <td>{{ item.remarque }}</td>
-                                                </tr>
-                                                <tr>
-                                                </tr>
-                                            </tbody>
-                                        </v-table>
-                                        <div v-if="photos.photos">
-                                            <table>
-                                                <tbody>
-                                                    <tr> 
-                                                        <td>
-                                                            <button style="margin-left: 5px;"  @click="getPhotos(`signature_${reception.etablissement}-${reception.numeroBon}.png`)" type="button" class="btn btn-outline-secondary btn-sm">Signature</button>
-                                                        </td>
-                                                        <td v-for="(el, index) in photos.photos">
-                                                            <button v-if="el!=''"  style="margin-left: 5px;"  @click="getPhotos(el)" type="button" class="btn btn-outline-secondary btn-sm">Photo {{ index }}</button>
-                                                        </td>
-                                                    </tr>
-                                                </tbody>
-                                            </table> 
+                                        <div v-if="selected" v-for="item in articles" :key="item">
+                                             <v-row>
+                                                <v-col cols="12"  md="2">
+                                                    <v-text-field  v-model="item.marque" label="Marque" readonly variant="outlined" density="compact"></v-text-field> 
+                                                </v-col> 
+                                                <v-col cols="12"  md="2">
+                                                    <v-combobox  v-model="item.grade" label="Grade" :items="itemsGrade"  variant="outlined" density="compact"
+                                                     @update:model-value="modifier(item.grade.libelle,title,item.id,'grade')"
+                                                     item-title="libelle"  item-value="libelle"></v-combobox>
+                                                </v-col> 
+                                                <v-col cols="12"  md="2">
+                                                    <v-text-field  v-model="compositionLib" label="Composition" readonly variant="outlined" density="compact"></v-text-field> 
+                                                </v-col> 
+                                                 
+                                                <v-col cols="12" md="2">
+                                                    <v-text-field v-model="item.sousFamille" label="Sous Famille" readonly variant="outlined" density="compact"></v-text-field>
+                                                </v-col> 
+                                                <v-col cols="12"  md="2">
+                                                    <v-text-field v-model="item.libCouleur" label="Couleur" readonly variant="outlined" density="compact"></v-text-field>
+                                                </v-col>
+                                                <v-col cols="12"  md="1">
+                                                    <v-text-field v-model="item.qteCommande" label="Qté"  readonly
+                                                     variant="outlined" density="compact"
+                                                    ></v-text-field>
+                                                </v-col>
+                                            </v-row>
+                                            <v-row style="margin-top: -30px;">
+                                                <v-col cols="12" md="2">
+                                                    <v-text-field  v-model="formattedPrixPublicTTC"
+                                                    type="number"
+                                                    label="Prix TTC"  variant="outlined" density="compact" prefix="€"
+                                                    @change="modifier($event.target.value,title,item.id,'prixPublicTTC')"
+                                                    :style="[formattedPrixPublicTTC==0?{'color':'red'}:{'color':'green'}]"
+                                                    ></v-text-field>
+                                                </v-col>
+                                                <v-col cols="12"  md="2">
+                                                    <v-text-field v-model="formattedPrixAchatHT"  
+                                                    type="number"
+                                                    readonly
+                                                    label="Prix Reprise"  variant="outlined" density="compact" prefix="€"
+                                                    @change="modifier($event.target.value,title,item.id,'prixAchatHT')"
+                                                    :style="[formattedPrixAchatHT==0?{'color':'red'}:{'color':'green'}]"
+                                                    ></v-text-field>
+                                                </v-col>
+                                                <v-col cols="12"  md="2">
+                                                    <v-text-field v-model="formattedPrixAchatOrigine" 
+                                                    type="number"
+                                                    label="Prix Origine Achat"  variant="outlined" density="compact" prefix="€"
+                                                    @change="modifier($event.target.value,title,item.id,'prixAchatOrigine')"></v-text-field>
+                                                </v-col>
+                                                
+                                                <v-col cols="6"  md="6">
+                                                    <v-text-field v-model="item.remarque" label="Remarque"  readonly
+                                                     variant="outlined" density="compact"
+                                                      
+                                                    ></v-text-field>
+                                                </v-col>
+                                            </v-row>
                                         </div>
+                                       
+                                        <!-- <div > -->
+                                            <v-row style="margin-top: -30px;" v-if="photos.photos">
+                                                <v-col cols="12"   md="1"  sm="6">
+                                                    <button  @click="getPhotos(`signature_${reception.etablissement}-${reception.numeroBon}.png`)" type="button" class="btn btn-outline-secondary btn-sm">Signature</button>
+                                                </v-col>
+                                                
+                                                <v-col cols="12"  md="1" v-for="(el, index) in photos.photos"  sm="6">
+                                                    <button v-if="el!=''"  @click="getPhotos(el);indexPhoto=index" type="button" class="btn btn-outline-secondary btn-sm">Photo {{ index }}</button>
+                                                </v-col>
+                                            </v-row>
+                                            
                                     </v-expansion-panel-text>
                                 </v-expansion-panel>
 
                                 <v-expansion-panel>
-                                    <v-expansion-panel-title color="primary">Client</v-expansion-panel-title>
+                                    <v-expansion-panel-title color="primary">
+                                        <template v-slot:actions="{ expanded }">
+                                            <v-icon :icon="expanded ? 'mdi-chevron-up' : 'mdi-chevron-down'"></v-icon>
+                                        </template>
+                                        
+                                        <!-- Contenu du titre -->
+                                        <span>Client</span> 
+                                        <v-chip
+                                        :style="[emailStatus.status?{'color':'white'}:{'color':'orange'}]"
+                                        
+                                        size="small"
+                                        class="ml-2"
+                                        >
+                                        {{ emailStatus.message }}
+                                        </v-chip>
+                                    </v-expansion-panel-title>
                                     <v-expansion-panel-text v-if="selected">
                                             <v-row>
-                                                <v-checkbox :label="bonReception.client.sexe" v-model="checked" style="margin-left: 1em;" disabled></v-checkbox>
+                                                
+                                                
                                             </v-row>
-                                            <v-row style="margin-top: -30px;">
+                                            <v-row >
                                                 <v-col  cols="12" md="2">
-                                                    <v-text-field  v-model="bonReception.client.firstname" label="Prénom" disabled variant="outlined" density="compact"></v-text-field>
+                                                    <v-text-field  v-model="bonReception.client.firstname" label="Prénom" readonly variant="outlined" density="compact"></v-text-field>
                                                 </v-col>
 
                                                 <v-col cols="12" md="2" >
-                                                    <v-text-field v-model="bonReception.client.lastname" label="Nom" disabled variant="outlined" density="compact"></v-text-field>
+                                                    <v-text-field v-model="bonReception.client.lastname" label="Nom" readonly variant="outlined" density="compact"></v-text-field>
                                                 </v-col>
 
                                                 <v-col cols="12" md="2">
-                                                    <v-text-field v-model="bonReception.client.birdhDay" label="Date de naissance" disabled variant="outlined" density="compact"
+                                                    <v-text-field v-model="bonReception.client.birdhDay" type="date" label="Date de naissance" readonly variant="outlined" density="compact"
                                                     ></v-text-field>
                                                 </v-col>
 
                                                 <v-col cols="12"  md="2">
-                                                    <v-text-field v-model="bonReception.client.telephone" label="Téléphone" disabled variant="outlined" density="compact"></v-text-field>
+                                                    <v-text-field v-model="bonReception.client.telephone" label="Téléphone" readonly variant="outlined" density="compact"></v-text-field>
                                                 </v-col> 
                                                 <v-col cols="12" md="3">
                                                     <v-text-field v-model="bonReception.client.email" label="E-mail" variant="outlined" density="compact"></v-text-field>
                                                 </v-col> 
+                                                <v-col  cols="12" md="1">
+                                                    <v-text-field  v-model="bonReception.client.sexe" label="Sexe" readonly variant="outlined" density="compact"></v-text-field>
+                                                </v-col>
                                             </v-row>
                                             <v-row style="margin-top: -30px;">
                                                 <v-col cols="12"  md="2">
-                                                    <v-text-field v-model="bonReception.client.pays" label="Pays" disabled variant="outlined" density="compact"></v-text-field>
+                                                    <v-text-field v-model="bonReception.client.pays" label="Pays" readonly variant="outlined" density="compact"></v-text-field>
                                                 </v-col> 
                                                 <v-col cols="12"  md="2">
-                                                    <v-text-field v-model="bonReception.client.codePostal" label="Code Postal" disabled variant="outlined" density="compact"></v-text-field>
+                                                    <v-text-field v-model="bonReception.client.codePostal" label="Code Postal" readonly variant="outlined" density="compact"></v-text-field>
                                                 </v-col> 
                                                 <v-col cols="12" md="2">
-                                                    <v-text-field v-model="bonReception.client.ville" label="Ville" disabled variant="outlined" density="compact"></v-text-field>
+                                                    <v-text-field v-model="bonReception.client.ville" label="Ville" readonly variant="outlined" density="compact"></v-text-field>
                                                 </v-col> 
                                             </v-row>
                                             <v-row style="margin-top: -30px;">
                                                 <v-col cols="12"  md="5">
-                                                    <v-text-field v-model="bonReception.client.adresse" label="Adresse" disabled variant="outlined" density="compact"></v-text-field>
+                                                    <v-text-field v-model="bonReception.client.adresse" label="Adresse" readonly variant="outlined" density="compact"></v-text-field>
                                                 </v-col> 
                                             </v-row>
                                     </v-expansion-panel-text>
@@ -225,14 +277,14 @@
                                     <v-expansion-panel-text v-if="selected">
                                             <v-row>
                                                 <v-col cols="12" md="3">
-                                                    <v-text-field v-model="bonReception.client.email" label="E-mail" variant="outlined" density="compact"></v-text-field>
+                                                    <v-text-field v-model="reception.email" label="E-mail" variant="outlined" density="compact"></v-text-field>
                                                 </v-col> 
                                                 <v-col cols="12" md="2">
                                                     <v-text-field v-model="reception.prenom" label="Prénom" variant="outlined" density="compact"></v-text-field>
                                                 </v-col> 
                                                 
                                                 <v-col cols="12" md="1">
-                                                    <v-btn :text="attente?'Relancer':'E-mail'" :color="attente?'warning':'success'" @click="reSendEmail()"></v-btn>
+                                                    <v-btn :text="reception.etat.match(/(proposition|relance)/gmi)?'Relancer':'E-mail'" :color="reception.etat.match(/(proposition|relance)/gmi)?'warning':'success'" @click="reSendEmail()"></v-btn>
                                                 </v-col> 
                                             </v-row>
                                     </v-expansion-panel-text>
@@ -243,8 +295,8 @@
                                 <template v-slot:activator="{ props: activatorProps }">
                                     <v-btn v-if="reception"
                                     v-bind="activatorProps"
-                                    color="success"
-                                    text="Valider"
+                                    :color="termine?'danger':'success'"
+                                    :text="termine?'Débloquer':'Valider'"
                                     variant="flat"
                                     :disabled="etat()"
                                     block
@@ -252,9 +304,9 @@
                                 </template>
 
                                 <template v-slot:default="{ isActive }">
-                                    <v-card title="Validation">
+                                    <v-card :title="termine?'Déblocage':'Validation'">
                                     <v-card-text>
-                                        Vous voulez vraiment valider la reception?
+                                       {{ termine?'Vous voulez vraiment Débloquer la reprise?':'Vous voulez vraiment valider la reprise?' }} 
                                     </v-card-text>
 
                                     <v-card-actions>
@@ -267,10 +319,10 @@
                                         color="warning"
                                         ></v-btn>
                                         <v-btn
-                                        text="Terminer"
-                                        @click="isActive.value = false;validerReception()"
+                                        :text="termine?'Débloquer':'Terminer'"
+                                        @click="isActive.value = false;validerReception(termine?true:false)"
                                         :disabled="mdpSaisie===mdp?false:true"
-                                        color="success"
+                                        :color="termine?'danger':'success'"
                                         ></v-btn>
                                     </v-card-actions>
                                     </v-card>
@@ -307,13 +359,56 @@
         </v-table>
     </v-layout>
     <div class="text-center pa-4">
-      <v-dialog v-model="imageDialog" width="600">
-        <v-card width="600">
-            <v-img
-                width="600"
-                cover
-                :src="srcImage"
-            ></v-img>
+      <v-dialog v-model="imageDialog" width="600px">
+        <v-card width="600px">
+            <!-- <v-card-text style="margin: -10px;"> -->
+                <v-sheet
+                    :elevation="10"
+                    style="margin: 10px;"
+                    
+                >
+                    <v-img
+                        class="align-end text-white"
+                        height="600px"
+                        :src="srcImage"
+                        cover
+                    >
+                    <v-card-title>{{ `Photo ${indexPhoto}` }}</v-card-title>
+                    </v-img>
+                </v-sheet>
+                
+                <!-- <v-img
+                    width="600"
+                    cover
+                    :src="srcImage"
+                ></v-img> -->
+            <!-- </v-card-text> -->
+            <!-- <v-divider ></v-divider> -->
+            <v-card-actions class="my-2 d-flex justify-space-between">
+                <v-btn
+                  class="text-none"
+                  rounded="xl"
+                  text="Précédent"
+                  @click="indexPhoto<=1?(indexPhoto=photos.photos.length-1):indexPhoto--;getPhotos(photos.photos[indexPhoto])"
+                  color="primary"
+                ></v-btn>
+                <v-btn
+                  class="text-none"
+                  rounded="xl"
+                  text="Fermer"
+                  color="danger"
+                  @click="imageDialog=false"
+                ></v-btn>
+                <v-btn
+                  class="text-none"
+                  color="primary"
+                  rounded="xl"
+                  text="Suivant"
+                  
+                  @click="indexPhoto>photos.photos.length-2?(indexPhoto=1):indexPhoto++;getPhotos(photos.photos[indexPhoto])"
+                ></v-btn>
+                <!-- variant="flat" -->
+              </v-card-actions>
         </v-card>
       </v-dialog>
     </div>
@@ -418,8 +513,64 @@ import {
     import { Pie, Bar } from 'vue-chartjs'
 
 let rechercher=ref()
-let grapheType=ref()
 let listeReceptions=ref(store.state.listeReceptions.receptions.sort((a,b)=>{return b.reception.numeroBon-a.reception.numeroBon}))
+
+let formattedPrixPublicTTC=computed({
+ get: () => {
+    return articles.value[0].prixPublicTTC === null || articles.value[0].prixPublicTTC == 0 
+      ? '' 
+      : articles.value[0].prixPublicTTC;
+  },
+  set: (value) => {
+    const finalValue = value === '' ? null : value;
+    articles.value[0].prixPublicTTC = finalValue;
+    // Appeler votre fonction modifier ici
+    modifier(finalValue, title, articles.value[0].id, 'prixPublicTTC');
+  }
+})
+let formattedPrixAchatHT=computed({
+ get: () => {
+    return articles.value[0].prixAchatHT === null || articles.value[0].prixAchatHT == 0 
+      ? '' 
+      : articles.value[0].prixAchatHT;
+  },
+  set: (value) => {
+    const finalValue = value === '' ? null : value;
+    articles.value[0].prixAchatHT = finalValue;
+    // Appeler votre fonction modifier ici
+    modifier(finalValue, title, articles.value[0].id, 'prixAchatHT');
+  }
+})
+let formattedPrixAchatOrigine=computed({
+  get: () => {
+    return articles.value[0].prixAchatOrigine === null || articles.value[0].prixAchatOrigine == 0 
+      ? '' 
+      : articles.value[0].prixAchatOrigine;
+  },
+  set: (value) => {
+    const finalValue = value === '' ? null : value;
+    articles.value[0].prixAchatOrigine = finalValue;
+    // Appeler votre fonction modifier ici
+    modifier(finalValue, title, articles.value[0].id, 'prixAchatOrigine');
+  }
+})
+let compositionLib=computed(()=>{
+    let compo=''
+    switch (articles.value[0].composition) {
+        case '03': compo='Cuir'
+            
+            break;
+        case '06': compo='Synthétique'
+            
+            break;
+        case '44': compo='Textile'
+            
+            break;
+        default:
+            break; compo='Cuir'
+    }
+    return compo
+})
 watch(rechercher,()=>{
     let regex = new RegExp(rechercher.value, "i")
      listeReceptions.value=store.state.listeReceptions.receptions.filter(el=>(`${el.title}${el.reception.informations?'-'+el.reception.informations:''}`).match(regex)).sort((a,b)=>{return b.reception.numeroBon-a.reception.numeroBon})
@@ -428,16 +579,25 @@ const modifier=(value,title,id,champs)=>{
     store.commit('editRowArticleReception',{'value':value,'title':title,'id':id,'champs':champs})
 }
 let etat=()=>{
-
-    return (reception.value&&(reception.value.etat.match(/cours/gmi)||(reception.value.etat.match(/proposition/gmi)&&articles.value[0].prixAchatHT==0)||(reception.value.etat.match(/valid/gmi)&&reception.value.ticket.match(/non/gmi))||termine.value||(!reception.value.etat.match(/REFUS_CLIENT/gmi)&&reception.value.etat.match(/refus/gmi)&&(reception.value.informations==''||reception.value.informations==null))))?true:false
+    return (reception.value&&(reception.value.etat.match(/cours/gmi)
+    || (articles.value[0].prixAchatHT==0&&!reception.value.etat.match(/refus/gmi))
+    || (reception.value.etat.match(/proposition/gmi)&&articles.value[0].prixAchatHT==0)
+    // || (reception.value.etat.match(/valid/gmi)&&reception.value.ticket.match(/non/gmi))
+    || (!reception.value.etat.match(/REFUS_CLIENT/gmi)&&reception.value.etat.match(/refus/gmi)&&(reception.value.informations==''||reception.value.informations==null))
+    || (!reception.value.etat.match(/ACCEPT_CLIENT/gmi)&&reception.value.etat.match(/valid/gmi)&&(reception.value.informations==''||reception.value.informations==null))))
+    ?true:false
 }
+let indexPhoto=ref(1)
 let dialogEmail=ref(false)
 let groupe=ref(['A','B'])
 let panel=ref( [0, 1])
 let itemtoDelete=ref()
 let imageDialog=ref(false)
 let srcImage=ref()
-let itemsGrade=ref(['A','B','C'])
+let itemsGrade=ref([
+    {code:'A',libelle:'A-Excellent état'},
+    {code:'A',libelle:'B-Très bon état'},
+    {code:'C',libelle:'C-Bon état'}])
 let articles=ref()
 let itemsStatus=ref(['En cours','Refusé','Validé','Proposition'])
 let bonReception=ref()
@@ -452,7 +612,7 @@ let axe=ref({
 const isBarChart = ref(false)
 let headers=ref([
     { key: 'marque',title: 'Marque'},
-    { key: 'theme', title: 'Thème' },
+    // { key: 'theme', title: 'Thème' },
     { key: 'grade', title: 'Grade' },
     // { key: 'refFourn', title: 'Ref_fourn' },
     { key: 'composition', title: 'Composition' },
@@ -463,8 +623,8 @@ let headers=ref([
     { key: 'prixAchatOrigine', title: 'Prix_Origine' },
     { key: 'qteCommande', title: 'Qte' },
     { key: 'accessoires', title: 'Acessoires' },
-    { key: 'poidnet', title: 'PoidsNet' },
-    { key: 'dimensions', title: 'Dimensions_L*H*P' },
+    // { key: 'poidnet', title: 'PoidsNet' },
+    // { key: 'dimensions', title: 'Dimensions_L*H*P' },
     { key: 'remarque', title: 'Remarque_acheteur' }
     // ,
     // { key: 'totalBrut', title: 'Total_Brut' } 
@@ -502,19 +662,20 @@ let rules=(value)=>{
       }
   }
 const getReception=(item,i)=>{
+    // console.log(item);
+    
     photo.value=''
     bonReception.value=item
     articles.value=bonReception.value.articles
     reception.value=bonReception.value.reception
     photos.value=bonReception.value.photos
-    photos.value.photos
-    termine.value=bonReception.value.termine
-    title.value=bonReception.value.title
-    
+    termine.value = bonReception.value.termine === 'true' || bonReception.value.termine === true
+    title.value=bonReception.value.title   
+    verifierEmail(reception.value.email)
 }
 async function getReceptions(){  
     store.commit('updateWaiting')  
-    let url=    `https://my.edisac.com/api/receptions`
+    let url=    `http://localhost:8282/apimyedisac/receptions`
     let config = {
     method: 'get',
     url: url,
@@ -530,6 +691,48 @@ async function getReceptions(){
     })
     .catch((error) => {
     //console.log(error);
+    });
+}
+let emailStatus=ref({
+    email:'',
+    status:true,
+    message:'Email Validé'
+})
+async function verifierEmail(email) {
+    let data={
+        email:encodeURIComponent(email.trim())
+    }
+    let config = {
+    method: 'post',
+    maxBodyLength: Infinity,
+    url: 'https://my.edisac.com/api/verify-email',
+    headers: { 
+        'Content-Type': 'application/json'
+    },
+    data : data
+    
+    
+    };
+
+    axios.request(config)
+    .then((response) => {
+        if(response.data.isValid){
+            
+            emailStatus.value= {
+                email:email,
+                status:true,
+                message:'Email Validé'
+            }
+        }else{
+            emailStatus.value= {
+                email:email,
+                status:false,
+                message:'L’adresse e-mail n’existe pas'
+            }
+        }
+    })
+    .catch((error) => {
+    console.log(error);
     });
 }
 const chartDataStats = computed(() => {
@@ -639,7 +842,6 @@ const chartDataStats = computed(() => {
         { deep: true } // Important pour surveiller les changements dans l'objet
     )
 async  function getPhotos (el){
-
     let config = {
     method: 'get',
     maxBodyLength: Infinity,
@@ -661,15 +863,16 @@ async  function getPhotos (el){
     });
 }
 
-async  function validerReception(){
+async  function validerReception(debloquer){
 
-    termine.value=true
-    let data = {...bonReception.value,termine:termine.value}
+    termine.value=termine.value?false:true
+    let data = {...bonReception.value,termine:true,debloquer:debloquer}
     store.commit('terminerReception',data)   
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
     url: 'https://my.edisac.com/api/recordsfripe',
+    // url: 'http://localhost:8282/apimyedisac/recordsfripe',
     headers: { 
         'Content-Type': 'application/json'
     },

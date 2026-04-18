@@ -763,6 +763,7 @@ const fetchData = async (type,etablissement) => {
         etablissement : etablissement
       }
   }
+  console.log(params);
   
   try {
     // Simulation d'appel API

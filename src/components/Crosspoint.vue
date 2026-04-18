@@ -867,6 +867,44 @@ const sortedGroups = allGroups.sort((a, b) => {
               return `${label}: ${formatNumber(context.raw)}`
             }
           }
+        },
+        datalabels: {
+          display: showDataLabels.value, // Utilise votre variable existante
+          color: '#000000',
+          anchor: function(context) {
+            // Positionne l'étiquette en fonction de la valeur
+            return context.dataset.label.includes('Ratio') ? 'end' : 'end';
+          },
+          align: function(context) {
+            // Aligne l'étiquette en haut de la barre
+            return context.dataset.label.includes('Ratio') ? 'top' : 'top';
+          },
+          offset: 4, // Décalage de 4px au-dessus de la barre
+          formatter: function(value, context) {
+            // Formatage différent selon le type de données
+            if (context.dataset.label.includes('Ratio')) {
+              return value.toFixed(1) + '%';
+            }
+            if (context.dataset.label.includes('Tickets')) {
+              return formatNumber(value);
+            }
+            if (context.dataset.label.includes('Passages')) {
+              return formatNumber(value);
+            }
+            return formatNumber(value);
+          },
+          font: {
+            weight: 'bold',
+            size: 11
+          },
+          backgroundColor: 'rgba(255, 255, 255, 0.7)',
+          borderRadius: 4,
+          padding: {
+            left: 4,
+            right: 4,
+            top: 2,
+            bottom: 2
+          }
         }
       },
       scales: scales

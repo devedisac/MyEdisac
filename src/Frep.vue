@@ -430,7 +430,7 @@
                             <td width="400" rowspan="5" colspan="6" style="border: 0.1em  solid;" class="chart-container">
                                 <Pie   :data="chartData" :options="chartOptions" />
                             </td>
-                            <td colspan="7" height="20">  </td> 
+                            <td colspan="6" height="20">  </td> 
                         </tr>
                         <tr >   
                             <td width="400"></td>
@@ -443,7 +443,7 @@
                             <td width="100"></td>
                             <th width="100"></th>
                             <th width="100"></th>
-                            <th width="200" style="text-align: right; ">FRAIS DE PORT:</th>
+                            <th width="100" style="text-align: right; ">FRAIS DE PORT:</th>
                             <th width="100" ><input min="0"  size="2" style="width: 70px;" type="number" v-model="store.state.frep.fraisPort">€</th>
                         </tr>
                         <tr >   
@@ -468,6 +468,7 @@
                     </tbody>
                 </table>
             </div>
+            
             
             <div>
                 <table  cellspacing="0" cellpadding="10">
@@ -1313,6 +1314,9 @@
     function setInfoArticles(type,art,value){
         for(let cab in store.state.frep.articles[art.code_theme][art.reference_y2]){
             store.state.frep.articles[art.code_theme][art.reference_y2][cab][type]=value
+            if(type=='code_sousfamille'){
+               store.state.frep.articles[art.code_theme][art.reference_y2][cab].designation= capitalize(sousFamilleTab.value.find((el)=>{ return el.code==value}).fr)
+            }
         }
     }
     let itemsmarques=computed(()=>{return store.state.marques})
@@ -1321,6 +1325,11 @@
         type:'',
         tab:[]
     })
+    function capitalize(str) {
+        if (!str) return "";
+        str = str.trim();
+        return str[0].toUpperCase() + str.slice(1);
+    }
     function setClassification(type,value){
         setInfoArticles(type.type,type.art,value.code)
         let regex=new RegExp(`^${value.code}`)
