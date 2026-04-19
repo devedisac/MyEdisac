@@ -263,7 +263,10 @@ import {createStore}  from 'vuex'
                   if(payload.champs=='prixPublicTTC'){
                     state.listeReceptions.receptions[reception].articles[article].prixPublicTTC=payload.value
                     state.listeReceptions.receptions[reception].articles[article].prixAchatHT=(payload.value/1.8).toFixed(1)
-                  }else if(payload.champs=='grade' || payload.champs=='prixAchatOrigine'){
+                  }else if(payload.champs=='prixAchatHT'){
+                    state.listeReceptions.receptions[reception].articles[article].prixAchatHT=payload.value
+                    state.listeReceptions.receptions[reception].articles[article].prixPublicTTC=(payload.value*1.8).toFixed(1)
+                  } else if(payload.champs=='grade' || payload.champs=='prixAchatOrigine'){
                     // console.log(state.listeReceptions.receptions[reception].articles[article]);
                     if(payload.champs=='prixAchatOrigine'){
                       state.listeReceptions.receptions[reception].articles[article].prixAchatOrigine=payload.value

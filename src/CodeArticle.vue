@@ -254,7 +254,19 @@
   const props= defineProps({
     references:Object
   })
-  let photo_name=ref(props.references[Object.keys(props.references)[0]].photo_name)
+  // let photo_name=ref(props.references[Object.keys(props.references)[0]].photo_name)
+  const getCurrentPhotoName = () => {
+    if (!props.references) return ''
+    const firstKey = Object.keys(props.references)[0]
+    return props.references[firstKey]?.photo_name || ''
+  }
+
+  const photo_name = ref(getCurrentPhotoName())
+
+  // Watcher pour synchroniser
+  watch(() => props.references, () => {
+    photo_name.value = getCurrentPhotoName()
+  }, { deep: true })
   // let { photo_name } = toRefs(props.references[Object.keys(props.references)[0]].photo_name);
   const ordered=(referenced) =>{
     return Object.keys(referenced).sort().reduce(

@@ -200,7 +200,7 @@
 
                     <v-tabs-window-item value="two" id="element-to-convert2">
                         <v-card>
-                            <v-row>
+                            <v-row style="margin-top: -30px;">
                                 <v-col cols="12" md="3">
                                     <v-checkbox :label="$t('madame')" v-model="mme" @change="mr=false" style="margin-left: 1em;"></v-checkbox>
                                 </v-col>  
@@ -212,7 +212,7 @@
                             <v-row>
 
                             </v-row>
-                            <v-row style="margin-top: -20px;">
+                            <v-row style="margin-top: -40px;">
                                 <v-col  cols="12" md="4">
                                     <v-text-field  v-model="firstname" :label="$t('prenom')" variant="outlined" density="compact"></v-text-field>
                                 </v-col>

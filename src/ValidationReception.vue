@@ -105,6 +105,7 @@
                                                 </v-col> 
                                                 <v-col cols="12"  md="3">
                                                     <v-text-field v-model="reception.informations" label="Motif" :disabled="reception&&termine&&!reception.etat.match(/refus/gmi)||!reception.etat.match(/refus|valid/gmi)"
+                                                    :style="[reception&&reception.etat.match(/refus|valid/gmi)?(reception.informations||reception.informations!=''?{color:'green'}:{color:'red'}):{}]"
                                                      variant="outlined" density="compact"
                                                     ></v-text-field>
                                                 </v-col>
@@ -171,7 +172,7 @@
                                                 <v-col cols="12"  md="2">
                                                     <v-text-field v-model="formattedPrixAchatHT"  
                                                     type="number"
-                                                    readonly
+                                                    
                                                     label="Prix Reprise"  variant="outlined" density="compact" prefix="€"
                                                     @change="modifier($event.target.value,title,item.id,'prixAchatHT')"
                                                     :style="[formattedPrixAchatHT==0?{'color':'red'}:{'color':'green'}]"
@@ -196,11 +197,11 @@
                                         <!-- <div > -->
                                             <v-row style="margin-top: -30px;" v-if="photos.photos">
                                                 <v-col cols="12"   md="1"  sm="6">
-                                                    <button  @click="getPhotos(`signature_${reception.etablissement}-${reception.numeroBon}.png`)" type="button" class="btn btn-outline-secondary btn-sm">Signature</button>
+                                                    <button  @click="indexPhoto.type='signature';getPhotos(`signature_${reception.etablissement}-${reception.numeroBon}.png`)" type="button" class="btn btn-outline-secondary btn-sm">Signature</button>
                                                 </v-col>
                                                 
                                                 <v-col cols="12"  md="1" v-for="(el, index) in photos.photos"  sm="6">
-                                                    <button v-if="el!=''"  @click="getPhotos(el);indexPhoto=index" type="button" class="btn btn-outline-secondary btn-sm">Photo {{ index }}</button>
+                                                    <button v-if="el!=''"  @click="getPhotos(el);indexPhoto.type='photo';indexPhoto.index=index" type="button" class="btn btn-outline-secondary btn-sm">Photo {{ index }}</button>
                                                 </v-col>
                                             </v-row>
                                             
@@ -263,12 +264,13 @@
                                                 <v-col cols="12" md="2">
                                                     <v-text-field v-model="bonReception.client.ville" label="Ville" readonly variant="outlined" density="compact"></v-text-field>
                                                 </v-col> 
-                                            </v-row>
-                                            <v-row style="margin-top: -30px;">
-                                                <v-col cols="12"  md="5">
+                                                <v-col cols="12"  md="6">
                                                     <v-text-field v-model="bonReception.client.adresse" label="Adresse" readonly variant="outlined" density="compact"></v-text-field>
                                                 </v-col> 
                                             </v-row>
+                                            <!-- <v-row style="margin-top: -30px;">
+                                                
+                                            </v-row> -->
                                     </v-expansion-panel-text>
                                 </v-expansion-panel>
 
@@ -358,7 +360,7 @@
             </tbody>
         </v-table>
     </v-layout>
-    <div class="text-center pa-4">
+    <div >
       <v-dialog v-model="imageDialog" width="600px">
         <v-card width="600px">
             <!-- <v-card-text style="margin: -10px;"> -->
@@ -369,11 +371,14 @@
                 >
                     <v-img
                         class="align-end text-white"
-                        height="600px"
+                        
                         :src="srcImage"
                         cover
                     >
-                    <v-card-title>{{ `Photo ${indexPhoto}` }}</v-card-title>
+                    <v-card-title v-if="!indexPhoto.type.match(/signature/gmi)">
+                        {{ `Photo ${indexPhoto.index}` }}
+                        </v-card-title>
+                    <v-card-title v-if="indexPhoto.type.match(/signature/gmi)" style="color: black;" class="font-italic font-weight-bold text-h6">{{ `Signature` }}</v-card-title>
                     </v-img>
                 </v-sheet>
                 
@@ -389,7 +394,7 @@
                   class="text-none"
                   rounded="xl"
                   text="Précédent"
-                  @click="indexPhoto<=1?(indexPhoto=photos.photos.length-1):indexPhoto--;getPhotos(photos.photos[indexPhoto])"
+                  @click="indexPhoto.type='photo';(indexPhoto.index<=1?(indexPhoto.index=photos.photos.length-1):indexPhoto.index--);getPhotos(photos.photos[indexPhoto.index])"
                   color="primary"
                 ></v-btn>
                 <v-btn
@@ -405,7 +410,7 @@
                   rounded="xl"
                   text="Suivant"
                   
-                  @click="indexPhoto>photos.photos.length-2?(indexPhoto=1):indexPhoto++;getPhotos(photos.photos[indexPhoto])"
+                  @click="indexPhoto.type='photo';(indexPhoto.index>photos.photos.length-2?(indexPhoto.index=1):indexPhoto.index++);getPhotos(photos.photos[indexPhoto.index])"
                 ></v-btn>
                 <!-- variant="flat" -->
               </v-card-actions>
@@ -587,7 +592,10 @@ let etat=()=>{
     || (!reception.value.etat.match(/ACCEPT_CLIENT/gmi)&&reception.value.etat.match(/valid/gmi)&&(reception.value.informations==''||reception.value.informations==null))))
     ?true:false
 }
-let indexPhoto=ref(1)
+let indexPhoto=ref({
+    type:'photo',
+    index:1
+})
 let dialogEmail=ref(false)
 let groupe=ref(['A','B'])
 let panel=ref( [0, 1])
@@ -934,12 +942,20 @@ onMounted(()=>{
 
 
 </script>
-<style>
+<style scoped> 
 .photo {
     color:blue;
     cursor: pointer;
 }
 .photo:hover{
     background-color: lightgrey
+}
+.adaptive-text {
+  /* Le navigateur choisit automatiquement blanc ou noir */
+  color: contrast(100%);
+  font-family: 'Great Vibes', 'Dancing Script', cursive;
+  font-size: 1.8rem;
+  padding: 8px;
+  display: inline-block;
 }
 </style>

@@ -1,7 +1,7 @@
 <template>
     <!-- <v-content> -->
         <div class="containter">
-
+         <form action="" @submit.prevent="logIn()">   
         
          <v-container  >
             <!-- <v-layout align-center justify-center > -->
@@ -49,6 +49,7 @@
                   </v-sheet>
 
          </v-container>
+         </form>
         </div>
 
         <v-dialog
