@@ -104,9 +104,10 @@
                                                     <v-combobox  v-model="reception.etat" label="Status" :items="itemsStatus" :disabled="reception&&termine" variant="outlined" density="compact"></v-combobox>
                                                 </v-col> 
                                                 <v-col cols="12"  md="3">
-                                                    <v-text-field v-model="reception.informations" label="Motif" :disabled="reception&&termine&&!reception.etat.match(/refus/gmi)||!reception.etat.match(/refus|valid/gmi)"
-                                                    :style="[reception&&reception.etat.match(/refus|valid/gmi)?(reception.informations||reception.informations!=''?{color:'green'}:{color:'red'}):{}]"
+                                                    <v-text-field v-model="reception.informations" label="Motif" :disabled="reception&&termine"
+                                                    :style="[reception&&reception.etat.match(/refus|valid/gmi)?(reception.informations&&reception.informations!=''?{color:'green'}:{color:'red'}):{}]"
                                                      variant="outlined" density="compact"
+                                                    
                                                     ></v-text-field>
                                                 </v-col>
                                             </v-row>
