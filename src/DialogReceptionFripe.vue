@@ -159,7 +159,7 @@
                     :label="$t('accessoires')"
                     multiple
                     variant="outlined" density="compact"
-                    :items="[`${$t('bandouliere')}`,`${$t('bijoux_de_sac')}`,`${$t('tote_bag')}`,`${$t('autres')}`,`${$t('aucune')}`,'accessoires']"
+                    :items="[`${$t('bandouliere')}`,`${$t('bijoux_de_sac')}`,`${$t('tote_bag')}`,`${$t('autres')}`,`${$t('aucune')}`]"
                     v-model="articleData.accessoires"
                   ></v-combobox>
                 
@@ -264,7 +264,7 @@
                 color="primary"
                 :text="$t('valider')"
                 variant="plain"
-                 :disabled="(props.ticket&&prixPVC<=0)||!articleData.composition||!articleData.theme||!articleData.marque||!articleData.sousFamille.libelle_fr||!articleData.couleur||articleData.nbre<0||!valid?true:false"
+                 :disabled="!articleData.composition||!articleData.theme||!articleData.marque||!articleData.sousFamille.libelle_fr||!articleData.couleur||articleData.nbre<0||!valid?true:false"
                 @click="dialog = false;sendArticle(articleData.nbre)"
                 type="submit" 
               ></v-btn>
@@ -302,7 +302,7 @@
     let prix=0
     if(articleData.value.grade&&props.ticket){
       switch (articleData.value.grade.split('-')[0].trim()){
-        case "A":  prix= articleData.value.prixAchatOrigine?Number(Number(articleData.value.rixAchatOrigine.toString().replace(',','.'))*0.35).toFixed(1):0
+        case "A":  prix= articleData.value.prixAchatOrigine?Number(Number(articleData.value.prixAchatOrigine.toString().replace(',','.'))*0.35).toFixed(1):0
         break
         case "B":  prix= articleData.value.prixAchatOrigine?Number(Number(articleData.value.prixAchatOrigine.toString().replace(',','.'))*0.30).toFixed(1):0
         break
@@ -392,7 +392,7 @@
     articleValide,
     ()=>{
       console.log('valid',articleValide.value.grade&&articleValide.value.couleur&&articleValide.value.sousFamille&&articleValide.value.composition&&articleValide.value.marque);
-      // valid.value=articleValide.value.grade&&articleValide.value.couleur&&articleValide.value.sousFamille&&articleValide.value.composition&&articleValide.value.marque
+      valid.value=articleValide.value.grade&&articleValide.value.couleur&&articleValide.value.sousFamille&&articleValide.value.composition&&articleValide.value.marque
     },
     { deep: true } 
   )
@@ -438,7 +438,7 @@
       
      }     
             
-    async function addArticles(nbre){
+  async function addArticles(nbre){
   
     await getID()
     await getCAB()
@@ -461,7 +461,7 @@
         );
     }
 
-    function getID(){  
+  function getID(){  
     let url=    `https://my.edisac.com/api/getID`
     // console.log(url)
     let config = {

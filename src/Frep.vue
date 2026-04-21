@@ -2546,7 +2546,7 @@
         let config = {
             method: 'post',
             maxBodyLength: Infinity,
-            url: 'https://my.edisac.com/api/freparticles',
+            url: 'http://localhost:8282/apimyedisac/freparticles',
             headers: { 
                 'Content-Type': 'application/json'
             },
