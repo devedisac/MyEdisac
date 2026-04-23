@@ -63,16 +63,16 @@
                   <th width="50" v-if="visiblefunction||visible">Promo</th>
                   <th width="50" >Collec.</th>
                   <th  class="etabclass"  v-for="el in etabDEPO.etabliss " :key="el"><span>{{ el }}</span></th>
-                  <th width="50" class="filiale" @click="edisacFrance()"><span >France </span></th>
+                  <th width="50" class="filiale" @click="edisacFrance()"><span >France</span></th>
                   <th class="etabclass"  v-if="edisacFranceCol"   v-for="el in etabEdiFrNord.etabliss " :key="el"> {{ el }}</th>
                   <th class="etabclass"  v-if="edisacFranceCol"   v-for="el in etabEdiPDC.etabliss " :key="el"> {{ el }}</th>
-                  <th width="50" class="filiale" @click="edisacBelgique()"><span >Belgique </span> </th>
+                  <th width="50" class="filiale" @click="edisacBelgique()"><span >Belgique</span> </th>
                   <th class="etabclass"  v-if="edisacBelgiqueCol"   v-for="el in etabEdiBE.etabliss " :key="el"> {{ el }}</th>
-                  <th width="50" class="filiale" @click="edisacLongchamp()"><span >Longchamp </span> </th>
+                  <th width="50" class="filiale" @click="edisacLongchamp()"><span >Longchamp</span> </th>
                   <th class="etabclass"  v-if="etabLcCol"   v-for="el in etabLc.etabliss " :key="el"> {{ el }}</th>
-                  <th width="50" class="filiale" @click="edisacEtrier()"><span >Etrier </span> </th>
+                  <th width="50" class="filiale" @click="edisacEtrier()"><span >Etrier</span> </th>
                   <th class="etabclass"  v-if="etabEtrierCol"   v-for="el in etabEtrier.etabliss " :key="el"> {{ el }}</th>
-                  <th width="50" class="filiale" @click="edisacReflex()"><span >Reflex </span> </th>
+                  <th width="50" class="filiale" @click="edisacReflex()"><span >Reflex</span> </th>
                   <th class="etabclass"  v-if="etabReflexCol"   v-for="el in etabReflex.etabliss " :key="el"> {{ el }}</th>
                 </tr>
                   <Color  
@@ -313,14 +313,14 @@
       
       return cond
   })
-  const etabDEPO=ref({'filliale':'DEPOT', 'etabliss':['DEPO','DWEB']})
-  const etabAD=ref({'filliale':'AD', 'etabliss':['DEFEC','DEPAD','LITIG','NEGO','PHOTO','RECEP','TRANS']})
-  const etabReflex=ref({'filliale':'Reflex', 'etabliss':['WEDI','WEBE','WENL','WETR','WOOM','WCAM','WAMZ']})
-  const etabEtrier= ref({'filliale':'Etrier', 'etabliss':['CA24','VX05','PR25']})
-  const etabEdiBE=ref({'filliale':'Edisac Belgique', 'etabliss':['BR08','NP19','GE22','OO10']})
-  const etabEdiFrNord=ref({'filliale':'Edisac Nord', 'etabliss':['DK03','MN01','EN11','FT04','LI02','RO06',]})
-  const etabEdiPDC=ref({'filliale':'Edisac PDC', 'etabliss':['AR09','CO18','HB21']})
-  const etabLc=ref({'filliale':'Lonchamp', 'etabliss':['LO07']})
+  const etabDEPO=ref({filliale:'DEPOT', etabliss:['DEPO','DWEB','NGEXT']})
+  const etabAD=ref({filliale:'AD', etabliss:['DEFEC','DEPAD','LITIG','NEGO','PHOTO','RECEP','TRANS']})
+  const etabReflex=ref({filliale:'Reflex', etabliss:['WEDI','WEBE','WENL','WETR','WOOM','WCAM','WAMZ']})
+  const etabEtrier= ref({filliale:'Etrier', etabliss:['CA24','VX05','PR25']})
+  const etabEdiBE=ref({filliale:'Edisac Belgique', etabliss:['BR08','NP19','GE22','OO10']})
+  const etabEdiFrNord=ref({filliale:'Edisac Nord', etabliss:['DK03','MN01','EN11','FT04','LI02','RO06',]})
+  const etabEdiPDC=ref({filliale:'Edisac PDC', etabliss:['AR09','CO18','HB21']})
+  const etabLc=ref({filliale:'Lonchamp', etabliss:['LO07']})
   const edisacFranceCol=ref(false)
   const edisacBelgiqueCol=ref(false)
   const etabLcCol=ref(false)

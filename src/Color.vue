@@ -1,6 +1,6 @@
 <template>
     <tr :style="[codebarre.codebarre==store.state.barcodeFinded||codebarre.ean13_y2==store.state.barcodeFinded?{'border-bottom': '0.1em solid','border-color':'lightgrey' ,'font-weight': 'bold'}:{'border-bottom': '0.1em solid','border-color':'lightgrey'}]">
-        <td @dblclick="emit('photo_name', codebarre.photo_name)"  width="100" style="background-color: antiquewhite;">
+        <td @click="emit('photo_name', codebarre.photo_name)"  width="100" style="background-color: antiquewhite;cursor: pointer">
             <span >{{ codebarre.code_couleur }}/{{ codebarre.couleur }}</span><br><span>{{codebarre.ean13_y2&&!cab?codebarre.ean13_y2:codebarre.codebarre}}</span>
         </td>
         <td>{{ codebarre.taille }}</td>
@@ -150,7 +150,7 @@
     })
     let remise=computed(()=>{
         return codebarre.value.type_promo&&codebarre.value.vte_euro!=0?`${100*(1-(codebarre.value.prix_promo/codebarre.value.vte_euro)).toFixed(1)}%`:''})
-    const etabDEPO=ref({'filliale':'DEPOT', 'etabliss':['DEPO','DWEB']})
+    const etabDEPO=ref({'filliale':'DEPOT', 'etabliss':['DEPO','DWEB','NGEXT']})
     const etabAD=ref({'filliale':'AD', 'etabliss':['DEFEC','DEPAD','LITIG','NEGO','PHOTO','RECEP','TRANS']})
     const etabReflex=ref({'filliale':'Reflex', 'etabliss':['WEDI','WEBE','WENL','WETR','WOOM','WCAM','WAMZ']})
     const etabEtrier= ref({'filliale':'Etrier', 'etabliss':['CA24','VX05','PR25']})
