@@ -256,6 +256,7 @@
         
         store.commit('updateWaiting')
         store.commit('updateComponent',router.currentRoute.value.name)
+        // let url=    `http://localhost:8282/apimyedisac/articlesdeep`
         let url=    `https://my.edisac.com/api/articlesdeep`
         let params={
             reference:filtreParams.value.reference?filtreParams.value.reference.toUpperCase():null,
@@ -265,6 +266,7 @@
             familles:filtreParams.value.code_famille?filtreParams.value.code_famille.map(x=>x=x.split("-")[0].trim()):null,
             sousfamilles:filtreParams.value.code_sousfamille?filtreParams.code_value.code_sousfamille.map(x=>x=x.split("-")[0].trim()):null,
             collections:filtreParams.value.collection?filtreParams.value.collection:null,
+            depot:store.state.etablissement,
             enStock:filtreParams.value.enStock?filtreParams.value.enStock:null,
             monStock:filtreParams.value.monStock?filtreParams.value.monStock:null
         }

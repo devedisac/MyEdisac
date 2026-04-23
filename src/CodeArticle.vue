@@ -74,6 +74,8 @@
                   <th class="etabclass"  v-if="etabEtrierCol"   v-for="el in etabEtrier.etabliss " :key="el"> {{ el }}</th>
                   <th width="50" class="filiale" @click="edisacReflex()"><span >Reflex</span> </th>
                   <th class="etabclass"  v-if="etabReflexCol"   v-for="el in etabReflex.etabliss " :key="el"> {{ el }}</th>
+                  <th width="50" class="filiale" @click="edisacAD()"><span >AD intern</span> </th>
+                  <th class="etabclass"  v-if="etabADCol"   v-for="el in etabAD.etabliss " :key="el"> {{ el }}</th>
                 </tr>
                   <Color  
                     v-for="article in ordered(references)" 
@@ -326,6 +328,7 @@
   const etabLcCol=ref(false)
   const etabReflexCol=ref(false)
   const etabEtrierCol=ref(false)
+  const etabADCol=ref(false)
   let loading=ref(false)
 
     const acheteur=ref(props.references[Object.keys(props.references)[0]].acheteur)
@@ -346,7 +349,8 @@
     'edisacBelgiqueCol':edisacBelgiqueCol,
     'etabLcCol':etabLcCol,
     'etabReflexCol':etabReflexCol,
-    'etabEtrierCol':etabEtrierCol
+    'etabEtrierCol':etabEtrierCol,
+    'etabADCol':etabADCol
   }
       
       
@@ -357,6 +361,7 @@
     etabLcCol.value=false
     etabEtrierCol.value=false
     etabReflexCol.value=false
+    etabADCol.value=false
   }
   const edisacFrance=()=>{
     edisacFranceCol.value=!edisacFranceCol.value
@@ -364,6 +369,7 @@
     etabEtrierCol.value=false
     etabReflexCol.value=false
     edisacBelgiqueCol.value=false
+    etabADCol.value=false
   }
   const edisacLongchamp=()=>{
     etabLcCol.value=!etabLcCol.value
@@ -371,6 +377,7 @@
     etabReflexCol.value=false
     edisacBelgiqueCol.value=false
     edisacFranceCol.value=false 
+    etabADCol.value=false
   }
   const edisacEtrier=()=>{
     etabEtrierCol.value=!etabEtrierCol.value
@@ -378,6 +385,7 @@
     edisacBelgiqueCol.value=false
     edisacFranceCol.value=false 
     etabLcCol.value=false
+    etabADCol.value=false
     
   }
   const edisacReflex=()=>{
@@ -386,11 +394,21 @@
     edisacFranceCol.value=false 
     etabLcCol.value=false
     etabEtrierCol.value=false
+    etabADCol.value=false
+    
+  }
+  const edisacAD=()=>{
+    etabADCol.value=!etabADCol.value
+    edisacBelgiqueCol.value=false
+    edisacFranceCol.value=false 
+    etabLcCol.value=false
+    etabEtrierCol.value=false
+    etabReflexCol.value=false
     
   }
 
 
-  let collections=ref([`${collectionRef}`,'E23','E24','E25','H23','H24','H25','R23','R24','R25'].filter(el=>el!=collectionRef))
+  let collections=ref([`${collectionRef}`,'E23','E24','E25','E26','E27','H23','H24','H25','H26','H27','R23','R24','R25','R26','R27'].filter(el=>el!=collectionRef))
 
   
   watch(collectionRef,(newcol,oldcol)=>{

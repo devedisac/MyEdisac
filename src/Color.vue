@@ -53,6 +53,11 @@
             <span v-if="!repart">{{ codebarre.stock[el]?codebarre.stock[el]:'' }}</span>
             <span v-else><input type="text" :value="codebarre.repart[el]&&codebarre.repart[el]!=0?codebarre.repart[el]:''" size="1" @change.prevent="updateRepart(el,$event.target.value)"/></span>
         </td>
+        <td class="filiale"><span>{{ sumStock(etabAD.etabliss)!=0&&!repart?sumStock(etabAD.etabliss):'' }}</span></td>
+        <td class="etabclass"  v-if="col.etabADCol"  v-for="el in etabAD.etabliss " :key="el" > 
+            <span v-if="!repart">{{ codebarre.stock[el]?codebarre.stock[el]:'' }}</span>
+            <span v-else><input type="text" :value="codebarre.repart[el]&&codebarre.repart[el]!=0?codebarre.repart[el]:''" size="1" @change.prevent="updateRepart(el,$event.target.value)"/></span>
+        </td>
         <td v-if="codebarre.localChangedCol&&codebarre.localChangedCol.ficheArticle||codebarre.localChangedCol&&codebarre.localChangedCol.repart||codebarre.localChangedCol&&codebarre.localChangedCol.prixBase">
             <v-icon color="success" @click="validerArticles()" title="exporter les changements" icon="mdi-check-circle" class="exporter"></v-icon>
         </td>
@@ -154,7 +159,7 @@
     const etabAD=ref({'filliale':'AD', 'etabliss':['DEFEC','DEPAD','LITIG','NEGO','PHOTO','RECEP','TRANS']})
     const etabReflex=ref({'filliale':'Reflex', 'etabliss':['WEDI','WEBE','WENL','WETR','WOOM','WCAM','WAMZ']})
     const etabEtrier= ref({'filliale':'Etrier', 'etabliss':['CA24','VX05','PR25']})
-    const etabEdiBE=ref({'filliale':'Edisac Belgique', 'etabliss':['BR08','NP10','GE22','OO10']})
+    const etabEdiBE=ref({'filliale':'Edisac Belgique', 'etabliss':['BR08','NP19','GE22','OO10']})
     const etabEdiFrNord=ref({'filliale':'Edisac Nord', 'etabliss':['DK03','MN01','EN11','FT04','LI02','RO06']})
     const etabEdiPDC=ref({'filliale':'Edisac PDC', 'etabliss':['AR09','CO18','HB21']})
     const etabLc=ref({'filliale':'Lonchamp', 'etabliss':['LO07']})
@@ -162,7 +167,7 @@
         return codebarre.value.collection})
     let typesPromo=computed(()=>{
         return codebarre.value.type_promo?[codebarre.value.type_promo]:['PBG','OUTLET','BF','SOLD1','SOLD2','SOLD3']})
-    let collections=ref(['E23','E24','E25','H23','H24','H25','R23','R24','R25'])
+    let collections=ref(['E23','E24','E25','E26','E27','H23','H24','H25','H26','H27','R23','R24','R25','R26','R27'])
     const updateCollection=(value)=>{
         // store.commit('updateIsChangedCol',{key:'ficheArticle',value:true})
         // localChangedCol.value.ficheArticle=true
