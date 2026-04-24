@@ -45,6 +45,7 @@
           <td colspan="20" style="text-align:left">
             <input type="text"  :value="props.references[Object.keys(props.references)[0]].dimension" @change.prevent="updateReference('dimension',$event.target.value)"  size="6"/> //
             <input type="text"  :value="Number(props.references[Object.keys(props.references)[0]].poidsnet).toFixed(3)" @change.prevent="updateReference('POIDSNET',$event.target.value)"  size="2"/>  Kg
+            <span :style="[props.references[Object.keys(props.references)[0]].type_promo=='PBG'?{color:'blue','margin-left': '10px'}:{color:'red','margin-left': '10px'}]">{{ periodProperties }}</span>
           </td>
           <td colspan="20"></td>
         </tr>
@@ -63,19 +64,20 @@
                   <th width="50" v-if="visiblefunction||visible">Promo</th>
                   <th width="50" >Collec.</th>
                   <th  class="etabclass"  v-for="el in etabDEPO.etabliss " :key="el"><span>{{ el }}</span></th>
+                  <th  class="etabclass" v-if="!['DEPO','DWEB'].find(el=>el==store.state.etablissement)" ><span>{{ store.state.etablissement }}</span></th>
                   <th width="50" class="filiale" @click="edisacFrance()"><span >France</span></th>
-                  <th class="etabclass"  v-if="edisacFranceCol"   v-for="el in etabEdiFrNord.etabliss " :key="el"> {{ el }}</th>
-                  <th class="etabclass"  v-if="edisacFranceCol"   v-for="el in etabEdiPDC.etabliss " :key="el"> {{ el }}</th>
+                  <th class="etabclass"  v-if="edisacFranceCol"   v-for="el in etabEdiFrNord.etabliss.filter(el=>el!=store.state.etablissement) " :key="el"> {{ el }}</th>
+                  <th class="etabclass"  v-if="edisacFranceCol"   v-for="el in etabEdiPDC.etabliss.filter(el=>el!=store.state.etablissement) " :key="el"> {{ el }}</th>
                   <th width="50" class="filiale" @click="edisacBelgique()"><span >Belgique</span> </th>
-                  <th class="etabclass"  v-if="edisacBelgiqueCol"   v-for="el in etabEdiBE.etabliss " :key="el"> {{ el }}</th>
+                  <th class="etabclass"  v-if="edisacBelgiqueCol"   v-for="el in etabEdiBE.etabliss.filter(el=>el!=store.state.etablissement) " :key="el"> {{ el }}</th>
                   <th width="50" class="filiale" @click="edisacLongchamp()"><span >Longchamp</span> </th>
-                  <th class="etabclass"  v-if="etabLcCol"   v-for="el in etabLc.etabliss " :key="el"> {{ el }}</th>
+                  <th class="etabclass"  v-if="etabLcCol"   v-for="el in etabLc.etabliss.filter(el=>el!=store.state.etablissement) " :key="el"> {{ el }}</th>
                   <th width="50" class="filiale" @click="edisacEtrier()"><span >Etrier</span> </th>
-                  <th class="etabclass"  v-if="etabEtrierCol"   v-for="el in etabEtrier.etabliss " :key="el"> {{ el }}</th>
+                  <th class="etabclass"  v-if="etabEtrierCol"   v-for="el in etabEtrier.etabliss.filter(el=>el!=store.state.etablissement) " :key="el"> {{ el }}</th>
                   <th width="50" class="filiale" @click="edisacReflex()"><span >Reflex</span> </th>
-                  <th class="etabclass"  v-if="etabReflexCol"   v-for="el in etabReflex.etabliss " :key="el"> {{ el }}</th>
+                  <th class="etabclass"  v-if="etabReflexCol"   v-for="el in etabReflex.etabliss.filter(el=>el!=store.state.etablissement) " :key="el"> {{ el }}</th>
                   <th width="50" class="filiale" @click="edisacAD()"><span >AD intern</span> </th>
-                  <th class="etabclass"  v-if="etabADCol"   v-for="el in etabAD.etabliss " :key="el"> {{ el }}</th>
+                  <th class="etabclass"  v-if="etabADCol"   v-for="el in etabAD.etabliss.filter(el=>el!=store.state.etablissement) " :key="el"> {{ el }}</th>
                 </tr>
                   <Color  
                     v-for="article in ordered(references)" 
@@ -315,8 +317,8 @@
       
       return cond
   })
-  const etabDEPO=ref({filliale:'DEPOT', etabliss:['DEPO','DWEB','NGEXT']})
-  const etabAD=ref({filliale:'AD', etabliss:['DEFEC','DEPAD','LITIG','NEGO','PHOTO','RECEP','TRANS']})
+  const etabDEPO=ref({filliale:'DEPOT', etabliss:['DEPO','DWEB']})
+  const etabAD=ref({filliale:'AD', etabliss:['DEFEC','DEPAD','LITIG','NEGO','PHOTO','RECEP','TRANS','NGEXT']})
   const etabReflex=ref({filliale:'Reflex', etabliss:['WEDI','WEBE','WENL','WETR','WOOM','WCAM','WAMZ']})
   const etabEtrier= ref({filliale:'Etrier', etabliss:['CA24','VX05','PR25']})
   const etabEdiBE=ref({filliale:'Edisac Belgique', etabliss:['BR08','NP19','GE22','OO10']})
@@ -504,6 +506,7 @@
     }
     return barCodes
   }
+  
   async function refreshPrices(){
     let referenceCol= props.references[Object.keys(props.references)[0]]
     let config = {
@@ -537,12 +540,53 @@
     .catch((error) => {
       //console.log(error);
     })  
+    refreshPeriodePromo()
   }
+  watch(
+    () => store.state.etablissement,
+    (newValue, oldValue) => {
+        refreshPeriodePromo()
+    },
+    { deep: true } // Important pour surveiller les changements dans l'objet
+  )
+  let periodProperties=ref(null)
+  async function refreshPeriodePromo(){
+    for (let bar in props.references){
+      if(props.references[bar].type_promo&&props.references[bar].type_promo!=''){
+          let config = {
+          method: 'get',
+          maxBodyLength: Infinity,
+          url: `/cegid-api/Y2/98661025_001_PROD/api/stores/${store.state.etablissement}/price-list-periods/v1/${props.references[bar].type_promo}`, //
+          
+          
+          headers: { 
+            'Authorization': `Bearer ${store.state.token_y2}`, 
+            'Content-Type': 'application/json'
+          }
+        };
+        // console.log(config.url);
+        axios.request(config)
+        .then((response) => {
+          if(response.data.id){
+            periodProperties.value=`Uniquement ces couleurs sont en ${response.data.description} du ${response.data.dateRange.startDate.split('T')[0]} au ${response.data.dateRange.endDate.split('T')[0]}`
+            return
+          }
+          
+        })
+        .catch((error) => {
+          //console.log(error);
+        })
+      }
+      
+    }
+    periodProperties.value=null
+  }
+
 
   onMounted(() => {
     // console.log(props.references[Object.keys(props.references)[0]].value);
     // visiblefunction()
-    
+    refreshPeriodePromo()
     
   })
 

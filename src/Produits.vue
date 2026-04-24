@@ -11,7 +11,7 @@
           <JsonToExcel v-if="['A'].find(el=>el==store.state.user.groupe)"></JsonToExcel>
         </v-col>
         <v-col cols="1">
-          <v-btn density="compact" @click="refreshPrices()" color="primary" ><v-icon icon="mdi-refresh"></v-icon></v-btn>   
+          <v-btn density="compact" @click="refreshPrices(store.state.etablissement,store.state.date)" color="primary" ><v-icon icon="mdi-refresh"></v-icon></v-btn>   
         </v-col>
         <v-col cols="1">
           <v-btn density="compact" @click="importExport()" color="grey" ><v-icon icon="mdi-database-export-outline"></v-icon></v-btn>   
@@ -99,7 +99,7 @@
     
     return `${formattedHours}h30`;
   }
-  async function refreshPrices(){
+  async function refreshPrices(etablissement,date){
     progressDialog.value=true
     let max=Object.values(store.state.articles)
       .flatMap(marque => Object.values(marque))  // Récupère tous les objets trad
@@ -110,7 +110,7 @@
       for (let theme in store.state.articles[marque]){
         for (let ref in store.state.articles[marque][theme]){
           cpt.value=100*(i/max).toFixed(2)
-          await refreshPrice(store.state.articles[marque][theme][ref])
+          await refreshPrice(store.state.articles[marque][theme][ref],etablissement,date)
           i++
         }
       }
@@ -124,12 +124,12 @@
     }
     return barCodes
   }
-  async function refreshPrice(reference){
+  async function refreshPrice(reference,etablissement,date){
     let referenceCol= reference[Object.keys(reference)[0]]
     let config = {
       method: 'get',
       maxBodyLength: Infinity,
-      url: `/cegid-api/Y2/98661025_001_PROD/api/stores/${store.state.etablissement}/selling-prices/v1?taxExcluded=false&date=${store.state.date}${ await getBarCodes(reference)}`, //
+      url: `/cegid-api/Y2/98661025_001_PROD/api/stores/${etablissement}/selling-prices/v1?taxExcluded=false&date=${date}${ await getBarCodes(reference)}`, //
       
       
       headers: { 
@@ -158,10 +158,11 @@
       //console.log(error);
     })  
   }
-onMounted(() => {
-
-    // getArticles()
-  })
+  // onMounted(() => {
+  //   console.log(store.state.etablissement);
+    
+  //   refreshPrices(store.state.itemsEtablissemnt.etabDEPO.etabliss.includes(store.state.etablissement)?'WEDI':store.state.etablissement, new Date().toISOString().split('T')[0])
+  // })
 
 
 </script>
