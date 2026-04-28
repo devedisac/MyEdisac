@@ -63,8 +63,8 @@
                   <th width="60" v-if="visiblefunction||visible">Type</th>
                   <th width="50" v-if="visiblefunction||visible">Promo</th>
                   <th width="50" >Collec.</th>
-                  <th  class="etabclass"  v-for="el in etabDEPO.etabliss " :key="el"><span>{{ el }}</span></th>
-                  <th  class="etabclass" v-if="!['DEPO','DWEB'].find(el=>el==store.state.etablissement)" ><span>{{ store.state.etablissement }}</span></th>
+                  <th width="40" class="filiale"  v-for="el in etabDEPO.etabliss " :key="el"><span>{{ el }}</span></th>
+                  <th width="40" class="filiale" v-if="!['DEPO','DWEB'].find(el=>el==store.state.etablissement)" ><span>{{ store.state.etablissement }}</span></th>
                   <th width="50" class="filiale" @click="edisacFrance()"><span >France</span></th>
                   <th class="etabclass"  v-if="edisacFranceCol"   v-for="el in etabEdiFrNord.etabliss.filter(el=>el!=store.state.etablissement) " :key="el"> {{ el }}</th>
                   <th class="etabclass"  v-if="edisacFranceCol"   v-for="el in etabEdiPDC.etabliss.filter(el=>el!=store.state.etablissement) " :key="el"> {{ el }}</th>
@@ -89,8 +89,7 @@
                     :visiblefunction 
                     @isChangedCol="()=>{isChanged=true}"
                     @photo_name="(name)=>{photo_name=name}"
-                    
-                    >
+                  >
                   </Color>
               </tbody>
             </table> 

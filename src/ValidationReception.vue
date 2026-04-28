@@ -741,7 +741,7 @@ async function verifierEmail(email) {
         }
     })
     .catch((error) => {
-    console.log(error);
+    // console.log(error);
     });
 }
 const chartDataStats = computed(() => {
@@ -895,14 +895,15 @@ async  function validerReception(debloquer){
     });
  }
  async function reSendEmail(){
-
     dialogEmail.value=true
+    
     let data = {...bonReception.value,attente:attente.value}
         
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
     url: 'https://my.edisac.com/api/resendemail',
+    // url: 'http://localhost:8282/apimyedisac/resendemail',
     headers: { 
         'Content-Type': 'application/json'
     },
@@ -911,7 +912,7 @@ async  function validerReception(debloquer){
 
     return axios.request(config)
     .then((response) => { 
-
+        
     })
     .catch((error) => {
     //console.log(error);

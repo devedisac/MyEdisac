@@ -242,7 +242,6 @@
         .map(SousFamille =>`${SousFamille.split('|')[3].trim()} - ${SousFamille.split('|')[4].trim()}` ))]
     })
     function setPromo(){
-        console.log(filtreParams.type_promo)
         filtreParams.value.promo=filtreParams.value.type_promo&&filtreParams.value.type_promo.length>0?true:null
     }
     // watch(checkedmarques,()=>{
@@ -311,21 +310,49 @@
         
     }
     async function refreshPrices(etablissement,date){
-        let max=Object.values(store.state.articles)
-        .flatMap(marque => Object.values(marque))  // Récupère tous les objets trad
-        .flatMap(theme => Object.keys(theme))      // Récupère toutes les clés des trad
-        .length;
-        let i=0            
+        // let max=Object.values(store.state.articles)
+        // .flatMap(marque => Object.values(marque))  // Récupère tous les objets trad
+        // .flatMap(theme => Object.keys(theme))      // Récupère toutes les clés des trad
+        // .length;
+        // let i=0            
         for(let marque in store.state.articles){
         for (let theme in store.state.articles[marque]){
             for (let ref in store.state.articles[marque][theme]){
-            // cpt.value=100*(i/max).toFixed(2)
-            await refreshPrice(store.state.articles[marque][theme][ref],etablissement,date)
-            i++
+                await refreshPrice(store.state.articles[marque][theme][ref],etablissement,date)
+                // await refreshPeriodePromo(store.state.articles[marque][theme][ref],etablissement)
             }
         }
         }
     }
+    // async function refreshPeriodePromo(references,etablissement){
+    //     for (let bar in references){
+    //         if(references[bar].type_promo&&references[bar].type_promo!=''){
+    //             let config = {
+    //             method: 'get',
+    //             maxBodyLength: Infinity,
+    //             url: `/cegid-api/Y2/98661025_001_PROD/api/stores/${etablissement}/price-list-periods/v1/${references[bar].type_promo}`, //
+    //             headers: { 
+    //                 'Authorization': `Bearer ${store.state.token_y2}`, 
+    //                 'Content-Type': 'application/json'
+    //             }
+    //             };
+    //             // console.log(config.url);
+    //             axios.request(config)
+    //             .then((response) => {
+    //             if(response.data.id){
+    //                 periodProperties.value=`Uniquement ces couleurs sont en ${response.data.description} du ${response.data.dateRange.startDate.split('T')[0]} au ${response.data.dateRange.endDate.split('T')[0]}`
+    //                 return
+    //             }
+                
+    //             })
+    //             .catch((error) => {
+    //             //console.log(error);
+    //             })
+    //         }
+        
+    //     }
+    //     periodProperties.value=null
+    // }
     async function getBarCodes(reference){
         let barCodes=''
         for (let barcode in reference ){
@@ -367,6 +394,14 @@
         //console.log(error);
         })  
     }
+    watch(
+        () => store.state.etablissement,
+        (newValue, oldValue) => {
+            refreshPrices(store.state.itemsEtablissemnt.etabDEPO.etabliss.includes(store.state.etablissement)?'WEDI':store.state.etablissement, new Date().toISOString().split('T')[0])
+            // refreshPeriodePromo()
+        },
+        { deep: true } // Important pour surveiller les changements dans l'objet
+    )
     // const getData=()=>{
         // itemsmarques=computed(()=>{
         //     return store.state.marques
