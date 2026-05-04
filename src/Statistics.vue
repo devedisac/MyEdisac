@@ -2243,7 +2243,9 @@ async function getArticles(reference){
         };
         return   axios.request(config)
         .then((response) => {
-            srcImage.value=`https://www.edisac.com/images/article_la/${response.data.articles[reference.ga_libreart1][reference.code_theme][reference.ga_codearticle][reference.codebarre].imagename}`
+            console.log(response.data.articles[reference.ga_libreart1][reference.code_theme][reference.ga_codearticle][reference.codebarre]);
+            
+            srcImage.value=`https://www.edisac.com/images/article_la/${response.data.articles[reference.ga_libreart1][reference.code_theme][reference.ga_codearticle][reference.codebarre].photo_name}`
             imageDialog.value=true
         })
         .catch((error) => {

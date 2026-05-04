@@ -627,7 +627,7 @@ async  function validerArticles(){
         user:store.state.user
         
     }
-    console.log(data);
+    // console.log(data);
         
     let config = {
     method: 'post',

@@ -579,7 +579,7 @@ let compositionLib=computed(()=>{
 })
 watch(rechercher,()=>{
     let regex = new RegExp(rechercher.value, "i")
-     listeReceptions.value=store.state.listeReceptions.receptions.filter(el=>(`${el.title}${el.reception.informations?'-'+el.reception.informations:''}`).match(regex)).sort((a,b)=>{return b.reception.numeroBon-a.reception.numeroBon})
+     listeReceptions.value=store.state.listeReceptions.receptions.filter(el=>(`${el.title}${el.reception.informations?'-'+el.reception.informations+'-'+el.articles[0].cab+'-'+el.articles[0].id:''}${el.reception.bonAchat?'-'+el.reception.bonAchat:''}`).match(regex)).sort((a,b)=>{return b.reception.numeroBon-a.reception.numeroBon})
 })
 const modifier=(value,title,id,champs)=>{
     store.commit('editRowArticleReception',{'value':value,'title':title,'id':id,'champs':champs})

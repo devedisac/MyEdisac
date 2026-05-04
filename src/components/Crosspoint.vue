@@ -12,25 +12,6 @@
         
         
       </v-card-title>
-      <!-- <v-card-text>
-        <div class="d-flex align-center">
-          
-          
-          
-        </div>
-        
-      </v-card-text> -->
-      
-      <!-- <v-card-subtitle class="d-flex align-center">
-        <v-chip v-if="selectedEtab" color="white" class="mr-2">
-          <v-icon left small>mdi-office-building</v-icon>
-          {{ selectedEtab }}
-        </v-chip>
-        <v-chip v-if="rawData.length > 0" color="white">
-          <v-icon left small>mdi-database</v-icon>
-          {{ rawData.length }} enregistrements
-        </v-chip>
-      </v-card-subtitle> -->
     </v-card>
 
     <!-- Filtres (désactivés si pas de données) -->
@@ -112,15 +93,6 @@
           </v-row>
           <v-row style="margin-top: -30px;">
           <v-col >
-             <!-- <v-range-slider
-              v-model="filters.semaine"
-              :min="1"
-              :max="52"
-              label="Semaine"
-              thumb-label="always"
-              :step="1"
-              @update:model-value="updateMainChart"
-            ></v-range-slider> -->
             <v-combobox
               density="compact" variant="outlined"
               v-model="filters.semaine"
@@ -146,15 +118,6 @@
               <v-icon left>mdi-refresh</v-icon>
               Réinitialiser les filtres
             </v-btn>
-            
-            <!-- <v-btn 
-              color="success" 
-              @click="exportData"
-              :disabled="!hasData"
-            >
-              <v-icon left>mdi-download</v-icon>
-              Exporter les données
-            </v-btn> -->
             
             <v-spacer></v-spacer>
             
@@ -184,17 +147,6 @@
       </v-card-title>
       <v-card-text>
         <v-row style="margin-top: 10px;">
-          <!-- <v-col cols="12" sm="6" md="3">
-            <v-select
-              density="compact" variant="outlined"
-              v-model="chartType"
-              :items="chartTypes"
-              label="Type de graphique"
-              :disabled="!hasData"
-              @update:model-value="updateMainChart"
-            ></v-select>
-          </v-col> -->
-          
           <v-col cols="12" sm="6" md="3">
             <v-select
               density="compact" variant="outlined"
@@ -217,40 +169,17 @@
               @update:model-value="updateMainChart"
             ></v-select>
           </v-col>
-          <!-- <v-col cols="12" sm="6" md="3">
-            <v-select
-              v-model="chartType"
-              :items="['line' , 'bar']"
-              label="Type de chart"
-              density="compact" variant="outlined"
-              chips
-              :disabled="!hasData"
-              @update:model-value="updateMainChart"
-            ></v-select>
-          </v-col> -->
-        <!-- type: chartType.value === 'line' ? 'line' : 'bar' // Le ratio en ligne si c'est un graphique de type line -->
-
-          <!-- <v-col cols="12" sm="6" md="3">
-            <v-select
-              v-model="dataType"
-              :items="dataTypes"
-              label="Type de données"
-              density="compact" variant="outlined"
-              chips
-              :disabled="!hasData"
-              @update:model-value="updateMainChart"
-            ></v-select>
-          </v-col> -->
           
-          <!-- <v-col cols="12" sm="6" md="3">
+          <v-col cols="12" sm="6" md="3">
             <v-switch
-            density="compact" variant="outlined"
               v-model="showDataLabels"
               label="Afficher les valeurs"
+              color="primary"
+              hide-details
               :disabled="!hasData"
               @update:model-value="updateMainChart"
             ></v-switch>
-          </v-col> -->
+          </v-col>
         </v-row>
       </v-card-text>
     </v-card>
@@ -407,10 +336,13 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onUnmounted ,watch} from 'vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 import axios from 'axios'
-import Chart, { LogarithmicScale } from 'chart.js/auto'
-// import { watch } from 'fs'
+import Chart from 'chart.js/auto'
+import ChartJSPluginDatalabels from 'chartjs-plugin-datalabels'
+
+// Enregistrer le plugin
+Chart.register(ChartJSPluginDatalabels)
 
 // Références
 const mainChart = ref(null)
@@ -419,7 +351,7 @@ let mainChartInstance = null
 // États
 const rawData = ref([])
 const selectedEtab = ref([])
-const availableEtablissements = ref(['MN01','LI02', 'EN11', 'FT04', 'DK03', 'RO06', 'AR09','CO18', 'HB21', 'VX05',  'CA24', 'PR25',  'LO07','NP19','BR08','GE22',  'OO10'])
+const availableEtablissements = ref(['MN01','LI02', 'EN11', 'FT04', 'DK03', 'RO06', 'AR09','CO18', 'HB21', 'VX05', 'CA24', 'PR25', 'LO07','NP19','BR08','GE22', 'OO10'])
 const loading = ref(false)
 
 const filters = ref({
@@ -431,8 +363,8 @@ const filters = ref({
 
 const chartType = ref('bar')
 const chartGrouping = ref('mois')
-const dataType = ref([ 'ratio'])
-const showDataLabels = ref(false)
+const dataType = ref(['ratio'])
+const showDataLabels = ref(true)  // Mis à true par défaut
 const showTable = ref(true)
 const detailDialog = ref(false)
 const selectedItem = ref(null)
@@ -463,6 +395,7 @@ const dataTypes = [
   { title: 'Tickets', value: 'tickets' },
   { title: 'Taux', value: 'ratio' }
 ]
+
 const tokens = ref({ 
   'MN01':'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VybmFtZSI6Im1uMDEiLCJpYXQiOjE3NzA4MTg4OTcsImV4cCI6MTc3MDgyMjQ5N30.lm7OqDOgknI65mMeTdzpMEhC05cIfiOnDmcm7hLc9bA' ,
   'LI02':'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VybmFtZSI6Im1uMDEiLCJpYXQiOjE3NzA1NjQxOTIsImV4cCI6MTc3MDU2Nzc5Mn0.7RM0LRdlqACT9K7u2RpkzHbS_ouBZPIVPivzGnz7LPs' ,
@@ -481,9 +414,7 @@ const tokens = ref({
   'OO10':'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VybmFtZSI6ImVuMTEiLCJpYXQiOjE3Njk3NjkyMjcsImV4cCI6MTc2OTc3MjgyN30.PB7lZ6EaKPgQaaE_-vXJxfCrQtrb-UeoLBKm3h65mFY' ,
   'NP19':'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VybmFtZSI6ImNvMTgiLCJpYXQiOjE3NzAxMTE5ODIsImV4cCI6MTc3MDExNTU4Mn0.OAkybQjVvzG4xsXdm_UO82BqG39DTtB7VjopWiMVMew' ,
   'GE22':'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VybmFtZSI6Im1uMDEiLCJpYXQiOjE3NzAxOTU5MDYsImV4cCI6MTc3MDE5OTUwNn0.mVU8RGnJ8CAzm331bhWAp886dIjfsoyc1EKcFIAniA4' 
-  })
- 
-
+})
 
 // Headers pour le tableau
 const headers = [
@@ -531,27 +462,22 @@ const filteredData = computed(() => {
   if (!hasData.value) return []
   
   return rawData.value.filter(item => {
-    // console.log(filters.value);
-    
-    // Filtre par année
     if (filters.value.annee.length > 0 && !filters.value.annee.includes(item.annee)) {
       return false
     }
     
-    // Filtre par mois
     if (filters.value.mois.length > 0 && !filters.value.mois.includes(item.mois)) {
       return false
     }
     
-    // Filtre par jour
     if (filters.value.jour.length > 0 && !filters.value.jour.includes(item.jour)) {
       return false
     }
     
-    // Filtre par semaine
     if (filters.value.semaine.length > 0 && !filters.value.semaine.includes(item.semaine)) {
       return false
     }
+    
     if (selectedEtab.value.length > 0 && !selectedEtab.value.includes(item.etablissement)) {
       return false
     }
@@ -574,9 +500,8 @@ const getCrosspoint = async (etab) => {
     const response = await axios.request(config)
     
     if (response.data && response.data.stats) {
-      rawData.value = response.data.stats.map(el=>el={...el,date:el.date.split('T')[0]})
+      rawData.value = response.data.stats.map(el => ({...el, date: el.date.split('T')[0]}))
       showSnackbar('Données chargées avec succès', 'success')
-    //   resetFilters()
       updateMainChart()
     } else {
       rawData.value = []
@@ -593,15 +518,16 @@ const getCrosspoint = async (etab) => {
 
 // Méthodes
 const loadData = () => {
-  if (selectedEtab.value) {
-    getCrosspoint(selectedEtab.value)
-    
+  if (selectedEtab.value && selectedEtab.value.length > 0) {
+    // Si plusieurs établissements, joindre avec des virgules
+    const etabParam = selectedEtab.value.join(',')
+    getCrosspoint(etabParam)
   }
 }
 
 const resetFilters = () => {
   filters.value = {
-    annee: ['2025','2026'],
+    annee: ['2025', '2026'],
     mois: [],
     jour: [],
     semaine: []
@@ -620,15 +546,10 @@ const updateMainChart = () => {
   
   // Préparer les données selon le regroupement choisi
   const groupedData = {}
-  //   //console.log(filteredData.value);
   
   filteredData.value.forEach(item => {
-    // Créer une clé composite: année + groupe (mois, semaine, etc.)
     const groupKey = item[chartGrouping.value]
     const year = item.annee
-    // console.log(groupKey);
-    
-    // Créer une clé unique pour chaque combinaison année-groupe
     const compositeKey = `${year}-${groupKey}`
     
     if (!groupedData[compositeKey]) {
@@ -646,62 +567,45 @@ const updateMainChart = () => {
     groupedData[compositeKey].count += 1
   })
   
-  // Calculer le ratio pour chaque groupe
   Object.keys(groupedData).forEach(key => {
     const group = groupedData[key]
     group.ratio = group.passages > 0 ? (group.tickets / group.passages) * 100 : 0
   })
   
-  // Extraire toutes les valeurs uniques de groupe (mois, semaine, etc.)
   const allGroups = [...new Set(Object.values(groupedData).map(g => g.group))]
   
-  // Trier les groupes selon leur type
-const sortedGroups = allGroups.sort((a, b) => {
-  const grouping = chartGrouping.value;
+  const sortedGroups = allGroups.sort((a, b) => {
+    const grouping = chartGrouping.value
+    
+    switch (grouping) {
+      case 'mois':
+        return mois.value.indexOf(a.toUpperCase()) - mois.value.indexOf(b.toUpperCase())
+      case 'semaine':
+        if (typeof a === 'string' && a.startsWith('S') && b.startsWith('S')) {
+          return parseInt(a.substring(1)) - parseInt(b.substring(1))
+        }
+        return Number(a) - Number(b)
+      case 'jour':
+        if (jours.value.includes(a) && jours.value.includes(b)) {
+          return jours.value.indexOf(a) - jours.value.indexOf(b)
+        }
+        return new Date(a) - new Date(b)
+      default:
+        return a.toString().localeCompare(b.toString())
+    }
+  })
   
-  switch (grouping) {
-    case 'mois':
-      // Trier les mois selon l'ordre défini
-      return mois.value.indexOf(a.toUpperCase()) - mois.value.indexOf(b.toUpperCase());
-    
-    case 'semaine':
-      // Si vous avez des numéros de semaine (ex: "S01", "S02")
-      if (typeof a === 'string' && a.startsWith('S') && b.startsWith('S')) {
-        return parseInt(a.substring(1)) - parseInt(b.substring(1));
-      }
-      // Sinon, tri numérique
-      return Number(a) - Number(b);
-    
-    case 'jour':
-      // Si ce sont des noms de jours
-      if (jours.value.includes(a) && jours.value.includes(b)) {
-        return jours.value.indexOf(a) - jours.value.indexOf(b);
-      }
-      // Si ce sont des dates (format string ou Date)
-      return new Date(a) - new Date(b);
-    
-    default:
-      // Tri alphabétique par défaut
-      return a.toString().localeCompare(b.toString());
-  }
-});
-  // Extraire toutes les années disponibles
   const allYears = [...new Set(Object.values(groupedData).map(g => g.year))]
-//   //console.log(sortedGroups);
-  
   const labels = sortedGroups
   const datasets = []
   
-  // Pour chaque année, créer un dataset séparé
   allYears.sort().forEach(year => {
-    // Créer un tableau de données pour cette année
     const yearData = {
       passages: [],
       tickets: [],
       ratio: []
     }
     
-    // Pour chaque groupe, trouver les données de l'année courante
     sortedGroups.forEach(group => {
       const compositeKey = `${year}-${group}`
       const data = groupedData[compositeKey]
@@ -711,22 +615,17 @@ const sortedGroups = allGroups.sort((a, b) => {
         yearData.tickets.push(data.tickets)
         yearData.ratio.push(data.ratio)
       } else {
-        // Si pas de données pour cette combinaison année-groupe, mettre 0
         yearData.passages.push(0)
         yearData.tickets.push(0)
         yearData.ratio.push(0)
       }
     })
-    // console.log(yearData);
     
-    
-    // Couleurs différentes pour chaque année
     const yearColors = {
       '2023': { bg: 'rgba(153, 102, 255, 0.7)', border: 'rgb(153, 102, 255)' },
       '2024': { bg: 'rgba(54, 162, 235, 0.7)', border: 'rgb(54, 162, 235)' },
       '2025': { bg: 'rgba(75, 192, 192, 0.7)', border: 'rgb(75, 192, 192)' },
-      '2026': { bg: 'rgba(255, 99, 132, 0.7)', border: 'rgb(255, 99, 132)' },
-      
+      '2026': { bg: 'rgba(255, 99, 132, 0.7)', border: 'rgb(255, 99, 132)' }
     }
     
     const color = yearColors[year] || { 
@@ -734,7 +633,6 @@ const sortedGroups = allGroups.sort((a, b) => {
       border: `rgb(${Math.floor(Math.random() * 255)}, ${Math.floor(Math.random() * 255)}, ${Math.floor(Math.random() * 255)})` 
     }
     
-    // Ajouter les datasets pour chaque type de données sélectionné
     if (dataType.value.includes('passages')) {
       datasets.push({
         label: `Passages ${year}`,
@@ -751,7 +649,7 @@ const sortedGroups = allGroups.sort((a, b) => {
       datasets.push({
         label: `Tickets ${year}`,
         data: yearData.tickets,
-        backgroundColor: color.bg.replace('0.7', '0.5'), // Légèrement plus transparent
+        backgroundColor: color.bg.replace('0.7', '0.5'),
         borderColor: color.border,
         borderWidth: 2,
         borderRadius: 4,
@@ -760,31 +658,25 @@ const sortedGroups = allGroups.sort((a, b) => {
     }
     
     if (dataType.value.includes('ratio')) {
-        // console.log(yearData.ratio);
-        
       datasets.push({
         label: `Taux ${year} (%)`,
         data: yearData.ratio,
-        backgroundColor: color.bg.replace('0.7', '0.3'), // Encore plus transparent
+        backgroundColor: color.bg.replace('0.7', '0.3'),
         borderColor: color.border,
         borderWidth: 2,
         borderRadius: 4,
         yAxisID: 'y1',
-        type: chartType.value === 'line' ? 'line' : 'bar' // Le ratio en ligne si c'est un graphique de type line
+        type: chartType.value === 'line' ? 'line' : 'bar'
       })
     }
   })
   
-  // Configurer les axes
   const scales = {
     x: {
       title: {
         display: true,
         text: getGroupingLabel(chartGrouping.value),
-        font: {
-          size: 14,
-          weight: 'bold'
-        }
+        font: { size: 14, weight: 'bold' }
       }
     },
     y: {
@@ -793,25 +685,17 @@ const sortedGroups = allGroups.sort((a, b) => {
       position: 'left',
       title: {
         display: true,
-        
-        font: {
-          size: 14,
-          weight: 'bold'
-        }
+        font: { size: 14, weight: 'bold' }
       },
       ticks: {
         callback: function(value) {
           return formatNumber(value)
         }
       },
-      // Si on a plusieurs années, utiliser un graphique groupé
-      ...(allYears.length > 1 && chartType.value === 'bar' && {
-        grouped: true
-      })
+      ...(allYears.length > 1 && chartType.value === 'bar' && { grouped: true })
     }
   }
   
-  // Ajouter l'axe secondaire pour le ratio si nécessaire
   if (dataType.value.includes('ratio')) {
     scales.y1 = {
       type: 'linear',
@@ -820,14 +704,9 @@ const sortedGroups = allGroups.sort((a, b) => {
       title: {
         display: true,
         text: 'Taux (%)',
-        font: {
-          size: 14,
-          weight: 'bold'
-        }
+        font: { size: 14, weight: 'bold' }
       },
-      grid: {
-        drawOnChartArea: false
-      },
+      grid: { drawOnChartArea: false },
       ticks: {
         callback: function(value) {
           return value.toFixed(1) + '%'
@@ -836,7 +715,7 @@ const sortedGroups = allGroups.sort((a, b) => {
     }
   }
   
-  // Configuration du graphique
+  // Configuration du graphique avec les valeurs À L'INTÉRIEUR des barres
   const chartConfig = {
     type: chartType.value === 'groupedBar' ? 'bar' : 
            chartType.value === 'stackedBar' ? 'bar' : 
@@ -851,53 +730,39 @@ const sortedGroups = allGroups.sort((a, b) => {
       plugins: {
         legend: {
           position: 'top',
-          labels: {
-            font: {
-              size: 14
-            }
-          }
+          labels: { font: { size: 14 } }
         },
         tooltip: {
           callbacks: {
             label: function(context) {
               let label = context.dataset.label || ''
-              if (label.includes('Ratio')) {
+              if (label.includes('Taux') || label.includes('Ratio')) {
                 return `${label}: ${context.raw.toFixed(2)}%`
               }
               return `${label}: ${formatNumber(context.raw)}`
             }
           }
         },
+        // Configuration des valeurs à l'intérieur des barres
         datalabels: {
-          display: showDataLabels.value, // Utilise votre variable existante
-          color: '#000000',
-          anchor: function(context) {
-            // Positionne l'étiquette en fonction de la valeur
-            return context.dataset.label.includes('Ratio') ? 'end' : 'end';
-          },
-          align: function(context) {
-            // Aligne l'étiquette en haut de la barre
-            return context.dataset.label.includes('Ratio') ? 'top' : 'top';
-          },
-          offset: 4, // Décalage de 4px au-dessus de la barre
+          display: showDataLabels.value,
+          color: 'white',
+          anchor: 'center',
+          align: 'center',
+          offset: 0,
           formatter: function(value, context) {
-            // Formatage différent selon le type de données
-            if (context.dataset.label.includes('Ratio')) {
-              return value.toFixed(1) + '%';
+            if (value === 0 || value === null) return ''
+            
+            if (context.dataset.label.includes('Taux') || context.dataset.label.includes('Ratio')) {
+              return value.toFixed(1) + '%'
             }
-            if (context.dataset.label.includes('Tickets')) {
-              return formatNumber(value);
-            }
-            if (context.dataset.label.includes('Passages')) {
-              return formatNumber(value);
-            }
-            return formatNumber(value);
+            return formatNumber(value)
           },
           font: {
             weight: 'bold',
             size: 11
           },
-          backgroundColor: 'rgba(255, 255, 255, 0.7)',
+          backgroundColor: 'rgba(0, 0, 0, 0.5)',
           borderRadius: 4,
           padding: {
             left: 4,
@@ -911,35 +776,14 @@ const sortedGroups = allGroups.sort((a, b) => {
     }
   }
   
-  // Si c'est un graphique empilé, configurer les barres empilées
   if (chartType.value === 'stackedBar') {
     chartConfig.options.scales.x.stacked = true
     chartConfig.options.scales.y.stacked = true
   }
   
-  // Ajouter les labels de données si activé
-  if (showDataLabels.value) {
-    chartConfig.plugins.datalabels = {
-      display: showDataLabels.value,
-      color: '#000',
-      anchor: 'end',
-      align: 'top',
-      formatter: function(value, context) {
-        if (context.dataset.label.includes('Ratio')) {
-          return value.toFixed(1) + '%'
-        }
-        return formatNumber(value)
-      },
-      font: {
-        weight: 'bold',
-        size: 11
-      }
-    }
-  }
-  
-  // Créer le graphique
   mainChartInstance = new Chart(ctx, chartConfig)
 }
+
 const getGroupingLabel = (grouping) => {
   const labels = {
     'mois': 'Mois',
@@ -950,28 +794,6 @@ const getGroupingLabel = (grouping) => {
   }
   return labels[grouping] || grouping
 }
-const calculateMovingAverage = (data, period = 3) => {
-  const result = [];
-  for (let i = 0; i < data.length; i++) {
-    if (i < period - 1) {
-      result.push(null); // Pas assez de données pour la moyenne
-    } else {
-      const slice = data.slice(i - period + 1, i + 1);
-      const sum = slice.reduce((a, b) => a + b, 0);
-      result.push(sum / period);
-    }
-  }
-  return result;
-};
-// const getGroupingLabel = (grouping) => {
-//   const labels = {
-//     'annee': 'Année',
-//     'mois': 'Mois',
-//     'jour': 'Jour',
-//     'semaine': 'Semaine'
-//   }
-//   return labels[grouping] || grouping
-// }
 
 const formatNumber = (num) => {
   return new Intl.NumberFormat('fr-FR').format(num)
@@ -1011,39 +833,6 @@ const toggleTable = () => {
   showTable.value = !showTable.value
 }
 
-const exportData = () => {
-  if (!hasData.value) return
-  
-  const exportData = {
-    metadata: {
-      exportDate: new Date().toISOString(),
-      etablissement: selectedEtab.value,
-      filters: filters.value,
-      chartConfig: {
-        type: chartType.value,
-        grouping: chartGrouping.value,
-        dataTypes: dataType.value
-      }
-    },
-    data: filteredData.value.map(item => ({
-      ...item,
-      ratio: calculateRatio(item)
-    }))
-  }
-  
-  const dataStr = JSON.stringify(exportData, null, 2)
-  const dataUri = 'data:application/json;charset=utf-8,' + encodeURIComponent(dataStr)
-  
-  const exportFileDefaultName = `analyse-passages-${selectedEtab.value}-${new Date().toISOString().split('T')[0]}.json`
-  
-  const linkElement = document.createElement('a')
-  linkElement.setAttribute('href', dataUri)
-  linkElement.setAttribute('download', exportFileDefaultName)
-  linkElement.click()
-  
-  showSnackbar('Données exportées avec succès', 'success')
-}
-
 const showSnackbar = (message, color) => {
   snackbar.value = {
     show: true,
@@ -1051,103 +840,79 @@ const showSnackbar = (message, color) => {
     color
   }
 }
+
 import { useRoute, onBeforeRouteUpdate } from 'vue-router'
 const route = useRoute()
-defineProps({
-    etab: String,
-    // num: [String, Number],
-    // token: String,
-})
 import store from '@/store'
 import router from '@/router'
-let etab =ref([])
-let type =ref([])
-let currentUrl=ref()
-function getLastWeekAndMonth() {
-    const maintenant = new Date();
-    
-    // 1. Numéro de la semaine dernière
-    const ilYa7Jours = new Date(maintenant);
-    ilYa7Jours.setDate(maintenant.getDate() - 7);
-    
-    // Calcul semaine ISO
-    const date = new Date(ilYa7Jours);
-    date.setDate(date.getDate() + 4 - (date.getDay() || 7));
-    const semainePassee = Math.ceil(((date - new Date(date.getFullYear(), 0, 1)) / 86400000 + 1) / 7);
-    
-    // 2. Nom du mois dernier
-    const moisDernier = new Date(maintenant);
-    moisDernier.setMonth(maintenant.getMonth() - 1);
-    const nomMois = ['Janvier','Février','Mars','Avril','Mai','Juin',
-                     'Juillet','Août','Septembre','Octobre','Novembre','Décembre'][moisDernier.getMonth()];
-    
-    return {
-        semainePassee,
-        moisDernier: nomMois
-    };
-}
- const loadParams = () => {
-        // console.log(route.query.etab);
-      if(['A','D'].find(el=>el==store.state.user.groupe) ||
-       (route.query.etab && route.query.token && tokens.value[route.query.etab]==route.query.token)){
-        console.log(tokens.value[route.query.etab]);
-        console.log(route.query.token);
-        console.log(store.state.user.groupe);
-        
-        
-          try {
-              etab.value=[]
-              etab.value.push(route.query.etab.toUpperCase())
-              type.value=route.query.type
-              currentUrl.value = window.location.href
-              // if(route.query.etab){
-              
-                switch (route.query.type) {
-                  case 'heb':
-                    // console.log(filters.value);
-                    
-                    filters.value.semaine=[]
-                    filters.value.semaine.push(getLastWeekAndMonth().semainePassee.toString())
-                    chartGrouping.value='jour'
-                    // console.log(filters.value);
-                    break;
-                  case 'mens':
-                    filters.value.mois=[]
-                    filters.value.mois.push(getLastWeekAndMonth().moisDernier.toUpperCase())
-                    chartGrouping.value='semaine'
-                    break;
-                
-                  default:
-                    // chartGrouping.value='etab'
-                }
-                store.commit('addUser',{groupe:'N'})
-                availableEtablissements.value = etab.value
-                selectedEtab.value=route.query.etab.toUpperCase()
-                loadData()
-                updateMainChart()
-                loadData()
-              
-          } catch (err) {
-              // error.value = err.message
-              if(!['A','D'].find(el=>el==store.state.user.groupe)){
-                router.replace({ path: '/login' })
-              }
-              // router.replace({ path: '/login' })
-          }
-        }
-        else{
-          router.replace({ path: '/login' })
-        }
-    }
 
-// Lifecycle hooks
-    onBeforeRouteUpdate((to, from) => {
-        loadParams()
-    })
+let etab = ref([])
+let type = ref([])
+let currentUrl = ref()
+
+function getLastWeekAndMonth() {
+  const maintenant = new Date()
+  const ilYa7Jours = new Date(maintenant)
+  ilYa7Jours.setDate(maintenant.getDate() - 7)
+  
+  const date = new Date(ilYa7Jours)
+  date.setDate(date.getDate() + 4 - (date.getDay() || 7))
+  const semainePassee = Math.ceil(((date - new Date(date.getFullYear(), 0, 1)) / 86400000 + 1) / 7)
+  
+  const moisDernier = new Date(maintenant)
+  moisDernier.setMonth(maintenant.getMonth() - 1)
+  const nomMois = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin',
+                   'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'][moisDernier.getMonth()]
+  
+  return { semainePassee, moisDernier: nomMois }
+}
+
+const loadParams = () => {
+  if (['A', 'D'].find(el => el == store.state.user.groupe) ||
+     (route.query.etab && route.query.token && tokens.value[route.query.etab] == route.query.token)) {
+    try {
+      etab.value = []
+      etab.value.push(route.query.etab.toUpperCase())
+      type.value = route.query.type
+      currentUrl.value = window.location.href
+      
+      switch (route.query.type) {
+        case 'heb':
+          filters.value.semaine = []
+          filters.value.semaine.push(getLastWeekAndMonth().semainePassee.toString())
+          chartGrouping.value = 'jour'
+          break
+        case 'mens':
+          filters.value.mois = []
+          filters.value.mois.push(getLastWeekAndMonth().moisDernier.toUpperCase())
+          chartGrouping.value = 'semaine'
+          break
+        default:
+          // chartGrouping.value='etab'
+      }
+      
+      store.commit('addUser', { groupe: 'N' })
+      availableEtablissements.value = etab.value
+      selectedEtab.value = [route.query.etab.toUpperCase()]
+      loadData()
+      updateMainChart()
+    } catch (err) {
+      if (!['A', 'D'].find(el => el == store.state.user.groupe)) {
+        router.replace({ path: '/login' })
+      }
+    }
+  } else {
+    router.replace({ path: '/login' })
+  }
+}
+
+onBeforeRouteUpdate((to, from) => {
+  loadParams()
+})
+
 onMounted(() => {
-  // Charger un établissement par défaut
   if (availableEtablissements.value.length > 0) {
-    selectedEtab.value = availableEtablissements.value[0]
+    selectedEtab.value = [availableEtablissements.value[0]]
     loadData()
     loadParams()
   }
@@ -1166,7 +931,6 @@ onUnmounted(() => {
 <style scoped>
 .passage-analyzer {
   padding: 20px;
-  /* max-width: 1400px;*/
   min-width: 900px; 
   width: 60%;
   margin: 0 auto;
