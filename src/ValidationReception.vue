@@ -881,7 +881,6 @@ async  function validerReception(debloquer){
     method: 'post',
     maxBodyLength: Infinity,
     url: 'https://my.edisac.com/api/recordsfripe',
-    // url: 'http://localhost:8282/apimyedisac/recordsfripe',
     headers: { 
         'Content-Type': 'application/json'
     },
@@ -903,7 +902,6 @@ async  function validerReception(debloquer){
     method: 'post',
     maxBodyLength: Infinity,
     url: 'https://my.edisac.com/api/resendemail',
-    // url: 'http://localhost:8282/apimyedisac/resendemail',
     headers: { 
         'Content-Type': 'application/json'
     },

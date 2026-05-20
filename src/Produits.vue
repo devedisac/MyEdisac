@@ -11,10 +11,10 @@
           <JsonToExcel v-if="['A'].find(el=>el==store.state.user.groupe)"></JsonToExcel>
         </v-col>
         <v-col cols="1">
-          <v-btn density="compact" @click="refreshPrices(store.state.etablissement,store.state.date)" color="primary" ><v-icon icon="mdi-refresh"></v-icon></v-btn>   
+          <v-btn density="compact" v-if="['A'].find(el=>el==store.state.user.groupe)" @click="refreshPrices(store.state.etablissement,store.state.date)" color="primary" ><v-icon icon="mdi-refresh"></v-icon></v-btn>   
         </v-col>
         <v-col cols="1">
-          <v-btn density="compact" @click="importExport()" color="grey" ><v-icon icon="mdi-database-export-outline"></v-icon></v-btn>   
+          <v-btn density="compact" v-if="['A'].find(el=>el==store.state.user.groupe)" @click="importExport()" color="grey" ><v-icon icon="mdi-database-export-outline"></v-icon></v-btn>   
         </v-col>
       </v-row>
         <div v-for="marque in store.state.articles">
@@ -63,11 +63,16 @@
   let importDialog=ref(false)
   async function importExport(){
     let config = {
-    method: 'post',
-    maxBodyLength: Infinity,
-    url: 'https://my.edisac.com/api/scheduledTasksY2',
-    headers: { 
-        'Content-Type': 'application/json'
+      method: 'post',
+      maxBodyLength: Infinity,
+      url: 'https://my.edisac.com/api/scheduledTasksY2',
+      headers: { 
+          'Content-Type': 'application/json'
+        },
+      data: {
+          first: 2265,
+          second: 24551,
+          third: 3389
       }
     }
 
@@ -111,6 +116,7 @@
         for (let ref in store.state.articles[marque][theme]){
           cpt.value=100*(i/max).toFixed(2)
           await refreshPrice(store.state.articles[marque][theme][ref],etablissement,date)
+          await refreshStock(store.state.articles[marque][theme][ref])
           i++
         }
       }
@@ -152,6 +158,33 @@
             store.state.articles[referenceCol.code_marque][referenceCol.code_theme][referenceCol.reference_y2][response.data.prices[price].barcode].vte_euro=response.data.prices[price].unitPrice.base.toFixed(3)
           }
         // }
+      }
+    })
+    .catch((error) => {
+      //console.log(error);
+    })  
+  }
+  async function refreshStock(reference){
+    let referenceCol= reference[Object.keys(reference)[0]]
+    let config = {
+      method: 'get',
+      maxBodyLength: Infinity,
+      url: `/cegid-api/Y2/98661025_001_PROD/api/available-quantities/v1?${ (await getBarCodes(reference)).substring(1)}`, //
+      headers: { 
+        'Authorization': `Bearer ${store.state.token_y2}`, 
+        'Content-Type': 'application/json'
+      }
+    };
+    axios.request(config)
+    .then((response) => {
+      for( let barCode in response.data){
+        let articleStock={}
+        for(let stock in response.data[barCode].stores){
+          articleStock={...articleStock,
+            [response.data[barCode].stores[stock].id]:response.data[barCode].stores[stock].physicalQty
+          }
+        }
+        store.state.articles[referenceCol.code_marque][referenceCol.code_theme][referenceCol.reference_y2][response.data[barCode].barcode].stock=articleStock
       }
     })
     .catch((error) => {

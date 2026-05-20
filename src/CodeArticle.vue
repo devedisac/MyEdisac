@@ -50,7 +50,18 @@
           <td colspan="20"></td>
         </tr>
         <tr >
-          <td rowspan="30" width="100" valign="top" ><img style="border: 0.1em  solid lightgrey"  @click="imageDialog=true;srcImage=`https://www.edisac.com/images/article_la/${photo_name}`"  :src="`${photo_name?'https://www.edisac.com/images/article_la/'+photo_name:'https://www.edisac.com/images/article_la/nopic2.gif'}`" alt="Italian Trulli" width="100%" height="100%"> </td>
+          <td rowspan="30" width="100" valign="top" ><img style="border: 0.1em  solid lightgrey"  @click="imageDialog=true;srcImage=`https://www.edisac.com/images/article_la/${photo_name}`"  :src="`${photo_name?'https://www.edisac.com/images/article_la/'+photo_name:'https://www.edisac.com/images/article_la/nopic2.gif'}`" alt="Italian Trulli" width="100%" height="100%">
+              <v-btn   
+                color="primary" 
+                v-if="isChanged.promo"
+                @click="validerArticles();loading=true" 
+                size="large" 
+                rounded="0" 
+                variant="text"
+                density="compact">
+                Valider
+            </v-btn> 
+          </td>
           <td colspan="20">
             <table>
               <tbody class="tableArticle">
@@ -87,21 +98,16 @@
                     :repart 
                     v-model="visible" 
                     :visiblefunction 
-                    @isChangedCol="()=>{isChanged=true}"
+                    @isChangedCol="(value)=>{;console.log(value);isChanged=value}"
                     @photo_name="(name)=>{photo_name=name}"
                   >
                   </Color>
+                  
               </tbody>
             </table> 
           </td>
         </tr>
       </tbody>
-      <v-btn  block color="primary" v-if="isChanged"
-          @click="validerArticles();loading=true">
-          Valider
-          <v-progress-linear indeterminate ></v-progress-linear>
-      </v-btn>
-      
     </v-card>
     <!-- <v-divider class="border-opacity-25"></v-divider> -->
     </table>
@@ -175,7 +181,7 @@
               <v-col cols="12" md="6" sm="6">
                   <v-btn color="red" v-if="articleInSolde().cond"
                     @click="articleInSolde().type.match(/sol/)?dialogSolde=true:deletePromo();dialogFinale=true"
-                  >Supprimer pormo</v-btn>
+                  >Supprimer promo</v-btn>
               </v-col>
             </v-row>
             <small class="text-caption text-medium-emphasis">*indicates required field</small>
@@ -238,11 +244,15 @@
   
 </template>
   <script setup>
-  import {onMounted,computed, ref, watch, toRefs} from 'vue'
+  import {onMounted,computed, ref, watch, toRefs,onUpdated} from 'vue'
   import Color from './Color.vue';
   import store from './store'
   import axios from 'axios'
-  let isChanged=ref(false)
+  let isChanged=ref({
+    promo:false,
+    repart:false,
+    fiche:false
+  })
   let imageDialog=ref()
   const cab=ref(false)
   const dialog=ref(false)
@@ -257,7 +267,6 @@
   const props= defineProps({
     references:Object
   })
-  // let photo_name=ref(props.references[Object.keys(props.references)[0]].photo_name)
   const getCurrentPhotoName = () => {
     if (!props.references) return ''
     const firstKey = Object.keys(props.references)[0]
@@ -270,7 +279,6 @@
   watch(() => props.references, () => {
     photo_name.value = getCurrentPhotoName()
   }, { deep: true })
-  // let { photo_name } = toRefs(props.references[Object.keys(props.references)[0]].photo_name);
   const ordered=(referenced) =>{
     return Object.keys(referenced).sort().reduce(
         (obj, key) => { 
@@ -340,9 +348,7 @@
     const composition=ref(props.references[Object.keys(props.references)[0]].code_composition)
     const fournisseur=ref(props.references[Object.keys(props.references)[0]].code_fourn)
     const codemarque=ref(props.references[Object.keys(props.references)[0]].code_marque)
-    // const PrixAchat=ref('')
-
-
+    
 
   const collectionRef=ref(props.references[Object.keys(props.references)[0]].collection)
   let col=ref({
@@ -414,7 +420,6 @@
   
   watch(collectionRef,(newcol,oldcol)=>{
       store.commit('updateIsChangedCol',{key:'ficheArticle',value:true})
-      // isChanged.value=true
       let referenceCol=props.references[Object.keys(props.references)[0]]
       let articlesTab=store.state.articles[referenceCol.code_marque][referenceCol.code_theme][referenceCol.reference_y2]
       for(let key in articlesTab){
@@ -423,14 +428,13 @@
         }
       } 
   })
-  const validerArticles=()=>{
-    
+  async function validerArticles () {
     let referenceCol=props.references[Object.keys(props.references)[0]]
-    let data = {articles:{...store.state.articles[referenceCol.code_marque][referenceCol.code_theme][referenceCol.reference_y2]},isChanged:store.state.isChangedCol}
+    let data = {articles:{...store.state.articles[referenceCol.code_marque][referenceCol.code_theme][referenceCol.reference_y2]},isChanged:isChanged.value}
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
-    url: 'https://my.edisac.com/api/articles',
+    url: 'http://localhost:8282/apimyedisac/articles',
     headers: { 
         'Content-Type': 'application/json'
     },
@@ -439,18 +443,17 @@
     loading.value=false
     return axios.request(config)
     .then((response) => { 
-        // console.log(response);
-        store.commit('updateIsChangedCol',{key:'ficheArticle',value:false})
-        store.commit('updateIsChangedCol',{key:'promo',value:false})
-        
+      isChanged.value={
+        promo:false,
+        repart:false,
+        fiche:false
+      }
+      // store.commit('updateIsChangedCol',{key:'ficheArticle',value:false})
+      // store.commit('updateIsChangedCol',{key:'promo',value:false}) 
     })
     .catch((error) => {
-    //console.log(error);
     });
-
-
-
- }
+  }
 
   const updatePrix=(value)=>{
     store.commit('updateIsChangedCol',{key:'prixBase',value:true})
@@ -472,7 +475,7 @@
   }
 
 
-  const deletePromo=()=>{
+  const deletePromo= async ()=>{
     let solde=(d1.value||d2.value||d3.value||ot.value)?{d1:d1.value?'d1':false,d2:d2.value?'d2':false,d3:d3.value?'d3':false,ot:ot.value?'ot':false}:false
     let data = {articles:props.references,solde:solde,user:store.state.user}
     let config = {
@@ -563,7 +566,6 @@
             'Content-Type': 'application/json'
           }
         };
-        // console.log(config.url);
         axios.request(config)
         .then((response) => {
           if(response.data.id){
@@ -573,7 +575,6 @@
           
         })
         .catch((error) => {
-          //console.log(error);
         })
       }
       
@@ -585,8 +586,14 @@
   onMounted(() => {
     // console.log(props.references[Object.keys(props.references)[0]].value);
     // visiblefunction()
+    isChanged.value=false
+    console.log(isChanged.value);
+    
     refreshPeriodePromo()
     
+  })
+  onUpdated(() => {
+    isChanged.value.promo?isChanged.value.promo=false:''
   })
 
 
@@ -595,8 +602,7 @@
   </script>
   <style>
 td{
-    /* border-right: solid 1px;
-    border-bottom: solid 1px; */
+
     text-align: center;
     font-size: 10px;
   }

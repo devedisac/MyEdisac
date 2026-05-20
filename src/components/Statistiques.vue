@@ -1032,9 +1032,6 @@ const loadParams = () => {
                       selectedEstablishment.value=route.query.etab
                       establishments.value=[]
                       establishments.value.push(route.query.etab)
-                      //console.log(establishments.value);
-                      //console.log(route);
-                      
                       
                       break;
                     case 'mens':
@@ -1048,9 +1045,7 @@ const loadParams = () => {
                       // chartGrouping.value='etab'
                   }
                   store.commit('addUser',{groupe:'N'})
-                  // availableEtablissements.value = etab.value
-                  // selectedEtab.value=route.query.etab.toUpperCase()
-                  // loadData()
+                 
               }
               
           } catch (err) {

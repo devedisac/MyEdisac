@@ -633,7 +633,6 @@ async  function validerArticles(){
     method: 'post',
     maxBodyLength: Infinity,
     url: 'https://my.edisac.com/api/recordsfripe',
-    // url: 'http://localhost:8282/apimyedisac/recordsfripe',
     headers: { 
         'Content-Type': 'application/json'
     },

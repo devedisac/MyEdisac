@@ -6,15 +6,15 @@
         <td>{{ codebarre.taille }}</td>
         <td>€<input type="text" :value="codebarre.vte_euro" size="4" @change.prevent="updatePrix($event.target.value)"/></td>
         <td class="iconplus" width="50" v-if="!visible&&!visiblefunction" @click="visible=true"><v-icon class="iconplus" icon="mdi-plus" ></v-icon></td>
-        <td class="iconplus" width="50" v-if="(visible||visiblefunction)&&remise==0" @click="visible=false"></td>
-        <td class="promo" :style="[codebarre.type_promo=='PBG'?typePromoPBG:typePromo]" v-if="(visible||visiblefunction)&&remise!=0">{{ remise }}</td>
+        <td class="iconplus" width="50" v-if="(visible||visiblefunction)&&codebarre.type_promo==''" @click="visible=false"></td>
+        <td class="promo" :style="[codebarre.type_promo=='PBG'?typePromoPBG:typePromo]" v-if="(visible||visiblefunction)&&codebarre.type_promo!=''">{{ `${preciseDiscount(codebarre.prix_promo, codebarre.vte_euro).toFixed(0)}%` }}</td>
         <td class="promo" v-if="visible||visiblefunction" >
         <select class="promo" :style="[codebarre.type_promo=='PBG'?typePromoPBG:typePromo]" @change="addTypePromo($event.target.value)" width="100%">
             <option >{{codebarre.type_promo}}</option>
             <option v-if="typesPromo.length>1" v-for="key in typesPromo">{{key}}</option>
         </select>
         </td >
-        <td v-if="visible||visiblefunction" class="promo" :style="[codebarre.type_promo=='PBG'?typePromoPBG:typePromo]"><span v-if="codebarre.prix_promo">€</span><input class="promo"  :style="[codebarre.type_promo=='PBG'?typePromoPBG:typePromo]" type="text" :disabled="codebarre.type_promo==''?true:false" :value="codebarre.prix_promo?Number(codebarre.prix_promo).toFixed(1):''" size="4" @change="addPromo($event.target.value)"/></td>
+        <td v-if="visible||visiblefunction" class="promo" :style="[codebarre.type_promo=='PBG'?typePromoPBG:typePromo]"><span v-if="codebarre.prix_promo">€</span><input class="promo"  :style="[codebarre.type_promo=='PBG'?typePromoPBG:typePromo]" type="text" :disabled="codebarre.type_promo==''?true:false" :value="codebarre.prix_promo?Number(codebarre.prix_promo).toFixed(1):''" size="4" @change="addPromo($event.target.value);emit('isChangedCol', isChanged)"/></td>
         <td>
             <select name="collections" id="collections" v-model="codebarre.collection" @change="updateCollection($event.target.value)"  >
                 <option >{{codebarre.collection}}</option>
@@ -87,7 +87,7 @@
         <v-dialog v-model="dialogAjoutSolde" width="auto">
           <v-card max-width="400" prepend-icon="mdi-percent"
           :text="`Cette couleur est en solde, ajoutez les autres démarques!`"
-          title="Ajout soldes"
+          title="Ajout Promo"
           >
           <v-row>
             <v-col>
@@ -105,7 +105,7 @@
           </v-row>
           <template v-slot:actions>
               <v-btn color="red" text="Annuler" @click="dialogAjoutSolde = false"></v-btn>
-              <v-btn color="green" text="Valider" @click="addPromoSolde(demarque);dialogAjoutSolde = false"></v-btn>
+              <v-btn color="green" text="Valider" @click="addPromoSolde(demarque);dialogAjoutSolde = false;"></v-btn>
           </template>
           </v-card>
         </v-dialog>
@@ -150,12 +150,16 @@
     let toDelete=ref(false)
     let dialogAjoutSolde=ref(false)
     let visible= defineModel()
+    let isChanged=ref({
+        promo:false,
+        repart:false,
+        fiche:false
+    })
     const emit = defineEmits(['isChangedCol','photo_name'])
     let codebarre=computed(()=>{
         return props.article
     })
-    let remise=computed(()=>{
-        return codebarre.value.type_promo&&codebarre.value.vte_euro!=0?`${100*(1-(codebarre.value.prix_promo/codebarre.value.vte_euro)).toFixed(1)}%`:''})
+
     const etabDEPO=ref({'filliale':'DEPOT', 'etabliss':['DEPO','DWEB']})
     const etabAD=ref({'filliale':'AD', 'etabliss':['DEFEC','DEPAD','LITIG','NEGO','PHOTO','RECEP','TRANS','NGEXT']})
     const etabReflex=ref({'filliale':'Reflex', 'etabliss':['WEDI','WEBE','WENL','WETR','WOOM','WCAM','WAMZ']})
@@ -170,8 +174,7 @@
         return codebarre.value.type_promo?[codebarre.value.type_promo]:['PBG','OUTLET','BF','SOLD1','SOLD2','SOLD3']})
     let collections=ref(['E23','E24','E25','E26','E27','H23','H24','H25','H26','H27','R23','R24','R25','R26','R27'])
     const updateCollection=(value)=>{
-        // store.commit('updateIsChangedCol',{key:'ficheArticle',value:true})
-        // localChangedCol.value.ficheArticle=true
+        
         let newcol=value
         let oldcol=value
         let referenceCol=codebarre.value
@@ -188,7 +191,7 @@
         depo=depo?depo:0
         return etab-repart<0&&etab-depo<0?true:false
     }
-    // const emit = defineEmits(['photo_name'])
+
         
     const etabclass2 = ref({
         'background-color': 'pink',
@@ -244,18 +247,21 @@
         let referenceCol=codebarre.value
         let oldPrix=value
         let newPrix=value
-        let newRemise=remise.value
+        let newRemise=codebarre.value.remise
         store.commit('updatePrix',{'referenceCol':referenceCol,'key':referenceCol.codebarre,'prix':{oldPrix,newPrix,newRemise},'localChangedCol':{'prixBase':true}})
-        remise=codebarre.value.type_promo&&codebarre.value.vte_euro!=0?`${100*(1-(codebarre.value.prix_promo/codebarre.value.vte_euro)).toFixed(1)}%`:''
+        codebarre.value.remise=codebarre.value.type_promo&&codebarre.value.vte_euro!=0?`${100*(1-(codebarre.value.prix_promo/codebarre.value.vte_euro)).toFixed(1)}%`:''
     }
+    let remise=ref()
     const addPromo=(value)=>{
+        isChanged.value.promo=true
+        remise.value=value
         store.commit('updateIsChangedCol',{key:'promo',value:true})
         let referenceCol=codebarre.value
         let oldPrix=value
         let newPrix=value
         store.commit('updatePromo',{'referenceCol':referenceCol,'key':referenceCol.codebarre,'prix':{oldPrix,newPrix}})
-        remise=codebarre.value.type_promo&&codebarre.value.vte_euro!=0?`${100*(1-(codebarre.value.prix_promo/codebarre.value.vte_euro)).toFixed(1)}%`:''
-        if(remise=='0%'){
+        codebarre.value.remise=codebarre.value.type_promo&&codebarre.value.vte_euro!=0?`${Number(100*(1-(codebarre.value.prix_promo/codebarre.value.vte_euro))).toFixed(2)}%`:''
+        if(codebarre.value.remise=='0%'){
             toDelete.value=true
         }else{
             allColors.value=true 
@@ -263,16 +269,25 @@
     }
     const allColorsAdd=()=>{
         let referenceCol=codebarre.value
-        let oldPrix=remise.match(/%/)?remise:Number(remise.slice(0,a.length-1))
-        let newPrix=remise.match(/%/)?remise:Number(remise.slice(0,a.length-1))
+        let oldPrix=remise.value //.match(/%/)?remise.value:Number(remise.value.toString().slice(0,remise.value.toString().length-1))
+        let newPrix=remise.value //.match(/%/)?remise.value:Number(remise.value.toString().slice(0,remise.value.toString().length-1))
         let articlesTab=store.state.articles[codebarre.value.code_marque][codebarre.value.code_theme][codebarre.value.reference_y2]
         for(let key in articlesTab){
-            store.commit('updatePromo',{'referenceCol':referenceCol,'key':key,'prix':{oldPrix,newPrix}})
+            if(articlesTab[key].type_promo!=''){
+                store.commit('updatePromo',{'referenceCol':referenceCol,'key':key,'prix':{oldPrix,newPrix}})
+            }
         }
         if(codebarre.value.type_promo.match(/sol/gmi)){
             dialogAjoutSolde.value=true
         }  
     }
+    function preciseDiscount(prixPromo, vteEuro) {
+        const discount = 100 * (1 - (prixPromo / vteEuro));
+        // Ajouter EPSILON pour corriger les erreurs d'arrondi
+        const corrected = discount + Number.EPSILON;
+        return Math.round(corrected * 100) / 100;
+    }
+
     const addPromoSolde=()=>{
         let referenceCol=codebarre.value
         for ( let i in demarque.value){
@@ -292,10 +307,10 @@
         for(let key in articlesTab){
             store.commit('addTypePromo',{'referenceCol':referenceCol,'key':key,'prix':{oldType,newType}})
         }  
-         remise=value==''?'':remise.value  
+         codebarre.value.remise=value==''?'':codebarre.value.remise  
     }
     const updateRepart=(mag,newRepart)=>{
-        // localChangedCol.value.repart=true
+        isChanged.value.repart=true
         let referenceCol=codebarre.value
         store.commit('updateRepart',{'referenceCol':referenceCol,'key':referenceCol.codebarre,'repart':{mag,newRepart},'localChangedCol':{'repart':true}})
     }
@@ -303,7 +318,6 @@
     const validerArticles=()=>{
         let referenceCol=codebarre.value
         let data = {articles:{[referenceCol.codebarre]:store.state.articles[referenceCol.code_marque][referenceCol.code_theme][referenceCol.reference_y2][referenceCol.codebarre]}}
-        //console.log(data);
         let config = {
         method: 'post',
         maxBodyLength: Infinity,
@@ -322,10 +336,8 @@
                     store.commit('updateCollectionColor',{'referenceCol':referenceCol,'key':key,'localChangedCol':{'ficheArticle':false,'repart':false,'prixBase':false}})  
                 }
             }  
-            // localChangedCol.value={ficheArticle:false,prixBase:false,promo:false,repart:false}
         })
         .catch((error) => {
-        //console.log(error);
         });
     }
 </script>

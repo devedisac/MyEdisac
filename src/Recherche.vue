@@ -104,7 +104,13 @@
                     @update:model-value="setPromo"
                 ></v-combobox>
                 <v-checkbox label="Stock?" style="margin-top: -10px;" v-model="filtreParams.enStock" density="compact"></v-checkbox>
-                <v-checkbox label="MonStock?" style="margin-top: -30px;" v-model="filtreParams.monStock" density="compact"></v-checkbox>
+                <v-checkbox 
+                label="MonStock?" 
+                style="margin-top: -30px;" 
+                v-model="filtreParams.monStock" 
+                density="compact"
+                @update:model-value="filtreParams.monStock?filtreParams.enStock=true:''"
+                ></v-checkbox>
                 <v-checkbox label="Promo?" style="margin-top: -30px;" v-model="filtreParams.promo" density="compact" @update:model-value="!filtreParams.promo?filtreParams.type_promo=null:null"></v-checkbox>
                 <v-btn class="mt-2"  @click="getArticles()" block type="submit">Submit</v-btn>
                 <v-overlay v-model="store.state.waiting"></v-overlay>
@@ -264,16 +270,12 @@
     // })
 
     let scanBarCode=computed(()=>{
-        //console.log('recherche', store.state.scanBarCode);
-        
         return store.state.scanBarCode
     })
     
     async function getArticles(){   
-        
         store.commit('updateWaiting')
         store.commit('updateComponent',router.currentRoute.value.name)
-        // let url=    `http://localhost:8282/apimyedisac/articlesdeep`
         let url=    `https://my.edisac.com/api/articlesdeep`
         let params={
             reference:filtreParams.value.reference?filtreParams.value.reference.trim().toUpperCase():null,
@@ -289,8 +291,6 @@
             enStock:filtreParams.value.enStock?filtreParams.value.enStock:null,
             monStock:filtreParams.value.monStock?filtreParams.value.monStock:null
         }
-        console.log(params);
-        
         let config = {
         method : 'get',
         url : url,
@@ -309,50 +309,17 @@
         });
         
     }
-    async function refreshPrices(etablissement,date){
-        // let max=Object.values(store.state.articles)
-        // .flatMap(marque => Object.values(marque))  // Récupère tous les objets trad
-        // .flatMap(theme => Object.keys(theme))      // Récupère toutes les clés des trad
-        // .length;
-        // let i=0            
+    async function refreshPrices(etablissement,date){    
         for(let marque in store.state.articles){
         for (let theme in store.state.articles[marque]){
             for (let ref in store.state.articles[marque][theme]){
                 await refreshPrice(store.state.articles[marque][theme][ref],etablissement,date)
+                await refreshStock(store.state.articles[marque][theme][ref])
                 // await refreshPeriodePromo(store.state.articles[marque][theme][ref],etablissement)
             }
         }
         }
     }
-    // async function refreshPeriodePromo(references,etablissement){
-    //     for (let bar in references){
-    //         if(references[bar].type_promo&&references[bar].type_promo!=''){
-    //             let config = {
-    //             method: 'get',
-    //             maxBodyLength: Infinity,
-    //             url: `/cegid-api/Y2/98661025_001_PROD/api/stores/${etablissement}/price-list-periods/v1/${references[bar].type_promo}`, //
-    //             headers: { 
-    //                 'Authorization': `Bearer ${store.state.token_y2}`, 
-    //                 'Content-Type': 'application/json'
-    //             }
-    //             };
-    //             // console.log(config.url);
-    //             axios.request(config)
-    //             .then((response) => {
-    //             if(response.data.id){
-    //                 periodProperties.value=`Uniquement ces couleurs sont en ${response.data.description} du ${response.data.dateRange.startDate.split('T')[0]} au ${response.data.dateRange.endDate.split('T')[0]}`
-    //                 return
-    //             }
-                
-    //             })
-    //             .catch((error) => {
-    //             //console.log(error);
-    //             })
-    //         }
-        
-    //     }
-    //     periodProperties.value=null
-    // }
     async function getBarCodes(reference){
         let barCodes=''
         for (let barcode in reference ){
@@ -377,7 +344,6 @@
         axios.request(config)
         .then((response) => {
         for( let price in response.data.prices){
-            // if(response.data.prices[price].periodId!=store.state.articles[referenceCol.code_marque][referenceCol.code_theme][referenceCol.reference_y2][response.data.prices[price].barcode].type_promo){
             if(response.data.prices[price].unitPrice.base!=response.data.prices[price].unitPrice.current){
                 store.state.articles[referenceCol.code_marque][referenceCol.code_theme][referenceCol.reference_y2][response.data.prices[price].barcode].prix_promo=response.data.prices[price].unitPrice.current.toFixed(1)
                 store.state.articles[referenceCol.code_marque][referenceCol.code_theme][referenceCol.reference_y2][response.data.prices[price].barcode].type_promo=response.data.prices[price].periodId
@@ -387,7 +353,33 @@
                 store.state.articles[referenceCol.code_marque][referenceCol.code_theme][referenceCol.reference_y2][response.data.prices[price].barcode].type_promo=''
                 store.state.articles[referenceCol.code_marque][referenceCol.code_theme][referenceCol.reference_y2][response.data.prices[price].barcode].vte_euro=response.data.prices[price].unitPrice.base.toFixed(3)
             }
-            // }
+        }
+        })
+        .catch((error) => {
+        //console.log(error);
+        })  
+    }
+    async function refreshStock(reference){
+        let referenceCol= reference[Object.keys(reference)[0]]
+        let config = {
+        method: 'get',
+        maxBodyLength: Infinity,
+        url: `/cegid-api/Y2/98661025_001_PROD/api/available-quantities/v1?${ (await getBarCodes(reference)).substring(1)}`, //
+        headers: { 
+            'Authorization': `Bearer ${store.state.token_y2}`, 
+            'Content-Type': 'application/json'
+        }
+        };
+        axios.request(config)
+        .then((response) => {
+        for( let barCode in response.data){
+            let articleStock={}
+            for(let stock in response.data[barCode].stores){
+            articleStock={...articleStock,
+                [response.data[barCode].stores[stock].id]:response.data[barCode].stores[stock].physicalQty
+            }
+            }
+            store.state.articles[referenceCol.code_marque][referenceCol.code_theme][referenceCol.reference_y2][response.data[barCode].barcode].stock=articleStock
         }
         })
         .catch((error) => {
