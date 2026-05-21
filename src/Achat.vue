@@ -152,7 +152,7 @@
                 :text-color="getTextColor(getOrderStatus(getLibelleFournisseur(fabricant,2).refinterne).color)"
         </v-expansion-panel-title> -->
         <v-expansion-panel-title style="background-color:whitesmoke">
-        {{ getLibelleFournisseur(fabricant,2).acheteur }} {{ code_fournisseur }} - {{ getLibelleFournisseur(fabricant,2).fournisseur }}
+        {{ getLibelleFournisseur(fabricant,2).acheteur }} {{ getLibelleFournisseur(fabricant,2).code_fournisseur }} - {{ getLibelleFournisseur(fabricant,2).fournisseur }} - {{ getLibelleFournisseur(fabricant,2).marque }}
         
             <template v-slot:actions="{ expanded }">
                 <v-chip
@@ -1839,12 +1839,15 @@
     }
     async function getAchat (){
         let url=    `https://my.edisac.com/api/getachat`
+        // let url=    `http://localhost:8282/apimyedisac/getachat`
         let config = {
         method: 'get',
         url: url,
         };
         return   axios.request(config)
         .then((response) => {
+            console.log(response.data);
+            
             if(response.data.success){
                 achat.value.articles=response.data.data
                 noOrderGetted.value=false

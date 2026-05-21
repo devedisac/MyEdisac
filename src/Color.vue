@@ -115,7 +115,8 @@
           title="Ajout soldes"
           >
           <template v-slot:actions>
-              <v-btn color="warning" text="Non" @click="allColors = false;codebarre.type_promo.match(/sol/gmi)?dialogAjoutSolde=true:false"></v-btn>
+              <v-btn color="warning" text="Non" @click="allColors = false"></v-btn>
+              <!-- ;codebarre.type_promo.match(/sol/gmi)?dialogAjoutSolde=true:false -->
               <v-btn color="green" text="Oui" @click="allColorsAdd();allColors = false"></v-btn>
           </template>
           </v-card>
@@ -171,7 +172,7 @@
     let collectionColor=computed(()=>{
         return codebarre.value.collection})
     let typesPromo=computed(()=>{
-        return codebarre.value.type_promo?[codebarre.value.type_promo]:['PBG','OUTLET','BF','SOLD1','SOLD2','SOLD3']})
+        return codebarre.value.type_promo?[codebarre.value.type_promo]:['PBG','OUTLET','BF','SOLVP','SOLD1','SOLD2','SOLD3']})
     let collections=ref(['E23','E24','E25','E26','E27','H23','H24','H25','H26','H27','R23','R24','R25','R26','R27'])
     const updateCollection=(value)=>{
         
@@ -277,9 +278,9 @@
                 store.commit('updatePromo',{'referenceCol':referenceCol,'key':key,'prix':{oldPrix,newPrix}})
             }
         }
-        if(codebarre.value.type_promo.match(/sol/gmi)){
-            dialogAjoutSolde.value=true
-        }  
+        // if(codebarre.value.type_promo.match(/sol/gmi)){
+        //     dialogAjoutSolde.value=true
+        // }  
     }
     function preciseDiscount(prixPromo, vteEuro) {
         const discount = 100 * (1 - (prixPromo / vteEuro));
