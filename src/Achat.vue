@@ -1846,7 +1846,6 @@
         };
         return   axios.request(config)
         .then((response) => {
-            console.log(response.data);
             
             if(response.data.success){
                 achat.value.articles=response.data.data
