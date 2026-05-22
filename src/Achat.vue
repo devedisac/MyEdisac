@@ -4,12 +4,12 @@
          <v-navigation-drawer >
         <v-card>
             <v-list-item title="Liste de Commandes" subtitle="Fournisseur"></v-list-item>
-            <v-row >
-                <v-col style="margin-left: 20px;margin-top: 20px">
-                <v-btn density="compact" v-if="['A'].find(el=>el==store.state.user.groupe)" @click="getAchat()" color="primary" ><v-icon icon="mdi-refresh"></v-icon></v-btn>   
+            <v-row style="margin-top: 20px">
+                <v-col style="margin-left: 20px">
+                    <v-btn density="compact" v-if="['A'].find(el=>el==store.state.user.groupe)" @click="getAchat()" color="primary" ><v-icon icon="mdi-refresh"></v-icon></v-btn>   
                 </v-col>
                 <v-col >
-                <v-btn density="compact" v-if="store.state.user.username=='m.benhamada'" @click="importExport()" color="grey" ><v-icon icon="mdi-database-export-outline"></v-icon></v-btn>   
+                    <v-btn density="compact" v-if="store.state.user.username=='m.benhamada'" @click="importExport()" color="grey" ><v-icon icon="mdi-database-export-outline"></v-icon></v-btn>   
                 </v-col>
             </v-row>
             <v-row>
@@ -93,7 +93,7 @@
                 >
                 <!-- (item.refinterne,item.code_marque) -->
                 <button type="button" @click="getCommandeFournisseur(item.refinterne,item.code_marque)" 
-                    :class="getButtonColor(item.statut)" style="margin-left: 10px;width: 200px;">
+                    :class="getButtonColor(item.statut)" style="width: 200px;">
                     <span>{{`${item.code_fournisseur}-${item.code_marque}-${item.refinterne}-${item.saison}` }}</span><br>
                     <!-- <span v-if="item.reception.informations" :style="[(item.reception.informations.match(/ref/gmi)||item.reception.etat.match(/ref/gmi))?{'color':'red'}:{'color':'green'}]">
                         {{ `${item.reception.informations?''+item.reception.informations:''}`}}
@@ -152,7 +152,7 @@
                 :text-color="getTextColor(getOrderStatus(getLibelleFournisseur(fabricant,2).refinterne).color)"
         </v-expansion-panel-title> -->
         <v-expansion-panel-title style="background-color:whitesmoke">
-        {{ getLibelleFournisseur(fabricant,2).acheteur }} {{ getLibelleFournisseur(fabricant,2).code_fournisseur }} - {{ getLibelleFournisseur(fabricant,2).fournisseur }} - {{ getLibelleFournisseur(fabricant,2).marque }}
+        {{ getLibelleFournisseur(fabricant,2).acheteur }} {{ getLibelleFournisseur(fabricant,2).code_fournisseur }} - {{ getLibelleFournisseur(fabricant,2).fournisseur }} - {{ getLibelleFournisseur(fabricant,2).marque }} - {{ getLibelleFournisseur(fabricant,2).date }}
         
             <template v-slot:actions="{ expanded }">
                 <v-chip
@@ -193,7 +193,7 @@
                                 <table>
                                     <tbody>
                                         <tr>
-                                            <th width="100" style="background-color:#FFF4D7"> <span><v-icon class="iconAdd" icon="mdi-plus" @click="store.state.marque=theme[Object.keys(theme)[0]][Object.keys(theme[Object.keys(theme)[0]])[0]].code_marque;dialogAjout=true;fournisseur=theme[Object.keys(theme)[0]][Object.keys(theme[Object.keys(theme)[0]])[0]].code_fournisseur;selectArticle()"></v-icon></span>Thème : </th>
+                                            <th width="100" style="background-color:#FFF4D7"> <span><v-icon class="iconAdd" :disabled="addArticles" icon="mdi-plus" @click="store.state.marque=theme[Object.keys(theme)[0]][Object.keys(theme[Object.keys(theme)[0]])[0]].code_marque;dialogAjout=true;fournisseur=theme[Object.keys(theme)[0]][Object.keys(theme[Object.keys(theme)[0]])[0]].refinterne;selectArticle()"></v-icon></span>Thème : </th>
                                             <th width="200" style="background-color:#FFF4D7">{{theme[Object.keys(theme)[0]][Object.keys(theme[Object.keys(theme)[0]])[0]].theme}} </th>
                                             <th width="100" style="background-color:#FFF4D7">Code Thème :</th>
                                             <th width="100" style="background-color:#FFF4D7">{{theme[Object.keys(theme)[0]][Object.keys(theme[Object.keys(theme)[0]])[0]].code_theme}}</th>
@@ -226,7 +226,7 @@
                                         </tr>
                                         <tr> 
                                             <th width="100" style="border: 0.1em   solid;background-color:#DDE2ED;" >{{refs[Object.keys(refs)[0]].ref_fourn}}</th>
-                                            <th width="100" colspan="1" style="border: 0.1em  solid;background-color:#DDE2ED;"><v-icon @click="store.state.marque=refs[Object.keys(refs)[0]].code_marque;dialogAjout=true;fournisseur=refs[Object.keys(refs)[0]].code_fournisseur;articleRef=refs[Object.keys(refs)[0]];selectArticle(refs[Object.keys(refs)[0]].code_theme,null,refs[Object.keys(refs)[0]].code_fournisseur)" class="iconAdd" icon="mdi-plus" ></v-icon>{{refs[Object.keys(refs)[0]].codearticle  }}</th>
+                                            <th width="100" colspan="1" style="border: 0.1em  solid;background-color:#DDE2ED;"><v-icon :disabled="addArticles" @click="store.state.marque=refs[Object.keys(refs)[0]].code_marque;dialogAjout=true;fournisseur=refs[Object.keys(refs)[0]].refinterne;articleRef=refs[Object.keys(refs)[0]];selectArticle(refs[Object.keys(refs)[0]].code_theme,null,refs[Object.keys(refs)[0]].refinterne)" class="iconAdd" icon="mdi-plus" ></v-icon>{{refs[Object.keys(refs)[0]].codearticle  }}</th>
                                             <th width="50" style="border: 0.1em  solid;background-color:#DDE2ED;">{{ refs[Object.keys(refs)[0]].code_rayon }}
                                             </th>
                                             <th width="50" style="border: 0.1em  solid;background-color:#DDE2ED;">{{ refs[Object.keys(refs)[0]].code_sousfamille }}
@@ -257,7 +257,7 @@
                                         <tr>
                                             <th width="100"  style="border: 0.1em solid; background-color:#E6F3E6;">Image
                                             </th>
-                                            <th width="50" :colspan="refs[Object.keys(refs)[0]].taille?0:3"  style="border: 0.1em  solid; background-color:#E6F3E6;" class="iconAdd" @click="store.state.marque=refs[Object.keys(refs)[0]].code_marque;dialogAjout=true;fournisseur=refs[Object.keys(refs)[0]].code_fournisseur;articleRef=refs[Object.keys(refs)[0]];selectArticle(refs[Object.keys(refs)[0]].code_theme,refs[Object.keys(refs)[0]].codearticle,refs[Object.keys(refs)[0]].code_fournisseur)" ><v-icon icon="mdi-plus" ></v-icon>couleur </th>
+                                            <th width="50" :colspan="refs[Object.keys(refs)[0]].taille?0:3"  style="border: 0.1em  solid; background-color:#E6F3E6;"  ><v-icon class="iconAdd" @click="store.state.marque=refs[Object.keys(refs)[0]].code_marque;dialogAjout=true;fournisseur=refs[Object.keys(refs)[0]].refinterne;articleRef=refs[Object.keys(refs)[0]];selectArticle(refs[Object.keys(refs)[0]].code_theme,refs[Object.keys(refs)[0]].codearticle,refs[Object.keys(refs)[0]].refinterne)" :disabled="addArticles"  icon="mdi-plus" ></v-icon>couleur </th>
                                             <th v-if="refs[Object.keys(refs)[0]].taille" width="50" style="border: 0.1em  solid; background-color:#E6F3E6;">taille</th>
                                             <th v-if="refs[Object.keys(refs)[0]].taille" width="50" style="border: 0.1em  solid; background-color:#E6F3E6;">T. Fourn</th>
                                             <th width="50" style="border: 0.1em  solid; background-color:#E6F3E6;">Repart</th>
@@ -272,7 +272,7 @@
                                         </tr>
                                         <tr >
                                             <th  :rowspan="Object.keys(refs).length+2" valign="top" style="border: 0.1em  solid;background-color:#B0C4E9;" width="100">
-                                                <img style="border: 1px solid grey;padding: 1px;" @click="imageDialog=true;srcImage=`https://www.edisac.com/images/article_la/${refs[Object.keys(refs)[0]].imagename}`" v-if="refs[Object.keys(refs)[0]].imagename" :src="`https://www.edisac.com/images/article_la/${refs[Object.keys(refs)[0]].imagename}`"  width="100px" height="70px">
+                                                <img style="border: 1px solid grey;padding: 1px;"  @click="imageDialog=true;srcImage=`https://www.edisac.com/images/article_la/${refs[Object.keys(refs)[0]].imagename}`" v-if="refs[Object.keys(refs)[0]].imagename" :src="`https://www.edisac.com/images/article_la/${refs[Object.keys(refs)[0]].imagename}`"  width="100px" height="70px">
                                             </th>
                                             <th :colspan="refs[Object.keys(refs)[0]].taille?'':3" width="100"  style="background-color:#B0C4E9;max-height: 10px;" >{{ getColorNumber(refs).color }}</th>
                                             <th v-if="refs[Object.keys(refs)[0]].taille" width="50" style="border: 0.1em  solid;background-color:#B0C4E9;">{{getColorNumber(refs).taille}}</th>
@@ -291,8 +291,8 @@
                                             <td width="100"  :colspan="refs[Object.keys(refs)[0]].taille?0:3" style="border: 0.1em  solid;"><span>{{`${article.code_couleur}-${article.couleur}`}}</span></td>
                                             <td v-if="refs[Object.keys(refs)[0]].taille" width="50"  style="border: 0.1em  solid;" >{{article.taille}}</td>
                                             <td v-if="refs[Object.keys(refs)[0]].taille" width="50" style="border: 0.1em  solid;" >{{article.taille}}</td>
-                                            <td width="50" class="iconAdd" style="border: 0.1em  solid;" @click="repartDialog=true;articleRepart={type:'color',art:article}">Repart</td>
-                                            <td width="50" class="iconAdd" style="border: 0.1em  solid;" @click="stockDialog=true;articleStock={art:article}">{{ article.stock_DEPO }}</td>
+                                            <td width="50" class="iconAdd" style="border: 0.1em  solid;" @click="articleRepart={type:'color',art:article};getRepart(article)">Repart</td>
+                                            <td width="50" class="iconAdd" style="border: 0.1em  solid;" @click="articleStock={art:article};getReliquat(article);">{{ article.stock_DEPO }}</td>
                                             <td width="50" style="border: 0.1em  solid;"><input :disabled="article.termine" min="0" size="6" style="width: 70%;" type="number" v-model="article.qte_commande"></td>
                                             <td widtd="100" style="border: 0.1em  solid;"><input :disabled="article.termine" min="0" size="6" style="width: 70%;" type="number" v-model="article.achat_euro"><span >€</span></td>
                                             <td widtd="100" style="border: 0.1em  solid;"><input :disabled="article.termine" min="0" size="6" style="width: 70%;" type="number" v-model="article.remise_ligne"><span >%</span></td>
@@ -445,12 +445,13 @@
                             <v-col cols="3" v-for="etab in fields">
                                 <v-text-field
                                     :label="etab.code"
-                                    v-model="articleRepart.art.repart[etab.code]"
+                                    v-model="etab.value"
                                     variant="outlined"
                                     density="compact"
                                     hide-details
                                     class="field"
                                 />
+                                <!-- v-model="articleRepart.art.repart[etab.code]" -->
                             </v-col>
                         </v-row>
                     </v-card>
@@ -706,21 +707,18 @@
     let stockDialog=ref(false)
     const showComposer = ref(false)
     const handleEmailSent = () => {
-    // console.log('Email envoyé avec succès!')
     showComposer.value = false
     }
     let code_marque=ref()
     
     
     watch(code_marque,()=>{
-        // console.log(code_marque.value);
-        
         store.commit('addmarque',code_marque.value)
     })
     
     let dupplicateDialog=ref(false)
 
-    const fields = ref([
+    let fields = ref([
         { code: 'MN01', value: '' },
         { code: 'LI02', value: '' },
         { code: 'DK03', value: '' },
@@ -741,7 +739,7 @@
         { code: 'DMIN', value: '' },
         { code: 'DMAX', value: '' }
     ])
-    const fieldsStock = ref([
+    let fieldsStock = ref([
         { code: 'MN01', value: '' },
         { code: 'LI02', value: '' },
         { code: 'DK03', value: '' },
@@ -760,6 +758,7 @@
         { code: 'PR25', value: '' },
         { code: 'DWEB', value: '' },
         { code: 'DEPO', value: '' },
+        { code: 'RLQ', value: '' },
     ])
     function repartLigne(repart){
         let ligne=''
@@ -928,16 +927,16 @@
     function setRepart(){
        
         if(articleRepart.value.type=='ref'){
-            for(let cab in achat.value.articles[articleRepart.value.art.code_fournisseur][articleRepart.value.art.code_marque][articleRepart.value.art.code_theme][articleRepart.value.art.codearticle]){
-            achat.value.articles[articleRepart.value.art.code_fournisseur][articleRepart.value.art.code_marque][articleRepart.value.art.code_theme][articleRepart.value.art.codearticle][cab].repart=
+            for(let cab in achat.value.articles[articleRepart.value.art.refinterne][articleRepart.value.art.code_marque][articleRepart.value.art.code_theme][articleRepart.value.art.codearticle]){
+            achat.value.articles[articleRepart.value.art.refinterne][articleRepart.value.art.code_marque][articleRepart.value.art.code_theme][articleRepart.value.art.codearticle][cab].repart=
             articleRepart.value.art.repart
             repartEdited.value.push(articleRepart.value.art)
             }
         }else{
-            for(let cab in achat.value.articles[articleRepart.value.art.code_fournisseur][articleRepart.value.art.code_marque][articleRepart.value.art.code_theme][articleRepart.value.art.codearticle]){
-            if(achat.value.articles[articleRepart.value.art.code_fournisseur][articleRepart.value.art.code_marque][articleRepart.value.art.code_theme][articleRepart.value.art.codearticle][cab].code_couleur==articleRepart.value.art.code_couleur)
+            for(let cab in achat.value.articles[articleRepart.value.art.refinterne][articleRepart.value.art.code_marque][articleRepart.value.art.code_theme][articleRepart.value.art.codearticle]){
+            if(achat.value.articles[articleRepart.value.art.refinterne][articleRepart.value.art.code_marque][articleRepart.value.art.code_theme][articleRepart.value.art.codearticle][cab].code_couleur==articleRepart.value.art.code_couleur)
                 {
-                    achat.value.articles[articleRepart.value.art.code_fournisseur][articleRepart.value.art.code_marque][articleRepart.value.art.code_theme][articleRepart.value.art.codearticle][cab].repart=
+                    achat.value.articles[articleRepart.value.art.refinterne][articleRepart.value.art.code_marque][articleRepart.value.art.code_theme][articleRepart.value.art.codearticle][cab].repart=
                     articleRepart.value.art.repart
                     repartEdited.value.push(articleRepart.value.art)
                 }
@@ -1409,8 +1408,101 @@
     let colorsToAddTabFilter=ref([])
     let colorsToAddTabFilterSelected=ref([])
 
+    async function getReliquat(article){
+        let config = {
+            method: 'get',
+            maxBodyLength: Infinity,
+            url: `/cegid-api/Y2/98661025_001_PROD/api/inventory-quantities/v1?storeIds=DEPO&barcodes=${article.codebarre}&fields=Quantities`, //
+            
+            
+            headers: { 
+                'Authorization': `Bearer ${store.state.token_y2}`, 
+                'Content-Type': 'application/json'
+            }
+        };
+        axios.request(config)
+        .then((response) => {
+            stockDialog.value=true
+            articleStock.value.art.stock.RLQ=response.data[0].stores[0].warehouses[0].quantities.supplierOrderQuantity
+        })
+        .catch((error) => {
+        //console.log(error);
+        })  
+        
+    }
+    // async function getRepart(article){
+    //     let config = {
+    //         method: 'get',
+    //         maxBodyLength: Infinity,
+    //         url: `/cegid-api/Y2/98661025_001_PROD/api/inventory-quantities/v1?barcodes=${article.codebarre}&fields=Replenishment'`, //
+            
+            
+    //         headers: { 
+    //             'Authorization': `Bearer ${store.state.token_y2}`, 
+    //             'Content-Type': 'application/json'
+    //         }
+    //     };
+    //     axios.request(config)
+    //     .then((response) => {
+           
+    //         for(let stock in response.data[0].stores){
+              
+    //             for(let rep in fields.value){
+                    
+    //                 if(fields.value[rep].code==response.data[0].stores[stock].id){
+    //                     // console.log(fields.value[rep].code,response.data[0].stores[stock].id);
+    //                     // console.log(response.data[0].stores[stock].warehouses[0].replenishment.minimumInventoryQuantity)
+    //                     fields.value[rep].value=response.data[0].stores[stock].warehouses[0].replenishment.minimumInventoryQuantity
 
-    let newCAB=ref('CAB1')
+    //                 }
+    //                 else if(fields.value[rep].code=='DMIN' && response.data[0].stores[stock].id=='DEPO'){
+    //                     fields.value[rep].value=response.data[0].stores[stock].warehouses[0].replenishment.minimumInventoryQuantity
+    //                 }else if(fields.value[rep].code=='DMAX' && response.data[0].stores[stock].id=='DEPO'){
+    //                     fields.value[rep].value=response.data[0].stores[stock].warehouses[0].replenishment.maximumInventoryQuantity
+    //                 }
+    //             }  
+    //         }
+    //         // console.log('fields.value',fields.value);
+            
+
+    //         // articleStock.value.art.stock.RLQ=response.data[0].stores[0].warehouses[0].replenishment.supplierOrderQuantity
+    //     })
+    //     .catch((error) => {
+    //     //console.log(error);
+    //     })  
+        
+    // }
+
+    async function getRepart(article) {
+        try {
+            const config = { method: 'get',
+                maxBodyLength: Infinity,
+                url: `/cegid-api/Y2/98661025_001_PROD/api/inventory-quantities/v1?barcodes=${article.codebarre}&fields=Replenishment`, //
+                headers: { 
+                    'Authorization': `Bearer ${store.state.token_y2}`, 
+                    'Content-Type': 'application/json' 
+                }
+            }
+            const response = await axios.request(config)
+            if(!response.data?.[0]?.stores) return;
+            // Créer un Map pour accès rapide
+            const fieldMap = new Map(fields.value.map(f => [f.code, f]));
+            for(const store of response.data[0].stores) {
+                const warehouse = store.warehouses?.[0]?.replenishment;
+                if(!warehouse) continue;
+                if(store.id === 'DEPO') {
+                    if(fieldMap.has('DMIN')) fieldMap.get('DMIN').value = warehouse.minimumInventoryQuantity;
+                    if(fieldMap.has('DMAX')) fieldMap.get('DMAX').value = warehouse.maximumInventoryQuantity;
+                } else if(fieldMap.has(store.id)) {
+                    fieldMap.get(store.id).value = warehouse.minimumInventoryQuantity!=0?warehouse.minimumInventoryQuantity:null;
+                }
+            }
+            repartDialog.value=true
+            return fields.value;
+        } catch(error) {
+            console.error('Erreur getRepart:', error);
+        }
+    }
     watch(store.state.dateLivraisons,()=>{
         for(let date in store.state.dateLivraisons){
             dateObject.value={
@@ -1520,8 +1612,7 @@
         }
     }
     function chartData1(marque) {
-        // console.log(marque);
-        
+       
         const colorPalette = [
             "#FF6384", "#36A2EB", "#FFCE56", "#4BC0C0", "#9966FF",
             "#FF9F40", "#E7E9ED", "#FF6B6B", "#6BCB77", "#FFD93D",
@@ -1549,7 +1640,6 @@
             tabQte.push(qte),
             qte=0
         }
-        // console.log({tabTheme:tab,colorTab:colorTab,tabQte:tabQte});
         
         return {tabTheme:tab,colorTab:colorTab,tabQte:tabQte}
     }
@@ -1567,7 +1657,6 @@
         for (let theme in store.state.articles[store.state.marque]){
             for(let ref in store.state.articles[store.state.marque][theme]){
                 if(ref==rechercherArticle.value){
-                    // console.log(Object.keys(store.state.articles[store.state.marque][theme][ref])[0])
                     selectArticle(store.state.articles[store.state.marque][theme][ref][Object.keys(store.state.articles[store.state.marque][theme][ref])[0]],theme,ref)
                     rechercherArticle.value=''
                     rechercherArticleStatut.value={statut:false}
@@ -1586,7 +1675,6 @@
                                 
                             }
                         }
-                        // console.log(articleToAdd.value);
                         
                         articleToAddTabFilter.value.push(articleToAdd.value[cab])
                         addArticle()
@@ -1716,9 +1804,9 @@
             return matchRecherche && matchFournisseur && matchMarque && matchSaison;
         });
         
-        // console.log("Éléments filtrés :", itemsCommandesFournFiltred.value.length);
     }, { deep: true });
     let numcommande=ref()
+    let addArticles=ref(false)
     async function getCommandeFournisseur(refInterne,marque){
         let url=    `https://my.edisac.com/api/fournisseur`
         let config = {
@@ -1733,8 +1821,8 @@
             achat.value.file=response.data.file
             panel.value=[0]
             noOrderGetted.value=false
+            addArticles.value=true
             getArticles(Array.of(marque))
-           
         }else{
             // fripeNotExist.value=true
         }
@@ -1846,7 +1934,7 @@
         };
         return   axios.request(config)
         .then((response) => {
-            
+            addArticles.value=false
             if(response.data.success){
                 achat.value.articles=response.data.data
                 noOrderGetted.value=false
@@ -1863,8 +1951,7 @@
             if(marquesItems(achat.value.articles).length>0){
                 getArticles(marquesItems(achat.value.articles))
             }
-            // console.log(response.data);
-            
+           
             
         })
         .catch((error) => {
@@ -1884,13 +1971,11 @@
         },
         data : data
         }
-        // console.log(data);
         
         return axios.request(config)
         .then((response) => { 
             repartEdited.value=[]
             if(!achat.value.file){
-                // itemsCommandesFournFiltred.value.push(response.data)
                 itemsCommandesFourn.value.push(response.data)
             }
             
@@ -1911,11 +1996,9 @@
         },
         data : data
         }
-        // console.log(data);
-        
+       
         return axios.request(config)
         .then((response) => { 
-            // console.log(response.data);
             updateExportDateQte()
         })
         .catch((error) => {
@@ -1923,8 +2006,6 @@
         });
     }
     function checkingLogIn(){
-        // console.log(store.state.user);
-        
         let data = JSON.stringify({
             "username": store.state.user.username,
             "password": mdpSaisie.value
@@ -1942,7 +2023,6 @@
 
     axios.request(config)
     .then((response) => {
-        // console.log(response.data);
         if(response.data.statut=='connected'){
             validerProposition(fabricantToValidate.value)
             authentification.value=false
@@ -1953,7 +2033,6 @@
     .catch((error) => {
         //console.log(error);
     });
-    //  validerProposition(fabricant)
     }
     
     onMounted(()=>{
