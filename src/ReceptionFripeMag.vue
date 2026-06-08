@@ -623,7 +623,7 @@ async  function validerArticles(){
             photos:store.state.photoLinks.id
         },
         termine:false,
-        token:store.state.user.token,
+        // token:store.state.user.token,
         user:store.state.user
         
     }

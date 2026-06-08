@@ -86,10 +86,14 @@ import {createStore}  from 'vuex'
             signature:{exist:false,link:'',file:''}
           },
           dateLivraisons:["20251013"],
-          marque:"731"
+          marque:"731",
+          ip:''
         }
     },
     mutations: {
+        setClientIP(state,payload){
+          state.ip=payload
+        } ,
         setTokenY2(state,payload){
           state.token_y2=payload
         } ,

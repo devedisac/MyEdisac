@@ -207,27 +207,24 @@
         </template>
         </v-card>
       </v-dialog>
-    <!-- </div>  -->
-    <!-- <div class="text-center pa-4"> -->
       <v-dialog v-model="dialogSolde" width="auto">
         <v-card max-width="400" prepend-icon="$error"
-        :text="`La référence ${props.references[Object.keys(props.references)[0]].reference_y2} est en solde, selectionnez les démarque à suprrimer SVP!`"
+        :text="`La référence ${props.references[Object.keys(props.references)[0]].reference_y2} est en solde, selectionnez les démarques à suprrimer SVP!`"
         title="Suppression soldes"
         >
         <v-row>
-            <v-checkbox label="D1" v-model="d1" style="margin-left: 20%;" ></v-checkbox>
+            <v-checkbox label="VP" v-model="vp" style="margin-left: 20%;" ></v-checkbox>
+            <v-checkbox label="D1" v-model="d1"  ></v-checkbox>
             <v-checkbox label="D2" v-model="d2" ></v-checkbox> 
             <v-checkbox label="D3" v-model="d3" ></v-checkbox>
             <v-checkbox label="OT" v-model="ot" ></v-checkbox>
         </v-row>
         <template v-slot:actions>
-            <v-btn color="red" text="Annuler" @click="dialogFinale = false;dialogFinale=false"></v-btn>
+            <v-btn color="red" text="Annuler" @click="dialogSolde = false;dialogFinale=false"></v-btn>
             <v-btn color="green" text="Valider" @click="deletePromo();dialogSolde = false;dialogFinale=true"></v-btn>
         </template>
         </v-card>
       </v-dialog>
-    <!-- </div>  -->
-    <!-- <div class="text-center pa-4"> -->
       <v-dialog
         v-model="imageDialog"
         width="600"
@@ -259,6 +256,7 @@
   const repart=ref(false)
   const dialogFinale=ref(false)
   const PrixAchat=ref('')
+  let vp=ref(false)
   let d1=ref(false)
   let d2=ref(false)
   let d3=ref(false)
@@ -477,7 +475,7 @@
 
 
   const deletePromo= async ()=>{
-    let solde=(d1.value||d2.value||d3.value||ot.value)?{d1:d1.value?'d1':false,d2:d2.value?'d2':false,d3:d3.value?'d3':false,ot:ot.value?'ot':false}:false
+    let solde=(vp.value||d1.value||d2.value||d3.value||ot.value)?{vp:vp.value?'vp':false,d1:d1.value?'d1':false,d2:d2.value?'d2':false,d3:d3.value?'d3':false,ot:ot.value?'ot':false}:false
     let data = {articles:props.references,solde:solde,user:store.state.user}
     let config = {
     method: 'post',
@@ -492,6 +490,7 @@
     .then((response) => { 
       if(response){
         store.commit('deletePromo',{marque:props.references[Object.keys(props.references)[0]].code_marque,theme:props.references[Object.keys(props.references)[0]].code_theme,reference:props.references[Object.keys(props.references)[0]].reference_y2})
+        vp.value=false;
         d1.value=false;
         d2.value=false;
         d3.value=false;

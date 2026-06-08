@@ -18,6 +18,9 @@ import VirtualTable from '@/components/PivotInfo.vue';
 import Crosspoint from "@/components/Crosspoint.vue";
 import Statistiques from "@/components/Statistiques.vue";
 import Home from "@/components/Home.vue";
+import FripeReponse from "@/components/FripeReponse.vue";
+import store from "@/store";
+
 const routes=[
   
   {path:'/' , name: 'login',component : Login},
@@ -38,6 +41,7 @@ const routes=[
   {path:'/crm' ,name: 'Statistics', component : Stats},
   {path:'/table' ,name: 'Table', component : VirtualTable},
   {path:'/crp' ,name: 'Table', component : Crosspoint},
+  {path:'/friperesponse' ,name: 'FripeReponse', component : FripeReponse},
   {path:'/statistiques' ,name: 'Statistiques', component : Statistiques},
   {path: '/:pathMatch(.*)*', name: 'NotFound', component: Login}
   ]
@@ -55,8 +59,8 @@ router.beforeEach(async (to, from, next) => {
     
     // Stocker dans les meta de la route
     to.meta.clientIP = data.ip
-    //console.log(data);
-    
+    // console.log(data);
+    store.commit('setClientIP',data.ip)
     // Ou dans le store si vous en avez un
     // store.commit('setClientIP', data.ip)
   } catch (error) {
