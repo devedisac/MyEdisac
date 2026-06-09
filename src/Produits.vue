@@ -65,8 +65,8 @@
     let config = {
       method: 'post',
       maxBodyLength: Infinity,
-      // url: 'https://my.edisac.com/api/scheduledTasksY2',
-      url: 'http://localhost:8282/apimyedisac/scheduledTasksY2',
+      url: 'https://my.edisac.com/api/scheduledTasksY2',
+      // url: 'http://localhost:8282/apimyedisac/scheduledTasksY2',
       headers: { 
           'Content-Type': 'application/json'
         },
