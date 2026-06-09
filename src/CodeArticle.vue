@@ -428,12 +428,12 @@
   })
   async function validerArticles () {
     let referenceCol=props.references[Object.keys(props.references)[0]]
-    let data = {articles:{...store.state.articles[referenceCol.code_marque][referenceCol.code_theme][referenceCol.reference_y2]},isChanged:isChanged.value}
+    let data = {articles:{...store.state.articles[referenceCol.code_marque][referenceCol.code_theme][referenceCol.reference_y2]},isChanged:isChanged.value,user:store.state.user}
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
-    url: 'https://my.edisac.com/api/articles',
-    // url: 'http://localhost:8282/apimyedisac/articles',
+    // url: 'https://my.edisac.com/api/articles',
+    url: 'http://localhost:8282/apimyedisac/articles',
     headers: { 
         'Content-Type': 'application/json'
     },
@@ -587,7 +587,7 @@
     // console.log(props.references[Object.keys(props.references)[0]].value);
     // visiblefunction()
     isChanged.value=false
-    console.log(isChanged.value);
+    // console.log(isChanged.value);
     
     refreshPeriodePromo()
     

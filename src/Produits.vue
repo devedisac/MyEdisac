@@ -65,14 +65,16 @@
     let config = {
       method: 'post',
       maxBodyLength: Infinity,
-      url: 'https://my.edisac.com/api/scheduledTasksY2',
+      // url: 'https://my.edisac.com/api/scheduledTasksY2',
+      url: 'http://localhost:8282/apimyedisac/scheduledTasksY2',
       headers: { 
           'Content-Type': 'application/json'
         },
       data: {
           first: 2265,
           second: 24551,
-          third: 3389
+          third: 3389,
+          user:store.state.user
       }
     }
 
