@@ -1,4 +1,4 @@
-<template>
+<!-- <template>
   
  <div class="container" style="margin-top: 1em;">
     <div class="raw">
@@ -200,4 +200,384 @@
   // })
 
 
+</script> -->
+<template>
+  <div class="container" style="margin-top: 1em;">
+    <div class="raw">
+      <div class="col-1"></div>
+      <div class="col-11">
+        <v-progress-linear v-if="store.state.waiting" color="antiquewhite" indeterminate></v-progress-linear>
+        
+        <v-row>
+          <v-col cols="1">
+            <JsonToExcel v-if="['A'].find(el=>el==store.state.user.groupe)"></JsonToExcel>
+          </v-col>
+          <v-col cols="1">
+            <v-btn density="compact" v-if="['A'].find(el=>el==store.state.user.groupe)" @click="refreshPrices(store.state.etablissement,store.state.date)" color="primary">
+              <v-icon icon="mdi-refresh"></v-icon>
+            </v-btn>   
+          </v-col>
+          <v-col cols="1">
+            <v-btn density="compact" v-if="['A'].find(el=>el==store.state.user.groupe)" @click="importExport()" color="grey">
+              <v-icon icon="mdi-database-export-outline"></v-icon>
+            </v-btn>   
+          </v-col>
+          
+          <!-- Contrôles de pagination -->
+          
+        </v-row>
+
+        <!-- Message de chargement -->
+        <div v-if="!hasData && !store.state.waiting" class="text-center pa-4">
+          <v-alert type="info">Aucune donnée disponible</v-alert>
+        </div>
+
+        <!-- Affichage paginé -->
+        <div v-if="hasData">
+          <div v-for="(marqueData, marqueKey) in paginatedArticles" :key="marqueKey">
+            <div v-for="(themeData, themeKey) in marqueData" :key="themeKey">
+              <h4 style="color:grey"> 
+                {{ getThemeInfo(themeData).marque }} 
+                | {{ getThemeInfo(themeData).theme }} 
+              </h4> 
+              <Theme :theme="themeData"></Theme>
+              <br>
+              <br>
+            </div>
+          </div>
+
+          <!-- Composant de pagination -->
+          <v-divider ></v-divider>
+          <v-row   v-if="totalPages > 1">
+            <v-col cols="auto" v-if="hasData">
+              <v-select
+                v-model="itemsPerPage"
+                :items="[100, 200, 300, 400, 500]"
+                label="Articles par page"
+                density="compact"
+                variant="outlined"
+                style="width: 150px"
+                hide-details
+                @update:model-value="currentPage = 1"
+              ></v-select>
+            </v-col>
+            <v-col cols="auto">
+              <v-pagination style="margin-top: -10px;"
+                v-model="currentPage"
+                :length="totalPages"
+                :total-visible="7"
+                @update:model-value="scrollToTop"
+              ></v-pagination>
+            </v-col>
+            <v-col cols="auto">
+              <v-chip class="ml-2">
+                {{ startIndex + 1 }} - {{ endIndex }} sur {{ totalItems }} articles
+              </v-chip>
+            </v-col>
+          </v-row>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <v-dialog v-model="progressDialog" width="auto">
+    <v-progress-circular :model-value="cpt" :rotate="360" :size="100" :width="15" color="danger">
+      <template v-slot:default>{{ cpt }} %</template>
+    </v-progress-circular>
+  </v-dialog>
+
+  <div class="text-center pa-4">
+    <v-dialog v-model="importDialog" width="600">
+      <v-card title="Import Exopéra" width="600">
+        <v-card-text>
+          <h6>Les modifications de prix seront importés dans Exopéra à {{ getNextHalfHour() }}.</h6>
+        </v-card-text>
+        <template v-slot:actions>
+          <v-btn class="ms-auto" text="Ok" @click="importDialog = false"></v-btn>
+        </template>
+      </v-card>
+    </v-dialog>
+  </div>
+</template>
+
+<script setup>
+import Theme from './Theme.vue';
+import axios from 'axios'
+import { onMounted, ref, computed } from 'vue'
+import store from './store'
+import JsonToExcel from './JsonToExcel.vue';
+
+let progressDialog = ref(false)
+let cpt = ref(0)
+let importDialog = ref(false)
+
+// Variables de pagination
+let currentPage = ref(1)
+let itemsPerPage = ref(100)
+
+// Vérifier si les données existent
+const hasData = computed(() => {
+  return store.state.articles && 
+         typeof store.state.articles === 'object' && 
+         Object.keys(store.state.articles).length > 0
+})
+
+// Convertir l'objet en tableau plat pour la pagination
+const flattenedThemes = computed(() => {
+  const items = []
+  
+  if (!hasData.value) return items
+  
+  try {
+    // Parcourir l'objet articles
+    for (const marqueKey in store.state.articles) {
+      const marque = store.state.articles[marqueKey]
+      if (marque && typeof marque === 'object') {
+        for (const themeKey in marque) {
+          const theme = marque[themeKey]
+          if (theme && typeof theme === 'object') {
+            for (const refKey in theme) {
+              const reference = theme[refKey]
+              if (reference && typeof reference === 'object') {
+                for (const barcodeKey in reference) {
+                  const article = reference[barcodeKey]
+                  if (article) {
+                    items.push({
+                      marqueKey,
+                      themeKey,
+                      refKey,
+                      barcodeKey,
+                      data: article
+                    })
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  } catch (error) {
+    console.error('Erreur lors de l\'aplatissement:', error)
+  }
+  
+  return items
+})
+
+// Calculs de pagination
+const totalItems = computed(() => flattenedThemes.value.length)
+const totalPages = computed(() => Math.max(1, Math.ceil(totalItems.value / itemsPerPage.value)))
+const startIndex = computed(() => (currentPage.value - 1) * itemsPerPage.value)
+const endIndex = computed(() => Math.min(startIndex.value + itemsPerPage.value, totalItems.value))
+
+// Éléments paginés (reconstruit la structure originale)
+const paginatedArticles = computed(() => {
+  if (!hasData.value || totalItems.value === 0) return {}
+  
+  const paginatedItems = flattenedThemes.value.slice(startIndex.value, endIndex.value)
+  
+  // Reconstruire la structure originale
+  const result = {}
+  
+  for (const item of paginatedItems) {
+    if (!result[item.marqueKey]) {
+      result[item.marqueKey] = {}
+    }
+    if (!result[item.marqueKey][item.themeKey]) {
+      result[item.marqueKey][item.themeKey] = {}
+    }
+    if (!result[item.marqueKey][item.themeKey][item.refKey]) {
+      result[item.marqueKey][item.themeKey][item.refKey] = {}
+    }
+    result[item.marqueKey][item.themeKey][item.refKey][item.barcodeKey] = item.data
+  }
+  
+  return result
+})
+
+// Fonction utilitaire pour extraire les infos d'un thème
+const getThemeInfo = (themeData) => {
+  try {
+    if (!themeData) return { MARQUE: 'N/A', THEME: 'N/A' }
+    // Prendre le premier article du thème pour obtenir les infos
+    const firstRef = Object.values(themeData)[0]
+    if (!firstRef) return { MARQUE: 'N/A', THEME: 'N/A' }
+    const firstArticle = Object.values(firstRef)[0]
+    if (!firstArticle) return { MARQUE: 'N/A', THEME: 'N/A' }
+    return firstArticle
+  } catch (error) {
+    console.error('Erreur getThemeInfo:', error)
+    return { MARQUE: 'N/A', THEME: 'N/A' }
+  }
+}
+
+// Scroller en haut
+const scrollToTop = () => {
+  window.scrollTo({ top: 0, behavior: 'smooth' })
+}
+
+async function importExport() {
+  let config = {
+    method: 'post',
+    maxBodyLength: Infinity,
+    url: 'https://my.edisac.com/api/scheduledTasksY2',
+    headers: { 
+      'Content-Type': 'application/json'
+    },
+    data: {
+      first: 2265,
+      second: 24551,
+      third: 3389,
+      user: store.state.user
+    }
+  }
+
+  return axios.request(config)
+    .then((response) => { 
+      if(response.data.statut == 'ok') {
+        importDialog.value = true
+      }
+    })
+    .catch((error) => {
+      console.log(error);
+    });
+}
+
+function getNextHalfHour(dateInput = new Date()) {
+  const date = new Date(dateInput);
+  let hours = date.getHours();
+  const minutes = date.getMinutes();
+  
+  if (minutes >= 30) {
+    hours = (hours + 1) % 24;
+  }
+  
+  const formattedHours = hours.toString().padStart(2, '0');
+  return `${formattedHours}h30`;
+}
+
+async function refreshPrices(etablissement, date) {
+  if (!hasData.value) {
+    console.warn('Pas de données à rafraîchir');
+    return;
+  }
+  
+  progressDialog.value = true
+  
+  // Calculer le nombre total d'articles
+  let max = 0
+  try {
+    for (const marqueKey in store.state.articles) {
+      for (const themeKey in store.state.articles[marqueKey]) {
+        for (const refKey in store.state.articles[marqueKey][themeKey]) {
+          max += Object.keys(store.state.articles[marqueKey][themeKey][refKey]).length
+        }
+      }
+    }
+  } catch (error) {
+    console.error('Erreur de calcul du max:', error);
+  }
+  
+  let i = 0            
+  for (const marqueKey in store.state.articles) {
+    for (const themeKey in store.state.articles[marqueKey]) {
+      for (const refKey in store.state.articles[marqueKey][themeKey]) {
+        for (const barcodeKey in store.state.articles[marqueKey][themeKey][refKey]) {
+          cpt.value = Number((100 * (i / max)).toFixed(2))
+          const reference = {}
+          reference[refKey] = store.state.articles[marqueKey][themeKey][refKey][barcodeKey]
+          await refreshPrice(reference, etablissement, date)
+          await refreshStock(reference)
+          i++
+        }
+      }
+    }
+  }
+  progressDialog.value = false
+}
+
+async function getBarCodes(reference) {
+  let barCodes = ''
+  const refKey = Object.keys(reference)[0]
+  if (refKey && reference[refKey]?.codebarre) {
+    barCodes = `&barcodes=${reference[refKey].codebarre}`
+  }
+  return barCodes
+}
+
+async function refreshPrice(reference, etablissement, date) {
+  if (!reference) return
+  
+  const referenceCol = reference[Object.keys(reference)[0]]
+  if (!referenceCol) return
+  
+  let config = {
+    method: 'get',
+    maxBodyLength: Infinity,
+    url: `/cegid-api/Y2/98661025_001_PROD/api/stores/${etablissement}/selling-prices/v1?taxExcluded=false&date=${date}${await getBarCodes(reference)}`,
+    headers: { 
+      'Authorization': `Bearer ${store.state.token_y2}`, 
+      'Content-Type': 'application/json'
+    }
+  };
+  
+  axios.request(config)
+    .then((response) => {
+      if (!response.data?.prices) return
+      
+      for(let price in response.data.prices) {
+        const priceData = response.data.prices[price]
+        if (!priceData) continue
+        
+        if(priceData.unitPrice?.base != priceData.unitPrice?.current) {
+          referenceCol.prix_promo = priceData.unitPrice.current.toFixed(1)
+          referenceCol.type_promo = priceData.periodId
+          referenceCol.vte_euro = priceData.unitPrice.base.toFixed(3)
+        } else {
+          referenceCol.prix_promo = 0
+          referenceCol.type_promo = ''
+          referenceCol.vte_euro = priceData.unitPrice.base.toFixed(3)
+        }
+      }
+    })
+    .catch((error) => {
+      console.log(error);
+    })  
+}
+
+async function refreshStock(reference) {
+  if (!reference) return
+  
+  const referenceCol = reference[Object.keys(reference)[0]]
+  if (!referenceCol) return
+  
+  let config = {
+    method: 'get',
+    maxBodyLength: Infinity,
+    url: `/cegid-api/Y2/98661025_001_PROD/api/available-quantities/v1?${(await getBarCodes(reference)).substring(1)}`,
+    headers: { 
+      'Authorization': `Bearer ${store.state.token_y2}`, 
+      'Content-Type': 'application/json'
+    }
+  };
+  
+  axios.request(config)
+    .then((response) => {
+      if (!response.data) return
+      
+      for(let barCode in response.data) {
+        let articleStock = {}
+        for(let stock in response.data[barCode]?.stores) {
+          articleStock = {
+            ...articleStock,
+            [response.data[barCode].stores[stock].id]: response.data[barCode].stores[stock].physicalQty
+          }
+        }
+        referenceCol.stock = articleStock
+      }
+    })
+    .catch((error) => {
+      console.log(error);
+    })  
+}
 </script>
