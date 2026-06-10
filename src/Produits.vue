@@ -250,7 +250,7 @@
           <v-divider ></v-divider>
           <v-row   v-if="totalPages > 1">
             <v-col cols="auto" v-if="hasData">
-              <v-select
+              <!-- <v-select
                 v-model="itemsPerPage"
                 :items="[100, 200, 300, 400, 500]"
                 label="Articles par page"
@@ -259,18 +259,37 @@
                 style="width: 150px"
                 hide-details
                 @update:model-value="currentPage = 1"
-              ></v-select>
+              ></v-select> -->
+              <v-speed-dial location="top center" transition="fade-transition" v-if="hasData">
+                <template v-slot:activator="{ props: activatorProps }">
+                  <v-fab
+                    v-bind="activatorProps"
+                    size="x-small"
+                    icon="$vuetify"
+                  >{{ itemsPerPage }}
+                </v-fab>
+                </template>
+                
+                <v-btn rounded="circle" v-for="(page,index) in [100, 200, 300, 400, 500]" :key="index"
+                @click="itemsPerPage=page">{{ page }}
+
+                </v-btn>
+                
+              </v-speed-dial>
             </v-col>
             <v-col cols="auto">
               <v-pagination style="margin-top: -10px;"
                 v-model="currentPage"
                 :length="totalPages"
                 :total-visible="7"
+                rounded="circle"
+                size="small"
                 @update:model-value="scrollToTop"
               ></v-pagination>
             </v-col>
             <v-col cols="auto">
-              <v-chip class="ml-2">
+              <v-chip class="ml-2" size="small">
+
                 {{ startIndex + 1 }} - {{ endIndex }} sur {{ totalItems }} articles
               </v-chip>
             </v-col>
