@@ -386,16 +386,16 @@
         //console.log(error);
         })  
     }
-    watch(
-        () => store.state.etablissement,
-        (newValue, oldValue) => {
-            refreshPrices(store.state.itemsEtablissemnt.etabDEPO.etabliss.includes(store.state.etablissement)?'WEDI':store.state.etablissement, new Date().toISOString().split('T')[0])
-            // refreshPeriodePromo()
-            console.log('test');
+    // watch(
+    //     () => store.state.etablissement,
+    //     (newValue, oldValue) => {
+    //         refreshPrices(store.state.itemsEtablissemnt.etabDEPO.etabliss.includes(store.state.etablissement)?'WEDI':store.state.etablissement, new Date().toISOString().split('T')[0])
+    //         // refreshPeriodePromo()
+    //         // console.log('test');
             
-        },
-        { deep: true } // Important pour surveiller les changements dans l'objet
-    )
+    //     },
+    //     { deep: true } // Important pour surveiller les changements dans l'objet
+    // )
     function setDate(date){
         store.commit('setDate',date) 
     }
