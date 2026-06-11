@@ -391,26 +391,11 @@
         (newValue, oldValue) => {
             refreshPrices(store.state.itemsEtablissemnt.etabDEPO.etabliss.includes(store.state.etablissement)?'WEDI':store.state.etablissement, new Date().toISOString().split('T')[0])
             // refreshPeriodePromo()
+            console.log('test');
+            
         },
         { deep: true } // Important pour surveiller les changements dans l'objet
     )
-    // const getData=()=>{
-        // itemsmarques=computed(()=>{
-        //     return store.state.marques
-        // })
-        // itemsThemes=computed(()=>{
-        //     return store.state.themes
-        // })
-        // itemsRayons=computed(()=>{
-        //     return store.state.rayons
-        // })
-        // itemsFamilles=computed(()=>{
-        //     return store.state.familles
-        // })
-        // itemsSousFamilles=computed(()=>{
-        //     return store.state.sousFamilles
-        // })
-        // }
     function setDate(date){
         store.commit('setDate',date) 
     }

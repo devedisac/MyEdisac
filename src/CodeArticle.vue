@@ -39,7 +39,7 @@
           <td>€<input type="text" id="name" name="name"  :value="props.references[Object.keys(props.references)[0]].vte_euro" @change.prevent="updatePrix($event.target.value)" size="4"  /></td>
         </tr>
         <tr>
-          <td width="100" class="iconrefresh" @click="refreshPrices()">
+          <td width="100" class="iconrefresh" @click="refreshPrices(store.state.etablissement,store.state.date)">
             <v-icon color="primary" class="iconrefresh" icon="mdi-refresh"  ></v-icon>
           </td>
           <td colspan="20" style="text-align:left">
@@ -98,7 +98,7 @@
                     :repart 
                     v-model="visible" 
                     :visiblefunction 
-                    @isChangedCol="(value)=>{;console.log(value);isChanged=value}"
+                    @isChangedCol="(value)=>{isChanged=value}"
                     @photo_name="(name)=>{photo_name=name}"
                   >
                   </Color>
@@ -509,12 +509,14 @@
     return barCodes
   }
   
-  async function refreshPrices(){
+  async function refreshPrices(etablissement,date){
+    periodProperties.value=''
+    // isChanged.value.promo=false
     let referenceCol= props.references[Object.keys(props.references)[0]]
     let config = {
       method: 'get',
       maxBodyLength: Infinity,
-      url: `/cegid-api/Y2/98661025_001_PROD/api/stores/${store.state.etablissement}/selling-prices/v1?taxExcluded=false&date=${store.state.date}${ await getBarCodes()}`, //
+      url: `/cegid-api/Y2/98661025_001_PROD/api/stores/${etablissement}/selling-prices/v1?taxExcluded=false&date=${date}${ await getBarCodes()}`, //
       
       
       headers: { 
@@ -522,45 +524,81 @@
         'Content-Type': 'application/json'
       }
     };
-    // console.log(config.url);
     axios.request(config)
     .then((response) => {
       for( let price in response.data.prices){
-        // if(response.data.prices[price].periodId!=store.state.articles[referenceCol.code_marque][referenceCol.code_theme][referenceCol.reference_y2][response.data.prices[price].barcode].type_promo){
-          if(response.data.prices[price].unitPrice.base!=response.data.prices[price].unitPrice.current){
-            store.state.articles[referenceCol.code_marque][referenceCol.code_theme][referenceCol.reference_y2][response.data.prices[price].barcode].prix_promo=response.data.prices[price].unitPrice.current.toFixed(1)
-            store.state.articles[referenceCol.code_marque][referenceCol.code_theme][referenceCol.reference_y2][response.data.prices[price].barcode].type_promo=response.data.prices[price].periodId
-            store.state.articles[referenceCol.code_marque][referenceCol.code_theme][referenceCol.reference_y2][response.data.prices[price].barcode].vte_euro=response.data.prices[price].unitPrice.base.toFixed(3)
-          }else{
-            store.state.articles[referenceCol.code_marque][referenceCol.code_theme][referenceCol.reference_y2][response.data.prices[price].barcode].prix_promo=0
-            store.state.articles[referenceCol.code_marque][referenceCol.code_theme][referenceCol.reference_y2][response.data.prices[price].barcode].type_promo=''
-            store.state.articles[referenceCol.code_marque][referenceCol.code_theme][referenceCol.reference_y2][response.data.prices[price].barcode].vte_euro=response.data.prices[price].unitPrice.base.toFixed(3)
-          }
-        // }
+        if(response.data.prices[price].unitPrice.base!=response.data.prices[price].unitPrice.current){
+          store.state.articles[referenceCol.code_marque][referenceCol.code_theme][referenceCol.reference_y2][response.data.prices[price].barcode].prix_promo=response.data.prices[price].unitPrice.current.toFixed(1)
+          store.state.articles[referenceCol.code_marque][referenceCol.code_theme][referenceCol.reference_y2][response.data.prices[price].barcode].type_promo=response.data.prices[price].periodId
+          store.state.articles[referenceCol.code_marque][referenceCol.code_theme][referenceCol.reference_y2][response.data.prices[price].barcode].vte_euro=response.data.prices[price].unitPrice.base.toFixed(3)
+          refreshPeriodePromoUnit(etablissement,response.data.prices[price].periodId)
+          
+          
+        }else{
+          store.state.articles[referenceCol.code_marque][referenceCol.code_theme][referenceCol.reference_y2][response.data.prices[price].barcode].prix_promo=0
+          store.state.articles[referenceCol.code_marque][referenceCol.code_theme][referenceCol.reference_y2][response.data.prices[price].barcode].type_promo=''
+          store.state.articles[referenceCol.code_marque][referenceCol.code_theme][referenceCol.reference_y2][response.data.prices[price].barcode].vte_euro=response.data.prices[price].unitPrice.base.toFixed(3)
+        }
       }
     })
     .catch((error) => {
       //console.log(error);
     })  
-    refreshPeriodePromo()
+    // console.log(store.state.articles[referenceCol.code_marque][referenceCol.code_theme][referenceCol.reference_y2]);
+    
   }
   watch(
-    () => store.state.etablissement,
-    (newValue, oldValue) => {
-        refreshPeriodePromo()
+    () => [store.state.etablissement, store.state.date],
+    (newValues, oldValues) => {
+        // Vérifier que les tableaux existent
+        if (!newValues || !oldValues) return;
+        
+        const [newEtablissement, newDate] = newValues || [];
+        const [oldEtablissement, oldDate] = oldValues || [];
+        
+        if (newEtablissement && newDate) {
+            refreshPrices(newEtablissement, newDate);
+            // refreshPeriodePromo(newEtablissement)
+        }
     },
-    { deep: true } // Important pour surveiller les changements dans l'objet
+    { immediate: true, deep: true }
   )
   let periodProperties=ref(null)
-  async function refreshPeriodePromo(){
-    for (let bar in props.references){
-      if(props.references[bar].type_promo&&props.references[bar].type_promo!=''){
-          let config = {
+  async function refreshPeriodePromoUnit(etablissement,type_promo){
+    // isChanged.value=true
+    // console.log(isChanged.value);
+    
+    let config = {
+      method: 'get',
+      maxBodyLength: Infinity,
+      url: `/cegid-api/Y2/98661025_001_PROD/api/stores/${etablissement?etablissement:'WEDI'}/price-list-periods/v1/${type_promo}`, //
+      headers: { 
+        'Authorization': `Bearer ${store.state.token_y2}`, 
+        'Content-Type': 'application/json'
+      }
+    };
+    axios.request(config)
+    .then((response) => {
+      if(response.data.id){
+        periodProperties.value=`Uniquement ces couleurs sont en ${response.data.description} du ${response.data.dateRange.startDate.split('T')[0]} au ${response.data.dateRange.endDate.split('T')[0]}`
+        return
+      }
+      
+    })
+    .catch((error) => {
+    })
+  }
+  async function refreshPeriodePromo(etablissement,date){
+    // await refreshPrices(etablissement,date)
+    let referenceCol= props.references[Object.keys(props.references)[0]]
+    for (let bar in  store.state.articles[referenceCol.code_marque][referenceCol.code_theme][referenceCol.reference_y2]){
+      if(store.state.articles[referenceCol.code_marque][referenceCol.code_theme][referenceCol.reference_y2][bar].type_promo
+          &&store.state.articles[referenceCol.code_marque][referenceCol.code_theme][referenceCol.reference_y2][bar].type_promo!=''
+        ){
+        let config = {
           method: 'get',
           maxBodyLength: Infinity,
-          url: `/cegid-api/Y2/98661025_001_PROD/api/stores/${store.state.etablissement}/price-list-periods/v1/${props.references[bar].type_promo}`, //
-          
-          
+          url: `/cegid-api/Y2/98661025_001_PROD/api/stores/${etablissement?etablissement:'WEDI'}/price-list-periods/v1/${store.state.articles[referenceCol.code_marque][referenceCol.code_theme][referenceCol.reference_y2][bar].type_promo}`, //
           headers: { 
             'Authorization': `Bearer ${store.state.token_y2}`, 
             'Content-Type': 'application/json'
@@ -584,12 +622,9 @@
 
 
   onMounted(() => {
-    // console.log(props.references[Object.keys(props.references)[0]].value);
-    // visiblefunction()
+
     isChanged.value=false
-    // console.log(isChanged.value);
-    
-    refreshPeriodePromo()
+    refreshPrices(store.state.itemsEtablissemnt.etabDEPO.etabliss.includes(store.state.etablissement)?'WEDI':store.state.etablissement,store.state.date)
     
   })
   onUpdated(() => {

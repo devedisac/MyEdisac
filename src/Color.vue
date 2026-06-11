@@ -18,7 +18,7 @@
         <td>
             <select name="collections" id="collections" v-model="codebarre.collection" @change="updateCollection($event.target.value)"  >
                 <option >{{codebarre.collection}}</option>
-                <option  v-for="key in collections">{{key}}</option>
+                <option  v-for="key in collections.filter(el=>el!=codebarre.collection)">{{key}}</option>
             </select>
         </td>
         <td  class="filiale"  v-for="el in etabDEPO.etabliss " :key="el" > {{ codebarre.stock[el]?codebarre.stock[el]:'' }}</td>

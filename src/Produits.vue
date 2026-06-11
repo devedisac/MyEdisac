@@ -202,7 +202,7 @@
 
 </script> -->
 <template>
-  <div class="container" style="margin-top: 1em;">
+  <div class="container" style="margin-top: 1em;" v-if="['A'].find(el=>el==store.state.user.groupe)">
     <div class="raw">
       <div class="col-1"></div>
       <div class="col-11">
@@ -220,6 +220,11 @@
           <v-col cols="1">
             <v-btn density="compact" v-if="['A'].find(el=>el==store.state.user.groupe)" @click="importExport()" color="grey">
               <v-icon icon="mdi-database-export-outline"></v-icon>
+            </v-btn>   
+          </v-col>
+          <v-col cols="1">
+            <v-btn density="compact" v-if="['A'].find(el=>el==store.state.user.groupe)" @click="promoFilter()" color="orange">
+              <v-icon icon="mdi-filter"></v-icon>
             </v-btn>   
           </v-col>
           
@@ -270,11 +275,10 @@
                 </v-fab>
                 </template>
                 
-                <v-btn rounded="circle" v-for="(page,index) in [100, 200, 300, 400, 500]" :key="index"
-                @click="itemsPerPage=page">{{ page }}
-
+                <v-btn rounded="circle" 
+                  v-for="(page,index) in [100, 200, 300, 400, 500]" :key="index"
+                  @click="itemsPerPage=page">{{ page }}
                 </v-btn>
-                
               </v-speed-dial>
             </v-col>
             <v-col cols="auto">
@@ -434,7 +438,23 @@ const getThemeInfo = (themeData) => {
 const scrollToTop = () => {
   window.scrollTo({ top: 0, behavior: 'smooth' })
 }
-
+async function promoFilter(){
+  try {
+    for (const marqueKey in store.state.articles) {
+      for (const themeKey in store.state.articles[marqueKey]) {
+        for (const refKey in store.state.articles[marqueKey][themeKey]) {
+          for (const barKey in store.state.articles[marqueKey][themeKey][refKey]) {
+            if(store.state.articles[marqueKey][themeKey][refKey][barKey].type_promo==''){
+              delete store.state.articles[marqueKey][themeKey][refKey][barKey]
+            }
+          }
+        }
+      }
+    }
+  } catch (error) {
+    console.error('Erreur de calcul du max:', error);
+  }
+}
 async function importExport() {
   let config = {
     method: 'post',
