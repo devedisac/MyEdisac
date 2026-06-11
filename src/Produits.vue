@@ -223,7 +223,7 @@
             </v-btn>   
           </v-col>
           <v-col cols="1">
-            <v-btn density="compact" v-if="['A'].find(el=>el==store.state.user.groupe)" @click="promoFilter()" color="orange">
+            <v-btn density="compact" v-if="store.state.user.username=='m.benhamada'" @click="promoFilter()" color="orange">
               <v-icon icon="mdi-filter"></v-icon>
             </v-btn>   
           </v-col>

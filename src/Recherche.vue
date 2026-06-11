@@ -311,13 +311,13 @@
     }
     async function refreshPrices(etablissement,date){    
         for(let marque in store.state.articles){
-        for (let theme in store.state.articles[marque]){
-            for (let ref in store.state.articles[marque][theme]){
-                await refreshPrice(store.state.articles[marque][theme][ref],etablissement,date)
-                await refreshStock(store.state.articles[marque][theme][ref])
-                // await refreshPeriodePromo(store.state.articles[marque][theme][ref],etablissement)
+            for (let theme in store.state.articles[marque]){
+                for (let ref in store.state.articles[marque][theme]){
+                    await refreshPrice(store.state.articles[marque][theme][ref],etablissement,date)
+                    await refreshStock(store.state.articles[marque][theme][ref])
+                    // await refreshPeriodePromo(store.state.articles[marque][theme][ref],etablissement)
+                }
             }
-        }
         }
     }
     async function getBarCodes(reference){
