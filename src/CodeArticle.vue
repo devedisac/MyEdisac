@@ -50,7 +50,7 @@
           <td colspan="20"></td>
         </tr>
         <tr >
-          <td rowspan="30" width="100" valign="top" ><img style="border: 0.1em  solid lightgrey"  @click="imageDialog=true;srcImage=`https://www.edisac.com/images/article_la/${photo_name}`"  :src="`${photo_name?'https://www.edisac.com/images/article_la/'+photo_name:'https://www.edisac.com/images/article_la/nopic2.gif'}`" alt="Italian Trulli" width="100%" height="100%">
+          <td rowspan="30" width="100" valign="top" ><img style="border: 0.1em  solid lightgrey"  @click="imageDialog=true;srcImage=`https://www.edisac.com/images/article_la/${photo_name}`"  :src="`${photo_name?'https://www.edisac.com/images/article_la/'+photo_name:'https://www.edisac.com/images/article_la/nopic2.gif'}`" alt="Italian Trulli" max-width="200px" width="100%" height="100%">
               <v-btn   
                 color="primary" 
                 v-if="isChanged.promo"

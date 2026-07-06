@@ -276,6 +276,8 @@
     async function getArticles(){   
         store.commit('updateWaiting')
         store.commit('updateComponent',router.currentRoute.value.name)
+        console.log(filtreParams.value);
+        
         let url=    `https://my.edisac.com/api/articlesdeep`
         let params={
             reference:filtreParams.value.reference?filtreParams.value.reference.trim().toUpperCase():null,
@@ -291,6 +293,8 @@
             enStock:filtreParams.value.enStock?filtreParams.value.enStock:null,
             monStock:filtreParams.value.monStock?filtreParams.value.monStock:null
         }
+        console.log(params);
+        
         let config = {
         method : 'get',
         url : url,

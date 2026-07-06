@@ -8,7 +8,7 @@
         <td class="iconplus" width="50" v-if="!visible&&!visiblefunction" @click="visible=true"><v-icon class="iconplus" icon="mdi-plus" ></v-icon></td>
         <td class="iconplus" width="50" v-if="(visible||visiblefunction)&&codebarre.type_promo==''" @click="visible=false"></td>
         <td class="promo" :style="[codebarre.type_promo=='PBG'?typePromoPBG:typePromo]" v-if="(visible||visiblefunction)&&codebarre.type_promo!=''">{{ `${preciseDiscount(codebarre.prix_promo, codebarre.vte_euro).toFixed(0)}%` }}</td>
-        <td class="promo" v-if="visible||visiblefunction" >
+        <td class="promo" v-if="visible||visiblefunction" @dblclick="getPeriodePromo(codebarre.type_promo)">
         <select class="promo" :style="[codebarre.type_promo=='PBG'?typePromoPBG:typePromo]" @change="addTypePromo($event.target.value)" width="100%">
             <option >{{codebarre.type_promo}}</option>
             <option v-if="typesPromo.length>1" v-for="key in typesPromo">{{key}}</option>
@@ -121,6 +121,11 @@
           </template>
           </v-card>
         </v-dialog>
+        <periode-promo
+        :periodData
+        v-model="dialog">
+
+        </periode-promo>
     </div>
     
 </template>
@@ -128,6 +133,7 @@
     import { ref, watch, computed} from 'vue'
     import store from './store'
     import axios from 'axios'
+import PeriodePromo from './components/PeriodePromo.vue'
     const props= defineProps({
         article :   Object,
         col     :   Object,
@@ -341,6 +347,38 @@
         .catch((error) => {
         });
     }
+    // promotion table
+    
+
+    const periodData = ref()
+    // let dialog=defineModel(false)
+    const dialog = ref(false)
+    async function getPeriodePromo(periode){
+        
+        let config = {
+          method: 'get',
+          maxBodyLength: Infinity,
+          url: `/cegid-api/Y2/98661025_001_PROD/api/price-list-periods/v1/${periode}?fields=StoreExceptions`, //
+          headers: { 
+            'Authorization': `Bearer ${store.state.token_y2}`, 
+            'Content-Type': 'application/json'
+          }
+        };
+        if(periode&&periode!=''){
+            axios.request(config)
+            .then((response) => {
+            if(response.data){
+                periodData.value=response.data
+                dialog.value=true
+            }
+            
+            })
+            .catch((error) => {
+            })
+        }
+        
+      }
+    // 
 </script>
 <style>
 input {
@@ -383,5 +421,10 @@ select {
   font-size: 0.7rem;
   padding: 2px 5px;
 }
-
+.store-table {
+  margin: 0 -16px;
+}
+.w-100 {
+  width: 100%;
+}
 </style>

@@ -209,23 +209,212 @@
         <v-progress-linear v-if="store.state.waiting" color="antiquewhite" indeterminate></v-progress-linear>
         
         <v-row>
-          <v-col cols="1">
-            <JsonToExcel v-if="['A'].find(el=>el==store.state.user.groupe)"></JsonToExcel>
+          <v-col cols="1" title="exporter un fichier Excel">
+            <JsonToExcel  v-if="['A'].find(el=>el==store.state.user.groupe)"></JsonToExcel>
           </v-col>
           <v-col cols="1">
-            <v-btn density="compact" v-if="['A'].find(el=>el==store.state.user.groupe)" @click="refreshPrices(store.state.etablissement,store.state.date)" color="primary">
-              <v-icon icon="mdi-refresh"></v-icon>
+            <v-btn density="compact" title="Mise à jour des données" v-if="['A'].find(el=>el==store.state.user.groupe)" @click="refreshPrices(store.state.etablissement,store.state.date)" color="primary">
+              <v-icon icon="mdi-refresh"  ></v-icon>
             </v-btn>   
           </v-col>
           <v-col cols="1">
-            <v-btn density="compact" v-if="['A'].find(el=>el==store.state.user.groupe)" @click="importExport()" color="grey">
+            <v-btn density="compact" title="Lancer l'import dans Y2" v-if="['A'].find(el=>el==store.state.user.groupe)" @click="importExport()" color="grey">
               <v-icon icon="mdi-database-export-outline"></v-icon>
             </v-btn>   
           </v-col>
           <v-col cols="1">
-            <v-btn density="compact" v-if="store.state.user.username=='m.benhamada'" @click="promoFilter()" color="orange">
-              <v-icon icon="mdi-filter"></v-icon>
-            </v-btn>   
+            <!-- <v-speed-dial
+              v-model="fab"
+              location="right"
+              transition="fade-transition"
+            >
+              <template v-slot:activator="{ props: activatorProps }">
+                <v-btn
+                  v-bind="activatorProps"
+                  icon="mdi-filter-menu-outline"
+                  density="compact"
+                  color="orange"
+                  rounded="1"
+                  style="width: 64px;height: 24px;"
+                > 
+              </v-btn>
+              </template> -->
+              <!-- speed dial promo -->
+              <!-- <v-speed-dial
+                v-model="promoNested"
+                location="bottom"
+                transition="slide-x-reverse-transition"
+              >
+                <template v-slot:activator="{ props: promoActivatorProps }">
+                  <v-btn
+                    v-bind="promoActivatorProps"
+                    density="compact"
+                    color="orange"
+                    rounded="1"
+                    key="promo1"
+                    style="width: 64px;height: 24px;"
+                  >PROMO</v-btn>
+                </template>
+
+                <v-btn v-for="(value,index) in subTypeMap.Promo" :key="index" style="width: 64px;height: 24px;" @click="filterArticles('Promo',value)">{{ value }}</v-btn>
+              </v-speed-dial> -->
+              <!-- speed dial Stock -->
+              <!-- <v-speed-dial
+                v-model="stockNested"
+                location="bottom"
+                transition="slide-x-reverse-transition"
+              >
+                <template v-slot:activator="{ props: stockActivatorProps }">
+                  <v-btn
+                    v-bind="stockActivatorProps"
+                    density="compact"
+                    color="orange"
+                    rounded="1"
+                    style="width: 64px;height: 24px;"
+                  >STOCK</v-btn>
+                </template>
+                <v-btn key="stock1" style="width: 64px;height: 24px;" @click="filterArticles('stock','stock')">Stock</v-btn>
+                <v-btn key="stock2" style="width: 64px;height: 24px;" @click="filterArticles('stock','sans')">Sans</v-btn>
+                <v-btn key="stock3" style="width: 64px;height: 24px;" @click="filterArticles('stock',store.state.etablissement)">{{ store.state.etablissement }}</v-btn>
+              </v-speed-dial> -->
+              <!-- speed dial Collec -->
+              <!-- <v-speed-dial
+                v-model="collecNested"
+                location="bottom"
+                transition="slide-x-reverse-transition"
+              >
+                <template v-slot:activator="{ props: collecActivatorProps }">
+                  <v-btn
+                    v-bind="collecActivatorProps"
+                    density="compact"
+                    
+                    rounded="1"
+                    style="width: 64px;height: 24px;"
+                  >Collec</v-btn>
+                </template>
+                <v-btn v-for="value in subTypeMap.Collec"  style="width: 64px;height: 24px;" @click="filterArticles('collection',value)">{{ value }}</v-btn>
+              </v-speed-dial> -->
+              <!-- speed dial Couleur -->
+              <!-- <v-speed-dial
+                v-model="colorNested"
+                location="bottom"
+                transition="slide-x-reverse-transition"
+              >
+                <template v-slot:activator="{ props: colorActivatorProps }">
+                  <v-btn
+                    v-bind="colorActivatorProps"
+                    density="compact"
+                    
+                    rounded="1"
+                    style="width: 64px;height: 24px;"
+                  >Couleur</v-btn>
+                </template>
+                <v-btn v-for="value in subTypeMap.Couleur"  style="width: 64px;height: 24px;" @click="filterArticles('code_couleur',value)">{{ value }}</v-btn>
+              </v-speed-dial> -->
+              <!-- speed dial Taille -->
+              <!-- <v-speed-dial
+                v-model="tailleNested"
+                location="bottom"
+                transition="slide-x-reverse-transition"
+              >
+                <template v-slot:activator="{ props: tailleActivatorProps }">
+                  <v-btn
+                    v-bind="tailleActivatorProps"
+                    density="compact"
+                    
+                    rounded="1"
+                    style="width: 64px;height: 24px;"
+                  >Taille</v-btn>
+                </template>
+                <v-btn v-for="value in subTypeMap.Taille"  style="width: 64px;height: 24px;" @click="filterArticles('taille',value)">{{ value }}</v-btn>
+              </v-speed-dial> -->
+            <!-- </v-speed-dial> -->
+            
+
+
+
+            <!-- <v-speed-dial
+              v-model="fab"
+              location="right"
+              transition="fade-transition"
+            >
+              <template v-slot:activator="{ props: activatorProps }">
+                <v-btn
+                  v-bind="activatorProps"
+                  icon="mdi-filter-menu-outline"
+                  density="compact"
+                  color="orange"
+                  rounded="1"
+                  style="width: 64px; height: 24px;"
+                ></v-btn>
+              </template>
+
+              <v-menu
+                v-for="group in filterGroups"
+                :key="group.key"
+                location="start"
+                transition="slide-x-reverse-transition"
+              >
+                <template v-slot:activator="{ props: groupActivatorProps }">
+                  <v-btn
+                    v-bind="groupActivatorProps"
+                    density="compact"
+                    :color="group.color || undefined"
+                    rounded="1"
+                    style="width: 64px; height: 24px;"
+                  >{{ group.label }}</v-btn>
+                </template>
+
+                <v-list density="compact">
+                  <v-list-item
+                    v-for="item in group.items"
+                    :key="item.value"
+                    style="min-height: 24px;"
+                    @click="filterArticles(item.field, item.value)"
+                  >
+                    <v-list-item-title style="font-size: 12px;">{{ item.label }}</v-list-item-title>
+                  </v-list-item>
+                </v-list>
+              </v-menu>
+            </v-speed-dial> -->
+
+            <!-- <v-speed-dial
+              v-model="fab"
+              location="top end"
+              transition="slide-y-reverse-transition"
+            >
+              <template v-slot:activator="{ props: activatorProps }">
+                <v-fab
+                  v-bind="activatorProps"
+                  icon="mdi-menu"
+                  color="primary"
+                ></v-fab>
+              </template>
+
+              <v-btn key="1" icon="mdi-pencil" color="success"></v-btn>
+
+              - Speed dial imbriqué 
+              <v-speed-dial
+                v-model="fabNested"
+                location="left"
+                transition="slide-x-reverse-transition"
+              >
+                <template v-slot:activator="{ props: nestedActivatorProps }">
+                  <v-fab
+                    v-bind="nestedActivatorProps"
+                    icon="mdi-dots-horizontal"
+                    color="secondary"
+                    size="small"
+                  ></v-fab>
+                </template>
+
+                <v-btn key="n1" icon="mdi-share" color="info"></v-btn>
+                <v-btn key="n2" icon="mdi-link" color="warning"></v-btn>
+              </v-speed-dial>
+
+              <v-btn key="2" icon="mdi-delete" color="error"></v-btn>
+            </v-speed-dial> -->
+
           </v-col>
           
           <!-- Contrôles de pagination -->
@@ -333,11 +522,77 @@ import JsonToExcel from './JsonToExcel.vue';
 let progressDialog = ref(false)
 let cpt = ref(0)
 let importDialog = ref(false)
-
 // Variables de pagination
 let currentPage = ref(1)
 let itemsPerPage = ref(100)
 
+
+const fab = ref(false)
+const promoNested = ref(false)
+const stockNested = ref(false)
+const collecNested = ref(false)
+const colorNested = ref(false)
+const tailleNested = ref(false)
+
+const openDial = ref(null)
+
+const filterGroups = computed(() => [
+  {
+    key: 'promo',
+    label: 'PROMO',
+    color: 'orange',
+    items: (subTypeMap.Promo || []).map(v => ({ label: v, value: v, field: 'Promo' })),
+  },
+  {
+    key: 'stock',
+    label: 'STOCK',
+    color: 'orange',
+    items: [
+      { label: 'Stock', value: 'stock', field: 'stock' },
+      { label: 'Sans', value: 'sans', field: 'stock' },
+      { label: store.state.etablissement, value: store.state.etablissement, field: 'stock' },
+    ],
+  },
+  {
+    key: 'collec',
+    label: 'Collec',
+    items: (subTypeMap.Collec || []).map(v => ({ label: v, value: v, field: 'collection' })),
+  },
+  {
+    key: 'couleur',
+    label: 'Couleur',
+    items: (subTypeMap.Couleur || []).map(v => ({ label: v, value: v, field: 'code_couleur' })),
+  },
+  {
+    key: 'taille',
+    label: 'Taille',
+    items: (subTypeMap.Taille || []).map(v => ({ label: v, value: v, field: 'taille' })),
+  },
+])
+
+function filterArticles(field, value) {
+  // ta logique existante
+  openDial.value = null // referme le sous-menu après sélection
+}
+
+
+// Mapping des sous-types
+const subTypeMap = {
+  'Promo': ['SANS','SOLD1', 'SOLD2', 'SOLVP'],
+  'Stock': ['Stock'],
+  'Collec': ['E25', 'E26'],
+  'Couleur': ['001', '002', '003'],
+  'Taille': ['35', '36', '37', '38', '39', '40']
+}
+
+
+
+// const filterArticles = (value) => {
+//   console.log('Filtrer par:', value)
+//   // Votre logique de filtrage
+//   // Réinitialiser après filtrage
+//   selectedMainType.value = null
+// }
 // Vérifier si les données existent
 const hasData = computed(() => {
   return store.state.articles && 
@@ -438,13 +693,27 @@ const getThemeInfo = (themeData) => {
 const scrollToTop = () => {
   window.scrollTo({ top: 0, behavior: 'smooth' })
 }
-async function promoFilter(){
+async function filterArticles2(type,value){
   try {
     for (const marqueKey in store.state.articles) {
       for (const themeKey in store.state.articles[marqueKey]) {
         for (const refKey in store.state.articles[marqueKey][themeKey]) {
           for (const barKey in store.state.articles[marqueKey][themeKey][refKey]) {
-            if(store.state.articles[marqueKey][themeKey][refKey][barKey].type_promo==''){
+            if(type=='promo'&&value=='sans'&&store.state.articles[marqueKey][themeKey][refKey][barKey].type_promo==''){
+              delete store.state.articles[marqueKey][themeKey][refKey][barKey]
+            }else 
+            if(type=='promo'&&store.state.articles[marqueKey][themeKey][refKey][barKey].type_promo!=value){
+              delete store.state.articles[marqueKey][themeKey][refKey][barKey]
+            }else
+            if(type=='stock'&&value=='sans'&&Object.values(store.state.articles[marqueKey][themeKey][refKey][barKey].stock).reduce((total, quantity) => total + quantity, 0)>0){
+              console.log('test');
+              
+              delete store.state.articles[marqueKey][themeKey][refKey][barKey]
+            }else
+            if(type=='stock'&&value=='stock'&&Object.values(store.state.articles[marqueKey][themeKey][refKey][barKey].stock).reduce((total, quantity) => total + quantity, 0)<=0){
+              delete store.state.articles[marqueKey][themeKey][refKey][barKey]
+            }else
+            if(type=='stock'&&(!store.state.articles[marqueKey][themeKey][refKey][barKey].stock[value]||store.state.articles[marqueKey][themeKey][refKey][barKey].stock[value]<=0)){
               delete store.state.articles[marqueKey][themeKey][refKey][barKey]
             }
           }
@@ -534,7 +803,7 @@ async function refreshPrices(etablissement, date) {
   }
   progressDialog.value = false
 }
-
+const fabNested=ref(false)
 async function getBarCodes(reference) {
   let barCodes = ''
   const refKey = Object.keys(reference)[0]
