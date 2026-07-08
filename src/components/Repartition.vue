@@ -189,7 +189,7 @@
     onBeforeMount(()=>{
         getRepart(props.article)
     })
-    // onMounted(()=>{
-    //     getRepart(props.article)
-    // })
+    onMounted(()=>{
+        getRepart(props.article)
+    })
 </script>
