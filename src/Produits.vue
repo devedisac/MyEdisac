@@ -432,8 +432,8 @@ const flattenedThemes = computed(() => {
         }
       }
     }
-    console.log(items);
-    console.log(subTypeMap.value)
+    // console.log(items);
+    // console.log(subTypeMap.value)
   } catch (error) {
     console.error('Erreur lors de l\'aplatissement:', error)
   }
@@ -523,7 +523,7 @@ async function importExport() {
 async function filterArticles(type,value){
       
     value=value.toLowerCase()
-    console.log(type,value);
+    // console.log(type,value);
     try {
         for (const marqueKey in store.state.articles) {
           for (const themeKey in store.state.articles[marqueKey]) {
@@ -714,7 +714,7 @@ onMounted(()=>{
 })
 function restaurerBackup() {
     store.state.articles = JSON.parse(JSON.stringify(articlesBackUp));
-    console.log('bakcIp:',store.state.articles);
+    // console.log('bakcIp:',store.state.articles);
     
 }
 
