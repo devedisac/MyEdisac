@@ -223,210 +223,47 @@
             </v-btn>   
           </v-col>
           <v-col cols="1">
-            <!-- <v-speed-dial
-              v-model="fab"
-              location="right"
-              transition="fade-transition"
-            >
-              <template v-slot:activator="{ props: activatorProps }">
-                <v-btn
-                  v-bind="activatorProps"
-                  icon="mdi-filter-menu-outline"
-                  density="compact"
-                  color="orange"
-                  rounded="1"
-                  style="width: 64px;height: 24px;"
-                > 
-              </v-btn>
-              </template> -->
-              <!-- speed dial promo -->
-              <!-- <v-speed-dial
-                v-model="promoNested"
-                location="bottom"
-                transition="slide-x-reverse-transition"
-              >
-                <template v-slot:activator="{ props: promoActivatorProps }">
-                  <v-btn
-                    v-bind="promoActivatorProps"
-                    density="compact"
-                    color="orange"
-                    rounded="1"
-                    key="promo1"
-                    style="width: 64px;height: 24px;"
-                  >PROMO</v-btn>
-                </template>
-
-                <v-btn v-for="(value,index) in subTypeMap.Promo" :key="index" style="width: 64px;height: 24px;" @click="filterArticles('Promo',value)">{{ value }}</v-btn>
-              </v-speed-dial> -->
-              <!-- speed dial Stock -->
-              <!-- <v-speed-dial
-                v-model="stockNested"
-                location="bottom"
-                transition="slide-x-reverse-transition"
-              >
-                <template v-slot:activator="{ props: stockActivatorProps }">
-                  <v-btn
-                    v-bind="stockActivatorProps"
-                    density="compact"
-                    color="orange"
-                    rounded="1"
-                    style="width: 64px;height: 24px;"
-                  >STOCK</v-btn>
-                </template>
-                <v-btn key="stock1" style="width: 64px;height: 24px;" @click="filterArticles('stock','stock')">Stock</v-btn>
-                <v-btn key="stock2" style="width: 64px;height: 24px;" @click="filterArticles('stock','sans')">Sans</v-btn>
-                <v-btn key="stock3" style="width: 64px;height: 24px;" @click="filterArticles('stock',store.state.etablissement)">{{ store.state.etablissement }}</v-btn>
-              </v-speed-dial> -->
-              <!-- speed dial Collec -->
-              <!-- <v-speed-dial
-                v-model="collecNested"
-                location="bottom"
-                transition="slide-x-reverse-transition"
-              >
-                <template v-slot:activator="{ props: collecActivatorProps }">
-                  <v-btn
-                    v-bind="collecActivatorProps"
-                    density="compact"
-                    
-                    rounded="1"
-                    style="width: 64px;height: 24px;"
-                  >Collec</v-btn>
-                </template>
-                <v-btn v-for="value in subTypeMap.Collec"  style="width: 64px;height: 24px;" @click="filterArticles('collection',value)">{{ value }}</v-btn>
-              </v-speed-dial> -->
-              <!-- speed dial Couleur -->
-              <!-- <v-speed-dial
-                v-model="colorNested"
-                location="bottom"
-                transition="slide-x-reverse-transition"
-              >
-                <template v-slot:activator="{ props: colorActivatorProps }">
-                  <v-btn
-                    v-bind="colorActivatorProps"
-                    density="compact"
-                    
-                    rounded="1"
-                    style="width: 64px;height: 24px;"
-                  >Couleur</v-btn>
-                </template>
-                <v-btn v-for="value in subTypeMap.Couleur"  style="width: 64px;height: 24px;" @click="filterArticles('code_couleur',value)">{{ value }}</v-btn>
-              </v-speed-dial> -->
-              <!-- speed dial Taille -->
-              <!-- <v-speed-dial
-                v-model="tailleNested"
-                location="bottom"
-                transition="slide-x-reverse-transition"
-              >
-                <template v-slot:activator="{ props: tailleActivatorProps }">
-                  <v-btn
-                    v-bind="tailleActivatorProps"
-                    density="compact"
-                    
-                    rounded="1"
-                    style="width: 64px;height: 24px;"
-                  >Taille</v-btn>
-                </template>
-                <v-btn v-for="value in subTypeMap.Taille"  style="width: 64px;height: 24px;" @click="filterArticles('taille',value)">{{ value }}</v-btn>
-              </v-speed-dial> -->
-            <!-- </v-speed-dial> -->
-            
-
-
-
-            <!-- <v-speed-dial
-              v-model="fab"
-              location="right"
-              transition="fade-transition"
-            >
-              <template v-slot:activator="{ props: activatorProps }">
-                <v-btn
-                  v-bind="activatorProps"
-                  icon="mdi-filter-menu-outline"
-                  density="compact"
-                  color="orange"
-                  rounded="1"
-                  style="width: 64px; height: 24px;"
-                ></v-btn>
-              </template>
-
-              <v-menu
-                v-for="group in filterGroups"
-                :key="group.key"
-                location="start"
-                transition="slide-x-reverse-transition"
-              >
-                <template v-slot:activator="{ props: groupActivatorProps }">
-                  <v-btn
-                    v-bind="groupActivatorProps"
-                    density="compact"
-                    :color="group.color || undefined"
-                    rounded="1"
-                    style="width: 64px; height: 24px;"
-                  >{{ group.label }}</v-btn>
-                </template>
-
-                <v-list density="compact">
-                  <v-list-item
-                    v-for="item in group.items"
-                    :key="item.value"
-                    style="min-height: 24px;"
-                    @click="filterArticles(item.field, item.value)"
-                  >
-                    <v-list-item-title style="font-size: 12px;">{{ item.label }}</v-list-item-title>
-                  </v-list-item>
-                </v-list>
-              </v-menu>
-            </v-speed-dial> -->
-
-            <!-- <v-speed-dial
-              v-model="fab"
-              location="top end"
-              transition="slide-y-reverse-transition"
-            >
-              <template v-slot:activator="{ props: activatorProps }">
-                <v-fab
-                  v-bind="activatorProps"
-                  icon="mdi-menu"
-                  color="primary"
-                ></v-fab>
-              </template>
-
-              <v-btn key="1" icon="mdi-pencil" color="success"></v-btn>
-
-              - Speed dial imbriqué 
-              <v-speed-dial
-                v-model="fabNested"
-                location="left"
-                transition="slide-x-reverse-transition"
-              >
-                <template v-slot:activator="{ props: nestedActivatorProps }">
-                  <v-fab
-                    v-bind="nestedActivatorProps"
-                    icon="mdi-dots-horizontal"
-                    color="secondary"
-                    size="small"
-                  ></v-fab>
-                </template>
-
-                <v-btn key="n1" icon="mdi-share" color="info"></v-btn>
-                <v-btn key="n2" icon="mdi-link" color="warning"></v-btn>
-              </v-speed-dial>
-
-              <v-btn key="2" icon="mdi-delete" color="error"></v-btn>
-            </v-speed-dial> -->
-
+            <v-btn
+              @click="filtreSpeedDial=!filtreSpeedDial"
+              icon="mdi-filter-menu-outline"
+              density="compact"
+              color="orange"
+              rounded="1"
+              style="width: 64px;height: 24px;"
+            > 
+          </v-btn>
           </v-col>
-          
-          <!-- Contrôles de pagination -->
-          
+          <v-col  v-for="type of tabSpeedDial" cols="1" style="margin-left: -20px;" v-if="filtreSpeedDial" >
+              <v-speed-dial 
+                v-model="fabSpeedDial[type]"
+                location="bottom"
+                transition="fade-transition"
+              >
+                <template v-slot:activator="{ props: activatorProps }">
+                  <v-btn
+                    v-bind="activatorProps"
+                    density="compact"
+                    rounded="1"
+                    style="width: 70px;height: 24px;"
+                  > {{ type }}
+                </v-btn>
+                </template> 
+                
+                  <v-btn v-for="(value,index) in subTypeMap[type]" :key="index" style="width: 64px;height: 24px;" @click="filterArticles(type,value);filtreSpeedDial=false">{{ value }}</v-btn>
+              </v-speed-dial>
+          </v-col>
+          <v-col v-if="filtreSpeedDial" cols="1" style="margin-left: -20px;">
+            <v-btn  icon="mdi-recycle" density="compact" @click="restaurerBackup()" color="blue"
+            > </v-btn>
+          </v-col>
         </v-row>
 
-        <!-- Message de chargement -->
+       
         <div v-if="!hasData && !store.state.waiting" class="text-center pa-4">
           <v-alert type="info">Aucune donnée disponible</v-alert>
         </div>
 
-        <!-- Affichage paginé -->
+        
         <div v-if="hasData">
           <div v-for="(marqueData, marqueKey) in paginatedArticles" :key="marqueKey">
             <div v-for="(themeData, themeKey) in marqueData" :key="themeKey">
@@ -440,20 +277,11 @@
             </div>
           </div>
 
-          <!-- Composant de pagination -->
+          
           <v-divider ></v-divider>
           <v-row   v-if="totalPages > 1">
             <v-col cols="auto" v-if="hasData">
-              <!-- <v-select
-                v-model="itemsPerPage"
-                :items="[100, 200, 300, 400, 500]"
-                label="Articles par page"
-                density="compact"
-                variant="outlined"
-                style="width: 150px"
-                hide-details
-                @update:model-value="currentPage = 1"
-              ></v-select> -->
+             
               <v-speed-dial location="top center" transition="fade-transition" v-if="hasData">
                 <template v-slot:activator="{ props: activatorProps }">
                   <v-fab
@@ -518,7 +346,7 @@ import axios from 'axios'
 import { onMounted, ref, computed } from 'vue'
 import store from './store'
 import JsonToExcel from './JsonToExcel.vue';
-
+let filtreSpeedDial=ref(false)
 let progressDialog = ref(false)
 let cpt = ref(0)
 let importDialog = ref(false)
@@ -527,77 +355,34 @@ let currentPage = ref(1)
 let itemsPerPage = ref(100)
 
 
-const fab = ref(false)
-const promoNested = ref(false)
-const stockNested = ref(false)
-const collecNested = ref(false)
-const colorNested = ref(false)
-const tailleNested = ref(false)
-
-const openDial = ref(null)
-
-const filterGroups = computed(() => [
-  {
-    key: 'promo',
-    label: 'PROMO',
-    color: 'orange',
-    items: (subTypeMap.Promo || []).map(v => ({ label: v, value: v, field: 'Promo' })),
-  },
-  {
-    key: 'stock',
-    label: 'STOCK',
-    color: 'orange',
-    items: [
-      { label: 'Stock', value: 'stock', field: 'stock' },
-      { label: 'Sans', value: 'sans', field: 'stock' },
-      { label: store.state.etablissement, value: store.state.etablissement, field: 'stock' },
-    ],
-  },
-  {
-    key: 'collec',
-    label: 'Collec',
-    items: (subTypeMap.Collec || []).map(v => ({ label: v, value: v, field: 'collection' })),
-  },
-  {
-    key: 'couleur',
-    label: 'Couleur',
-    items: (subTypeMap.Couleur || []).map(v => ({ label: v, value: v, field: 'code_couleur' })),
-  },
-  {
-    key: 'taille',
-    label: 'Taille',
-    items: (subTypeMap.Taille || []).map(v => ({ label: v, value: v, field: 'taille' })),
-  },
+const fabSpeedDial = ref({
+  'promo': false,
+  'stock': false,
+  'collec': false,
+  'couleur': false,
+  'taille': false
+})
+const tabSpeedDial = ref([
+  'promo',
+  'stock',
+  'collec',
+  'couleur',
+  'taille'
 ])
 
-function filterArticles(field, value) {
-  // ta logique existante
-  openDial.value = null // referme le sous-menu après sélection
-}
-
-
 // Mapping des sous-types
-const subTypeMap = {
-  'Promo': ['SANS','SOLD1', 'SOLD2', 'SOLVP'],
-  'Stock': ['Stock'],
-  'Collec': ['E25', 'E26'],
-  'Couleur': ['001', '002', '003'],
-  'Taille': ['35', '36', '37', '38', '39', '40']
-}
+const subTypeMap = ref({
+  'promo': [],
+  'stock': ['Stock'],
+  'collec': [],
+  'couleur': [],
+  'taille': []
+})
 
-
-
-// const filterArticles = (value) => {
-//   console.log('Filtrer par:', value)
-//   // Votre logique de filtrage
-//   // Réinitialiser après filtrage
-//   selectedMainType.value = null
-// }
-// Vérifier si les données existent
 const hasData = computed(() => {
   return store.state.articles && 
-         typeof store.state.articles === 'object' && 
-         Object.keys(store.state.articles).length > 0
+  typeof store.state.articles === 'object' && 
+  Object.keys(store.state.articles).length > 0
 })
 
 // Convertir l'objet en tableau plat pour la pagination
@@ -627,6 +412,18 @@ const flattenedThemes = computed(() => {
                       barcodeKey,
                       data: article
                     })
+                    if (!subTypeMap.value.promo.find((el) => el === article.type_promo) && article.type_promo !== '') {
+                        subTypeMap.value.promo.push(article.type_promo);
+                    }
+                    if(!subTypeMap.value.collec.find((el)=>el===article.collection) && article.collection!==''){
+                      subTypeMap.value.collec.push(article.collection)
+                    }
+                    if(!subTypeMap.value.couleur.find((el)=>el===article.code_couleur) && article.code_couleur!==''){
+                      subTypeMap.value.couleur.push(article.code_couleur)
+                    }
+                    if(article.taille && !subTypeMap.value.taille.find((el)=>el===article.taille) && article.taille!==''){
+                      subTypeMap.value.taille.push(article.taille)
+                    }
                   }
                 }
               }
@@ -635,6 +432,8 @@ const flattenedThemes = computed(() => {
         }
       }
     }
+    console.log(items);
+    console.log(subTypeMap.value)
   } catch (error) {
     console.error('Erreur lors de l\'aplatissement:', error)
   }
@@ -693,42 +492,13 @@ const getThemeInfo = (themeData) => {
 const scrollToTop = () => {
   window.scrollTo({ top: 0, behavior: 'smooth' })
 }
-async function filterArticles2(type,value){
-  try {
-    for (const marqueKey in store.state.articles) {
-      for (const themeKey in store.state.articles[marqueKey]) {
-        for (const refKey in store.state.articles[marqueKey][themeKey]) {
-          for (const barKey in store.state.articles[marqueKey][themeKey][refKey]) {
-            if(type=='promo'&&value=='sans'&&store.state.articles[marqueKey][themeKey][refKey][barKey].type_promo==''){
-              delete store.state.articles[marqueKey][themeKey][refKey][barKey]
-            }else 
-            if(type=='promo'&&store.state.articles[marqueKey][themeKey][refKey][barKey].type_promo!=value){
-              delete store.state.articles[marqueKey][themeKey][refKey][barKey]
-            }else
-            if(type=='stock'&&value=='sans'&&Object.values(store.state.articles[marqueKey][themeKey][refKey][barKey].stock).reduce((total, quantity) => total + quantity, 0)>0){
-              console.log('test');
-              
-              delete store.state.articles[marqueKey][themeKey][refKey][barKey]
-            }else
-            if(type=='stock'&&value=='stock'&&Object.values(store.state.articles[marqueKey][themeKey][refKey][barKey].stock).reduce((total, quantity) => total + quantity, 0)<=0){
-              delete store.state.articles[marqueKey][themeKey][refKey][barKey]
-            }else
-            if(type=='stock'&&(!store.state.articles[marqueKey][themeKey][refKey][barKey].stock[value]||store.state.articles[marqueKey][themeKey][refKey][barKey].stock[value]<=0)){
-              delete store.state.articles[marqueKey][themeKey][refKey][barKey]
-            }
-          }
-        }
-      }
-    }
-  } catch (error) {
-    console.error('Erreur de calcul du max:', error);
-  }
-}
+
 async function importExport() {
   let config = {
     method: 'post',
     maxBodyLength: Infinity,
     url: 'https://my.edisac.com/api/scheduledTasksY2',
+    // url: 'http://localhost:8282/apimyedisac/scheduledTasksY2',
     headers: { 
       'Content-Type': 'application/json'
     },
@@ -750,7 +520,57 @@ async function importExport() {
       console.log(error);
     });
 }
-
+async function filterArticles(type,value){
+      
+    value=value.toLowerCase()
+    console.log(type,value);
+    try {
+        for (const marqueKey in store.state.articles) {
+          for (const themeKey in store.state.articles[marqueKey]) {
+              for (const refKey in store.state.articles[marqueKey][themeKey]) {
+                for (const barKey in store.state.articles[marqueKey][themeKey][refKey]) {
+                  if(type=='promo'){
+                    if(value=='sans'&&store.state.articles[marqueKey][themeKey][refKey][barKey].prix_promo>0){
+                      delete store.state.articles[marqueKey][themeKey][refKey][barKey]
+                    }
+                    else if(value!='sans'&&store.state.articles[marqueKey][themeKey][refKey][barKey].type_promo.toLowerCase()!=value.toLowerCase()){
+                      delete store.state.articles[marqueKey][themeKey][refKey][barKey]
+                    }
+                  }
+                  if(type=='stock'){
+                    if(value=='sans'&&Object.values(store.state.articles[marqueKey][themeKey][refKey][barKey].stock).reduce((total, quantity) => total + quantity, 0)>0){
+                      delete store.state.articles[marqueKey][themeKey][refKey][barKey]
+                    }else if(value=='stock'&&Object.values(store.state.articles[marqueKey][themeKey][refKey][barKey].stock).reduce((total, quantity) => total + quantity, 0)<=0){
+                      delete store.state.articles[marqueKey][themeKey][refKey][barKey]
+                    }
+                    // else
+                    // if((!store.state.articles[marqueKey][themeKey][refKey][barKey].stock[value]||store.state.articles[marqueKey][themeKey][refKey][barKey].stock[value]<=0)){
+                    //   delete store.state.articles[marqueKey][themeKey][refKey][barKey]
+                    // }
+                  }
+                  if(type=='couleur'){
+                    if(store.state.articles[marqueKey][themeKey][refKey][barKey].code_couleur.toLowerCase()!=value.toLowerCase()){
+                      delete store.state.articles[marqueKey][themeKey][refKey][barKey]
+                    }
+                  }
+                  if(type=='taille'){
+                    if(store.state.articles[marqueKey][themeKey][refKey][barKey].taille.toLowerCase()!=value.toLowerCase()){
+                      delete store.state.articles[marqueKey][themeKey][refKey][barKey]
+                    }
+                  }
+                  if(type=='collec'){
+                    if(store.state.articles[marqueKey][themeKey][refKey][barKey].collection.toLowerCase()!=value.toLowerCase()){
+                      delete store.state.articles[marqueKey][themeKey][refKey][barKey]
+                    }
+                  }
+                }
+              }
+          }
+        }
+    } catch (error) {
+        console.error('Erreur de calcul du max:', error);
+    }
+  }
 function getNextHalfHour(dateInput = new Date()) {
   const date = new Date(dateInput);
   let hours = date.getHours();
@@ -887,5 +707,19 @@ async function refreshStock(reference) {
     .catch((error) => {
       console.log(error);
     })  
+}
+let articlesBackUp={}
+onMounted(()=>{
+  articlesBackUp=JSON.parse(JSON.stringify(store.state.articles))
+})
+function restaurerBackup() {
+    store.state.articles = JSON.parse(JSON.stringify(articlesBackUp));
+    console.log('bakcIp:',store.state.articles);
+    
+}
+
+// Fonction pour mettre à jour le backup (si besoin)
+function mettreAJourBackup() {
+    articlesBackUp = JSON.parse(JSON.stringify(store.state.articles));
 }
 </script>

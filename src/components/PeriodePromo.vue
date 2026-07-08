@@ -57,9 +57,7 @@
                     {{ item.storeCount }} magasins 
                   </v-chip>
                 </div>
-                <!-- <div class="text-caption text-grey" style="font-size: 0.6rem;">
-                  {{ item.storeCount }} magasins 
-                </div> -->
+               
               </div>
             </div>
             
@@ -77,7 +75,6 @@
           <template #[`item.startDate`]="{ item }">
             <span :class="item.type === 'group' ? 'text-grey' : ''" class="text-caption">
               {{ formatDate(item.startDate) }}
-              <!-- <span v-if="item.isDifferent" class="text-warning text-caption">*</span> -->
             </span>
           </template>
 
@@ -85,21 +82,10 @@
           <template #[`item.endDate`]="{ item }">
             <span :class="item.type === 'group' ? 'text-grey' : ''" class="text-caption">
               {{ formatDate(item.endDate) }}
-              <!-- <span v-if="item.isDifferent" class="text-warning text-caption">*</span> -->
             </span>
           </template>
 
-          <!-- Colonne Actions -->
-          <!-- <template #[`item.actions`]="{ item }">
-            <v-btn
-              v-if="item.type === 'store' && item.exceptionData"
-              icon="mdi-information"
-              size="x-small"
-              variant="text"
-              color="info"
-              @click="showDetail(item)"
-            />
-          </template> -->
+        
         </v-data-table>
 
         <!-- Footer avec statistiques -->
@@ -117,44 +103,6 @@
     </v-card>
 
     <!-- Dialog de détails d'exception -->
-    <v-dialog v-model="detailDialog" max-width="400">
-      <v-card>
-        <v-card-title class="text-subtitle-1 py-2 d-flex align-center justify-space-between">
-          <span>Détails de l'exception</span>
-          <v-btn icon="mdi-close" density="compact" variant="text" @click="detailDialog = false" />
-        </v-card-title>
-        <v-card-text>
-          <div v-if="selectedItem">
-            <v-list density="compact">
-              <v-list-item>
-                <v-list-item-title class="text-caption font-weight-medium">Magasin</v-list-item-title>
-                <v-list-item-subtitle class="text-body-2">{{ selectedItem.storeId }}</v-list-item-subtitle>
-              </v-list-item>
-              <v-list-item>
-                <v-list-item-title class="text-caption font-weight-medium">Groupe</v-list-item-title>
-                <v-list-item-subtitle class="text-body-2">{{ selectedItem.groupName }}</v-list-item-subtitle>
-              </v-list-item>
-              <v-list-item>
-                <v-list-item-title class="text-caption font-weight-medium">Date de début</v-list-item-title>
-                <v-list-item-subtitle class="text-body-2">{{ formatDate(selectedItem.startDate) }}</v-list-item-subtitle>
-              </v-list-item>
-              <v-list-item>
-                <v-list-item-title class="text-caption font-weight-medium">Date de fin</v-list-item-title>
-                <v-list-item-subtitle class="text-body-2">{{ formatDate(selectedItem.endDate) }}</v-list-item-subtitle>
-              </v-list-item>
-              <v-list-item v-if="selectedItem.exceptionData?.reason">
-                <v-list-item-title class="text-caption font-weight-medium">Raison</v-list-item-title>
-                <v-list-item-subtitle class="text-body-2">{{ selectedItem.exceptionData.reason }}</v-list-item-subtitle>
-              </v-list-item>
-            </v-list>
-          </div>
-        </v-card-text>
-        <v-card-actions>
-          <v-spacer />
-          <v-btn variant="text" density="compact" @click="detailDialog = false">Fermer</v-btn>
-        </v-card-actions>
-      </v-card>
-    </v-dialog>
   </v-dialog>
 </template>
 
@@ -180,8 +128,6 @@ const props = defineProps({
 })
 
 const dialog = defineModel()
-const detailDialog = ref(false)
-const selectedItem = ref(null)
 const expanded = ref([])
 
 // Définition des groupes
@@ -349,21 +295,7 @@ function toggleGroup(groupId) {
   expanded.value = [...expanded.value]
 }
 
-// Obtenir le nombre de magasins dans un groupe
-function getGroupStoreCount(groupName) {
-  return storeRows.value.filter(s => s.groupName === groupName).length
-}
 
-// Obtenir le nombre d'exceptions dans un groupe
-function getGroupExceptionCount(groupName) {
-  return storeRows.value.filter(s => s.groupName === groupName && s.isException).length
-}
-
-// Afficher les détails d'une exception
-function showDetail(item) {
-  selectedItem.value = item
-  detailDialog.value = true
-}
 
 // Formater une date
 function formatDate(isoDate) {
@@ -381,7 +313,6 @@ function formatDate(isoDate) {
 
 // Computed pour les statistiques
 const totalStores = computed(() => storeRows.value.length)
-const exceptionCount = computed(() => storeRows.value.filter(s => s.isException).length)
 </script>
 
 <style scoped>

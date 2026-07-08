@@ -23,7 +23,13 @@
         </td>
         <td  class="filiale"  v-for="el in etabDEPO.etabliss " :key="el" > {{ codebarre.stock[el]?codebarre.stock[el]:'' }}</td>
         <td  class="filiale"  v-if="!['DEPO','DWEB'].find(el=>el==store.state.etablissement)"> {{ codebarre.stock[store.state.etablissement ]?codebarre.stock[store.state.etablissement ]:'' }}</td>
-        <td class="filiale"><span>{{ sumStock(etabEdiFrNord.etabliss.filter(el=>el!=store.state.etablissement))+sumStock(etabEdiPDC.etabliss.filter(el=>el!=store.state.etablissement))!=0&&!repart?sumStock(etabEdiFrNord.etabliss.filter(el=>el!=store.state.etablissement))+sumStock(etabEdiPDC.etabliss.filter(el=>el!=store.state.etablissement)):'' }}</span></td>
+        <td class="filiale">
+            <span>{{ sumStock(etabEdiFrNord.etabliss.filter(el=>el!=store.state.etablissement))+sumStock(etabEdiPDC.etabliss.filter(el=>el!=store.state.etablissement))!=0&&!repart?sumStock(etabEdiFrNord.etabliss.filter(el=>el!=store.state.etablissement))+sumStock(etabEdiPDC.etabliss.filter(el=>el!=store.state.etablissement)):'' }}
+            </span>
+            <span v-if="repart" class="iconplus" @click="repartDialog=true">
+            <v-icon  icon="mdi-plus"  ></v-icon>
+            </span>
+        </td>
         <td class="etabclass" :style="[filiale(codebarre.repart[el],codebarre.stock[el],codebarre.stock['DEPO'])?etabclass2:'' ]"  v-if="col.edisacFranceCol" v-for="el in etabEdiFrNord.etabliss.filter(el=>el!=store.state.etablissement) " :key="el"> 
             <span v-if="!repart">{{ codebarre.stock[el]?codebarre.stock[el]:'' }}</span>
             <span v-else><input type="text" :value="codebarre.repart[el]&&codebarre.repart[el]!=0?codebarre.repart[el]:''" size="1" @change.prevent="updateRepart(el,$event.target.value)"/></span>        
@@ -121,19 +127,24 @@
           </template>
           </v-card>
         </v-dialog>
-        <periode-promo
-        :periodData
-        v-model="dialog">
-
-        </periode-promo>
+        <periode-promo v-if="dialog"
+            :periodData
+            v-model="dialog"
+        ></periode-promo>
+        <Repartition v-if="repartDialog"
+            :article="props.article"
+            v-model="repartDialog"
+            :articleRepart="{type:'color'}"
+        ></Repartition>
     </div>
-    
+        
 </template>
 <script setup>
     import { ref, watch, computed} from 'vue'
     import store from './store'
     import axios from 'axios'
-import PeriodePromo from './components/PeriodePromo.vue'
+    import PeriodePromo from './components/PeriodePromo.vue'
+    import Repartition from './components/Repartition.vue'
     const props= defineProps({
         article :   Object,
         col     :   Object,
@@ -146,6 +157,7 @@ import PeriodePromo from './components/PeriodePromo.vue'
     let d2=ref(false)
     let d3=ref(false)
     let ot=ref(false)
+    let repartDialog=ref(false)
     let localChangedCol=ref({ficheArticle:false,prixBase:false,promo:false,repart:false})
     let allColors=ref(false)
     let demarque=ref({
@@ -178,7 +190,7 @@ import PeriodePromo from './components/PeriodePromo.vue'
     let collectionColor=computed(()=>{
         return codebarre.value.collection})
     let typesPromo=computed(()=>{
-        return codebarre.value.type_promo?[codebarre.value.type_promo]:['PBG','OUTLET','BF','SOLVP','SOLD1','SOLD2','SOLD3']})
+        return codebarre.value.type_promo?[codebarre.value.type_promo]:['PBG','OUTLET','BF','SOLVP','SOLD1','SOLD2','SOLD3','BRADER','PGUESS','BAG','EXTRA']})
     let collections=ref(['E23','E24','E25','E26','E27','H23','H24','H25','H26','H27','R23','R24','R25','R26','R27'])
     const updateCollection=(value)=>{
         
@@ -219,10 +231,8 @@ import PeriodePromo from './components/PeriodePromo.vue'
         }
         return sum
     }
-    const updateCol=(value)=>{
-        collectionColor.value=value
-    }
-    const deletePromo=()=>{
+   
+    const deletePromo= async ()=>{
       let solde=(d1.value||d2.value||d3.value||ot.value)?{d1:d1.value?'d1':false,d2:d2.value?'d2':false,d3:d3.value?'d3':false,ot:ot.value?'ot':false}:false
       let data = {articles:props.article,solde:solde,dim:true}
       let config = {

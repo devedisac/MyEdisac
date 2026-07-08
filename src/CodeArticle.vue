@@ -18,6 +18,7 @@
           <th>Réf fourn</th>
           <th>Désignation</th>
           <th>Collection</th>
+          <th>Répart</th>
           <th>Dépot</th>
           <th>Mag</th>
           <th>Prix</th>
@@ -33,6 +34,9 @@
             <select name="collections" id="collections" v-model="collectionRef" >
               <option  v-for="key in collections">{{key}}</option>
             </select>
+          </td>
+          <td  class="iconplus" @click="repartDialog=true">
+            <v-icon class="iconplus" icon="mdi-plus"  ></v-icon>
           </td>
           <td>{{ sumAD(etabDEPO.etabliss) }}</td>
           <td>{{ sumAD(etabEdiFrNord.etabliss)+sumAD(etabEdiPDC.etabliss)+sumAD(etabEdiBE.etabliss)+sumAD(etabLc.etabliss)+sumAD(etabEtrier.etabliss)   }}</td>
@@ -111,6 +115,11 @@
     </v-card>
     <!-- <v-divider class="border-opacity-25"></v-divider> -->
     </table>
+      <Repartition v-if="repartDialog"
+      :article="props.references[Object.keys(props.references)[0]]"
+      v-model="repartDialog"
+      :articleRepart="{type:'ref'}"
+      ></Repartition>
      <!-- <div class="pa-4 text-center"> -->
       <v-dialog
         v-model="dialog"
@@ -244,6 +253,7 @@
   import {onMounted,computed, ref, watch, toRefs,onUpdated} from 'vue'
   import Color from './Color.vue';
   import store from './store'
+  import Repartition from './components/Repartition.vue'
   import axios from 'axios'
   let isChanged=ref({
     promo:false,
@@ -473,7 +483,7 @@
     }  
   }
 
-
+  let repartDialog=ref(false)
   const deletePromo= async ()=>{
     let solde=(vp.value||d1.value||d2.value||d3.value||ot.value)?{vp:vp.value?'vp':false,d1:d1.value?'d1':false,d2:d2.value?'d2':false,d3:d3.value?'d3':false,ot:ot.value?'ot':false}:false
     let data = {articles:props.references,solde:solde,user:store.state.user}
