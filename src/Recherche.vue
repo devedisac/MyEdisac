@@ -125,9 +125,9 @@
     import store from './store'
     import barcodeScanner from './barcodeScanner.vue';
     import router from './router'
+import { left } from '@popperjs/core';
     let itemsCollections=ref(['E23','E24','E25','E26','E27','H23','H24','H25','H26','H27','R23','R24','R25','R26','R27'])
     const itemsEtabs = ref(['DK03','MN01','EN11','FT04','LI02','RO06','AR09','CO18','HB21','BR08','NP10','GE22','OO10','CA24','VX05','PR25','LO07','WEDI','WENL','WEBE','WOOM','WETR','WCAM','DEPO','DWEB','NEGO','NGEXT','SHOPR','PHOTO','RECEP','DEFEC'])
-    const article=ref('')
     let filtreParams=ref({
         etablissement: [] ,
         code_acheteur: null ,
@@ -250,32 +250,28 @@
     function setPromo(){
         filtreParams.value.promo=filtreParams.value.type_promo&&filtreParams.value.type_promo.length>0?true:null
     }
-    // watch(checkedmarques,()=>{
-    // console.log('checkedmarqueschange');
-
-    //     itemsThemes=store.state.themes.filter(el=>checkedmarques.value.map(x=>x.split('-')[0].trim()).find(m=>m==el.split('|')[1].trim())).map(x=>x.split('|')[0].trim())
-    //     itemsRayons=store.state.rayons.filter(el=>checkedmarques.value.map(x=>x.split('-')[0].trim()).find(m=>m==el.split('|')[0].trim()))
-    //     itemsFamilles=store.state.familles.filter(el=>checkedmarques.value.map(x=>x.split('-')[0].trim()).find(m=>m==el.split('|')[0].trim()))
-    //     itemsSousFamilles=store.state.sousFamilles.filter(el=>checkedmarques.value.map(x=>x.split('-')[0].trim()).find(m=>m==el.split('|')[0].trim()))
-        
-    // })
-    // watch(checkedRayons,()=>{
-    //     itemsFamilles=store.state.familles.filter(el=>checkedmarques.value.map(x=>x.split('-')[0].trim()).find(m=>m==el.split('|')[0].trim())).filter(el=>checkedRayons.value.map(x=>x.split('|')[1].trim()).find(m=>m==el.split('|')[1].trim()))
-    //     itemsSousFamilles=store.state.sousFamilles.filter(el=>checkedmarques.value.map(x=>x.split('-')[0].trim()).find(m=>m==el.split('|')[0].trim())).filter(el=>checkedRayons.value.map(x=>x.split('|')[1].trim()).find(m=>m==el.split('|')[1].trim()))
-        
-    // })
-    // watch(checkedFamilles,()=>{
-    //     itemsSousFamilles=store.state.sousFamilles.filter(el=>checkedmarques.value.map(x=>x.split('-')[0].trim()).find(m=>m==el.split('|')[0].trim())).filter(el=>checkedRayons.value.map(x=>x.split('|')[1].trim()).find(m=>m==el.split('|')[1].trim())).filter(el=>checkedFamilles.value.map(x=>x.split('|')[2].trim()).find(m=>m==el.split('|')[2].trim()))
-
-    // })
+   
 
     let scanBarCode=computed(()=>{
         return store.state.scanBarCode
     })
-    
+    let subTypeMap = ref({
+        'promo': [],
+        'stock': ['Stock'],
+        'collec': [],
+        'couleur': [],
+        'taille': []
+    })
     async function getArticles(){   
         store.commit('updateWaiting')
         store.commit('updateComponent',router.currentRoute.value.name)
+        subTypeMap.value = {
+            'promo': [],
+            'stock': ['Stock'],
+            'collec': [],
+            'couleur': [],
+            'taille': []
+        }
         // console.log(filtreParams.value);
         
         let url=    `https://my.edisac.com/api/articlesdeep`
@@ -304,6 +300,7 @@
         .then((response) => {
             router.replace({ path: '/edisac' })
             store.commit('addArticles',response.data.articles) 
+            store.commit('setArticlesBackUp',JSON.parse(JSON.stringify(response.data.articles))) 
             store.commit('updateComponent',router.currentRoute.value.name)
             store.commit('updateWaiting')    
             refreshPrices(store.state.itemsEtablissemnt.etabDEPO.etabliss.includes(store.state.etablissement)?'WEDI':store.state.etablissement, new Date().toISOString().split('T')[0])  
@@ -331,6 +328,7 @@
         }
         return barCodes
     }
+    
     async function refreshPrice(reference,etablissement,date){
         let referenceCol= reference[Object.keys(reference)[0]]
         let config = {
@@ -347,7 +345,9 @@
         // console.log(config.url);
         axios.request(config)
         .then((response) => {
+            let article={}
         for( let price in response.data.prices){
+            article = store.state.articles[referenceCol.code_marque][referenceCol.code_theme][referenceCol.reference_y2][response.data.prices[price].barcode]
             if(response.data.prices[price].unitPrice.base!=response.data.prices[price].unitPrice.current){
                 store.state.articles[referenceCol.code_marque][referenceCol.code_theme][referenceCol.reference_y2][response.data.prices[price].barcode].prix_promo=response.data.prices[price].unitPrice.current.toFixed(1)
                 store.state.articles[referenceCol.code_marque][referenceCol.code_theme][referenceCol.reference_y2][response.data.prices[price].barcode].type_promo=response.data.prices[price].periodId
@@ -357,7 +357,20 @@
                 store.state.articles[referenceCol.code_marque][referenceCol.code_theme][referenceCol.reference_y2][response.data.prices[price].barcode].type_promo=''
                 store.state.articles[referenceCol.code_marque][referenceCol.code_theme][referenceCol.reference_y2][response.data.prices[price].barcode].vte_euro=response.data.prices[price].unitPrice.base.toFixed(3)
             }
+            if (!subTypeMap.value.promo.find((el) => el === article.type_promo) && article.type_promo !== '') {
+                subTypeMap.value.promo.push(article.type_promo);
+            }
+            if(!subTypeMap.value.collec.find((el)=>el===article.collection) && article.collection!==''){
+                subTypeMap.value.collec.push(article.collection)
+            }
+            if(!subTypeMap.value.couleur.find((el)=>el===article.code_couleur) && article.code_couleur!==''){
+                subTypeMap.value.couleur.push(article.code_couleur)
+            }
+            if(article.taille && !subTypeMap.value.taille.find((el)=>el===article.taille) && article.taille!==''){
+                subTypeMap.value.taille.push(article.taille)
+            }
         }
+        store.commit('setSubTypeMap',subTypeMap.value)
         })
         .catch((error) => {
         //console.log(error);
@@ -390,16 +403,7 @@
         //console.log(error);
         })  
     }
-    // watch(
-    //     () => store.state.etablissement,
-    //     (newValue, oldValue) => {
-    //         refreshPrices(store.state.itemsEtablissemnt.etabDEPO.etabliss.includes(store.state.etablissement)?'WEDI':store.state.etablissement, new Date().toISOString().split('T')[0])
-    //         // refreshPeriodePromo()
-    //         // console.log('test');
-            
-    //     },
-    //     { deep: true } // Important pour surveiller les changements dans l'objet
-    // )
+
     function setDate(date){
         store.commit('setDate',date) 
     }

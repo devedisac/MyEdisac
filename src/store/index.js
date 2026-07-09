@@ -13,6 +13,7 @@ import {createStore}  from 'vuex'
            date:'',
            barcodeFinded:'',
            articles: {},
+           articlesBackUp: {},
            stockArticles:{},
            clients:[],
            waiting:false,
@@ -81,16 +82,26 @@ import {createStore}  from 'vuex'
             remisePied1:10,
             remisePied2:0,
             articles:{
-                
+ 
             },
             signature:{exist:false,link:'',file:''}
           },
           dateLivraisons:["20251013"],
           marque:"731",
-          ip:''
+          ip:'',
+          subTypeMap : {
+            'promo': [],
+            'stock': ['Stock'],
+            'collec': [],
+            'couleur': [],
+            'taille': []
+          }
         }
     },
     mutations: {
+        setSubTypeMap(state,payload){
+          state.subTypeMap=payload
+        } ,
         setClientIP(state,payload){
           state.ip=payload
         } ,
@@ -111,6 +122,9 @@ import {createStore}  from 'vuex'
         },
         addArticlesFrep (state,payload){
           state.frep.articles=payload
+        },
+        setArticlesBackUp (state,payload){
+          state.articlesBackUp=payload
         },
         addSingleArticlesFrep (state,payload){
           
@@ -193,7 +207,7 @@ import {createStore}  from 'vuex'
         },
         updatePromo (state,payload){
           if (payload.prix.newPrix.toString().match(/%/)) {
-            state.articles[payload.referenceCol.code_marque][payload.referenceCol.code_theme][payload.referenceCol.reference_y2][payload.key].prix_promo=Number(state.articles[payload.referenceCol.code_marque][payload.referenceCol.code_theme][payload.referenceCol.reference_y2][payload.key].vte_euro*(1-payload.prix.newPrix.split('%')[0]/100)).toFixed(2)
+            state.articles[payload.referenceCol.code_marque][payload.referenceCol.code_theme][payload.referenceCol.reference_y2][payload.key].prix_promo=Number(state.articles[payload.referenceCol.code_marque][payload.referenceCol.code_theme][payload.referenceCol.reference_y2][payload.key].vte_euro*(1-payload.prix.newPrix.split('%')[0]/100)).toFixed(1)
           }else{
             state.articles[payload.referenceCol.code_marque][payload.referenceCol.code_theme][payload.referenceCol.reference_y2][payload.key].prix_promo=payload.prix.newPrix
           }

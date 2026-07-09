@@ -249,11 +249,11 @@
                 </v-btn>
                 </template> 
                 
-                  <v-btn v-for="(value,index) in subTypeMap[type]" :key="index" style="width: 64px;height: 24px;" @click="filterArticles(type,value);filtreSpeedDial=false">{{ value }}</v-btn>
+                  <v-btn v-for="(value,index) in store.state.subTypeMap[type]" :key="index" style="width: 64px;height: 24px;" @click="filterArticles(type,value);filtreSpeedDial=false">{{ value }}</v-btn>
               </v-speed-dial>
           </v-col>
           <v-col v-if="filtreSpeedDial" cols="1" style="margin-left: -20px;">
-            <v-btn  icon="mdi-recycle" density="compact" @click="restaurerBackup()" color="blue"
+            <v-btn  icon="mdi-recycle" density="compact" @click="restaurerBackup();filtreSpeedDial=false" color="blue"
             > </v-btn>
           </v-col>
         </v-row>
@@ -371,13 +371,7 @@ const tabSpeedDial = ref([
 ])
 
 // Mapping des sous-types
-const subTypeMap = ref({
-  'promo': [],
-  'stock': ['Stock'],
-  'collec': [],
-  'couleur': [],
-  'taille': []
-})
+
 
 const hasData = computed(() => {
   return store.state.articles && 
@@ -412,18 +406,18 @@ const flattenedThemes = computed(() => {
                       barcodeKey,
                       data: article
                     })
-                    if (!subTypeMap.value.promo.find((el) => el === article.type_promo) && article.type_promo !== '') {
-                        subTypeMap.value.promo.push(article.type_promo);
-                    }
-                    if(!subTypeMap.value.collec.find((el)=>el===article.collection) && article.collection!==''){
-                      subTypeMap.value.collec.push(article.collection)
-                    }
-                    if(!subTypeMap.value.couleur.find((el)=>el===article.code_couleur) && article.code_couleur!==''){
-                      subTypeMap.value.couleur.push(article.code_couleur)
-                    }
-                    if(article.taille && !subTypeMap.value.taille.find((el)=>el===article.taille) && article.taille!==''){
-                      subTypeMap.value.taille.push(article.taille)
-                    }
+                    // if (!subTypeMap.value.promo.find((el) => el === article.type_promo) && article.type_promo !== '') {
+                    //     subTypeMap.value.promo.push(article.type_promo);
+                    // }
+                    // if(!subTypeMap.value.collec.find((el)=>el===article.collection) && article.collection!==''){
+                    //   subTypeMap.value.collec.push(article.collection)
+                    // }
+                    // if(!subTypeMap.value.couleur.find((el)=>el===article.code_couleur) && article.code_couleur!==''){
+                    //   subTypeMap.value.couleur.push(article.code_couleur)
+                    // }
+                    // if(article.taille && !subTypeMap.value.taille.find((el)=>el===article.taille) && article.taille!==''){
+                    //   subTypeMap.value.taille.push(article.taille)
+                    // }
                   }
                 }
               }
@@ -709,17 +703,15 @@ async function refreshStock(reference) {
     })  
 }
 let articlesBackUp={}
-onMounted(()=>{
-  articlesBackUp=JSON.parse(JSON.stringify(store.state.articles))
-})
+// onMounted(()=>{
+//   articlesBackUp=JSON.parse(JSON.stringify(store.state.articles))
+// })
 function restaurerBackup() {
-    store.state.articles = JSON.parse(JSON.stringify(articlesBackUp));
-    // console.log('bakcIp:',store.state.articles);
-    
+    store.commit('addArticles',store.state.articlesBackUp) 
 }
 
 // Fonction pour mettre à jour le backup (si besoin)
 function mettreAJourBackup() {
-    articlesBackUp = JSON.parse(JSON.stringify(store.state.articles));
+    store.commit('setArticlesBackUp',store.state.articles);
 }
 </script>
