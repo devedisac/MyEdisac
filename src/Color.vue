@@ -21,6 +21,9 @@
                 <option  v-for="key in collections.filter(el=>el!=codebarre.collection)">{{key}}</option>
             </select>
         </td>
+        <td class="filiale">
+             <v-icon color="primary" @click="getReliquat(codebarre)" title="Afficher les compteurs du code à barre" icon="mdi-information" ></v-icon>
+        </td>
         <td  class="filiale"  v-for="el in etabDEPO.etabliss " :key="el" > {{ codebarre.stock[el]?codebarre.stock[el]:'' }}</td>
         <td  class="filiale"  v-if="!['DEPO','DWEB'].find(el=>el==store.state.etablissement)"> {{ codebarre.stock[store.state.etablissement ]?codebarre.stock[store.state.etablissement ]:'' }}</td>
         <td class="filiale">
@@ -34,39 +37,40 @@
             <span v-if="!repart">{{ codebarre.stock[el]?codebarre.stock[el]:'' }}</span>
             <span v-else><input type="text" :value="codebarre.repart[el]&&codebarre.repart[el]!=0?codebarre.repart[el]:''" size="1" @change.prevent="updateRepart(el,$event.target.value)"/></span>        
         </td>
-        <td class="etabclass"  v-if="col.edisacFranceCol"   v-for="el in etabEdiPDC.etabliss.filter(el=>el!=store.state.etablissement) " :key="el">
+        <td class="etabclass" :style="[filiale(codebarre.repart[el],codebarre.stock[el],codebarre.stock['DEPO'])?etabclass2:'' ]"  v-if="col.edisacFranceCol"   v-for="el in etabEdiPDC.etabliss.filter(el=>el!=store.state.etablissement) " :key="el">
             <span v-if="!repart">{{ codebarre.stock[el]?codebarre.stock[el]:'' }}</span>
             <span v-else><input type="text" :value="codebarre.repart[el]&&codebarre.repart[el]!=0?codebarre.repart[el]:''" size="1" @change.prevent="updateRepart(el,$event.target.value)"/></span>
         </td>
 
         <td class="filiale"><span>{{ sumStock(etabEdiBE.etabliss.filter(el=>el!=store.state.etablissement))!=0&&!repart?sumStock(etabEdiBE.etabliss.filter(el=>el!=store.state.etablissement)):'' }}</span></td>
 
-        <td  class="etabclass" v-if="col.edisacBelgiqueCol"   v-for="el in etabEdiBE.etabliss " :key="el">
+        <td  class="etabclass" v-if="col.edisacBelgiqueCol"  :style="[filiale(codebarre.repart[el],codebarre.stock[el],codebarre.stock['DEPO'])?etabclass2:'' ]"  v-for="el in etabEdiBE.etabliss " :key="el">
             <span v-if="!repart">{{ codebarre.stock[el]?codebarre.stock[el]:'' }}</span>
             <span v-else><input type="text" :value="codebarre.repart[el]&&codebarre.repart[el]!=0?codebarre.repart[el]:''" size="1" @change.prevent="updateRepart(el,$event.target.value)"/></span>
         </td>
         <td class="filiale"><span>{{ sumStock(etabLc.etabliss.filter(el=>el!=store.state.etablissement))!=0&&!repart?sumStock(etabLc.etabliss.filter(el=>el!=store.state.etablissement)):'' }}</span></td>
-        <td class="etabclass" v-if="col.etabLcCol"  v-for="el in etabLc.etabliss.filter(el=>el!=store.state.etablissement) " :key="el" > 
+        <td class="etabclass" v-if="col.etabLcCol" :style="[filiale(codebarre.repart[el],codebarre.stock[el],codebarre.stock['DEPO'])?etabclass2:'' ]"  v-for="el in etabLc.etabliss.filter(el=>el!=store.state.etablissement) " :key="el" > 
             <span v-if="!repart">{{ codebarre.stock[el]?codebarre.stock[el]:'' }}</span>
             <span v-else><input type="text" :value="codebarre.repart[el]&&codebarre.repart[el]!=0?codebarre.repart[el]:''" size="1" @change.prevent="updateRepart(el,$event.target.value)"/></span>
         </td>
         <td class="filiale"><span>{{ sumStock(etabEtrier.etabliss.filter(el=>el!=store.state.etablissement))!=0&&!repart?sumStock(etabEtrier.etabliss.filter(el=>el!=store.state.etablissement)):'' }}</span></td>
-        <td class="etabclass"  v-if="col.etabEtrierCol"  v-for="el in etabEtrier.etabliss.filter(el=>el!=store.state.etablissement) " :key="el" >
+        <td class="etabclass"  v-if="col.etabEtrierCol" :style="[filiale(codebarre.repart[el],codebarre.stock[el],codebarre.stock['DEPO'])?etabclass2:'' ]"  v-for="el in etabEtrier.etabliss.filter(el=>el!=store.state.etablissement) " :key="el" >
             <span v-if="!repart">{{ codebarre.stock[el]?codebarre.stock[el]:'' }}</span>
             <span v-else><input type="text" :value="codebarre.repart[el]&&codebarre.repart[el]!=0?codebarre.repart[el]:''" size="1" @change.prevent="updateRepart(el,$event.target.value)"/></span>
         </td>
         <td class="filiale"><span>{{ sumStock(etabReflex.etabliss.filter(el=>el!=store.state.etablissement))!=0&&!repart?sumStock(etabReflex.etabliss.filter(el=>el!=store.state.etablissement)):'' }}</span></td>
-        <td class="etabclass"  v-if="col.etabReflexCol"  v-for="el in etabReflex.etabliss.filter(el=>el!=store.state.etablissement) " :key="el" > 
+        <td class="etabclass"  v-if="col.etabReflexCol"   v-for="el in etabReflex.etabliss.filter(el=>el!=store.state.etablissement) " :key="el" > 
             <span v-if="!repart">{{ codebarre.stock[el]?codebarre.stock[el]:'' }}</span>
             <span v-else><input type="text" :value="codebarre.repart[el]&&codebarre.repart[el]!=0?codebarre.repart[el]:''" size="1" @change.prevent="updateRepart(el,$event.target.value)"/></span>
         </td>
         <td class="filiale"><span>{{ sumStock(etabAD.etabliss.filter(el=>el!=store.state.etablissement))!=0&&!repart?sumStock(etabAD.etabliss.filter(el=>el!=store.state.etablissement)):'' }}</span></td>
-        <td class="etabclass"  v-if="col.etabADCol"  v-for="el in etabAD.etabliss.filter(el=>el!=store.state.etablissement) " :key="el" > 
+        <td class="etabclass"  v-if="col.etabADCol"   v-for="el in etabAD.etabliss.filter(el=>el!=store.state.etablissement) " :key="el" > 
             <span v-if="!repart">{{ codebarre.stock[el]?codebarre.stock[el]:'' }}</span>
             <span v-else><input type="text" :value="codebarre.repart[el]&&codebarre.repart[el]!=0?codebarre.repart[el]:''" size="1" @change.prevent="updateRepart(el,$event.target.value)"/></span>
         </td>
         <td v-if="codebarre.localChangedCol&&codebarre.localChangedCol.ficheArticle||codebarre.localChangedCol&&codebarre.localChangedCol.repart||codebarre.localChangedCol&&codebarre.localChangedCol.prixBase">
             <v-icon color="success" @click="validerArticles()" title="exporter les changements" icon="mdi-check-circle" class="exporter"></v-icon>
+             <!-- <v-icon color="success" @click="qteDialog=true" title="exporter les changements" icon="mdi-information" class="exporter"></v-icon> -->
         </td>
         <td v-if="toDelete">
             <v-icon color="red" @click="codebarre.type_promo.match(/sol/gmi)?dialogSolde=true:deletePromo()" title="Suprrimer la promo" icon="mdi-delete-forever" class="exporter"></v-icon>
@@ -136,6 +140,13 @@
             v-model="repartDialog"
             :articleRepart="{type:'color'}"
         ></Repartition>
+        <InfosQuantities v-if="qteDialog"
+            :productData
+            :storeOptions
+            v-model="qteDialog"
+        >
+
+        </InfosQuantities>
     </div>
         
 </template>
@@ -145,6 +156,7 @@
     import axios from 'axios'
     import PeriodePromo from './components/PeriodePromo.vue'
     import Repartition from './components/Repartition.vue'
+    import InfosQuantities from './components/InfosQuantities.vue'
     const props= defineProps({
         article :   Object,
         col     :   Object,
@@ -158,6 +170,7 @@
     let d3=ref(false)
     let ot=ref(false)
     let repartDialog=ref(false)
+    let qteDialog=ref(false)
     let localChangedCol=ref({ficheArticle:false,prixBase:false,promo:false,repart:false})
     let allColors=ref(false)
     let demarque=ref({
@@ -388,6 +401,31 @@
         }
         
       }
+    let productData=ref(null)
+    let storeOptions=ref(null)
+    const getReliquat = async (article) => {
+        try {
+            const config = {
+            method: 'get',
+            maxBodyLength: Infinity,
+            url: `/cegid-api/Y2/98661025_001_PROD/api/inventory-quantities/v1?barcodes=${article.codebarre}&fields=Quantities`,
+            headers: {
+                'Authorization': `Bearer ${store.state.token_y2}`,
+                'Content-Type': 'application/json'
+            }
+            }
+            
+            const response = await axios.request(config)
+            if (response.data?.length > 0) {
+                productData.value = response.data[0]
+                //console.log(productData.value)
+                storeOptions.value = productData.value.stores.map(store => { return `${store.id}`})
+                qteDialog.value=true
+            }
+        } catch (error) {
+            console.error('Erreur:', error)
+        } 
+    }
     // 
 </script>
 <style>

@@ -293,7 +293,7 @@
                                             <td v-if="refs[Object.keys(refs)[0]].taille" width="50" style="border: 0.1em  solid;" >{{article.taille}}</td>
                                             <td width="50" class="iconAdd" style="border: 0.1em  solid;" @click="articleRepart={type:'color',art:article};getRepart(article)">Repart</td>
                                             <td width="50" class="iconAdd" style="border: 0.1em  solid;" @click="articleStock={art:article};getReliquat(article);">{{ article.stock_DEPO }}</td>
-                                            <td width="50" style="border: 0.1em  solid;"><input :disabled="article.termine" min="0" size="6" style="width: 70%;" type="number" v-model="article.qte_commande"></td>
+                                            <td width="50" style="border: 0.1em  solid;" @dblclick="getStatsReliquat(article)"><input :disabled="article.termine" min="0" size="6" style="width: 70%;" type="number" v-model="article.qte_commande"></td>
                                             <td widtd="100" style="border: 0.1em  solid;"><input :disabled="article.termine" min="0" size="6" style="width: 70%;" type="number" v-model="article.achat_euro"><span >€</span></td>
                                             <td widtd="100" style="border: 0.1em  solid;"><input :disabled="article.termine" min="0" size="6" style="width: 70%;" type="number" v-model="article.remise_ligne"><span >%</span></td>
                                             <td widtd="100" style="border: 0.1em  solid;">{{ ((article.frais_port&&totalCommande(fabricant).qte!=0?article.frais_port/totalmarque(marque).qte:0)+(1-article.remise_pied/100)*(1-article.remise_ligne/100)*article.achat_euro).toFixed(2) }}</td>
@@ -677,6 +677,13 @@
       </v-dialog>
     </div> 
     </div>
+    <InfosQuantities v-if="qteDialog"
+            :productData
+            :storeOptions
+            v-model="qteDialog"
+        >
+
+        </InfosQuantities>
 </template>
 <script setup>
     import { reactive, onMounted, ref, computed, watch, toRaw } from 'vue'
@@ -684,6 +691,7 @@
     import store from './store'
     import * as XLSX from 'xlsx';
     import EmailComposer from './Email.vue'
+    import InfosQuantities from './components/InfosQuantities.vue'
     import {
     Chart as ChartJS,
     Title,
@@ -702,7 +710,7 @@
     let authentification=ref(false)
     let mdpSaisie=ref('')
     // let dateLivraisons=ref(["20251001"])
-
+    let qteDialog=ref()
     let dataChart=ref()
     let stockDialog=ref(false)
     const showComposer = ref(false)
@@ -2011,28 +2019,53 @@
             "password": mdpSaisie.value
         });
 
-    let config = {
-        method: 'post',
-        maxBodyLength: Infinity,
-        url: 'https://my.edisac.com/api/login',
-        headers: { 
-            'Content-Type': 'application/json'
-        },
-        data : data
-    };
+        let config = {
+            method: 'post',
+            maxBodyLength: Infinity,
+            url: 'https://my.edisac.com/api/login',
+            headers: { 
+                'Content-Type': 'application/json'
+            },
+            data : data
+        };
 
-    axios.request(config)
-    .then((response) => {
-        if(response.data.statut=='connected'){
-            validerProposition(fabricantToValidate.value)
-            authentification.value=false
-        }else {
-            message.value=`${response.data.name}, le mot de passe n'est pas correcte`
-        }
-    })
-    .catch((error) => {
-        //console.log(error);
-    });
+        axios.request(config)
+        .then((response) => {
+            if(response.data.statut=='connected'){
+                validerProposition(fabricantToValidate.value)
+                authentification.value=false
+            }else {
+                message.value=`${response.data.name}, le mot de passe n'est pas correcte`
+            }
+        })
+        .catch((error) => {
+            //console.log(error);
+        });
+    }
+    let productData=ref(null)
+    let storeOptions=ref(null)
+    const getStatsReliquat = async (article) => {
+        try {
+            const config = {
+            method: 'get',
+            maxBodyLength: Infinity,
+            url: `/cegid-api/Y2/98661025_001_PROD/api/inventory-quantities/v1?barcodes=${article.codebarre}&fields=Quantities`,
+            headers: {
+                'Authorization': `Bearer ${store.state.token_y2}`,
+                'Content-Type': 'application/json'
+            }
+            }
+            
+            const response = await axios.request(config)
+            if (response.data?.length > 0) {
+                productData.value = response.data[0]
+                //console.log(productData.value)
+                storeOptions.value = productData.value.stores.map(store => { return `${store.id}`})
+                qteDialog.value=true
+            }
+        } catch (error) {
+            console.error('Erreur:', error)
+        } 
     }
     
     onMounted(()=>{

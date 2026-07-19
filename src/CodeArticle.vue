@@ -78,6 +78,7 @@
                   <th width="60" v-if="visiblefunction||visible">Type</th>
                   <th width="50" v-if="visiblefunction||visible">Promo</th>
                   <th width="50" >Collec.</th>
+                  <th class="filiale" @click="getReliquat()" title="Afficher les compteurs de la référence">Info</th>
                   <th width="40" class="filiale"  v-for="el in etabDEPO.etabliss " :key="el"><span>{{ el }}</span></th>
                   <th width="40" class="filiale" v-if="!['DEPO','DWEB'].find(el=>el==store.state.etablissement)" ><span>{{ store.state.etablissement }}</span></th>
                   <th width="50" class="filiale" @click="edisacFrance()"><span >France</span></th>
@@ -91,7 +92,7 @@
                   <th class="etabclass"  v-if="etabEtrierCol"   v-for="el in etabEtrier.etabliss.filter(el=>el!=store.state.etablissement) " :key="el"> {{ el }}</th>
                   <th width="50" class="filiale" @click="edisacReflex()"><span >Reflex</span> </th>
                   <th class="etabclass"  v-if="etabReflexCol"   v-for="el in etabReflex.etabliss.filter(el=>el!=store.state.etablissement) " :key="el"> {{ el }}</th>
-                  <th width="50" class="filiale" @click="edisacAD()"><span >AD intern</span> </th>
+                  <th width="50" class="filiale" @click="edisacAD()"><span >AD</span> </th>
                   <th class="etabclass"  v-if="etabADCol"   v-for="el in etabAD.etabliss.filter(el=>el!=store.state.etablissement) " :key="el"> {{ el }}</th>
                 </tr>
                   <Color  
@@ -246,6 +247,13 @@
             ></v-img>
         </v-card>
       </v-dialog>
+      <InfosQuantities v-if="qteDialog"
+          :productData
+          :storeOptions
+          v-model="qteDialog"
+      >
+
+      </InfosQuantities>
     <!-- </div> -->
   
 </template>
@@ -254,6 +262,7 @@
   import Color from './Color.vue';
   import store from './store'
   import Repartition from './components/Repartition.vue'
+  import InfosQuantities from './components/InfosQuantities.vue'
   import axios from 'axios'
   let isChanged=ref({
     promo:false,
@@ -556,6 +565,91 @@
     })  
     // console.log(store.state.articles[referenceCol.code_marque][referenceCol.code_theme][referenceCol.reference_y2]);
     
+  }
+  let productData=ref(null)
+  let storeOptions=ref(null)
+  let qteDialog = ref(false)
+  async function groupById(data) {
+    const groupedMap = new Map();
+    
+    data.forEach(item => {
+        // Extraire l'ID principal (avant le premier espace ou caractère spécial)
+        const mainId = item.id.split(/\s+/)[0]; // Prend la première partie avant l'espace
+        
+        // Si l'ID n'existe pas encore, on le crée
+        if (!groupedMap.has(mainId)) {
+            groupedMap.set(mainId, {
+                id: mainId,
+                stores: []
+            });
+        }
+        
+        const groupedItem = groupedMap.get(mainId);
+        
+        // Parcourir les stores de l'item courant
+        item.stores.forEach(store => {
+            // Chercher si ce store existe déjà dans l'item groupé
+            let existingStore = groupedItem.stores.find(s => s.id === store.id);
+            
+            if (!existingStore) {
+                // Si le store n'existe pas, on le crée
+                existingStore = {
+                    id: store.id,
+                    warehouses: []
+                };
+                groupedItem.stores.push(existingStore);
+            }
+            
+            // Parcourir les warehouses du store
+            store.warehouses.forEach(warehouse => {
+                // Chercher si ce warehouse existe déjà
+                let existingWarehouse = existingStore.warehouses.find(w => w.id === warehouse.id);
+                
+                if (!existingWarehouse) {
+                    // Si le warehouse n'existe pas, on le crée
+                    existingWarehouse = {
+                        id: warehouse.id,
+                        quantities: {}
+                    };
+                    existingStore.warehouses.push(existingWarehouse);
+                }
+                
+                // Additionner les quantités
+                Object.keys(warehouse.quantities).forEach(key => {
+                    const value = warehouse.quantities[key];
+                    if (value !== 0) { // Optionnel : ignorer les zéros
+                        existingWarehouse.quantities[key] = (existingWarehouse.quantities[key] || 0) + value;
+                    }
+                });
+            });
+        });
+    });
+    
+    // Convertir la Map en tableau
+    // console.log(Array.from(groupedMap.values()));
+    return Array.from(groupedMap.values())[0];
+  }
+  const getReliquat = async () => {
+      try {
+          const config = {
+          method: 'get',
+          maxBodyLength: Infinity,
+          url: `/cegid-api/Y2/98661025_001_PROD/api/inventory-quantities/v1?fields=Quantities${await getBarCodes()}`,
+          headers: {
+              'Authorization': `Bearer ${store.state.token_y2}`,
+              'Content-Type': 'application/json'
+          }
+          }
+          
+          const response = await axios.request(config)
+          if (response.data?.length > 0) {
+          productData.value = await groupById(response.data)
+          storeOptions.value = productData.value.stores.map(store => { return `${store.id}`})
+          qteDialog.value=true
+          }
+      } catch (error) {
+          console.error('Erreur:', error)
+      } 
   }
   watch(
     () => [store.state.etablissement, store.state.date],

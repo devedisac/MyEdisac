@@ -14,6 +14,7 @@ import store from './store/index'
 import Vue3Signature from "vue3-signature"
 import VueExcelEditor from 'vue3-excel-editor'
 import { VFileUpload } from 'vuetify/labs/VFileUpload'
+import { VPie } from 'vuetify/labs/VPie'
 import vue3ToPdf from 'vue3-to-pdf'
 // import PrimeVue from 'primevue/config';
 // import Toast from 'primevue/toast';
@@ -25,7 +26,11 @@ import router  from './router/index'
 
 
 const vuetify = createVuetify({
-  components,
+  components
+  // : {
+  //   VPie,
+  // }
+  ,
   directives,
  
 })
