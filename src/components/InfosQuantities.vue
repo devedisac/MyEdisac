@@ -61,6 +61,9 @@
                         {{ item.type=='package'?item.quantity:Math.abs(item.quantity) }}
                         </v-chip>
                     </template>
+                    <template #item.check="{ item }">
+                        <input type="checkbox" v-model="item.check">
+                    </template>
                     </v-data-table>
 
                     <!-- Message quand aucune donnée -->
@@ -105,8 +108,9 @@
 </template>
 
 <script setup>
-    import { ref, watch, onMounted } from 'vue'
+    import { ref, watch,computed , onMounted } from 'vue'
     import PieQuantities from './PieQuantities.vue'
+    import store from '../store'
     const qteDialog = defineModel()
     const props = defineProps({
       productData:{
@@ -119,7 +123,7 @@
       }
     })
     // États
-    const selectedStoreId = ref('DEPO')
+    const selectedStoreId = ref(store.state.etablissement)
     const displayedQuantities = ref([])
     let selectedQuantityPrime=ref('frontOfficeSalesQuantity')
     // Traductions
@@ -154,12 +158,25 @@
         transferRequestQuantity: { libelle: 'Qté demande transfert', type: '' },
         webCartQuantity: { libelle: 'Qté panier web', type: '' }
     };
-
+    let sommeCheckee = computed(() => {
+        return displayedQuantities.value
+            .filter(item => item.check === true && item.type !== '')
+            .reduce((total, item) => {
+                const quantite = Math.abs(item.quantity) // Valeur absolue
+                if (item.type === 'plus') {
+                    return total + quantite
+                } else if (item.type === 'minus') {
+                    return total - quantite
+                }
+                return total // Si type inconnu, on ne fait rien
+            }, 0)
+    })
     // En-têtes
     const headers = [
     { title: 'Type de quantité', key: 'label', sortable: true, align: 'center' },
     { title: 'Type Mvt', key: 'type', sortable: true, align: 'center' },
-    { title: 'Valeur', key: 'quantity', sortable: true, align: 'center' }
+    { title: 'Valeur', key: 'quantity', sortable: true, align: 'center' },
+    { title: sommeCheckee, key: 'check', align: 'center' }
     ]
 
     
@@ -187,6 +204,7 @@
             label: key,
             type: quantityLabels[key].type,
             quantity: value,
+            check : false,
             key: key
             }))
             .sort((a, b) => a.label.localeCompare(b.label))
@@ -201,6 +219,7 @@
     }
 
     // Watchers
+    
     watch(selectedStoreId, updateDisplayedQuantities)
     onMounted(()=>{
         // console.log(props.productData);
