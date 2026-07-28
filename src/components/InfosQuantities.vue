@@ -43,14 +43,14 @@
                         >
                         {{ quantityLabels[item.label].libelle }}
                         </v-chip>
-                        <!-- <v-icon  :icon="`mdi-checkbox-marked-circle-${item.type=='plus'&&item.quantity>0?'plus':'minus'}-outline`"></v-icon> -->
-                        <!-- <v-icon v-if="item.type=='package'" :color="`${item.quantity>=0?'blue':'red'}`" :icon="`${item.quantity>=0?'mdi-package-variant-closed':'mdi-package-variant-minus'}`"></v-icon> -->
-                        
+                      
                     </template>
                     <template #item.type="{ item }">
                         <v-icon v-if="item.type!=''&&item.type!='package'"  :color="item.type=='plus'&&item.quantity>0?'green':'red'" :icon="`mdi-checkbox-marked-circle-${item.type=='plus'&&item.quantity>0?'plus':'minus'}-outline`"></v-icon>
                         <v-icon v-if="item.type=='package'" :color="`${item.quantity>=0?'blue':'red'}`" :icon="`${item.quantity>=0?'mdi-package-variant-closed':'mdi-package-variant-minus'}`"></v-icon>
+                        <v-chip size="x-small" class="dimension-vatican" v-if="item.label=='transferRequestQuantity'&&crossDock" color="blue" > Cross Dock</v-chip>
                         
+                        <!-- <v-chip v-if="">{{  }}</v-chip> -->
                     </template>
                     <!-- :color="getQuantityColor(item.quantity)" -->
                     <template #item.quantity="{ item }">
@@ -94,7 +94,13 @@
                     :selectedQuantityPrime
                     :selectedStore="selectedStoreId"
                     ></PieQuantities>
+                    <TauxRevente
+                    :p_saison="'H26'"
+                    :p_code_article="props.productData.id"
+                    :p_codeabarre="props.productData.barcode"
+                    ></TauxRevente>
                 </v-card-text>
+
                     
                 <v-card-actions class="py-1">
                     <v-spacer />
@@ -110,6 +116,7 @@
 <script setup>
     import { ref, watch,computed , onMounted } from 'vue'
     import PieQuantities from './PieQuantities.vue'
+    import TauxRevente from './TauxRevente.vue'
     import store from '../store'
     const qteDialog = defineModel()
     const props = defineProps({
@@ -179,7 +186,7 @@
     { title: sommeCheckee, key: 'check', align: 'center' }
     ]
 
-    
+    let crossDock=ref(false)
     const updateDisplayedQuantities = () => {
         if (!props.productData || !selectedStoreId.value) {
             displayedQuantities.value = []
@@ -208,8 +215,11 @@
             key: key
             }))
             .sort((a, b) => a.label.localeCompare(b.label))
+            crossDock.value=displayedQuantities.value.filter(item => {return item.label == 'deliveryNoticeQuantity'}).length>0?true:false
+            
     }
     
+    // console.log(displayedQuantities.value);
     
 
     const getQuantityColor = (value) => {
@@ -246,4 +256,10 @@
   background-color: #f5f5f5 !important;
   font-weight: bold !important;
 }
+.dimension-vatican {
+    font-family: 'Times New Roman', 'Georgia', serif;
+    font-style: italic;
+    
+}
+
 </style>

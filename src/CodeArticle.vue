@@ -47,8 +47,11 @@
             <v-icon color="primary" class="iconrefresh" icon="mdi-refresh"  ></v-icon>
           </td>
           <td colspan="20" style="text-align:left">
-            <input type="text"  :value="props.references[Object.keys(props.references)[0]].dimension" @change.prevent="updateReference('dimension',$event.target.value)"  size="6"/> //
-            <input type="text"  :value="Number(props.references[Object.keys(props.references)[0]].poidsnet).toFixed(3)" @change.prevent="updateReference('POIDSNET',$event.target.value)"  size="2"/>  Kg
+            <v-chip size="x-small" @click="dialogDimensions=true">{{ props.references[Object.keys(props.references)[0]].dimension }}</v-chip>
+            <!-- <input type="text"  :value="" @change.prevent="updateReference('dimension',$event.target.value)"  size="6"/> // -->
+            <v-chip  size="x-small"@click="dialogDimensions=true">{{ Number(props.references[Object.keys(props.references)[0]].poidsnet).toFixed(3) }} Kg</v-chip>
+            <v-chip v-if="props.references[Object.keys(props.references)[0]].volume" size="x-small"@click="dialogDimensions=true">{{ Number(props.references[Object.keys(props.references)[0]].volume).toFixed(3) }} L</v-chip>
+            <!-- <input type="text"  :value="Number(props.references[Object.keys(props.references)[0]].poidsnet).toFixed(3)" @change.prevent="updateReference('poidsnet',$event.target.value)"  size="2"/>  Kg -->
             <span :style="[props.references[Object.keys(props.references)[0]].type_promo=='PBG'?{color:'blue','margin-left': '10px'}:{color:'red','margin-left': '10px'}]">{{ periodProperties }}</span>
           </td>
           <td colspan="20"></td>
@@ -235,6 +238,77 @@
         </template>
         </v-card>
       </v-dialog>
+      <v-dialog v-model="dialogDimensions" width="auto">
+        <v-card max-width="400" prepend-icon="$error"
+        
+        title="Dimensions"
+        ><form action="" @submit.prevent="validerArticles()">
+          <v-card-text>
+            <v-row>
+              <v-col >
+                <v-text-field 
+                  clearable 
+                  type="text" 
+                  v-model="props.references[Object.keys(props.references)[0]].dimension"
+                  label="Dimensions" 
+                  density="compact"
+                  variant="outlined"
+                  placeholder="L*H*P"
+                  :rules="rules2(props.references[Object.keys(props.references)[0]].dimension,'Dimensions','^\\d+(?:\\.\\d+)?\\*\\d+(?:\\.\\d+)?(?:\\*\\d+(?:\\.\\d+)?)?$')"
+                  @change.prevent="updateReference('dimension',$event.target.value)" 
+              >
+              </v-text-field>
+              </v-col>
+            </v-row>
+            <v-row>
+                <v-col >
+              <v-text-field 
+                  clearable 
+                  type="number" 
+                  v-model="props.references[Object.keys(props.references)[0]].poidsnet"
+                  label="Poids" 
+                  density="compact"
+                  variant="outlined"
+                  placeholder="0.00"
+                  prefix="Kg"
+                  :rules="rules2(props.references[Object.keys(props.references)[0]].poidsnet,'Poids','^[0-9]*[.,]?[0-9]*$')"
+                  @change.prevent="updateReference('poidsnet',$event.target.value)" 
+              >
+              </v-text-field>
+              </v-col>
+           
+              <v-col >
+              <v-text-field 
+                  clearable 
+                  type="number" 
+                  v-model="props.references[Object.keys(props.references)[0]].volume"
+                  label="Volume" 
+                  density="compact"
+                  variant="outlined"
+                  prefix="L"
+                  placeholder="0.00"
+                  :rules="rules2(props.references[Object.keys(props.references)[0]].volume,'Volume','^[0-9]*[.,]?[0-9]*$')"
+                  @change.prevent="updateReference('volume',$event.target.value)"
+              >
+              <!-- @change.prevent="updateReference('volume',$event.target.value)"  -->
+              </v-text-field>
+              </v-col>
+            </v-row>
+          </v-card-text>
+          <v-card-actions>
+            <v-spacer></v-spacer>
+            <v-btn color="red" text="Annuler" variant="plain" @click="dialogSolde = false;dialogDimensions=false"></v-btn>
+            <v-btn :disabled="!valid" color="green" text="Valider" variant="plain" @click="isChanged.dimensions=true;validerArticles();dialogDimensions = false"></v-btn>
+          </v-card-actions>
+        </form>
+        
+        
+        <!-- <template v-slot:actions> -->
+          
+           
+        <!-- </template> -->
+        </v-card>
+      </v-dialog>
       <v-dialog
         v-model="imageDialog"
         width="600"
@@ -267,7 +341,8 @@
   let isChanged=ref({
     promo:false,
     repart:false,
-    fiche:false
+    fiche:false,
+    dimensions:false
   })
   let imageDialog=ref()
   const cab=ref(false)
@@ -280,6 +355,7 @@
   let d2=ref(false)
   let d3=ref(false)
   let ot=ref(false)
+  let dialogDimensions=ref(false)
   let dialogSolde=ref(false)
   const props= defineProps({
     references:Object
@@ -430,7 +506,19 @@
     etabReflexCol.value=false
     
   }
-
+  let valid=ref(true)
+  let rules2=(value,libelle,reg)=>{
+    let regex = new RegExp(reg)
+    if (value){
+      if(value.toString().match(regex)){
+        valid.value=true
+        return [true]
+      } else{
+        valid.value=false
+        return [`Le ${libelle} n'est pas en bon format`]
+      }
+    }
+  }
 
   let collections=ref([`${collectionRef}`,'E23','E24','E25','E26','E27','H23','H24','H25','H26','H27','R23','R24','R25','R26','R27'].filter(el=>el!=collectionRef))
 
@@ -451,8 +539,8 @@
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
-    url: 'https://my.edisac.com/api/articles',
-    // url: 'http://localhost:8282/apimyedisac/articles',
+    // url: 'https://my.edisac.com/api/articles',
+    url: 'http://localhost:8282/apimyedisac/articles',
     headers: { 
         'Content-Type': 'application/json'
     },
@@ -464,7 +552,8 @@
       isChanged.value={
         promo:false,
         repart:false,
-        fiche:false
+        fiche:false,
+        dimensions:false
       }
       // store.commit('updateIsChangedCol',{key:'ficheArticle',value:false})
       // store.commit('updateIsChangedCol',{key:'promo',value:false}) 
@@ -727,9 +816,13 @@
 
   onMounted(() => {
 
-    isChanged.value=false
+    isChanged.value={
+        promo:false,
+        repart:false,
+        fiche:false,
+        dimensions:false
+      }
     refreshPrices(store.state.itemsEtablissemnt.etabDEPO.etabliss.includes(store.state.etablissement)?'WEDI':store.state.etablissement,store.state.date)
-    
   })
   onUpdated(() => {
     isChanged.value.promo?isChanged.value.promo=false:''
@@ -786,6 +879,7 @@ tbody{
     
     border: 0.1em  solid;
     border-color:lightgrey ;
+    /* margin-left: 10px; */
   }
 
   </style>
