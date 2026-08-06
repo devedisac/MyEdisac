@@ -272,16 +272,15 @@ import { left } from '@popperjs/core';
             'couleur': [],
             'taille': []
         }
-        // console.log(filtreParams.value);
         
-        let url=    `https://my.edisac.com/api/articlesdeep`
+        let url=    `https://my.edisac.com/goapi/articlesdeep`
         let params={
             reference:filtreParams.value.reference?filtreParams.value.reference.trim().toUpperCase():null,
-            marques:filtreParams.value.code_marque?filtreParams.value.code_marque.map(x=>x=x.split("-")[0].trim()):null,
-            themes:filtreParams.value.code_theme?filtreParams.value.code_theme.map(x=>x=x.split("-")[0].trim()):null,
-            rayons:filtreParams.value.code_rayon?filtreParams.value.code_rayon.map(x=>x=x.split("-")[0].trim()):null,
-            familles:filtreParams.value.code_famille?filtreParams.value.code_famille.map(x=>x=x.split("-")[0].trim()):null,
-            sousfamilles:filtreParams.value.code_sousfamille?filtreParams.code_value.code_sousfamille.map(x=>x=x.split("-")[0].trim()):null,
+            marques:filtreParams.value.code_marque&&filtreParams.value.code_marque.length>0?`{${filtreParams.value.code_marque.map(x=>x=x.split("-")[0].trim())}}`:null,
+            themes:filtreParams.value.code_theme&&filtreParams.value.code_theme.length>0?`{${filtreParams.value.code_theme.map(x=>x=x.split("-")[0].trim())}}`:null,
+            rayons:filtreParams.value.code_rayon&&filtreParams.value.code_rayon.length>0?`{${filtreParams.value.code_rayon.map(x=>x=x.split("-")[0].trim())}}`:null,
+            familles:filtreParams.value.code_famille&&filtreParams.value.code_famille.length>0?`{${filtreParams.value.code_famille.map(x=>x=x.split("-")[0].trim())}}`:null,
+            sousfamilles:filtreParams.value.code_sousfamille&&filtreParams.value.code_sousfamille.length>0?`{${filtreParams.code_value.code_sousfamille.map(x=>x=x.split("-")[0].trim())}}`:null,
             collections:filtreParams.value.collection?filtreParams.value.collection:null,
             type_promo:filtreParams.value.type_promo?filtreParams.value.type_promo:null,
             promo:filtreParams.value.promo?filtreParams.value.promo:null,
@@ -289,7 +288,6 @@ import { left } from '@popperjs/core';
             enStock:filtreParams.value.enStock?filtreParams.value.enStock:null,
             monStock:filtreParams.value.monStock?filtreParams.value.monStock:null
         }
-        // console.log(params);
         
         let config = {
         method : 'get',
@@ -299,6 +297,7 @@ import { left } from '@popperjs/core';
         return   axios.request(config)
         .then((response) => {
             router.replace({ path: '/edisac' })
+            store.state.mode=''
             store.commit('addArticles',response.data.articles) 
             store.commit('setArticlesBackUp',JSON.parse(JSON.stringify(response.data.articles))) 
             store.commit('updateComponent',router.currentRoute.value.name)

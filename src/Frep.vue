@@ -2421,9 +2421,9 @@
         store.commit('updateWaiting')
         let params=
         {   
-            marques:filtreParams.value.code_marque.split(" - ").splice(0,1)
+            marques:`{${filtreParams.value.code_marque.split(" - ").splice(0,1)}}` //`{${filtreParams.value.code_marque.map(x=>x=x.split("-")[0].trim())}
         }
-        let url=    `https://my.edisac.com/api/articlesdeep`
+        let url=    `https://my.edisac.com/goapi/articlesdeep`
         let config = {
         method: 'get',
         url: url,
@@ -2433,7 +2433,7 @@
         
         return   axios.request(config)
         .then((response) => {
-            // console.log(response.data.articles);
+            console.log(response.data.articles);
             
             store.commit('addArticles',response.data.articles) 
             taillesToAddTab.value=response.data.taillesToAddTab

@@ -50,24 +50,23 @@ watch(decodedText,()=>{
 
 
 function getArticles(article){   
-        store.commit('updateWaiting')
-        let url=    `https://my.edisac.com/api/articlesdeep?reference=${article}`
-        //console.log(url);
-        
-        let config = {
-        method: 'get',
-        url: url
-        };
-        return   axios.request(config)
-        .then((response) => {
-            store.commit('addArticles',response.data) 
-            store.commit('updateWaiting')      
-        })
-        .catch((error) => {
-        //console.log(error);
-        });
-        
-    }
+      store.commit('updateWaiting')
+      let url=    `https://my.edisac.com/goapi/articlesdeep?reference=${article}`
+      
+      let config = {
+      method: 'get',
+      url: url
+      };
+      return   axios.request(config)
+      .then((response) => {
+          store.commit('addArticles',response.data) 
+          store.commit('updateWaiting')      
+      })
+      .catch((error) => {
+      //console.log(error);
+      });
+      
+  }
 
 
 </script>

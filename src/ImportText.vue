@@ -475,9 +475,9 @@ async function getArticles(){
     isLoadingFrep.value = true
     let params=
     {   
-        marques:filtreParams.value.code_marque.split(" - ").splice(0,1)
+        marques:`{${filtreParams.value.code_marque.split(" - ").splice(0,1)}}`
     }
-    let url=    `https://my.edisac.com/api/articlesdeep`
+    let url=    `https://my.edisac.com/goapi/articlesdeep`
     let config = {
     method: 'get',
     url: url,

@@ -223,6 +223,12 @@
             </v-btn>   
           </v-col>
           <v-col cols="1">
+            <ButtonImport />
+          </v-col>
+          <v-col v-if="store.state.mode=='import'" cols="1">
+            <v-btn density="compact" :loading="loading" @click="exportPromo()" color="red" prepend-icon="mdi-sale-outline"></v-btn> 
+          </v-col>
+          <v-col cols="1">
             <v-btn
               @click="filtreSpeedDial=!filtreSpeedDial"
               icon="mdi-filter-menu-outline"
@@ -256,6 +262,8 @@
             <v-btn  icon="mdi-recycle" density="compact" @click="restaurerBackup();filtreSpeedDial=false" color="blue"
             > </v-btn>
           </v-col>
+          
+           
         </v-row>
 
        
@@ -338,6 +346,19 @@
       </v-card>
     </v-dialog>
   </div>
+  <v-snackbar
+    v-model="snackbar"
+    :color="snackbarColor"
+    timeout="2000"
+    location="top"
+  >
+    {{ snackbarMessage }}
+    <template v-slot:actions>
+      <v-btn color="white" variant="text" @click="snackbar = false">
+        Fermer
+      </v-btn>
+    </template>
+  </v-snackbar>
 </template>
 
 <script setup>
@@ -346,6 +367,7 @@ import axios from 'axios'
 import { onMounted, ref, computed } from 'vue'
 import store from './store'
 import JsonToExcel from './JsonToExcel.vue';
+import ButtonImport from '@/components/ButtonImport.vue'
 let filtreSpeedDial=ref(false)
 let progressDialog = ref(false)
 let cpt = ref(0)
@@ -708,6 +730,45 @@ let articlesBackUp={}
 // })
 function restaurerBackup() {
     store.commit('addArticles',store.state.articlesBackUp) 
+}
+const snackbar = ref(false)
+const snackbarMessage = ref('')
+const snackbarColor = ref('success')
+const showSnackbar = (message, color = 'success') => {
+  snackbarMessage.value = message
+  snackbarColor.value = color
+  snackbar.value = true
+}
+let loading=ref(false)
+async function exportPromo(){
+    loading.value=true
+    let data = {articles:{...store.state.articles},
+          isChanged:{
+          exportPromo:true
+        },
+        user:store.state.user
+      }
+    let config = {
+    method: 'post',
+    maxBodyLength: Infinity,
+    url: 'https://my.edisac.com/api/articles',
+    // url: 'http://localhost:8282/apimyedisac/articles',
+    headers: { 
+        'Content-Type': 'application/json'
+    },
+    data : data
+    }
+    
+    return axios.request(config)
+    .then((response) => { 
+      loading.value=false
+      store.state.mode=''
+      showSnackbar(`Export des soldes réussie !`, 'success')
+      
+    })
+    .catch((error) => {
+    });
+  // }
 }
 
 // Fonction pour mettre à jour le backup (si besoin)

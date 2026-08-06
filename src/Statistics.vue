@@ -2235,7 +2235,7 @@ async function getArticles(reference){
         {   
             reference:reference.codebarre
         }
-        let url=    `https://my.edisac.com/api/articlesdeep`
+        let url=    `https://my.edisac.com/goapi/articlesdeep`
         let config = {
         method: 'get',
         url: url,

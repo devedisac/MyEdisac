@@ -2174,11 +2174,9 @@
         store.commit('updateWaiting')
         let params=
         {   
-            marques:marque
-            // ,
-            // collections:['H25','E25','E24','H24','E26','H26']
+            marques:`{${marque}}`
         }
-        let url=    `https://my.edisac.com/api/articlesdeep`
+        let url=    `https://my.edisac.com/goapi/articlesdeep`
         let config = {
         method: 'get',
         url: url,

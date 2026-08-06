@@ -4,7 +4,14 @@
             <span >{{ codebarre.code_couleur }}/{{ codebarre.couleur }}</span><br><span>{{codebarre.ean13_y2&&!cab?codebarre.ean13_y2:codebarre.codebarre}}</span>
         </td>
         <td>{{ codebarre.taille }}</td>
-        <td>€<input type="text" :value="codebarre.vte_euro" size="4" @change.prevent="updatePrix($event.target.value)"/></td>
+        <td>€<input type="text" 
+            :value="Number(codebarre.vte_euro).toFixed(2)" size="5" 
+            @input="$event.target.value = $event.target.value
+                .replace(',', '.')
+                .match(/^\d*\.?\d{0,2}/)?.[0] || '';"
+            @change.prevent="updatePrix($event.target.value)"/>
+           
+        </td>
         <td class="iconplus" width="50" v-if="!visible&&!visiblefunction" @click="visible=true"><v-icon class="iconplus" icon="mdi-plus" ></v-icon></td>
         <td class="iconplus" width="50" v-if="(visible||visiblefunction)&&codebarre.type_promo==''" @click="visible=false"></td>
         <td class="promo" :style="[codebarre.type_promo=='PBG'?typePromoPBG:typePromo]" v-if="(visible||visiblefunction)&&codebarre.type_promo!=''">{{ `${preciseDiscount(codebarre.prix_promo, codebarre.vte_euro).toFixed(0)}%` }}</td>
@@ -68,7 +75,7 @@
             <span v-if="!repart">{{ codebarre.stock[el]?codebarre.stock[el]:'' }}</span>
             <span v-else><input type="text" :value="codebarre.repart[el]&&codebarre.repart[el]!=0?codebarre.repart[el]:''" size="1" @change.prevent="updateRepart(el,$event.target.value)"/></span>
         </td>
-        <td v-if="codebarre.localChangedCol&&codebarre.localChangedCol.ficheArticle||codebarre.localChangedCol&&codebarre.localChangedCol.repart||codebarre.localChangedCol&&codebarre.localChangedCol.prixBase">
+        <td v-if="localChanged.prixBase">
             <v-icon color="success" @click="validerArticles()" title="exporter les changements" icon="mdi-check-circle" class="exporter"></v-icon>
              <!-- <v-icon color="success" @click="qteDialog=true" title="exporter les changements" icon="mdi-information" class="exporter"></v-icon> -->
         </td>
@@ -148,6 +155,19 @@
 
         </InfosQuantities>
     </div>
+    <v-snackbar
+    v-model="snackbar"
+    :color="snackbarColor"
+    timeout="2000"
+    location="top"
+  >
+    {{ snackbarMessage }}
+    <template v-slot:actions>
+      <v-btn color="white" variant="text" @click="snackbar = false">
+        Fermer
+      </v-btn>
+    </template>
+  </v-snackbar>
         
 </template>
 <script setup>
@@ -171,7 +191,7 @@
     let ot=ref(false)
     let repartDialog=ref(false)
     let qteDialog=ref(false)
-    let localChangedCol=ref({ficheArticle:false,prixBase:false,promo:false,repart:false})
+    let localChanged=ref({ficheArticle:false,prixBase:false,promo:false,repart:false})
     let allColors=ref(false)
     let demarque=ref({
         SOLD1:'',
@@ -187,6 +207,14 @@
         repart:false,
         fiche:false
     })
+    const snackbar = ref(false)
+    const snackbarMessage = ref('')
+    const snackbarColor = ref('success')
+    const showSnackbar = (message, color = 'success') => {
+        snackbarMessage.value = message
+        snackbarColor.value = color
+        snackbar.value = true
+    }
     const emit = defineEmits(['isChangedCol','photo_name'])
     let codebarre=computed(()=>{
         return props.article
@@ -213,7 +241,7 @@
         let articlesTab=store.state.articles[codebarre.value.code_marque][codebarre.value.code_theme][codebarre.value.reference_y2]
         for(let key in articlesTab){
             if(store.state.articles[codebarre.value.code_marque][codebarre.value.code_theme][codebarre.value.reference_y2][key].code_couleur==codebarre.value.code_couleur){
-                store.commit('updateCollectionColor',{'referenceCol':referenceCol,'key':key,'collection':{newcol,oldcol},'localChangedCol':{'ficheArticle':true}})  
+                store.commit('updateCollectionColor',{'referenceCol':referenceCol,'key':key,'collection':{newcol,oldcol}})  
             }
         }  
     }
@@ -280,6 +308,11 @@
         let newRemise=codebarre.value.remise
         store.commit('updatePrix',{'referenceCol':referenceCol,'key':referenceCol.codebarre,'prix':{oldPrix,newPrix,newRemise},'localChangedCol':{'prixBase':true}})
         codebarre.value.remise=codebarre.value.type_promo&&codebarre.value.vte_euro!=0?`${100*(1-(codebarre.value.prix_promo/codebarre.value.vte_euro)).toFixed(1)}%`:''
+        localChanged.value={
+            ...localChanged.value,
+            prixBase:true
+        }
+        
     }
     let remise=ref()
     const addPromo=(value)=>{
@@ -345,13 +378,22 @@
         store.commit('updateRepart',{'referenceCol':referenceCol,'key':referenceCol.codebarre,'repart':{mag,newRepart},'localChangedCol':{'repart':true}})
     }
 
-    const validerArticles=()=>{
+    const validerArticles=async ()=>{
         let referenceCol=codebarre.value
-        let data = {articles:{[referenceCol.codebarre]:store.state.articles[referenceCol.code_marque][referenceCol.code_theme][referenceCol.reference_y2][referenceCol.codebarre]}}
+        let data = {articles:
+            {
+                [referenceCol.codebarre]:store.state.articles[referenceCol.code_marque][referenceCol.code_theme][referenceCol.reference_y2][referenceCol.codebarre],
+                
+            },
+            isChanged               :{localChange:true},
+            localChanged            :localChanged.value,
+            user                    :store.state.user
+        }
         let config = {
         method: 'post',
         maxBodyLength: Infinity,
         url: 'https://my.edisac.com/api/articles',
+        // url: 'http://localhost:8282/apimyedisac/articles',
         headers: { 
             'Content-Type': 'application/json'
         },
@@ -359,13 +401,8 @@
         }
         return axios.request(config)
         .then((response) => { 
-            let referenceCol=codebarre.value
-            let articlesTab=store.state.articles[codebarre.value.code_marque][codebarre.value.code_theme][codebarre.value.reference_y2]
-            for(let key in articlesTab){
-                if(store.state.articles[codebarre.value.code_marque][codebarre.value.code_theme][codebarre.value.reference_y2][key].code_couleur==codebarre.value.code_couleur){
-                    store.commit('updateCollectionColor',{'referenceCol':referenceCol,'key':key,'localChangedCol':{'ficheArticle':false,'repart':false,'prixBase':false}})  
-                }
-            }  
+            localChanged.value={ficheArticle:false,prixBase:false,promo:false,repart:false}
+            showSnackbar(`Le prix du code à barre ${codebarre.value.codebarre} a été modifié`, 'success')
         })
         .catch((error) => {
         });

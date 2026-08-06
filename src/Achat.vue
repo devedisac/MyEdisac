@@ -1702,7 +1702,23 @@
     let taillesToAddTabFilter=ref([])
     let taillesToAddTabFilterSelected=ref([])
     let ean13Tab=ref([])
+    function convertToObject(arr) {
+        const obj = {};
+        arr.forEach(item => {
+            obj[item] = Number(item);
+        });
+        return obj;
+    }
+    function convertToNumberObject(arr) {
+        const obj = {};
+        arr.forEach(item => {
+            obj[item] = Number(item);
+        });
+        return obj;
+    }
     async function getArticles(marque){
+        // console.log(marque);
+        
         colorsToAddTab.value=[]
         colorsToAddTabFilter.value=[]
         colorsToAddTabFilterSelected.value=[]
@@ -1712,9 +1728,9 @@
         store.commit('updateWaiting')
         let params=
         {   
-            marques:marque
+            marques:`{${marque.map(Number).join(',')}}`
         }
-        let url=    `https://my.edisac.com/api/articlesdeep`
+        let url=    `https://my.edisac.com/goapi/articlesdeep`
         let config = {
         method: 'get',
         url: url,

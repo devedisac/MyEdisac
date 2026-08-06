@@ -721,9 +721,9 @@ async function getArticles(){
         // store.commit('updateWaiting')
         let params=
         {   
-            marques:store.state.marque
+            marques:`{${store.state.marque}}`
         }
-        let url=    `https://my.edisac.com/api/articlesdeep`
+        let url=    `https://my.edisac.com/goapi/articlesdeep`
         let config = {
         method: 'get',
         url: url,

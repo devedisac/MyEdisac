@@ -21,7 +21,7 @@
           <th>Répart</th>
           <th>Dépot</th>
           <th>Mag</th>
-          <th>Prix</th>
+          <th >Prix</th>
         </tr>
         <tr >
           <td  width="100" class="iconplus" @click="dialog=true">
@@ -40,7 +40,13 @@
           </td>
           <td>{{ sumAD(etabDEPO.etabliss) }}</td>
           <td>{{ sumAD(etabEdiFrNord.etabliss)+sumAD(etabEdiPDC.etabliss)+sumAD(etabEdiBE.etabliss)+sumAD(etabLc.etabliss)+sumAD(etabEtrier.etabliss)   }}</td>
-          <td>€<input type="text" id="name" name="name"  :value="props.references[Object.keys(props.references)[0]].vte_euro" @change.prevent="updatePrix($event.target.value)" size="4"  /></td>
+          <td>€<input type="text"
+              :value="Number(props.references[Object.keys(props.references)[0]].vte_euro).toFixed(2)" 
+              @input="$event.target.value = $event.target.value
+                .replace(',', '.')
+                .match(/^\d*\.?\d{0,2}/)?.[0] || '';"
+              @change="updatePrix($event.target.value, true)" size="5"  />
+          </td>
         </tr>
         <tr>
           <td width="100" class="iconrefresh" @click="refreshPrices(store.state.etablissement,store.state.date)">
@@ -48,10 +54,8 @@
           </td>
           <td colspan="20" style="text-align:left">
             <v-chip size="x-small" @click="dialogDimensions=true">{{ props.references[Object.keys(props.references)[0]].dimension }}</v-chip>
-            <!-- <input type="text"  :value="" @change.prevent="updateReference('dimension',$event.target.value)"  size="6"/> // -->
             <v-chip  size="x-small"@click="dialogDimensions=true">{{ Number(props.references[Object.keys(props.references)[0]].poidsnet).toFixed(3) }} Kg</v-chip>
             <v-chip v-if="props.references[Object.keys(props.references)[0]].volume" size="x-small"@click="dialogDimensions=true">{{ Number(props.references[Object.keys(props.references)[0]].volume).toFixed(3) }} L</v-chip>
-            <!-- <input type="text"  :value="Number(props.references[Object.keys(props.references)[0]].poidsnet).toFixed(3)" @change.prevent="updateReference('poidsnet',$event.target.value)"  size="2"/>  Kg -->
             <span :style="[props.references[Object.keys(props.references)[0]].type_promo=='PBG'?{color:'blue','margin-left': '10px'}:{color:'red','margin-left': '10px'}]">{{ periodProperties }}</span>
           </td>
           <td colspan="20"></td>
@@ -60,8 +64,8 @@
           <td rowspan="30" width="100" valign="top" ><img style="border: 0.1em  solid lightgrey"  @click="imageDialog=true;srcImage=`https://www.edisac.com/images/article_la/${photo_name}`"  :src="`${photo_name?'https://www.edisac.com/images/article_la/'+photo_name:'https://www.edisac.com/images/article_la/nopic2.gif'}`" alt="Italian Trulli" max-width="200px" width="100%" height="100%">
               <v-btn   
                 color="primary" 
-                v-if="isChanged.promo"
-                @click="validerArticles();loading=true" 
+                v-if="isChanged.promo||isChanged.prixBase"
+                @click="validerPromo()" 
                 size="large" 
                 rounded="0" 
                 variant="text"
@@ -75,7 +79,7 @@
                 <tr style="border-bottom: 0.1em  solid;border-color:lightgrey ;">
                   <th width="90"> couleur</th>
                   <th width="40">taille</th>
-                  <th width="50">Prix</th>
+                  <th width="60">Prix</th>
                   <th width="50" v-if="!visiblefunction&&!visible">Promo</th>
                   <th width="40" v-if="visiblefunction||visible">Remise</th>
                   <th width="60" v-if="visiblefunction||visible">Type</th>
@@ -117,14 +121,12 @@
         </tr>
       </tbody>
     </v-card>
-    <!-- <v-divider class="border-opacity-25"></v-divider> -->
     </table>
       <Repartition v-if="repartDialog"
       :article="props.references[Object.keys(props.references)[0]]"
       v-model="repartDialog"
       :articleRepart="{type:'ref'}"
       ></Repartition>
-     <!-- <div class="pa-4 text-center"> -->
       <v-dialog
         v-model="dialog"
         max-width="400"
@@ -290,7 +292,6 @@
                   :rules="rules2(props.references[Object.keys(props.references)[0]].volume,'Volume','^[0-9]*[.,]?[0-9]*$')"
                   @change.prevent="updateReference('volume',$event.target.value)"
               >
-              <!-- @change.prevent="updateReference('volume',$event.target.value)"  -->
               </v-text-field>
               </v-col>
             </v-row>
@@ -298,15 +299,9 @@
           <v-card-actions>
             <v-spacer></v-spacer>
             <v-btn color="red" text="Annuler" variant="plain" @click="dialogSolde = false;dialogDimensions=false"></v-btn>
-            <v-btn :disabled="!valid" color="green" text="Valider" variant="plain" @click="isChanged.dimensions=true;validerArticles();dialogDimensions = false"></v-btn>
+            <v-btn :disabled="!valid" color="green" text="Valider" variant="plain" @click="isChanged.dimensions=true;validerArticles();showSnackbar(`Les dimensions de la référence ${props.references[Object.keys(props.references)[0]].reference_y2} ont été modifiés`, 'success');dialogDimensions = false"></v-btn>
           </v-card-actions>
         </form>
-        
-        
-        <!-- <template v-slot:actions> -->
-          
-           
-        <!-- </template> -->
         </v-card>
       </v-dialog>
       <v-dialog
@@ -328,7 +323,38 @@
       >
 
       </InfosQuantities>
-    <!-- </div> -->
+      <v-dialog v-model="allColors.validation" width="auto">
+        <v-card max-width="500" prepend-icon="mdi-percent"
+        title="Modification prix de base"
+        >
+        <v-card-text>
+          <div v-if="allColors.prix<=0">
+              <p>Veuillez saisir un prix supérieur à <b>0 €</b></p>
+          </div >
+          <div v-else>
+            <p>Vous êtes en train d'appliquer le prix de <b>{{allColors.prix}} €</b> à toutes les couleurs de la référence <b>{{allColors.reference}}</b></p>
+            <p>Souhaitez-vous confirmer cette modification ?</p>
+          </div>
+        </v-card-text>
+        <v-card-actions>
+          <v-btn color="warning" :text="`${allColors.prix>0?'Non':'OK'}`" @click="allColors.validation = false"></v-btn>
+          <v-btn v-if="allColors.prix>0" :loading="isChanged.prixBase" color="green" text="Oui" @click="updatePrix(allColors.prix,false)"></v-btn>
+        </v-card-actions>
+        </v-card>
+      </v-dialog>
+      <v-snackbar
+        v-model="snackbar"
+        :color="snackbarColor"
+        timeout="2000"
+        location="top"
+      >
+        {{ snackbarMessage }}
+        <template v-slot:actions>
+          <v-btn color="white" variant="text" @click="snackbar = false">
+            Fermer
+          </v-btn>
+        </template>
+      </v-snackbar>
   
 </template>
   <script setup>
@@ -342,9 +368,11 @@
     promo:false,
     repart:false,
     fiche:false,
-    dimensions:false
+    dimensions:false,
+    prixBase:false
   })
   let imageDialog=ref()
+  let allColors=ref(false)
   const cab=ref(false)
   const dialog=ref(false)
   const repart=ref(false)
@@ -433,14 +461,14 @@
   const etabADCol=ref(false)
   let loading=ref(false)
 
-    const acheteur=ref(props.references[Object.keys(props.references)[0]].acheteur)
-    const pole=ref(props.references[Object.keys(props.references)[0]].pole)
-    const douanier=ref(props.references[Object.keys(props.references)[0]].code_catdouanie)
-    const codeTheme=ref(props.references[Object.keys(props.references)[0]].code_theme)
-    const pays=ref(props.references[Object.keys(props.references)[0]].code_paysorigine)
-    const composition=ref(props.references[Object.keys(props.references)[0]].code_composition)
-    const fournisseur=ref(props.references[Object.keys(props.references)[0]].code_fourn)
-    const codemarque=ref(props.references[Object.keys(props.references)[0]].code_marque)
+  const acheteur=ref(props.references[Object.keys(props.references)[0]].acheteur)
+  const pole=ref(props.references[Object.keys(props.references)[0]].pole)
+  const douanier=ref(props.references[Object.keys(props.references)[0]].code_catdouanie)
+  const codeTheme=ref(props.references[Object.keys(props.references)[0]].code_theme)
+  const pays=ref(props.references[Object.keys(props.references)[0]].code_paysorigine)
+  const composition=ref(props.references[Object.keys(props.references)[0]].code_composition)
+  const fournisseur=ref(props.references[Object.keys(props.references)[0]].code_fourn)
+  const codemarque=ref(props.references[Object.keys(props.references)[0]].code_marque)
     
 
   const collectionRef=ref(props.references[Object.keys(props.references)[0]].collection)
@@ -533,6 +561,19 @@
         }
       } 
   })
+  const snackbar = ref(false)
+  const snackbarMessage = ref('')
+  const snackbarColor = ref('success')
+  const showSnackbar = (message, color = 'success') => {
+    snackbarMessage.value = message
+    snackbarColor.value = color
+    snackbar.value = true
+  }
+  async function validerPromo(){
+    loading.value=true
+    await validerArticles ()
+    showSnackbar(`La promotion de la reférence ${props.references[Object.keys(props.references)[0]].reference_y2} a été modifié`, 'success')
+  }
   async function validerArticles () {
     let referenceCol=props.references[Object.keys(props.references)[0]]
     let data = {articles:{...store.state.articles[referenceCol.code_marque][referenceCol.code_theme][referenceCol.reference_y2]},isChanged:isChanged.value,user:store.state.user}
@@ -546,31 +587,47 @@
     },
     data : data
     }
-    loading.value=false
     return axios.request(config)
     .then((response) => { 
       isChanged.value={
         promo:false,
         repart:false,
         fiche:false,
-        dimensions:false
+        dimensions:false,
+        prixBase:false
       }
-      // store.commit('updateIsChangedCol',{key:'ficheArticle',value:false})
-      // store.commit('updateIsChangedCol',{key:'promo',value:false}) 
+      
     })
     .catch((error) => {
     });
   }
 
-  const updatePrix=(value)=>{
-    store.commit('updateIsChangedCol',{key:'prixBase',value:true})
+  const updatePrix= async (prix,validation)=>{
     let referenceCol=props.references[Object.keys(props.references)[0]]
-    let oldPrix=value
-    let newPrix=value
-    let articlesTab=store.state.articles[referenceCol.code_marque][referenceCol.code_theme][referenceCol.reference_y2]
-    for(let key in articlesTab){
-      store.commit('updatePrix',{'referenceCol':referenceCol,'key':key,'prix':{oldPrix,newPrix}})
-    }  
+    if(validation){
+      allColors.value={
+        prix:prix,
+        validation:validation,
+        reference:referenceCol.reference_y2
+      }
+    }else{
+      store.commit('updateIsChangedCol',{key:'prixBase',value:true})
+      let oldPrix=prix
+      let newPrix=prix
+      let articlesTab=store.state.articles[referenceCol.code_marque][referenceCol.code_theme][referenceCol.reference_y2]
+      for(let key in articlesTab){
+        store.commit('updatePrix',{'referenceCol':referenceCol,'key':key,'prix':{oldPrix,newPrix}})
+      } 
+      isChanged.value.prixBase=true 
+      await validerArticles()
+      loading.value=false
+      allColors.value.validation=validation
+      showSnackbar(`Le prix de la référence ${props.references[Object.keys(props.references)[0]].reference_y2} a été modifié`, 'success')
+      // console.log(store.state.articles[referenceCol.code_marque][referenceCol.code_theme][referenceCol.reference_y2]);
+    }
+   
+    
+    
   }
   const updateReference=(champs,value)=>{
     store.commit('updateIsChangedCol',{key:'ficheArticle',value:true})
@@ -750,7 +807,10 @@
         const [oldEtablissement, oldDate] = oldValues || [];
         
         if (newEtablissement && newDate) {
+          if(store.state.mode!='import'){
             refreshPrices(newEtablissement, newDate);
+          }
+            
             // refreshPeriodePromo(newEtablissement)
         }
     },
@@ -822,7 +882,10 @@
         fiche:false,
         dimensions:false
       }
-    refreshPrices(store.state.itemsEtablissemnt.etabDEPO.etabliss.includes(store.state.etablissement)?'WEDI':store.state.etablissement,store.state.date)
+      if(store.state.mode!='import'){
+        refreshPrices(store.state.itemsEtablissemnt.etabDEPO.etabliss.includes(store.state.etablissement)?'WEDI':store.state.etablissement,store.state.date)
+
+      }
   })
   onUpdated(() => {
     isChanged.value.promo?isChanged.value.promo=false:''

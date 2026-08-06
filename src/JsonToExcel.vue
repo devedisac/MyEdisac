@@ -82,8 +82,7 @@ let itemPromos=ref([
   {libelle:'SOLDES',code:'SOLDES'},
   {libelle:'Black Friday',code:'BF'},
   {libelle:'Braderie',code:'BRADER'},
-  {libelle:'Guess',code:'PGUESS'},
-  {libelle:'Braderie',code:'BRADER'}
+  {libelle:'Guess',code:'PGUESS'}
 ])
 let codePromo=ref()
 let promo=ref()
@@ -92,7 +91,7 @@ function downloadFile(type) {
   let headers= [
       'REFERENCE', 'ALIAS', 'DESIGNATION', 'CODE_MARQUE', 'MARQUE', 'COLLECTION',
       'CODE_THEME', 'THEME', 'REFOURN', 'CODE_BARRE', 'CODE_COULEUR', 'COULEUR',
-      'TAILLE', 'PVC', 'PROMO', 'PRIX_PROMO'
+      'TAILLE', 'PVC', 'PROMO', 'PRIX_PROMO', 'PERIODE_PROMO'
     ];
   if (type == 'articles' || type == 'promo' || type == 'reception' || type == 'solde') {
     exportDialog.value = false
@@ -115,6 +114,8 @@ function downloadFile(type) {
                 data.push({ ...article, repart: '', stock: '', achat_euro: '' })
                 fileName = `ARTICLE_${date}_M.BENHAMADA`
               } else if (type == 'promo' && codePromo.value.code != 'SOLDES') {
+                // console.log(codePromo.value.code);
+                
                 soldeData = {
                   REFERENCE: article.reference_y2  || '',
                   ALIAS: article.alias || article.reference_y2 || article.code_article || '',
@@ -130,8 +131,11 @@ function downloadFile(type) {
                   COULEUR: article.couleur || '',
                   TAILLE: article.taille || '',
                   PVC: parseFloat(article.vte_euro),
-                  PROMO: Number(promo.value)/100,
-                  PRIX_PROMO: promo.value !== '' ? Math.round((article.vte_euro - article.vte_euro * Number(promo.value)/100) * 10) / 10 : ''
+                  PROMO: promo.value&&Number(promo.value)>0?
+                  `${Math.round(Number(promo.value))}%`
+                  :(article.prix_promo!=0?`${(Math.round(Number((article.vte_euro-article.prix_promo)/article.vte_euro)*100))}%`:''),
+                  PRIX_PROMO: promo.value&&Number(promo.value)>0 ? Math.round((article.vte_euro - article.vte_euro * Number(promo.value)/100) * 10) / 10 : (article.prix_promo>0?article.prix_promo:''),
+                  PERIODE_PROMO:codePromo.value.code?codePromo.value.code:article.type_promo
                 }
                 
                 data.push(soldeData)
@@ -140,7 +144,7 @@ function downloadFile(type) {
                 headers = [
                   'REFERENCE', 'ALIAS', 'DESIGNATION', 'CODE_MARQUE', 'MARQUE', 'COLLECTION',
                   'CODE_THEME', 'THEME', 'REFOURN', 'CODE_BARRE', 'CODE_COULEUR', 'COULEUR',
-                  'TAILLE', '', 'PVC', 'VP%', 'PAYS', 'D1%', 'D1€', 'D2%', 'D2€',
+                  'TAILLE', '', 'PVC', 'VP', 'PAYS', 'D1%', 'D1€', 'D2%', 'D2€',
                   'D3%', 'D3€', 'OT%', 'OT€', 'CORRECTION'
                 ];
                 // Récupération des valeurs
@@ -216,14 +220,14 @@ function downloadFile(type) {
         const formulas = [
           '', '', '', '', '', '', '', '', '', '', '', '', '', '',
           '', '', '',
-          '=IF(P3="","",P3)', // D1%
-          '=IF(R3="","",ROUND(O3-O3*R3,1))', // D1€
-          '=IF(R3>40%,R3,R3+10%)', // D2%
-          '=IF(R3="","",ROUND(O3-O3*T3,1))', // D2€
-          '=IF(T3>40%,T3,T3+10%)', // D3%
-          '=IF(R3="","",ROUND(O3-O3*V3,1))', // D3€
-          '=IF(T3>40%,T3,T3+10%)', // OT%
-          '=IF(T3="","",ROUND(O3-O3*X3,1))', // OT€
+          '=IF(P2="","",P2)', // D1%
+          '=IF(R2="","",ROUND(O2-O2*R2,1))', // D1€
+          '=IF(R2>40%,R2,R2+10%)', // D2%
+          '=IF(R2="","",ROUND(O2-O2*T2,1))', // D2€
+          '=IF(T2>40%,T2,T2+10%)', // D3%
+          '=IF(R2="","",ROUND(O2-O2*V2,1))', // D3€
+          '=IF(T2>40%,T2,T2+10%)', // OT%
+          '=IF(T2="","",ROUND(O2-O2*X2,1))', // OT€
           ''
         ];
         if(codePromo.value.code == 'SOLDES'){
@@ -249,7 +253,8 @@ function downloadFile(type) {
             item.TAILLE,
             item.PVC,
             item.PROMO,
-            item.PRIX_PROMO
+            item.PRIX_PROMO,
+            item.PERIODE_PROMO
           ]
           //console.log(row);
           

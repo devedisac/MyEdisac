@@ -86,6 +86,7 @@ import {createStore}  from 'vuex'
             },
             signature:{exist:false,link:'',file:''}
           },
+          mode:'',
           dateLivraisons:["20251013"],
           marque:"731",
           ip:'',
@@ -198,8 +199,6 @@ import {createStore}  from 'vuex'
         },
         updatePrix (state,payload){
           state.articles[payload.referenceCol.code_marque][payload.referenceCol.code_theme][payload.referenceCol.reference_y2][payload.key].vte_euro=payload.prix.newPrix
-          state.articles[payload.referenceCol.code_marque][payload.referenceCol.code_theme][payload.referenceCol.reference_y2][payload.key].localChangedCol=
-          {...state.articles[payload.referenceCol.code_marque][payload.referenceCol.code_theme][payload.referenceCol.reference_y2][payload.key].localChangedCol,prixBase:payload.localChangedCol.prixBase}
           if(payload.prix.newRemise){
             state.articles[payload.referenceCol.code_marque][payload.referenceCol.code_theme][payload.referenceCol.reference_y2][payload.key].prix_promo=payload.prix.newPrix*(1-payload.prix.newRemise.split('%')[0]/100)
           }
