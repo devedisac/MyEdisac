@@ -36,12 +36,20 @@
               </v-col>
   
               <v-col  cols="12" md="4"  sm="6"
-              >
-                <v-text-field
-                  label="Composition" density="compact" variant="outlined"
-                  :value="props.references[Object.keys(props.references)[0]].code_composition" 
-                  v-model="composition"
-                ></v-text-field>
+              > 
+                <v-combobox
+                    clearable
+                    label="Composition"
+                    :items="store.state.composition"
+                    v-model="props.references[Object.keys(props.references)[0]].code_composition"
+                    variant="outlined"
+                    density="compact"
+                ></v-combobox>
+                  <!-- <v-text-field
+                    label="Composition" density="compact" variant="outlined"
+                    :value="props.references[Object.keys(props.references)[0]].code_composition" 
+                    v-model="composition"
+                  ></v-text-field> -->
               </v-col>
   
               <v-col cols="12"  md="4" sm="6"

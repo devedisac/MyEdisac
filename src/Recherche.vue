@@ -117,15 +117,46 @@
                 </v-form>
             </v-sheet>
         </form>
-
+        <v-snackbar
+            v-model="snackbar"
+            :color="snackbarColor"
+            :timeout="waiting?240000:timeout"
+            location="top"
+        >   
+            <div v-if="waiting">
+                <v-progress-linear
+                    :model-value="skill"
+                    striped
+                    height="15"
+                    color="deep-orange"
+                    >
+                    <template  v-slot:default="{ value }">
+                        <span>{{ roundingEnabled ? value : value }}%</span>
+                    </template>
+                </v-progress-linear>
+            </div>
+            <div>
+                {{ snackbarMessage }}
+            </div>
+            <template v-if="!waiting" v-slot:actions>
+            <v-btn color="white" variant="text" @click="snackbar = false">
+                Fermer
+            </v-btn>
+            </template>
+            
+        </v-snackbar>
 </template>
 <script setup>
+
     import { onMounted,computed,ref, watch } from 'vue';
     import axios from 'axios'
     import store from './store'
     import barcodeScanner from './barcodeScanner.vue';
     import router from './router'
-import { left } from '@popperjs/core';
+    let waiting=ref(false)
+    let timeout=ref(3000)
+    let skill=ref(0)
+    const roundingEnabled = ref(true)
     let itemsCollections=ref(['E23','E24','E25','E26','E27','H23','H24','H25','H26','H27','R23','R24','R25','R26','R27'])
     const itemsEtabs = ref(['DK03','MN01','EN11','FT04','LI02','RO06','AR09','CO18','HB21','BR08','NP10','GE22','OO10','CA24','VX05','PR25','LO07','WEDI','WENL','WEBE','WOOM','WETR','WCAM','DEPO','DWEB','NEGO','NGEXT','SHOPR','PHOTO','RECEP','DEFEC'])
     let filtreParams=ref({
@@ -144,13 +175,21 @@ import { left } from '@popperjs/core';
         enStock : true,
         monStock : null
     })
+    const snackbar = ref(false)
+    const snackbarMessage = ref('')
+    const snackbarColor = ref('success')
+    const showSnackbar = (message, color = 'success') => {
+        snackbarMessage.value = message
+        snackbarColor.value = color
+        snackbar.value = true
+    }
     let itemsThemes = computed(() => {
         //console.log(filtreParams.value.code_marque);
         
     if (!filtreParams.value.code_marque || filtreParams.value.code_marque.length === 0) {
         return [...new Set(store.state.themes.map(theme => theme.split('|')[0].trim()))]
     }
-
+    
     const codesMarquesSelectionnes = filtreParams.value.code_marque.map(item => {
         if (typeof item === 'string') {
         return item.split('-')[0].trim()
@@ -262,6 +301,7 @@ import { left } from '@popperjs/core';
         'couleur': [],
         'taille': []
     })
+    let totalCodeArticles=ref(0)
     async function getArticles(){   
         store.commit('updateWaiting')
         store.commit('updateComponent',router.currentRoute.value.name)
@@ -298,114 +338,367 @@ import { left } from '@popperjs/core';
         .then((response) => {
             router.replace({ path: '/edisac' })
             store.state.mode=''
+            totalCodeArticles.value=response.data.totalCodeArticles
             store.commit('addArticles',response.data.articles) 
             store.commit('setArticlesBackUp',JSON.parse(JSON.stringify(response.data.articles))) 
             store.commit('updateComponent',router.currentRoute.value.name)
             store.commit('updateWaiting')    
-            refreshPrices(store.state.itemsEtablissemnt.etabDEPO.etabliss.includes(store.state.etablissement)?'WEDI':store.state.etablissement, new Date().toISOString().split('T')[0])  
+            refreshPricesTheme(store.state.itemsEtablissemnt.etabDEPO.etabliss.includes(store.state.etablissement)?'WEDI':store.state.etablissement, store.state.date)  
         })
         .catch((error) => {
         //console.log(error);
         });
         
     }
-    async function refreshPrices(etablissement,date){    
-        for(let marque in store.state.articles){
-            for (let theme in store.state.articles[marque]){
-                for (let ref in store.state.articles[marque][theme]){
-                    await refreshPrice(store.state.articles[marque][theme][ref],etablissement,date)
-                    await refreshStock(store.state.articles[marque][theme][ref])
-                    // await refreshPeriodePromo(store.state.articles[marque][theme][ref],etablissement)
+    const CONCURRENCY = 10;
+    //Par thème
+    async function refreshPricesTheme(etablissement, date) {
+        skill.value=0
+        waiting.value=true
+        showSnackbar(`Mise à jour des prix et stock en cours !`, 'danger')
+        const subTypeMapLocal = {
+            promo: [...subTypeMap.value.promo],
+            collec: [...subTypeMap.value.collec],
+            couleur: [...subTypeMap.value.couleur],
+            taille: [...subTypeMap.value.taille],
+        };
+
+        // On aplatit toutes les références à traiter pour pouvoir les paralléliser proprement
+        const allRefs = [];
+        for (const marque in store.state.articles) {
+            for (const theme in store.state.articles[marque]) {
+                for (const ref in store.state.articles[marque][theme]) {
+                    allRefs.push(store.state.articles[marque][theme][ref]);
                 }
             }
         }
-    }
-    async function getBarCodes(reference){
-        let barCodes=''
-        for (let barcode in reference ){
-        barCodes=barCodes+`&barcodes=${reference[barcode].codebarre}`
-        }
-        return barCodes
-    }
-    
-    async function refreshPrice(reference,etablissement,date){
-        let referenceCol= reference[Object.keys(reference)[0]]
-        let config = {
-        method: 'get',
-        maxBodyLength: Infinity,
-        url: `/cegid-api/Y2/98661025_001_PROD/api/stores/${etablissement}/selling-prices/v1?taxExcluded=false&date=${date}${ await getBarCodes(reference)}`, //
+        // console.log(allRefs);
         
-        
-        headers: { 
-            'Authorization': `Bearer ${store.state.token_y2}`, 
-            'Content-Type': 'application/json'
-        }
-        };
-        // console.log(config.url);
-        axios.request(config)
-        .then((response) => {
-            let article={}
-        for( let price in response.data.prices){
-            article = store.state.articles[referenceCol.code_marque][referenceCol.code_theme][referenceCol.reference_y2][response.data.prices[price].barcode]
-            if(response.data.prices[price].unitPrice.base!=response.data.prices[price].unitPrice.current){
-                store.state.articles[referenceCol.code_marque][referenceCol.code_theme][referenceCol.reference_y2][response.data.prices[price].barcode].prix_promo=response.data.prices[price].unitPrice.current.toFixed(1)
-                store.state.articles[referenceCol.code_marque][referenceCol.code_theme][referenceCol.reference_y2][response.data.prices[price].barcode].type_promo=response.data.prices[price].periodId
-                store.state.articles[referenceCol.code_marque][referenceCol.code_theme][referenceCol.reference_y2][response.data.prices[price].barcode].vte_euro=response.data.prices[price].unitPrice.base.toFixed(3)
-            }else{
-                store.state.articles[referenceCol.code_marque][referenceCol.code_theme][referenceCol.reference_y2][response.data.prices[price].barcode].prix_promo=0
-                store.state.articles[referenceCol.code_marque][referenceCol.code_theme][referenceCol.reference_y2][response.data.prices[price].barcode].type_promo=''
-                store.state.articles[referenceCol.code_marque][referenceCol.code_theme][referenceCol.reference_y2][response.data.prices[price].barcode].vte_euro=response.data.prices[price].unitPrice.base.toFixed(3)
+        await runWithConcurrency(allRefs, CONCURRENCY, async (reference) => {
+            try {
+                await refreshPriceTheme(reference, etablissement, date, subTypeMapLocal);
+            } catch (error) {
+                console.error('Erreur refreshPrice', error);
             }
-            if (!subTypeMap.value.promo.find((el) => el === article.type_promo) && article.type_promo !== '') {
-                subTypeMap.value.promo.push(article.type_promo);
-            }
-            if(!subTypeMap.value.collec.find((el)=>el===article.collection) && article.collection!==''){
-                subTypeMap.value.collec.push(article.collection)
-            }
-            if(!subTypeMap.value.couleur.find((el)=>el===article.code_couleur) && article.code_couleur!==''){
-                subTypeMap.value.couleur.push(article.code_couleur)
-            }
-            if(article.taille && !subTypeMap.value.taille.find((el)=>el===article.taille) && article.taille!==''){
-                subTypeMap.value.taille.push(article.taille)
-            }
-        }
-        store.commit('setSubTypeMap',subTypeMap.value)
-        })
-        .catch((error) => {
-        //console.log(error);
-        })  
+           
+            // await refreshPeriodePromo(reference, etablissement)
+        });
+
+        // Un seul commit à la fin plutôt qu'à chaque article
+        store.commit('setSubTypeMap', subTypeMapLocal);
+        // store.state.progressDialog = false
+        waiting.value=false
+        showSnackbar(`Mise à jour des prix et stock réussie !`, 'success')
     }
-    async function refreshStock(reference){
-        let referenceCol= reference[Object.keys(reference)[0]]
-        let config = {
-        method: 'get',
-        maxBodyLength: Infinity,
-        url: `/cegid-api/Y2/98661025_001_PROD/api/available-quantities/v1?${ (await getBarCodes(reference)).substring(1)}`, //
-        headers: { 
-            'Authorization': `Bearer ${store.state.token_y2}`, 
-            'Content-Type': 'application/json'
-        }
+    // 
+    async function refreshPrices(etablissement, date) {
+        skill.value=0
+        waiting.value=true
+        showSnackbar(`Mise à jour des prix et stock en cours !`, 'danger')
+        const subTypeMapLocal = {
+            promo: [...subTypeMap.value.promo],
+            collec: [...subTypeMap.value.collec],
+            couleur: [...subTypeMap.value.couleur],
+            taille: [...subTypeMap.value.taille],
         };
-        axios.request(config)
-        .then((response) => {
-        for( let barCode in response.data){
-            let articleStock={}
-            for(let stock in response.data[barCode].stores){
-            articleStock={...articleStock,
-                [response.data[barCode].stores[stock].id]:response.data[barCode].stores[stock].physicalQty
+
+        // On aplatit toutes les références à traiter pour pouvoir les paralléliser proprement
+        const allRefs = [];
+        for (const marque in store.state.articles) {
+            for (const theme in store.state.articles[marque]) {
+                for (const ref in store.state.articles[marque][theme]) {
+                    allRefs.push(store.state.articles[marque][theme][ref]);
+                }
             }
-            }
-            store.state.articles[referenceCol.code_marque][referenceCol.code_theme][referenceCol.reference_y2][response.data[barCode].barcode].stock=articleStock
         }
-        })
-        .catch((error) => {
-        //console.log(error);
-        })  
+        console.log(allRefs);
+        
+        await runWithConcurrency(allRefs, CONCURRENCY, async (reference) => {
+            try {
+                await refreshPrice(reference, etablissement, date, subTypeMapLocal);
+            } catch (error) {
+                console.error('Erreur refreshPrice', error);
+            }
+            try {
+                await refreshStock(reference);
+            } catch (error) {
+                console.error('Erreur refreshStock', error);
+            }
+            // await refreshPeriodePromo(reference, etablissement)
+        });
+
+        // Un seul commit à la fin plutôt qu'à chaque article
+        store.commit('setSubTypeMap', subTypeMapLocal);
+        // store.state.progressDialog = false
+        waiting.value=false
+        showSnackbar(`Mise à jour des prix et stock réussie !`, 'success')
+    }
+
+    /**
+     * Exécute `worker` sur chaque élément de `items`, avec au plus `limit`
+     * exécutions simultanées. Évite à la fois le "tout séquentiel" (lent)
+     * et le "tout en parallèle" (peut saturer l'API).
+     */
+    async function runWithConcurrency(items, limit, worker) {
+        const queue = [...items];
+        console.log(queue);
+        
+        const runners = Array.from({ length: Math.min(limit, queue.length) }, async () => {
+            
+            
+            while (queue.length) {
+                skill.value=Math.round(100*((totalCodeArticles.value-queue.length)/totalCodeArticles.value))
+                const item = queue.shift();
+                await worker(item);
+            }
+        });
+        await Promise.all(runners);
+    }
+
+    function getBarCodes(reference) {
+        return Object.values(reference)
+            .map((entry) => `&barcodes=${encodeURIComponent(entry.codebarre)}`)
+            .join('');
+    }
+    function getBarCodesTheme(theme) {
+        let references=''
+        for (let ref in theme){
+          references=references+Object.values(theme[ref])
+            .map((entry) => `&barcodes=${encodeURIComponent(entry.codebarre)}`)
+            .join('');
+        }
+        return references
+    }
+
+    async function refreshPrice(reference, etablissement, date, subTypeMapLocal) {
+        const referenceCol = reference[Object.keys(reference)[0]];
+
+        const config = {
+            method: 'get',
+            maxBodyLength: Infinity,
+            url: `/cegid-api/Y2/98661025_001_PROD/api/stores/${etablissement}/selling-prices/v1?taxExcluded=false&date=${date}${getBarCodes(reference)}`,
+            headers: {
+                Authorization: `Bearer ${store.state.token_y2}`,
+                'Content-Type': 'application/json',
+            },
+        };
+        // console.log('config.url:',config.url);
+        
+        let response;
+        try {
+            response = await axios.request(config);
+        } catch (error) {
+            console.error(`refreshPrice: échec de la requête pour ${referenceCol?.reference_y2}`, error);
+            return;
+        }
+
+        for (const priceInfo of response.data.prices ?? []) {
+            const articleBucket = store.state.articles?.[referenceCol.code_marque]?.[referenceCol.code_theme]?.[referenceCol.reference_y2];
+            const article = articleBucket?.[priceInfo.barcode];
+
+            if (!article) {
+                console.warn(`refreshPrice: barcode inconnu localement: ${priceInfo.barcode}`);
+                continue;
+            }
+
+            const isOnPromo = priceInfo.unitPrice.base !== priceInfo.unitPrice.current;
+
+            const patch = {
+                marque: referenceCol.code_marque,
+                theme: referenceCol.code_theme,
+                reference: referenceCol.reference_y2,
+                barcode: priceInfo.barcode,
+                vte_euro: priceInfo.unitPrice.base.toFixed(2),
+                prix_promo: isOnPromo ? priceInfo.unitPrice.current.toFixed(2) : 0,
+                type_promo: isOnPromo ? priceInfo.periodId : '',
+            };
+
+            // Mutation Vuex plutôt que modification directe du state
+            store.commit('updateArticlePrice', patch);
+
+            if (patch.type_promo && !subTypeMapLocal.promo.includes(patch.type_promo)) {
+                subTypeMapLocal.promo.push(patch.type_promo);
+            }
+            if (article.collection && !subTypeMapLocal.collec.includes(article.collection)) {
+                subTypeMapLocal.collec.push(article.collection);
+            }
+            if (article.code_couleur && !subTypeMapLocal.couleur.includes(article.code_couleur)) {
+                subTypeMapLocal.couleur.push(article.code_couleur);
+            }
+            if (article.taille && !subTypeMapLocal.taille.includes(article.taille)) {
+                subTypeMapLocal.taille.push(article.taille);
+            }
+        }
+    }
+    async function refreshPriceTheme(reference, etablissement, date, subTypeMapLocal) {
+        console.log();
+        
+        const referenceCol = reference[Object.keys(reference)[0]];
+        const themeCol=store.state.articles?.[referenceCol.code_marque]?.[referenceCol.code_theme]
+        const config = {
+            method: 'get',
+            maxBodyLength: Infinity,
+            url: `/cegid-api/Y2/98661025_001_PROD/api/stores/${etablissement}/selling-prices/v1?taxExcluded=false&date=${date}${getBarCodesTheme(themeCol)}`,
+            headers: {
+                Authorization: `Bearer ${store.state.token_y2}`,
+                'Content-Type': 'application/json',
+            },
+        };
+        // console.log('config.url:',config.url);
+        
+        let response;
+        try {
+            response = await axios.request(config);
+        } catch (error) {
+            console.error(`refreshPrice: échec de la requête pour ${referenceCol?.reference_y2}`, error);
+            return;
+        }
+
+        for (const priceInfo of response.data.prices ?? []) {
+            const articleBucket = store.state.articles?.[referenceCol.code_marque]?.[referenceCol.code_theme]?.[referenceCol.reference_y2];
+            const article = articleBucket?.[priceInfo.barcode];
+
+            if (!article) {
+                // console.warn(`refreshPrice: barcode inconnu localement: ${priceInfo.barcode}`);
+                continue;
+            }
+
+            const isOnPromo = priceInfo.unitPrice.base !== priceInfo.unitPrice.current;
+
+            const patch = {
+                marque: referenceCol.code_marque,
+                theme: referenceCol.code_theme,
+                reference: referenceCol.reference_y2,
+                barcode: priceInfo.barcode,
+                vte_euro: priceInfo.unitPrice.base.toFixed(2),
+                prix_promo: isOnPromo ? priceInfo.unitPrice.current.toFixed(2) : 0,
+                type_promo: isOnPromo ? priceInfo.periodId : '',
+            };
+
+            // Mutation Vuex plutôt que modification directe du state
+            store.commit('updateArticlePrice', patch);
+
+            if (patch.type_promo && !subTypeMapLocal.promo.includes(patch.type_promo)) {
+                subTypeMapLocal.promo.push(patch.type_promo);
+            }
+            if (article.collection && !subTypeMapLocal.collec.includes(article.collection)) {
+                subTypeMapLocal.collec.push(article.collection);
+            }
+            if (article.code_couleur && !subTypeMapLocal.couleur.includes(article.code_couleur)) {
+                subTypeMapLocal.couleur.push(article.code_couleur);
+            }
+            if (article.taille && !subTypeMapLocal.taille.includes(article.taille)) {
+                subTypeMapLocal.taille.push(article.taille);
+            }
+        }
+    }
+
+    async function refreshStock(reference) {
+        const referenceCol = reference[Object.keys(reference)[0]];
+
+        const config = {
+            method: 'get',
+            maxBodyLength: Infinity,
+            url: `/cegid-api/Y2/98661025_001_PROD/api/available-quantities/v1?${getBarCodes(reference).substring(1)}`,
+            headers: {
+                Authorization: `Bearer ${store.state.token_y2}`,
+                'Content-Type': 'application/json',
+            },
+        };
+
+        let response;
+        try {
+            response = await axios.request(config);
+        } catch (error) {
+            console.error(`refreshStock: échec de la requête pour ${referenceCol?.reference_y2}`, error);
+            return;
+        }
+
+        for (const barCode in response.data) {
+            // console.log(response.data[barCode]);
+            
+            const entry = response.data[barCode];
+            const articleStock = {};
+
+            for (const storeEntry of entry.stores ?? []) {
+                articleStock[storeEntry.id] = storeEntry.physicalQty;
+            }
+
+            const articleBucket = store.state.articles?.[referenceCol.code_marque]?.[referenceCol.code_theme]?.[referenceCol.reference_y2];
+            if (!articleBucket?.[entry.barcode]) {
+                console.warn(`refreshStock: barcode inconnu localement: ${entry.barcode}`);
+                continue;
+            }
+
+            store.commit('updateArticleStock', {
+                marque: referenceCol.code_marque,
+                theme: referenceCol.code_theme,
+                reference: referenceCol.reference_y2,
+                barcode: entry.barcode,
+                stock: articleStock,
+            });
+        }
+    }
+    const refreshPriceThemeS = async () => {
+        try {
+            // Récupérer tous les codes-barres depuis l'objet
+            const allBarcodes = [...new Set(
+                Object.values(props.references)
+                    .map(ref => ref.codebarre)
+                    .filter(code => code && code.trim() !== '')
+            )];
+            
+            if (allBarcodes.length === 0) {
+                console.warn('Aucun code-barres valide à rechercher');
+                return;
+            }
+            
+            // Découper en lots de 20
+            const chunkSize = 20;
+            const barcodeChunks = [];
+            for (let i = 0; i < allBarcodes.length; i += chunkSize) {
+                barcodeChunks.push(allBarcodes.slice(i, i + chunkSize));
+            }
+            
+            // console.log(`Total: ${allBarcodes.length} codes-barres, ${barcodeChunks.length} requête(s) à effectuer`);
+            
+            // Exécuter toutes les requêtes en parallèle
+            const allResponses = await Promise.all(
+                barcodeChunks.map(chunk => 
+                    axios.get('/cegid-api/Y2/98661025_001_PROD/api/inventory-quantities/v1', {
+                        params: {
+                            fields: 'Quantities',
+                            barcodes: chunk
+                        },
+                        headers: {
+                            'Authorization': `Bearer ${store.state.token_y2}`,
+                            'Content-Type': 'application/json'
+                        }
+                    })
+                )
+            );
+            
+            // Fusionner toutes les données reçues
+            const mergedData = allResponses.flatMap(response => response.data || []);
+            
+            if (mergedData.length > 0) {
+                productData.value = await groupById(mergedData);
+                storeOptions.value = productData.value.stores.map(store => `${store.id}`);
+                qteDialog.value = true;
+            } else {
+                console.info('Aucune donnée trouvée pour ces codes-barres');
+            }
+            
+        } catch (error) {
+            console.error('Erreur lors de la récupération des reliquats:', error);
+        }
     }
 
     function setDate(date){
         store.commit('setDate',date) 
     }
+
+    
     onMounted(() => {
         setDate(new Date().toISOString().split('T')[0])
     })

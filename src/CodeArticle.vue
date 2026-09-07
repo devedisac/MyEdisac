@@ -11,6 +11,7 @@
  
   <table style="margin-top: -30px;">
     <v-card>
+      <v-progress-linear v-if="waiting" color="antiquewhite" indeterminate></v-progress-linear>
       <tbody>
         <tr>
           <th width="100"  > Image</th>
@@ -31,7 +32,7 @@
           <td><input type="text" style="text-align:center" :value="props.references[Object.keys(props.references)[0]].ref_fourn" @change.prevent="updateReference('ref_fourn',$event.target.value)"/></td>
           <td><input type="text" style="text-align:center" :value="props.references[Object.keys(props.references)[0]].designation" @change.prevent="updateReference('designation',$event.target.value)"/></td>
           <td> 
-            <select name="collections" id="collections" v-model="collectionRef" >
+            <select name="collections" id="collections" v-model="props.references[Object.keys(props.references)[0]].collection" @change.prevent="updatePrix('collection',true)">
               <option  v-for="key in collections">{{key}}</option>
             </select>
           </td>
@@ -45,7 +46,7 @@
               @input="$event.target.value = $event.target.value
                 .replace(',', '.')
                 .match(/^\d*\.?\d{0,2}/)?.[0] || '';"
-              @change="updatePrix($event.target.value, true)" size="5"  />
+              @change="updatePrix('prix', true)" size="5"  />
           </td>
         </tr>
         <tr>
@@ -61,10 +62,10 @@
           <td colspan="20"></td>
         </tr>
         <tr >
-          <td rowspan="30" width="100" valign="top" ><img style="border: 0.1em  solid lightgrey"  @click="imageDialog=true;srcImage=`https://www.edisac.com/images/article_la/${photo_name}`"  :src="`${photo_name?'https://www.edisac.com/images/article_la/'+photo_name:'https://www.edisac.com/images/article_la/nopic2.gif'}`" alt="Italian Trulli" max-width="200px" width="100%" height="100%">
+          <td rowspan="30" width="100" valign="top" ><img style="border: 0.1em  solid lightgrey"  @click="ouvrirPopUpPhotos()"  :src="`${photo_name.photo?'https://www.edisac.com/images/article_la/'+photo_name.photo:(props.references[Object.keys(props.references)[0]].reference_y2.match(/^FRI-/)?'https://www.edisac.com/images/photolib_la/Header-com_mb.jpg':'https://www.edisac.com/images/article_la/nopic2.gif')}`" alt="Italian Trulli" max-width="200px" width="100%" height="100%">
               <v-btn   
                 color="primary" 
-                v-if="isChanged.promo||isChanged.prixBase"
+                v-if="isChanged.promo||isChanged.prixBase||isChanged.fiche"
                 @click="validerPromo()" 
                 size="large" 
                 rounded="0" 
@@ -129,7 +130,7 @@
       ></Repartition>
       <v-dialog
         v-model="dialog"
-        max-width="400"
+        max-width="600"
       ><v-card
           title="Fiche Article"
         ><v-card-text>
@@ -153,11 +154,14 @@
                 ></v-text-field>
               </v-col>
               <v-col  cols="12" md="4"  sm="6">
-                <v-text-field
-                  label="Composition"
-                  v-model="composition"
-                  density="compact" variant="outlined"
-                ></v-text-field>
+                <v-combobox
+                    label="Composition"
+                    :items="store.state.composition"
+                    v-model="composition"
+                    variant="outlined"
+                    density="compact"
+                    @dblclick="addData('products-statistics/v1/1/values','statisticId','1')"
+                ></v-combobox>
               </v-col>
               <v-col cols="12"  md="4" sm="6">
                 <v-text-field
@@ -174,19 +178,30 @@
                 ></v-text-field>
               </v-col>
               <v-col  cols="12"  md="4"  sm="6">
-              <v-text-field
+                
+              <!-- <v-text-field
                   label="Code Thème"
                   v-model="codeTheme"
                   density="compact" variant="outlined"
-                ></v-text-field>
+                ></v-text-field> -->
+                <v-combobox
+                    label="Code Thème"
+                    :items="store.state.themes.filter(el=>el.split('|')[1].trim()==codemarque).map(el=>el=el.split('|')[0].trim())"
+                    v-model="codeTheme"
+                    variant="outlined"
+                    density="compact"
+                    @dblclick="addData('products-user-defined-tables/v1/1/values','tableId','2')"
+                ></v-combobox>
               </v-col>
               <v-col cols="12" md="4"  sm="6">
-              <v-text-field
-                  label="Code marque" 
-                  v-model="codemarque"
-                  density="compact" variant="outlined"
-              ></v-text-field>
-              
+                <v-combobox
+                    label="Code marque"
+                    :items="store.state.marques"
+                    v-model="codemarque"
+                    variant="outlined"
+                    density="compact"
+                    @dblclick="addData('products-user-defined-tables/v1/1/values','tableId','1')"
+                ></v-combobox>
               </v-col>
               <v-col cols="12" md="4" sm="6">
                 <v-text-field label="Prix Achat" v-model="PrixAchat" density="compact" variant="outlined"></v-text-field>
@@ -304,22 +319,12 @@
         </form>
         </v-card>
       </v-dialog>
-      <v-dialog
-        v-model="imageDialog"
-        width="600"
-      >
-        <v-card width="600">
-            <v-img
-                width="600"
-                cover
-                :src="srcImage"
-            ></v-img>
-        </v-card>
-      </v-dialog>
       <InfosQuantities v-if="qteDialog"
-          :productData
-          :storeOptions
-          v-model="qteDialog"
+        :productData
+        :article="props.references[Object.keys(props.references)[0]]"
+        :storeOptions
+        :type="{type:'reference'}"
+        v-model="qteDialog"
       >
 
       </InfosQuantities>
@@ -328,17 +333,22 @@
         title="Modification prix de base"
         >
         <v-card-text>
-          <div v-if="allColors.prix<=0">
+          <div v-if="allColors.type=='prix'&&allColors.prix<=0">
               <p>Veuillez saisir un prix supérieur à <b>0 €</b></p>
           </div >
-          <div v-else>
+          <div v-if="allColors.type=='prix'&&allColors.prix>0">>
             <p>Vous êtes en train d'appliquer le prix de <b>{{allColors.prix}} €</b> à toutes les couleurs de la référence <b>{{allColors.reference}}</b></p>
+            <p>Souhaitez-vous confirmer cette modification ?</p>
+          </div>
+          <div v-if="allColors.type=='collection'">>
+            <p>Vous êtes en train d'appliquer le collection <b>{{allColors.collection}}</b> à toutes les couleurs de la référence <b>{{allColors.reference}}</b></p>
             <p>Souhaitez-vous confirmer cette modification ?</p>
           </div>
         </v-card-text>
         <v-card-actions>
-          <v-btn color="warning" :text="`${allColors.prix>0?'Non':'OK'}`" @click="allColors.validation = false"></v-btn>
-          <v-btn v-if="allColors.prix>0" :loading="isChanged.prixBase" color="green" text="Oui" @click="updatePrix(allColors.prix,false)"></v-btn>
+          <v-btn color="warning" :text="`${allColors.type=='prix'&&allColors.prix>0?'Non':'OK'}`" @click="allColors.validation = false"></v-btn>
+          <v-btn v-if="allColors.type=='collection'" :loading="isChanged.fiche" color="green" text="Oui" @click="updatePrix('collection',false)"></v-btn>
+          <v-btn v-if="allColors.type=='prix'&&allColors.prix>0" :loading="isChanged.prixBase" color="green" text="Oui" @click="updatePrix('prix',false)"></v-btn>
         </v-card-actions>
         </v-card>
       </v-dialog>
@@ -355,6 +365,16 @@
           </v-btn>
         </template>
       </v-snackbar>
+      <PhotosFripe v-if="popupVisible"
+      v-model="popupVisible"
+      :article="props.references[Object.keys(props.references)[0]]"
+      :photosTab="photosFripe"
+      ></PhotosFripe>
+      <AjoutData v-if="dialogAjoutData"
+        v-model="dialogAjoutData"
+        :typeDataToAdd="typeDataToAdd"
+        :codemarque>
+      </AjoutData>
   
 </template>
   <script setup>
@@ -363,7 +383,9 @@
   import store from './store'
   import Repartition from './components/Repartition.vue'
   import InfosQuantities from './components/InfosQuantities.vue'
+  import PhotosFripe from './components/PhotosFripe.vue'
   import axios from 'axios'
+  import AjoutData from './components/AjoutData.vue';
   let isChanged=ref({
     promo:false,
     repart:false,
@@ -371,8 +393,14 @@
     dimensions:false,
     prixBase:false
   })
+  let dialogAjoutData=ref(false)
+  let typeDataToAdd=ref('')
   let imageDialog=ref()
-  let allColors=ref(false)
+  let allColors=ref({type:'',
+        collection:'',
+        prix:'',
+        validation:false,
+        reference:''})
   const cab=ref(false)
   const dialog=ref(false)
   const repart=ref(false)
@@ -391,9 +419,17 @@
   const getCurrentPhotoName = () => {
     if (!props.references) return ''
     const firstKey = Object.keys(props.references)[0]
-    return props.references[firstKey]?.photo_name || ''
+    // return {props.references[firstKey]?.photo_name || ''
+    return {couleur:`${props.references[firstKey].code_couleur} - ${props.references[firstKey].couleur}`,photo:props.references[firstKey].photo_name}
   }
-
+  async function addData(url,tableId,id){
+    typeDataToAdd.value={
+      id      : id,
+      tableId : tableId,
+      url     : url
+    }
+    dialogAjoutData.value=true
+  }
   const photo_name = ref(getCurrentPhotoName())
 
   // Watcher pour synchroniser
@@ -409,6 +445,59 @@
         }, 
         {}
       );
+  }
+  let photosFripe=ref({
+    photos:[],
+    firstPhoto:'',
+    PhotosCount:0
+  })
+  const popupVisible = ref(false)
+  let srcImage=ref()
+  const ouvrirPopUpPhotos = async () => {
+    if(!props.references[Object.keys(props.references)[0]].reference_y2.match(/FRI/gmi)&&photo_name.value.photo!=''){
+      let photosTab=[...new Set(
+            Object.values(props.references)
+                .map(ref => ref={couleur : `${ref.code_couleur} - ${ref.couleur}`,photo:ref.photo_name})
+                .filter(code => code && code.photo.trim() !== '')
+        )];
+      srcImage.value=`https://www.edisac.com/images/article_la/${photo_name.value.photo}` 
+      photosFripe.value={
+        photos:photosTab,
+        firstPhoto:{couleur : photo_name.value.couleur,photo:photo_name.value.photo},
+        srcImage:srcImage.value,
+        PhotosCount:photosTab.length,
+        index: photosTab.findIndex(el => el.photo === photo_name.value.photo)
+      }
+      popupVisible.value=true
+    }else if(props.references[Object.keys(props.references)[0]].reference_y2.match(/FRI/gmi)) {
+      getPhotos(props.references[Object.keys(props.references)[0]].codebarre)
+    }
+  }
+  async  function getPhotos (){
+    let config = {
+      method: 'get',
+      maxBodyLength: Infinity,
+      url: 'https://my.edisac.com/api/photos_article_fripe',
+      headers: { 
+          'Content-Type': 'application/json'
+      },
+      params : {codebarre:props.references[Object.keys(props.references)[0]].codebarre}
+    }
+
+    return axios.request(config)
+    .then((response) => { 
+      // console.log(response.data);
+      
+        if(response.data.PhotosCount>0){
+
+          photosFripe.value=response.data
+          popupVisible.value=true
+        }
+        
+    })
+    .catch((error) => {
+    //console.log(error);
+    });
   }
   let articleInSolde=()=>{
     let cond={cond:false,type:''}
@@ -551,16 +640,16 @@
   let collections=ref([`${collectionRef}`,'E23','E24','E25','E26','E27','H23','H24','H25','H26','H27','R23','R24','R25','R26','R27'].filter(el=>el!=collectionRef))
 
   
-  watch(collectionRef,(newcol,oldcol)=>{
-      store.commit('updateIsChangedCol',{key:'ficheArticle',value:true})
-      let referenceCol=props.references[Object.keys(props.references)[0]]
-      let articlesTab=store.state.articles[referenceCol.code_marque][referenceCol.code_theme][referenceCol.reference_y2]
-      for(let key in articlesTab){
-        if(store.state.articles[referenceCol.code_marque][referenceCol.code_theme][referenceCol.reference_y2][key].collection==oldcol){
-          store.commit('updateCollection',{'referenceCol':referenceCol,'key':key,'collection':{newcol,oldcol}})
-        }
-      } 
-  })
+  // watch(collectionRef,(newcol,oldcol)=>{
+  //     store.commit('updateIsChangedCol',{key:'ficheArticle',value:true})
+  //     let referenceCol=props.references[Object.keys(props.references)[0]]
+  //     let articlesTab=store.state.articles[referenceCol.code_marque][referenceCol.code_theme][referenceCol.reference_y2]
+  //     for(let key in articlesTab){
+  //       if(store.state.articles[referenceCol.code_marque][referenceCol.code_theme][referenceCol.reference_y2][key].collection==oldcol){
+  //         store.commit('updateCollection',{'referenceCol':referenceCol,'key':key,'collection':{newcol,oldcol}})
+  //       }
+  //     } 
+  // })
   const snackbar = ref(false)
   const snackbarMessage = ref('')
   const snackbarColor = ref('success')
@@ -572,7 +661,7 @@
   async function validerPromo(){
     loading.value=true
     await validerArticles ()
-    showSnackbar(`La promotion de la reférence ${props.references[Object.keys(props.references)[0]].reference_y2} a été modifié`, 'success')
+    showSnackbar(`La reférence ${props.references[Object.keys(props.references)[0]].reference_y2} a été modifié`, 'success')
   }
   async function validerArticles () {
     let referenceCol=props.references[Object.keys(props.references)[0]]
@@ -588,7 +677,7 @@
     data : data
     }
     return axios.request(config)
-    .then((response) => { 
+    .then(() => { 
       isChanged.value={
         promo:false,
         repart:false,
@@ -596,41 +685,54 @@
         dimensions:false,
         prixBase:false
       }
-      
     })
     .catch((error) => {
     });
   }
 
-  const updatePrix= async (prix,validation)=>{
+  const updatePrix= async (type,validation)=>{
+    
+    
     let referenceCol=props.references[Object.keys(props.references)[0]]
     if(validation){
       allColors.value={
-        prix:prix,
+        type:type,
+        collection:referenceCol.collection,
+        prix:referenceCol.vte_euro,
         validation:validation,
         reference:referenceCol.reference_y2
       }
+      // console.log(allColors.value);
     }else{
-      store.commit('updateIsChangedCol',{key:'prixBase',value:true})
-      let oldPrix=prix
-      let newPrix=prix
-      let articlesTab=store.state.articles[referenceCol.code_marque][referenceCol.code_theme][referenceCol.reference_y2]
-      for(let key in articlesTab){
-        store.commit('updatePrix',{'referenceCol':referenceCol,'key':key,'prix':{oldPrix,newPrix}})
-      } 
-      isChanged.value.prixBase=true 
-      await validerArticles()
-      loading.value=false
-      allColors.value.validation=validation
-      showSnackbar(`Le prix de la référence ${props.references[Object.keys(props.references)[0]].reference_y2} a été modifié`, 'success')
-      // console.log(store.state.articles[referenceCol.code_marque][referenceCol.code_theme][referenceCol.reference_y2]);
+      if(type=='prix'){
+        store.commit('updateIsChangedCol',{key:'prixBase',value:true})
+        let oldPrix=referenceCol.vte_euro
+        let newPrix=referenceCol.vte_euro
+        let articlesTab=store.state.articles[referenceCol.code_marque][referenceCol.code_theme][referenceCol.reference_y2]
+        for(let key in articlesTab){
+          if(type=='prix') store.commit('updatePrix',{'referenceCol':referenceCol,'key':key,'prix':{oldPrix,newPrix}})
+        } 
+        isChanged.value.prixBase=true 
+        await validerArticles()
+        loading.value=false
+        allColors.value.validation=validation
+        showSnackbar(`Le prix de la référence ${referenceCol.reference_y2} a été modifié`, 'success')
+      }
+      if(type=='collection'){
+        updateReference('collection',referenceCol.collection)
+        isChanged.value.fiche=true 
+        await validerArticles()
+        loading.value=false
+        allColors.value.validation=validation
+        showSnackbar(`La référence ${referenceCol.reference_y2} a été modifié`, 'success')
+      }
     }
    
     
     
   }
   const updateReference=(champs,value)=>{
-    store.commit('updateIsChangedCol',{key:'ficheArticle',value:true})
+    // store.commit('updateIsChangedCol',{key:'ficheArticle',value:true})
     let referenceCol=props.references[Object.keys(props.references)[0]]
     let articlesTab=store.state.articles[referenceCol.code_marque][referenceCol.code_theme][referenceCol.reference_y2]
     for(let key in articlesTab){
@@ -666,52 +768,52 @@
     //console.log(error);
     });
   }
-  async function getBarCodes(){
-    let barCodes=''
-    for (let barcode in props.references ){
-      barCodes=barCodes+`&barcodes=${props.references[barcode].codebarre}`
-    }
-    return barCodes
-  }
+  // async function getBarCodes(){
+  //   let barCodes=''
+  //   for (let barcode in props.references ){
+  //     barCodes=barCodes+`&barcodes=${props.references[barcode].codebarre}`
+  //   }
+  //   return barCodes
+  // }
   
-  async function refreshPrices(etablissement,date){
-    periodProperties.value=''
-    // isChanged.value.promo=false
-    let referenceCol= props.references[Object.keys(props.references)[0]]
-    let config = {
-      method: 'get',
-      maxBodyLength: Infinity,
-      url: `/cegid-api/Y2/98661025_001_PROD/api/stores/${etablissement}/selling-prices/v1?taxExcluded=false&date=${date}${ await getBarCodes()}`, //
+  // async function refreshPrices(etablissement,date){
+  //   periodProperties.value=''
+  //   // isChanged.value.promo=false
+  //   let referenceCol= props.references[Object.keys(props.references)[0]]
+  //   let config = {
+  //     method: 'get',
+  //     maxBodyLength: Infinity,
+  //     url: `/cegid-api/Y2/98661025_001_PROD/api/stores/${etablissement}/selling-prices/v1?taxExcluded=false&date=${date}${ await getBarCodes()}`, //
       
       
-      headers: { 
-        'Authorization': `Bearer ${store.state.token_y2}`, 
-        'Content-Type': 'application/json'
-      }
-    };
-    axios.request(config)
-    .then((response) => {
-      for( let price in response.data.prices){
-        if(response.data.prices[price].unitPrice.base!=response.data.prices[price].unitPrice.current){
-          store.state.articles[referenceCol.code_marque][referenceCol.code_theme][referenceCol.reference_y2][response.data.prices[price].barcode].prix_promo=response.data.prices[price].unitPrice.current.toFixed(1)
-          store.state.articles[referenceCol.code_marque][referenceCol.code_theme][referenceCol.reference_y2][response.data.prices[price].barcode].type_promo=response.data.prices[price].periodId
-          store.state.articles[referenceCol.code_marque][referenceCol.code_theme][referenceCol.reference_y2][response.data.prices[price].barcode].vte_euro=response.data.prices[price].unitPrice.base.toFixed(3)
-          refreshPeriodePromoUnit(etablissement,response.data.prices[price].periodId)
+  //     headers: { 
+  //       'Authorization': `Bearer ${store.state.token_y2}`, 
+  //       'Content-Type': 'application/json'
+  //     }
+  //   };
+  //   axios.request(config)
+  //   .then((response) => {
+  //     for( let price in response.data.prices){
+  //       if(response.data.prices[price].unitPrice.base!=response.data.prices[price].unitPrice.current){
+  //         store.state.articles[referenceCol.code_marque][referenceCol.code_theme][referenceCol.reference_y2][response.data.prices[price].barcode].prix_promo=response.data.prices[price].unitPrice.current.toFixed(1)
+  //         store.state.articles[referenceCol.code_marque][referenceCol.code_theme][referenceCol.reference_y2][response.data.prices[price].barcode].type_promo=response.data.prices[price].periodId
+  //         store.state.articles[referenceCol.code_marque][referenceCol.code_theme][referenceCol.reference_y2][response.data.prices[price].barcode].vte_euro=response.data.prices[price].unitPrice.base.toFixed(3)
+  //         refreshPeriodePromoUnit(etablissement,response.data.prices[price].periodId)
           
           
-        }else{
-          store.state.articles[referenceCol.code_marque][referenceCol.code_theme][referenceCol.reference_y2][response.data.prices[price].barcode].prix_promo=0
-          store.state.articles[referenceCol.code_marque][referenceCol.code_theme][referenceCol.reference_y2][response.data.prices[price].barcode].type_promo=''
-          store.state.articles[referenceCol.code_marque][referenceCol.code_theme][referenceCol.reference_y2][response.data.prices[price].barcode].vte_euro=response.data.prices[price].unitPrice.base.toFixed(3)
-        }
-      }
-    })
-    .catch((error) => {
-      //console.log(error);
-    })  
-    // console.log(store.state.articles[referenceCol.code_marque][referenceCol.code_theme][referenceCol.reference_y2]);
+  //       }else{
+  //         store.state.articles[referenceCol.code_marque][referenceCol.code_theme][referenceCol.reference_y2][response.data.prices[price].barcode].prix_promo=0
+  //         store.state.articles[referenceCol.code_marque][referenceCol.code_theme][referenceCol.reference_y2][response.data.prices[price].barcode].type_promo=''
+  //         store.state.articles[referenceCol.code_marque][referenceCol.code_theme][referenceCol.reference_y2][response.data.prices[price].barcode].vte_euro=response.data.prices[price].unitPrice.base.toFixed(3)
+  //       }
+  //     }
+  //   })
+  //   .catch((error) => {
+  //     //console.log(error);
+  //   })  
+  //   // console.log(store.state.articles[referenceCol.code_marque][referenceCol.code_theme][referenceCol.reference_y2]);
     
-  }
+  // }
   let productData=ref(null)
   let storeOptions=ref(null)
   let qteDialog = ref(false)
@@ -775,28 +877,238 @@
     // console.log(Array.from(groupedMap.values()));
     return Array.from(groupedMap.values())[0];
   }
-  const getReliquat = async () => {
-      try {
-          const config = {
-          method: 'get',
-          maxBodyLength: Infinity,
-          url: `/cegid-api/Y2/98661025_001_PROD/api/inventory-quantities/v1?fields=Quantities${await getBarCodes()}`,
-          headers: {
-              'Authorization': `Bearer ${store.state.token_y2}`,
-              'Content-Type': 'application/json'
-          }
-          }
-          
-          const response = await axios.request(config)
-          if (response.data?.length > 0) {
-          productData.value = await groupById(response.data)
-          storeOptions.value = productData.value.stores.map(store => { return `${store.id}`})
-          qteDialog.value=true
-          }
-      } catch (error) {
-          console.error('Erreur:', error)
-      } 
+  async function groupByIdReplenishment(data) {
+    const groupedMap = new Map();
+    
+    data.forEach(item => {
+        // Extraire l'ID principal (avant le premier espace ou caractère spécial)
+        const mainId = item.id.split(/\s+/)[0]; // Prend la première partie avant l'espace
+        
+        // Si l'ID n'existe pas encore, on le crée
+        if (!groupedMap.has(mainId)) {
+            groupedMap.set(mainId, {
+                id: mainId,
+                stores: []
+            });
+        }
+        
+        const groupedItem = groupedMap.get(mainId);
+        
+        // Parcourir les stores de l'item courant
+        item.stores.forEach(store => {
+            // Chercher si ce store existe déjà dans l'item groupé
+            let existingStore = groupedItem.stores.find(s => s.id === store.id);
+            
+            // if (!existingStore) {
+            //     // Si le store n'existe pas, on le crée
+            //     existingStore = {
+            //         id: store.id,
+            //         warehouses: []
+            //     };
+            //     groupedItem.stores.push(existingStore);
+            // }
+            
+            // Parcourir les warehouses du store
+            store.warehouses.forEach(warehouse => {
+                // Chercher si ce warehouse existe déjà
+                for(const store of response.data[0].stores) {
+
+                
+                  const warehouse = store.warehouses?.[0]?.replenishment;
+                  if(!warehouse) continue;
+                  if(store.id === 'DEPO') {
+                      if(fieldMap.has('DMIN')) fieldMap.get('DMIN').value = warehouse.minimumInventoryQuantity;
+                      if(fieldMap.has('DMAX')) fieldMap.get('DMAX').value = warehouse.maximumInventoryQuantity;
+                  } else if(fieldMap.has(store.id)) {
+                      fieldMap.get(store.id).value = warehouse.minimumInventoryQuantity!=0?warehouse.minimumInventoryQuantity:null;
+                  }
+              }
+                
+                
+                let existingWarehouse = existingStore.warehouses.find(w => w.id === warehouse.id);
+                if (!existingWarehouse) {
+                    // Si le warehouse n'existe pas, on le crée
+                    existingWarehouse = {
+                        id: warehouse.id,
+                        replenishment: {}
+                    };
+                    existingStore.warehouses.push(existingWarehouse);
+                }
+                // Additionner les quantités
+                Object.keys(warehouse.replenishment).forEach(key => {
+                    const value = warehouse.replenishment[key];
+                    if (value !== 0) { // Optionnel : ignorer les zéros
+                        existingWarehouse.replenishment[key] = (existingWarehouse.replenishment[key] || 0) + value;
+                    }
+                });
+            });
+        });
+    });
+    
+    // Convertir la Map en tableau
+    // console.log(Array.from(groupedMap.values()));
+    return Array.from(groupedMap.values())[0];
   }
+  const getReliquat = async () => {
+    try {
+        // Récupérer tous les codes-barres depuis l'objet
+        const allBarcodes = [...new Set(
+            Object.values(props.references)
+                .map(ref => ref.codebarre)
+                .filter(code => code && code.trim() !== '')
+        )];
+        
+        if (allBarcodes.length === 0) {
+            console.warn('Aucun code-barres valide à rechercher');
+            return;
+        }
+        
+        // Découper en lots de 20
+        const chunkSize = 20;
+        const barcodeChunks = [];
+        for (let i = 0; i < allBarcodes.length; i += chunkSize) {
+            barcodeChunks.push(allBarcodes.slice(i, i + chunkSize));
+        }
+        
+        // console.log(`Total: ${allBarcodes.length} codes-barres, ${barcodeChunks.length} requête(s) à effectuer`);
+        
+        // Exécuter toutes les requêtes en parallèle
+        const allResponses = await Promise.all(
+            barcodeChunks.map(chunk => 
+                axios.get('/cegid-api/Y2/98661025_001_PROD/api/inventory-quantities/v1', {
+                    params: {
+                        fields: 'Quantities',
+                        barcodes: chunk
+                    },
+                    headers: {
+                        'Authorization': `Bearer ${store.state.token_y2}`,
+                        'Content-Type': 'application/json'
+                    }
+                })
+            )
+        );
+        
+        // Fusionner toutes les données reçues
+        const mergedData = allResponses.flatMap(response => response.data || []);
+        
+        if (mergedData.length > 0) {
+            productData.value = await groupById(mergedData);
+            storeOptions.value = productData.value.stores.map(store => `${store.id}`);
+            qteDialog.value = true;
+        } else {
+            console.info('Aucune donnée trouvée pour ces codes-barres');
+        }
+        
+    } catch (error) {
+        console.error('Erreur lors de la récupération des reliquats:', error);
+    }
+  }
+  const getRepartition = async () => {
+    try {
+        // Récupérer tous les codes-barres depuis l'objet
+        const allBarcodes = [...new Set(
+            Object.values(props.references)
+                .map(ref => ref.codebarre)
+                .filter(code => code && code.trim() !== '')
+        )];
+        
+        if (allBarcodes.length === 0) {
+            console.warn('Aucun code-barres valide à rechercher');
+            return;
+        }
+        
+        // Découper en lots de 20
+        const chunkSize = 20;
+        const barcodeChunks = [];
+        for (let i = 0; i < allBarcodes.length; i += chunkSize) {
+            barcodeChunks.push(allBarcodes.slice(i, i + chunkSize));
+        }
+        
+        // Exécuter toutes les requêtes en parallèle
+        const allResponses = await Promise.all(
+            barcodeChunks.map(chunk => 
+                axios.get('/cegid-api/Y2/98661025_001_PROD/api/inventory-quantities/v1', {
+                    params: {
+                        fields: 'Replenishment',
+                        barcodes: chunk
+                    },
+                    headers: {
+                        'Authorization': `Bearer ${store.state.token_y2}`,
+                        'Content-Type': 'application/json'
+                    }
+                })
+            )
+        );
+        
+        // Fusionner toutes les données reçues
+        const mergedData = allResponses.flatMap(response => response.data || []);
+        
+        if (mergedData.length > 0) {
+          // console.log(mergedData);
+          refreshRepart(props.references,mergedData)
+            // productData.value = await groupById(mergedData);
+            // storeOptions.value = productData.value.stores.map(store => `${store.id}`);
+            // qteDialog.value = true;
+        } else {
+            console.info('Aucune donnée trouvée pour ces codes-barres');
+        }
+        
+    } catch (error) {
+        console.error('Erreur lors de la récupération des reliquats:', error);
+    }
+  }
+      async function refreshRepart(reference,data) {
+        const referenceCol = reference[Object.keys(reference)[0]];
+        // console.log('referenceCol',referenceCol);
+        
+        // const config = {
+        //     method: 'get',
+        //     maxBodyLength: Infinity,
+        //     url: `/cegid-api/Y2/98661025_001_PROD/api/available-quantities/v1?${getBarCodes(reference).substring(1)}`,
+        //     headers: {
+        //         Authorization: `Bearer ${store.state.token_y2}`,
+        //         'Content-Type': 'application/json',
+        //     },
+        // };
+
+        // let response;
+        // try {
+        //     response = await axios.request(config);
+        // } catch (error) {
+        //     console.error(`refreshStock: échec de la requête pour ${referenceCol?.reference_y2}`, error);
+        //     return;
+        // }
+
+        for (const barCode in data) {
+            // console.log(data[barCode]);
+            
+            const entry = data[barCode];
+            const articleRepart = {};
+
+            for (const storeEntry of entry.stores ?? []) {
+              // console.log(storeEntry.warehouses[0].replenishment.minimumInventoryQuantity);
+                if(storeEntry.warehouses[0].replenishment.minimumInventoryQuantity!=0){
+                  articleRepart[storeEntry.id] = storeEntry.warehouses[0].replenishment.minimumInventoryQuantity;
+                }
+                
+            }
+
+            const articleBucket = store.state.articles?.[referenceCol.code_marque]?.[referenceCol.code_theme]?.[referenceCol.reference_y2];
+            if (!articleBucket?.[entry.barcode]) {
+                console.warn(`refreshStock: barcode inconnu localement: ${entry.barcode}`);
+                continue;
+            }
+            // console.log(articleRepart);
+            
+            store.commit('updateArticleRepartition', {
+                marque: referenceCol.code_marque,
+                theme: referenceCol.code_theme,
+                reference: referenceCol.reference_y2,
+                barcode: entry.barcode,
+                repart: articleRepart,
+            });
+        }
+    }
   watch(
     () => [store.state.etablissement, store.state.date],
     (newValues, oldValues) => {
@@ -818,9 +1130,6 @@
   )
   let periodProperties=ref(null)
   async function refreshPeriodePromoUnit(etablissement,type_promo){
-    // isChanged.value=true
-    // console.log(isChanged.value);
-    
     let config = {
       method: 'get',
       maxBodyLength: Infinity,
@@ -836,13 +1145,11 @@
         periodProperties.value=`Uniquement ces couleurs sont en ${response.data.description} du ${response.data.dateRange.startDate.split('T')[0]} au ${response.data.dateRange.endDate.split('T')[0]}`
         return
       }
-      
     })
     .catch((error) => {
     })
   }
   async function refreshPeriodePromo(etablissement,date){
-    // await refreshPrices(etablissement,date)
     let referenceCol= props.references[Object.keys(props.references)[0]]
     for (let bar in  store.state.articles[referenceCol.code_marque][referenceCol.code_theme][referenceCol.reference_y2]){
       if(store.state.articles[referenceCol.code_marque][referenceCol.code_theme][referenceCol.reference_y2][bar].type_promo
@@ -872,6 +1179,210 @@
     }
     periodProperties.value=null
   }
+  let skill=ref(0)
+  let waiting=ref(false)
+  const CONCURRENCY = 20;
+    async function refreshPrices(etablissement, date) {
+        let referenceCol = props.references[Object.keys(props.references)[0]]
+        skill.value=0
+        waiting.value=true
+        // showSnackbar(`Mise à jour des prix et stock en cours !`, 'danger')
+        const subTypeMapLocal = {
+            // promo: [...subTypeMap.value.promo],
+            // collec: [...subTypeMap.value.collec],
+            // couleur: [...subTypeMap.value.couleur],
+            // taille: [...subTypeMap.value.taille],
+            promo: [],
+            collec: [],
+            couleur: [],
+            taille: [],
+        };
+
+        // On aplatit toutes les références à traiter pour pouvoir les paralléliser proprement
+        const allRefs = [];
+        // for (const marque in store.state.articles) {
+            // for (const theme in store.state.articles[marque]) {
+                // for (const ref in store.state.articles[marque][theme]) {
+        allRefs.push(store.state.articles[referenceCol.code_marque][referenceCol.code_theme][referenceCol.reference_y2]);
+                // }
+            // }
+        // }
+
+        await runWithConcurrency(allRefs, CONCURRENCY, async (reference) => {
+            try {
+                await refreshPrice(reference, etablissement, date, subTypeMapLocal);
+            } catch (error) {
+                console.error('Erreur refreshPrice', error);
+            }
+            try {
+                await refreshStock(reference);
+            } catch (error) {
+                console.error('Erreur refreshStock', error);
+            }
+            // await refreshPeriodePromo(reference, etablissement)
+        });
+
+        // Un seul commit à la fin plutôt qu'à chaque article
+        store.commit('setSubTypeMap', subTypeMapLocal);
+        // store.state.progressDialog = false
+        waiting.value=false
+        // showSnackbar(`Mise à jour des prix et stock réussie !`, 'success')
+    }
+
+    /**
+     * Exécute `worker` sur chaque élément de `items`, avec au plus `limit`
+     * exécutions simultanées. Évite à la fois le "tout séquentiel" (lent)
+     * et le "tout en parallèle" (peut saturer l'API).
+     */
+    async function runWithConcurrency(items, limit, worker) {
+        const queue = [...items];
+        const runners = Array.from({ length: Math.min(limit, queue.length) }, async () => {
+            while (queue.length) {
+                // skill.value=Math.round(100*((totalCodeArticles.value-queue.length)/totalCodeArticles.value))
+                const item = queue.shift();
+                await worker(item);
+            }
+        });
+        await Promise.all(runners);
+    }
+
+    function getBarCodes(reference) {
+        return Object.values(reference)
+            .map((entry) => `&barcodes=${encodeURIComponent(entry.codebarre)}`)
+            .join('');
+    }
+
+    async function refreshPrice(reference, etablissement, date, subTypeMapLocal) {
+        const referenceCol = reference[Object.keys(reference)[0]];
+        periodProperties.value=''
+        const config = {
+            method: 'get',
+            maxBodyLength: Infinity,
+            url: `/cegid-api/Y2/98661025_001_PROD/api/stores/${etablissement}/selling-prices/v1?taxExcluded=false&date=${date}${getBarCodes(reference)}`,
+            headers: {
+                Authorization: `Bearer ${store.state.token_y2}`,
+                'Content-Type': 'application/json',
+            },
+        };
+        // console.log('config.url:',config.url);
+        
+        let response;
+        try {
+            response = await axios.request(config);
+        } catch (error) {
+            console.error(`refreshPrice: échec de la requête pour ${referenceCol?.reference_y2}`, error);
+            return;
+        }
+
+        for (const priceInfo of response.data.prices ?? []) {
+            const articleBucket = store.state.articles?.[referenceCol.code_marque]?.[referenceCol.code_theme]?.[referenceCol.reference_y2];
+            const article = articleBucket?.[priceInfo.barcode];
+
+            if (!article) {
+                console.warn(`refreshPrice: barcode inconnu localement: ${priceInfo.barcode}`);
+                continue;
+            }
+
+            const isOnPromo = priceInfo.unitPrice.base !== priceInfo.unitPrice.current;
+
+            const patch = {
+                marque: referenceCol.code_marque,
+                theme: referenceCol.code_theme,
+                reference: referenceCol.reference_y2,
+                barcode: priceInfo.barcode,
+                vte_euro: priceInfo.unitPrice.base.toFixed(2),
+                prix_promo: isOnPromo ? priceInfo.unitPrice.current.toFixed(2) : 0,
+                type_promo: isOnPromo ? priceInfo.periodId : '',
+            };
+
+            // Mutation Vuex plutôt que modification directe du state
+            store.commit('updateArticlePrice', patch);
+
+            if (patch.type_promo && !subTypeMapLocal.promo.includes(patch.type_promo)) {
+                subTypeMapLocal.promo.push(patch.type_promo);
+            }
+            if (article.collection && !subTypeMapLocal.collec.includes(article.collection)) {
+                subTypeMapLocal.collec.push(article.collection);
+            }
+            if (article.code_couleur && !subTypeMapLocal.couleur.includes(article.code_couleur)) {
+                subTypeMapLocal.couleur.push(article.code_couleur);
+            }
+            if (article.taille && !subTypeMapLocal.taille.includes(article.taille)) {
+                subTypeMapLocal.taille.push(article.taille);
+            }
+        }
+    }
+
+    async function refreshStock(reference) {
+        const referenceCol = reference[Object.keys(reference)[0]];
+
+        const config = {
+            method: 'get',
+            maxBodyLength: Infinity,
+            url: `/cegid-api/Y2/98661025_001_PROD/api/available-quantities/v1?${getBarCodes(reference).substring(1)}`,
+            headers: {
+                Authorization: `Bearer ${store.state.token_y2}`,
+                'Content-Type': 'application/json',
+            },
+        };
+
+        let response;
+        try {
+            response = await axios.request(config);
+        } catch (error) {
+            console.error(`refreshStock: échec de la requête pour ${referenceCol?.reference_y2}`, error);
+            return;
+        }
+
+        for (const barCode in response.data) {
+            const entry = response.data[barCode];
+            const articleStock = {};
+
+            for (const storeEntry of entry.stores ?? []) {
+                articleStock[storeEntry.id] = storeEntry.physicalQty;
+            }
+
+            const articleBucket = store.state.articles?.[referenceCol.code_marque]?.[referenceCol.code_theme]?.[referenceCol.reference_y2];
+            if (!articleBucket?.[entry.barcode]) {
+                console.warn(`refreshStock: barcode inconnu localement: ${entry.barcode}`);
+                continue;
+            }
+
+            store.commit('updateArticleStock', {
+                marque: referenceCol.code_marque,
+                theme: referenceCol.code_theme,
+                reference: referenceCol.reference_y2,
+                barcode: entry.barcode,
+                stock: articleStock,
+            });
+        }
+    }
+    async function getComposition(){
+    // isChanged.value=true
+    // console.log(isChanged.value);
+    
+    let config = {
+      method: 'get',
+      maxBodyLength: Infinity,
+      url: `/cegid-api/Y2/98661025_001_PROD/api/products-statistics/v1/1/values`, //
+      headers: { 
+        'Authorization': `Bearer ${store.state.token}`, 
+        'Content-Type': 'application/json'
+      }
+    };
+    axios.request(config)
+    .then((response) => {
+      store.commit('updateComposition',
+        response.data.values.map(el=>el=`${el.id} - ${el.description}`)
+      )
+      console.log(store.state.composition);
+      
+    })
+    .catch((error) => {
+    })
+  }
+
+
 
 
   onMounted(() => {
@@ -882,11 +1393,14 @@
         fiche:false,
         dimensions:false
       }
-      if(store.state.mode!='import'){
-        refreshPrices(store.state.itemsEtablissemnt.etabDEPO.etabliss.includes(store.state.etablissement)?'WEDI':store.state.etablissement,store.state.date)
+      getRepartition()
+      // getComposition()
+      // if(store.state.mode!='import'){
+      //   refreshPrices(store.state.itemsEtablissemnt.etabDEPO.etabliss.includes(store.state.etablissement)?'WEDI':store.state.etablissement,store.state.date)
 
-      }
+      // }
   })
+    
   onUpdated(() => {
     isChanged.value.promo?isChanged.value.promo=false:''
   })
@@ -908,7 +1422,7 @@ th{
     background-color: antiquewhite;
 
   }
-tbody{
+  tbody{
     font-size: 10px;
     border-collapse: separate; 
   border-spacing: 5em;

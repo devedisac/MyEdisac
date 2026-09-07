@@ -7,12 +7,12 @@
         width="auto"
       >
         <v-card
-          :max-width="store.state.component=='produits'?'700':'600'"
+          :max-width="props.type=='produits'?'700':'600'"
           prepend-icon="$error"
-          :text="store.state.component=='produits'?'Vous voulez vraiment exporter les articles?':`Vous voulez vraiment exporter la réception ${store.state.numeroBon}?`"
+          :text="props.type=='produits'?'Vous voulez vraiment exporter les articles?':`Vous voulez vraiment exporter la réception ${store.state.numeroBon}?`"
           title="EXCEL"
         >
-             <v-card-actions v-if="store.state.component!='produits'">
+             <v-card-actions v-if="props.type!='produits'">
                 <v-btn
                   density="compact"
                     text="Annuler"
@@ -20,7 +20,7 @@
                     variant="plain"
                     color="secondary"
                 ></v-btn>
-                <v-btn v-if="store.state.component!='produits'"
+                <v-btn v-if="props.type!='produits'"
                     density="compact"
                     color="green"
                     text="Exporter"
@@ -28,7 +28,7 @@
                     variant="plain"
                 ></v-btn>
             </v-card-actions>   
-          <v-tabs v-if="store.state.component=='produits'"
+          <v-tabs v-if="props.type=='produits'"
             v-model="tab"
 
           > 
@@ -37,7 +37,7 @@
             <!-- <v-tab value="three">Promo</v-tab> -->
           </v-tabs>
 
-          <v-card-text v-if="store.state.component=='produits'">
+          <v-card-text v-if="props.type=='produits'">
             <v-tabs-window v-model="tab">
               <v-tabs-window-item value="one">
                 <v-btn density="compact"  text="Annuler"  @click="exportDialog = false"  variant="plain"  color="warning"></v-btn>
@@ -74,6 +74,12 @@ import { ref } from 'vue'
 import exportFromJSON from "export-from-json";
 import * as XLSX from 'xlsx';
 import store from './store'
+const props = defineProps({
+  type: {
+    type : String
+  }
+})
+
 let exportDialog=ref(false)
 let tab=ref(null)
 let itemPromos=ref([
@@ -103,7 +109,7 @@ function downloadFile(type) {
     let hour = new Date(Date.now()).toLocaleString().split(' ')[1].split(':').join('')
     date = `${day}_${hour}`
     
-    if (store.state.component == 'produits') {
+    if (props.type == 'produits') {
       for (let marque in store.state.articles) {
         for (let theme in store.state.articles[marque]) {
           for (let ref in store.state.articles[marque][theme]) {
@@ -201,7 +207,7 @@ function downloadFile(type) {
       store.commit('updateWaiting')
     }
     
-    fileName = (store.state.component == 'produits' ? fileName : `FRIPE_DEPO_${store.state.numeroBon}_${date}`)
+    fileName = (props.type == 'produits' ? fileName : `FRIPE_DEPO_${store.state.numeroBon}_${date}`)
     
     if (data && data.length > 0) {
       if (type == 'promo') {

@@ -2,15 +2,52 @@
     <v-dialog
         v-model="qteDialog"
         width="700"
-        scrollable
+        
     >
-        <!-- <v-container > -->
-            <v-card>
-                <v-card-title class="text-h5">
+    <!-- <v-card> -->
+    <v-card >
+        <v-toolbar height="auto" flat class="pa-2">
+            <v-toolbar-title class="w-100">
+                <v-row align="center" no-gutters>
+                <v-col cols="auto">
+                    <v-avatar color="primary" size="32" class="mr-3">
+                    <v-icon dark size="18">mdi-tag</v-icon>
+                    </v-avatar>
+                </v-col>
+                <v-col>
+                    <div class="text-subtitle-1 font-weight-bold">
+                    {{ props.article.reference_y2 }}
+                    </div>
+                    <v-chip size="x-small" v-if="props.type.type=='color'" class="text-caption grey--text">
+                        Couleur: {{ props.article.couleur }}
+                    </v-chip>
+                    <v-chip size="x-small" v-if="props.type.type=='color'&&props.article.taille" class="text-caption grey--text">
+                        Taille: {{ props.article.taille }}
+                    </v-chip>
+                    <v-chip size="x-small" v-if="props.type.type=='color'" class="text-caption grey--text">
+                        Code-barres: {{ props.article.codebarre }}
+                    </v-chip>
+                </v-col>
+                <v-col cols="auto">
+                    <v-btn icon small @click="qteDialog=false">
+                    <v-icon>mdi-close</v-icon>
+                    </v-btn>
+                </v-col>
+                </v-row>
+            </v-toolbar-title>
+        </v-toolbar>
+        <v-tabs v-model="tab" bg-color="grey" height="40">
+            <v-tab value="one" >Compteurs Y2</v-tab>
+            <v-tab value="two" > Infos</v-tab>
+        </v-tabs> 
+        <v-tabs-window v-model="tab" >
+            <v-tabs-window-item value="one" >
+            <v-card >
+                <!-- <v-card-title class="text-h5">
                     Consultation des compteurs
-                </v-card-title>
+                </v-card-title> -->
                 
-                <v-card-text>
+                <v-card-text style="max-height: 700px; overflow-y: auto;">
                     <!-- Sélection du magasin -->
                     <v-row>
                         <v-col cols="5">
@@ -48,7 +85,7 @@
                     <template #item.type="{ item }">
                         <v-icon v-if="item.type!=''&&item.type!='package'"  :color="item.type=='plus'&&item.quantity>0?'green':'red'" :icon="`mdi-checkbox-marked-circle-${item.type=='plus'&&item.quantity>0?'plus':'minus'}-outline`"></v-icon>
                         <v-icon v-if="item.type=='package'" :color="`${item.quantity>=0?'blue':'red'}`" :icon="`${item.quantity>=0?'mdi-package-variant-closed':'mdi-package-variant-minus'}`"></v-icon>
-                        <v-chip size="x-small" class="dimension-vatican" v-if="item.label=='transferRequestQuantity'&&crossDock" color="blue" > Cross Dock</v-chip>
+                        <v-chip size="x-small" class="dimension-vatican" v-if="item.label=='transferRequestQuantity'&&crossDock" color="blue" > {{`${crossDock?'Cross Dock':'Réassort'}`}}</v-chip>
                         
                         <!-- <v-chip v-if="">{{  }}</v-chip> -->
                     </template>
@@ -108,8 +145,116 @@
                 </v-card-actions>
                 
             </v-card>
+            </v-tabs-window-item>
+
+            <v-tabs-window-item value="two" id="element-to-convert2">
+                <v-card>
+                    <v-card-text>
+                        <v-row dense>
+                        <v-col cols="12"  md="4" sm="6">
+                            <v-text-field
+                            density="compact" variant="outlined"
+                            label="Acheteur"
+                            
+                            v-model="props.article.acheteur"
+                            ></v-text-field>
+                        </v-col>
+                        <v-col  cols="12"  md="4"  sm="6"
+                        >
+                            <v-text-field  density="compact" variant="outlined" label="Pôle"     v-model="props.article.pole"
+                            ></v-text-field>
+                        </v-col>
             
-        <!-- </v-container> -->
+                        <v-col  cols="12"  md="4"  sm="6"
+                        >
+                            <v-text-field
+                            label="Code dounier" density="compact" variant="outlined"
+                            
+                            v-model="props.article.code_catdouanie"
+                            ></v-text-field>
+                        </v-col>
+            
+                        <v-col  cols="12" md="4"  sm="6"
+                        >
+                            <v-text-field
+                            label="Composition" density="compact" variant="outlined"
+                            
+                            v-model="props.article.code_composition"
+                            ></v-text-field>
+                        </v-col>
+            
+                        <v-col cols="12"  md="4" sm="6"
+                        >
+                            <v-text-field
+                            label="Pays" density="compact" variant="outlined"
+                            
+                            v-model="props.article.code_paysorigine"
+                            ></v-text-field>
+                        </v-col>
+            
+                        <v-col  cols="12"  md="4" sm="6"
+                        >
+                            <v-text-field
+                            label="Fournisseur" density="compact" variant="outlined"
+                            
+                            v-model="props.article.code_fourn"
+                            ></v-text-field>
+                        </v-col>
+            
+                        <v-col  cols="12"  md="4"  sm="6"
+                        >
+                        <v-text-field
+                            label="Code Thème" density="compact" variant="outlined"
+                           
+                            v-model="props.article.code_theme"
+                            ></v-text-field>
+                        </v-col>
+            
+                        <v-col cols="12" md="4"  sm="6">
+                            <v-text-field
+                                label="Code marque" density="compact" variant="outlined"
+                                v-model="props.article.code_marque"
+                            ></v-text-field>
+                        </v-col>
+                        <v-col cols="12" md="4"  sm="6">
+                            <v-text-field
+                                label="Classification" density="compact" variant="outlined"
+                                v-model="props.article.code_sousfamille"
+                            ></v-text-field>
+                        </v-col>
+                        
+                        <v-col cols="12" md="4" sm="6">
+                            <v-text-field label="Prix Achat" v-model="PrixAchat" density="compact" variant="outlined"></v-text-field>
+                        </v-col>
+                        <v-col cols="12" md="4" sm="6">
+                            <v-text-field 
+                                label="Photo" 
+                                v-model="props.article.photo_name" 
+                                density="compact" 
+                                variant="outlined" 
+                                @change.prevent="updatePhoto($event.target.value)">
+                            </v-text-field>
+                        </v-col>
+                        </v-row>
+                        <v-row>
+                        <v-col cols="12" md="6" sm="6">
+                            <v-checkbox label="NOT PIM" :title="props.article.pim?'Ne pas exporter vers Akénéo':'Exporter vers Akénéo'" style="margin-top: -10px;" v-model="props.article.pim" density="compact"></v-checkbox>
+                        <!-- <v-btn color="red" @click="deletePromo();dialogFinale=true">Supprimer pormo</v-btn> -->
+                        </v-col>
+                        </v-row>
+                        <!-- <small class="text-caption text-medium-emphasis">*indicates required field</small> -->
+                    </v-card-text>
+                    <v-divider></v-divider>
+                    <v-card-actions>
+                        <v-spacer></v-spacer>
+                        <v-btn color="red" text="Fermer" variant="plain" @click="qteDialog = false"></v-btn>
+                        <v-btn color="primary" text="Valider" variant="plain" @click="qteDialog = false"></v-btn>
+                    </v-card-actions>
+                </v-card>
+            </v-tabs-window-item>
+        </v-tabs-window>
+    </v-card>
+    <!-- </card> -->
   </v-dialog>
 </template>
 
@@ -118,6 +263,7 @@
     import PieQuantities from './PieQuantities.vue'
     import TauxRevente from './TauxRevente.vue'
     import store from '../store'
+    import axios from 'axios'
     const qteDialog = defineModel()
     const props = defineProps({
       productData:{
@@ -127,8 +273,17 @@
       storeOptions:{
         type: Array,
         required: true
+      },
+      type:{
+        type: Object,
+        required: true
+      },
+      article:{
+        type: Object,
+        required: true
       }
     })
+    let tab=ref('one')
     // États
     const selectedStoreId = ref(store.state.etablissement)
     const displayedQuantities = ref([])
@@ -178,6 +333,7 @@
                 return total // Si type inconnu, on ne fait rien
             }, 0)
     })
+    let PrixAchat=ref(null)
     // En-têtes
     const headers = [
     { title: 'Type de quantité', key: 'label', sortable: true, align: 'center' },
@@ -220,7 +376,29 @@
     }
     
     // console.log(displayedQuantities.value);
-    
+    async function updatePhoto(data){
+        data={
+            photo_name:data,
+            codebarre:props.article.codebarre
+        }
+        // console.log(data);
+        let config = {
+            method: 'post',
+            maxBodyLength: Infinity,
+            url: 'https://my.edisac.com/api/updatephoto', //
+            headers: { 
+            'Content-Type': 'application/json'
+            },
+            data:data
+        };
+        axios.request(config)
+        .then((response) => {
+            // console.log(response);
+        
+        })
+        .catch((error) => {
+        })
+    }
 
     const getQuantityColor = (value) => {
     if (value > 0) return 'success'

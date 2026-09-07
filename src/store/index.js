@@ -32,7 +32,7 @@ import {createStore}  from 'vuex'
            articlesFripe:[],
            listeReceptions:{receptions:[],data:[]},
            codeFournisseur:{updated:false,code:'951263'},
-           user:{},
+           user:{name:"Marwen",username:"m.benhamada",password:"marwen/001",language:"fr",etablissement:"DEPO",groupe:"A",email:"m.benhamada@edisac.com",statut:'connected',token:''},
            itemsEtablissemnt:{
               etabDEPO:{filliale:'DEPOT', etabliss:['DEPO','DWEB']},
               etabAD:{filliale:'AD', etabliss:['DEFEC','DEPAD','LITIG','NEGO','PHOTO','RECEP','TRANS','NGEXT']},
@@ -96,10 +96,46 @@ import {createStore}  from 'vuex'
             'collec': [],
             'couleur': [],
             'taille': []
-          }
+          },
+          progressDialog: false,
+          transfert :{
+            etablissementOrigine: '',
+            etablissementDestinataire: '',
+            createur: '',
+            lignes: [
+              {
+                  designation: '',
+                  reference: '',
+                  couleur: '',
+                  taille: '',
+                  codeBarre: '',
+                  prixTTC: 0.0,
+                  qte: 1,
+                  totalLigne: 0.0
+              }
+            ]
+          },
+          composition:[]
         }
     },
     mutations: {
+        updateArticlePrice(state, { marque, theme, reference, barcode, vte_euro, prix_promo, type_promo }) {
+            const article = state.articles[marque][theme][reference][barcode];
+            article.vte_euro = vte_euro;
+            article.prix_promo = prix_promo;
+            article.type_promo = type_promo;
+            // console.log(barcode, vte_euro, prix_promo, type_promo);
+            
+          },
+        updateComposition(state, payload) {
+        state.composition = payload;
+        },
+        updateArticleStock(state, { marque, theme, reference, barcode, stock }) {
+        state.articles[marque][theme][reference][barcode].stock = stock;
+        },
+        updateArticleRepartition(state, { marque, theme, reference, barcode, repart }) {
+        state.articles[marque][theme][reference][barcode].repart = repart;
+        },
         setSubTypeMap(state,payload){
           state.subTypeMap=payload
         } ,

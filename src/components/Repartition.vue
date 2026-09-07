@@ -3,13 +3,13 @@
         v-model="repartDialog"
         width="auto"
       >
-        <v-card
+        <v-card 
           max-width="400"
           prepend-icon="mdi-book-edit"
           :text="`${props.articleRepart.type=='color'?'Modification de la répartition couleur ':'Modification de la répartition de la référence '}`"
           title="Répartition"
         >
-            <v-card style="overflow-y: auto;">
+            <v-card style="overflow-y: auto;" v-if="!couleurTaille">
                 <v-container class="bg-lightblue py-6" style="max-width: 500px;" >
                     <v-card elevation="2" class="pa-4" >
                     <v-card-title class="text-subtitle-1"></v-card-title>
@@ -23,15 +23,14 @@
                                     hide-details
                                     class="field"
                                 />
-                                <!-- v-model="articleRepart.art.repart[etab.code]" -->
                             </v-col>
                         </v-row>
                     </v-card>
                 </v-container>
             </v-card>
-          <template v-slot:actions>
+          <!-- <template v-slot:actions> -->
 
-            <v-card-actions >
+            <v-card-actions v-if="!couleurTaille">
                 <v-btn
                     text="Fermer"
                     @click="repartDialog = false"
@@ -42,12 +41,40 @@
                 <v-btn 
                     color="success"
                     text="Valider"
-                    @click="setRepart();repartDialog = false"
+                    @click="setRepart()"
                     variant="plain"
                 ></v-btn>
                 
             </v-card-actions>  
-          </template>
+            <v-card-text v-if="couleurTaille">
+                <span><b>Appliquer la nouvelle répartition sur :</b></span>
+            </v-card-text>
+            <v-card-text v-if="couleurTaille">
+                <v-row>
+                    <v-col >
+                        <v-chip
+                            @click="setRepart('code_couleur',props.article.code_couleur)"
+                            color="black"
+                        >
+                        <span>Toutes les tailles de la couleur <b>{{ props.article.couleur }}</b></span>
+                        </v-chip>
+                    </v-col>
+                     <v-col >
+                        <v-chip 
+                            color="black"
+                            @click="setRepart('code_taille',props.article.code_taille)"
+                        ><span>Toutes les couleurs de la taille <b>{{ props.article.taille }}</b></span>
+                        </v-chip>
+                    </v-col>
+                     <v-col >
+                        <v-chip 
+                            color="black"
+                            @click="setRepart('codebarre',props.article.codebarre)"
+                        ><span>Que la couleur <b>{{ props.article.couleur }}</b> taille <b>{{ props.article.taille }}</b></span>
+                        </v-chip>
+                    </v-col>
+                </v-row>
+            </v-card-text>  
         </v-card>
       </v-dialog>
 
@@ -100,8 +127,6 @@
     // const result = convertArrayToObject(tableau);
         // Résultat: { MN01: '', LI02: '', DK03: '', ... }
     async function getRepart(article) {
-        // console.log(article);
-        
         try {
             const config = { method: 'get',
                 maxBodyLength: Infinity,
@@ -114,6 +139,7 @@
             const response = await axios.request(config)
             if(!response.data?.[0]?.stores) return;
             // Créer un Map pour accès rapide
+            // console.log(response.data);
             const fieldMap = new Map(fields.value.map(f => [f.code, f]));
             for(const store of response.data[0].stores) {
                 const warehouse = store.warehouses?.[0]?.replenishment;
@@ -125,15 +151,32 @@
                     fieldMap.get(store.id).value = warehouse.minimumInventoryQuantity!=0?warehouse.minimumInventoryQuantity:null;
                 }
             }
-            // console.log(fields.value);
-            
             return fields.value;
         } catch(error) {
             console.error('Erreur getRepart:', error);
         }
     }
-    function setRepart(){
-    //    console.log(store.state.articles);
+    let couleurTaille=ref(false)
+    function setRepart(key,value){
+    if(props.articleRepart.type!='ref' && !key && !value && props.article.taille){
+        couleurTaille.value=true
+    }else if (props.articleRepart.type!='ref' && key && value && props.article.taille){
+        isChanged.value.repart=true
+
+        for(let cab in store.state.articles[props.article.code_marque][props.article.code_theme][props.article.reference_y2]){
+            if(store.state.articles[props.article.code_marque][props.article.code_theme][props.article.reference_y2][cab][key]==props.article[key])
+            {
+                store.state.articles[props.article.code_marque][props.article.code_theme][props.article.reference_y2][cab]=
+                {...store.state.articles[props.article.code_marque][props.article.code_theme][props.article.reference_y2][cab],
+                    repart:convertArrayToObject(fields.value),
+                    repartChanged:true
+                }
+                
+            }
+        }
+        validerArticles ()
+
+    }else{
         isChanged.value.repart=true
         if(props.articleRepart.type=='ref'){
             for(let cab in store.state.articles[props.article.code_marque][props.article.code_theme][props.article.reference_y2]){
@@ -159,11 +202,16 @@
         }
         validerArticles ()
         
+
+    }
+        
+        
     }
     let isChanged=ref({
         repart:false
     })
     async function validerArticles () {
+        couleurTaille.value=false
         let referenceCol=props.article
         let data = {articles:{...store.state.articles[referenceCol.code_marque][referenceCol.code_theme][referenceCol.reference_y2]},isChanged:isChanged.value,user:store.state.user}
         let config = {
@@ -182,6 +230,8 @@
             isChanged.value={
                 repart:false
             }
+            couleurTaille.value=false
+            repartDialog.value = false
         })
         .catch((error) => {
         });

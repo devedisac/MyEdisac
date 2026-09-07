@@ -574,25 +574,56 @@
                 </div>
             </div>
             <v-card v-if="colorsToAddTabFilterSelected.length>0&&tab!='sixe'">
-                <v-card elevation="4" class="pa-3" >
-                    <v-container class="bg-lightblue py-6" >
-                        <v-row dense>
-                            <v-col  :cols="colorsToAddTabFilterSelected.length>1?2:6" v-for="color in colorsToAddTabFilterSelected">
-                                <div class="input-group input-group-sm mb-1">
+                <v-card  >
+                    <!-- <v-card class="scroll-box" > -->
+                        <v-card-text style="width: 400px;  overflow-y: auto; border: 1px solid #ccc;padding: 16px;" >
+                            <!-- <v-row dense> -->
+                                <v-row dense>
+                                    <v-col  cols="6" v-for="color in colorsToAddTabFilterSelected">
+                                        <v-chip @click="colorsToAddTabFilterSelected=colorsToAddTabFilterSelected.filter((el)=>el.code_couleur!=color.code_couleur)" style="width: 170px;">
+                                            {{ color.code_couleur }} - {{ color.couleur }}
+                                        </v-chip>
+                                        <v-chip size="x-small" v-for="taille in taillesToAddTabFilterSelected"  
+                                            @click="taillesToAddTabFilterSelected=taillesToAddTabFilterSelected.filter((el)=>el.code_taille!=taille.code_taille)">
+                                        {{ taille.taille }}
+                                        </v-chip>
+                                    </v-col>
+                                </v-row>
+                                <!-- <div v-for="color in colorsToAddTabFilterSelected" style="margin-top: 1px;"> -->
+                                    <!-- <div  class="input-group input-group-sm mb-3">
+                                        <button style="width: 150px;" @click="colorsToAddTabFilterSelected=colorsToAddTabFilterSelected.filter((el)=>el.code_couleur!=color.code_couleur)"  class="btn btn-outline-secondary" type="button" id="button-addon1">{{ color.code_couleur  }}</button>
+                                        <input disabled="true" v-model="color.couleur"  class="form-control form-control-sm" type="text" >
+                                    </div> -->
+                                    <!-- <v-chip @click="colorsToAddTabFilterSelected=colorsToAddTabFilterSelected.filter((el)=>el.code_couleur!=color.code_couleur)" style="width: 170px;">
+                                        {{ color.code_couleur }} - {{ color.couleur }}
+                                    </v-chip>
+                                    <v-chip size="x-small" v-for="taille in taillesToAddTabFilterSelected"  style="width:30px"
+                                        @click="taillesToAddTabFilterSelected=taillesToAddTabFilterSelected.filter((el)=>el.code_taille!=taille.code_taille)">
+                                    {{ taille.taille }}
+                                    </v-chip> -->
+                                <!-- </div> -->
+                            <!-- </v-row> -->
+                            <!-- <v-row dense> -->
+                                <!-- <v-col  cols="12" v-for="taille in taillesToAddTabFilterSelected">
+                                    <div class="input-group input-group-sm mb-1">
+                                        <button @click="taillesToAddTabFilterSelected=taillesToAddTabFilterSelected.filter((el)=>el.code_taille!=taille.code_taille)"   class="btn btn-outline-secondary" type="button" id="button-addon1">{{ taille.code_taille }}</button>
+                                    </div>
+                                </v-col> -->
+                            <!-- </v-row> -->
+                        </v-card-text>
+                   <!-- </v-card>  -->
+                    <!-- <v-container class="bg-lightblue py-6" > -->
+                        <!-- <v-row dense> -->
+                            <!-- <v-col  :cols="colorsToAddTabFilterSelected.length>1?2:6" v-for="color in colorsToAddTabFilterSelected"> -->
+                                <!-- <div class="input-group input-group-sm mb-1"> -->
                                     <!-- <button @click="colorsToAddTabFilterSelected=colorsToAddTabFilterSelected.filter((el)=>el.code_couleur!=color.code_couleur)"   class="btn btn-outline-secondary" type="button" id="button-addon1">{{ color.code_couleur }}</button> -->
-                                    <button style="width:200px;" @click="colorsToAddTabFilterSelected=colorsToAddTabFilterSelected.filter((el)=>el.code_couleur!=color.code_couleur)" class="btn btn-outline-secondary" type="button" id="button-addon1"><span style="width:90px;text-align: left;">{{ color.code_couleur }}</span>-<span style="width:110px;">{{ color.couleur }}</span></button>
+                                    <!-- <button style="width:200px;" @click="colorsToAddTabFilterSelected=colorsToAddTabFilterSelected.filter((el)=>el.code_couleur!=color.code_couleur)" class="btn btn-outline-secondary" type="button" id="button-addon1"><span style="width:90px;text-align: left;">{{ color.code_couleur }}</span>-<span style="width:110px;">{{ color.couleur }}</span></button> -->
                                     <!-- <input  disabled v-model="color.couleur"  class="form-control form-control-sm" type="text" > -->
-                                </div>
-                            </v-col>
-                        </v-row>
-                        <v-row dense>
-                            <v-col  :cols="taillesToAddTabFilterSelected.length>1?1:6" v-for="taille in taillesToAddTabFilterSelected">
-                                <div class="input-group input-group-sm mb-1">
-                                    <button @click="taillesToAddTabFilterSelected=taillesToAddTabFilterSelected.filter((el)=>el.code_taille!=taille.code_taille)"   class="btn btn-outline-secondary" type="button" id="button-addon1">{{ taille.code_taille }}</button>
-                                </div>
-                            </v-col>
-                        </v-row>
-                    </v-container>
+                                <!-- </div> -->
+                            <!-- </v-col> -->
+                        <!-- </v-row> -->
+                        
+                    <!-- </v-container> -->
                 </v-card>
             </v-card>
             <div v-if="rechercherArticleStatut.statut" style="text-align: center;color: red;">
@@ -665,37 +696,40 @@
                 </v-tabs-window-item>
                 <v-tabs-window-item value="four" scrollable >
                    <v-card class="scroll-box" >
-                        <v-card elevation="4" class="pa-3" >
-                          <v-container class="bg-lightblue py-6" >
-                            <v-row dense>
-                                <v-col  :cols="colorsToAddTabFilter.length>1?2:6" v-for="color in colorsToAddTabFilter">
-                                    <div class="input-group input-group-sm mb-1">
-                                        <button style="width:200px;" @click="addSelectedColor(color)" class="btn btn-outline-secondary" type="button" id="button-addon1"><span style="width:90px;text-align: left;">{{ color.code_couleur }}</span>-<span style="width:110px;">{{ color.couleur }}</span></button>
-                                        <!-- <input style="width: 100px;" disabled v-model="color.couleur"  class="form-control form-control-sm" type="text" > -->
-                                    </div>
-                                </v-col>
-                            </v-row>
-                            </v-container> 
-                        </v-card>
+                        <v-card-text>
+                            <div v-for="color in colorsToAddTabFilter" style="margin-top: 1px;">
+                                <div  class="input-group input-group-sm mb-3">
+                                    <button style="width: 150px;" @click="addSelectedColor(color)" class="btn btn-outline-secondary" type="button" id="button-addon1">{{ color.code_couleur  }}</button>
+                                    <input disabled="true" v-model="color.couleur"  class="form-control form-control-sm" type="text" >
+                                </div>
+                            </div>
+                        </v-card-text>
                    </v-card> 
                 </v-tabs-window-item>
                 <v-tabs-window-item value="five" scrollable>
-                   <v-card class="scroll-box" style="min-width: 500px;">
-                        <v-card elevation="4" class="pa-6" >
-                          <v-container class="bg-lightblue py-1" >
+                   <v-card class="scroll-box" style="width: 400px;">
+                        <v-card elevation="4"  >
+                            <v-card-text>
                             <v-row dense>
-                                <v-col  :cols="taillesToAddTabFilter.length>1?1:6" v-for="taille in taillesToAddTabFilter">
-                                    <div class="input-group input-group-sm mb-1">
-                                        <button  @click="addSelectedtaille(taille)" class="btn btn-outline-secondary" type="button" id="button-addon1">{{ taille.taille }}</button>
-                                     </div>
+                                <v-col  col="1" >
+                                    <v-chip  
+                                        v-for="taille in taillesToAddTabFilter" 
+                                        @click="addSelectedtaille(taille)" 
+                                        :style="[taillesToAddTabFilterSelected.filter(el=>el.code_taille==taille.code_taille).length!=0?{'color':'green','margin': '1px'}:{'margin': '1px'}]">
+                                        {{ taille.taille }}
+                                    </v-chip>
+                                    <!-- <div  class="input-group input-group-m">
+                                        <button  @click="addSelectedtaille(taille)" class="btn btn-outline-secondary" style="width:60px" type="button" id="button-addon1">{{ taille.taille }}</button>
+                                     </div> -->
                                 </v-col>
                             </v-row>
-                            </v-container> 
+                            </v-card-text>
                         </v-card>
                    </v-card> 
                 </v-tabs-window-item>
                 <v-tabs-window-item value="sixe">
                    <v-card class="scroll-box">
+                        
                         <div class="input-group input-group-sm mb-3" style="position: sticky;text-align: center;  top: 0;  z-index: 2;">
                             <div style="width: 50px;" ></div>
                             <div style="width: 150px;background-color: antiquewhite;text-align: center;" >Code</div>
@@ -714,54 +748,67 @@
                     </v-card>
                 </v-tabs-window-item>
                 <v-tabs-window-item value="seven">
-                   <v-card class="scroll-box">
+                   <v-card class="scroll-box" style="width:400px;height:450px;">
                         <v-row dense>
-                            <v-col  cols="12" md="2" sm="12">
-                                <v-text-field clearable label="Ref AD Int" @input="newRef.reference_y2 = newRef.reference_y2.toUpperCase()"  v-model="newRef.reference_y2" variant="outlined" :rules="rules(newRef.reference_y2,'Ref AD INT','')" :style="[newRef.reference_y2?{'color':'green'}:{'color':'red'}]"></v-text-field>
+                            <v-col  cols="6">
+                                <v-text-field  density="compact"  label="Ref AD Int" @input="newRef.reference_y2 = newRef.reference_y2.toUpperCase()"  v-model="newRef.reference_y2" variant="outlined" :rules="rules(newRef.reference_y2,'Ref AD INT','')" :style="[newRef.reference_y2?{'color':'green'}:{'color':'red'}]"></v-text-field>
                             </v-col>
-                            <!-- <v-col  cols="12" md="2" sm="6">
-                                <v-combobox clearable label="Rayon" :items="rayonTab" @change="filterSousFamille($event.target.value)" v-model="newRef.code_rayon" variant="outlined" :rules="rules(newRef.code_sousfamille,'SousFamille','')" :style="[newRef.code_sousfamille?{'color':'green'}:{'color':'red'}]"></v-combobox>
-                            </v-col> -->
-                            <!-- <v-col  cols="12" md="2" sm="6">
-                                <v-combobox clearable label="Famille" :items="familleTabFiltre" v-model="newRef.code_famille" variant="outlined" :rules="rules(newRef.code_sousfamille,'SousFamille','')" :style="[newRef.code_sousfamille?{'color':'green'}:{'color':'red'}]"></v-combobox>
-                            </v-col> -->
-                            <v-col  cols="12" md="2" sm="6">
-                                <v-combobox clearable label="Sous-Famille" :items="sousFamilleTabFilter" v-model="newRef.code_sousfamille" variant="outlined" :rules="rules(newRef.code_sousfamille,'SousFamille','')" :style="[newRef.code_sousfamille?{'color':'green'}:{'color':'red'}]"></v-combobox>
+                            <v-col  cols="6">
+                                <v-combobox density="compact"  label="Sous-Famille" :items="sousFamilleTabFilter" v-model="newRef.code_sousfamille" variant="outlined" :rules="rules(newRef.code_sousfamille,'SousFamille','')" :style="[newRef.code_sousfamille?{'color':'green'}:{'color':'red'}]"></v-combobox>
                             </v-col>
-                            <v-col  cols="12" md="2" sm="4">
-                                <v-text-field clearable label="Désignation" v-model="newRef.designation"  variant="outlined" :rules="rules(newRef.designation,'Désignation','')" :style="[newRef.designation?{'color':'green'}:{'color':'red'}]"></v-text-field>
+                        </v-row>
+                        <v-row dense>
+                            <v-col  cols="12">
+                                <v-text-field density="compact"  label="Désignation" v-model="newRef.designation"  variant="outlined" :rules="rules(newRef.designation,'Désignation','')" :style="[newRef.designation?{'color':'green'}:{'color':'red'}]"></v-text-field>
                             </v-col>
-                            <v-col  cols="12" md="2" sm="4">
-                                <v-combobox clearable label="Marques" :items="itemsmarques" v-model="newRef.code_marque" variant="outlined" :rules="rules(newRef.code_marque,'marques','')" :style="[newRef.code_marque?{'color':'green'}:{'color':'red'}]"></v-combobox>
+                        </v-row>
+                        
+                        <v-row dense>
+                            <v-col  cols="6" >
+                                <v-combobox density="compact"  label="Marque" :items="itemsmarques" v-model="newRef.code_marque" variant="outlined" :rules="rules(newRef.code_marque,'marques','')" :style="[newRef.code_marque?{'color':'green'}:{'color':'red'}]"></v-combobox>
                             </v-col>
-                
-                            <v-col  cols="12" md="2" sm="6">
-                                <v-combobox  clearable label="Thème" :items="itemsThemes" v-model="newRef.code_theme"  variant="outlined" :rules="rules(newRef.code_theme,'thème','')" :style="[newRef.code_theme?{'color':'green'}:{'color':'red'}]"></v-combobox>
+                        
+                            <v-col  cols="6">
+                                <v-combobox density="compact"  label="Thème" :items="itemsThemes" v-model="newRef.code_theme"  variant="outlined" :rules="rules(newRef.code_theme,'thème','')" :style="[newRef.code_theme?{'color':'green'}:{'color':'red'}]"></v-combobox>
                             </v-col>
-                            
-                            <v-col  cols="12" md="2" sm="6">
-                                <v-combobox clearable label="Composition" :items="itemsComposition" v-model="newRef.code_composition" variant="outlined" :rules="rules(newRef.code_composition,'Composition','')" :style="[newRef.code_composition?{'color':'green'}:{'color':'red'}]"></v-combobox>
-                            </v-col>
-                            
-                            <v-col  cols="12" md="2" sm="6">
-                                <v-text-field label="Prix Public TTC" variant="outlined" v-model="newRef.vte_euro" prefix="€" :rules="rules(newRef.vte_euro,'Prix PVC','^[0-9]*$')" :style="[newRef.vte_euro?{'color':'green'}:{'color':'red'}]"></v-text-field>
+                        </v-row>
+                        <v-row dense>
+                            <v-col  cols="4">
+                                <v-text-field density="compact" label="Prix Public TTC" variant="outlined" v-model="newRef.vte_euro" prefix="€" :rules="rules(newRef.vte_euro,'Prix PVC','^[0-9]*[.,]?[0-9]*$')" :style="[newRef.vte_euro?{'color':'green'}:{'color':'red'}]"></v-text-field>
                             </v-col>
                             
-                            <v-col cols="12" md="2" sm="6">
-                                <v-text-field label="Prix Achat" variant="outlined"  v-model="newRef.achat_euro"  prefix="€" :rules="rules(newRef.achat_euro,'Prix Achat','^[0-9]*[.,]?[0-9]*$')" :style="[newRef.achat_euro?{'color':'green'}:{'color':'red'}]"></v-text-field>
+                            <v-col cols="4" >
+                                <v-text-field density="compact" label="Prix Achat" variant="outlined"  v-model="newRef.achat_euro"  prefix="€" :rules="rules(newRef.achat_euro,'Prix Achat','^[0-9]*[.,]?[0-9]*$')" :style="[newRef.achat_euro?{'color':'green'}:{'color':'red'}]"></v-text-field>
                             </v-col>
-                            <v-col  cols="12" md="2" sm="6">
-                                <v-text-field label="Poids" variant="outlined" v-model="newRef.poidsnet" prefix="kg" :rules="rules2(newRef.poidsnet,'Poids','^[0-9]*[.,]?[0-9]*$')"></v-text-field>
+                            <v-col cols="4" >
+                                <v-text-field density="compact" label="Prix Négoce" variant="outlined"  v-model="newRef.achat_euro"  prefix="€" :rules="rules(newRef.achat_euro,'Prix Achat','^[0-9]*[.,]?[0-9]*$')" :style="[newRef.achat_euro?{'color':'green'}:{'color':'red'}]"></v-text-field>
                             </v-col>
-                            <v-col  cols="12" md="2" sm="6">
-                                <v-text-field label="Dimensions" variant="outlined" v-model="newRef.dimension"  placeholder="L*H*P"  :rules="rules2(newRef.dimension,'Dimensions','^[0-9]*[*]*[0-9]*[*]*[0-9]$')"></v-text-field>
+                            
+                            
+                        </v-row>
+                        <v-row dense>
+                            <v-col  cols="6">
+                                <v-combobox density="compact"  label="Composition" :items="itemsComposition" v-model="newRef.code_composition" variant="outlined" :rules="rules(newRef.code_composition,'Composition','')" :style="[newRef.code_composition?{'color':'green'}:{'color':'red'}]"></v-combobox>
                             </v-col>
-                            <v-col  cols="12"  md="2"  sm="6">
-                                <v-text-field label="Volume" variant="outlined" v-model="newRef.volume" prefix="L" :rules="rules2(newRef.volume,'Volume','^[0-9]*[.,]?[0-9]*$')"></v-text-field>
+                            
+                            <v-col  cols="6"  >
+                                <v-text-field density="compact" label="Fournisseur" variant="outlined" v-model="newRef.code_fourn" :rules="rules(newRef.code_fourn,'Fournisseur','^[0-9]{6}$')"></v-text-field>
                             </v-col>
-                            <v-col  cols="12" md="2"  sm="6">
-                                <v-text-field  label="Fournisseur" variant="outlined" v-model="newRef.code_fourn" :rules="rules(newRef.code_fourn,'Fournisseur','^[0-9]{6}$')"></v-text-field>
+                        </v-row>
+                        <v-row dense>
+                            <v-col  cols="4">
+                                <v-text-field density="compact" label="Poids" variant="outlined" v-model="newRef.poidsnet" prefix="kg" :rules="rules2(newRef.poidsnet,'Poids','^[0-9]*[.,]?[0-9]*$')"></v-text-field>
                             </v-col>
+                            <v-col  cols="4" >
+                                <v-text-field density="compact" label="Dimensions" variant="outlined" v-model="newRef.dimension"  placeholder="L*H*P"  :rules="rules2(newRef.dimension,'Dimensions','^[0-9]*[*]*[0-9]*[*]*[0-9]$')"></v-text-field>
+                            </v-col>
+                             <v-col  cols="4"  >
+                                <v-text-field density="compact" label="Volume" variant="outlined" v-model="newRef.volume" prefix="L" :rules="rules2(newRef.volume,'Volume','^[0-9]*[.,]?[0-9]*$')"></v-text-field>
+                            </v-col>
+                        </v-row>
+                        
+                        <v-row dense>
+
                         </v-row>
                     </v-card>
                 </v-tabs-window-item>
@@ -2433,8 +2480,6 @@
         
         return   axios.request(config)
         .then((response) => {
-            console.log(response.data.articles);
-            
             store.commit('addArticles',response.data.articles) 
             taillesToAddTab.value=response.data.taillesToAddTab
             colorsToAddTab.value=response.data.colorsToAddTab
@@ -2546,7 +2591,7 @@
         let config = {
             method: 'post',
             maxBodyLength: Infinity,
-            url: 'http://localhost:8282/apimyedisac/freparticles',
+            url: 'https://my.edisac.com/api/freparticles',
             headers: { 
                 'Content-Type': 'application/json'
             },

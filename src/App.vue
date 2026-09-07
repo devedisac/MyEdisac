@@ -181,6 +181,7 @@ const getArticles=()=>{
       axios.request(config)
       .then((response) => {
         store.commit('setTokenY2',response.data.access_token)
+        getComposition(response.data.access_token)
       })
       .catch((error) => {
         //console.log(error);
@@ -214,27 +215,26 @@ const getArticles=()=>{
     //console.log(error);
     });
   }
+  async function getComposition(token){
+    let config = {
+      method: 'get',
+      maxBodyLength: Infinity,
+      url: `/cegid-api/Y2/98661025_001_PROD/api/products-statistics/v1/1/values`, //
+      headers: { 
+        'Authorization': `Bearer ${token}`, 
+        'Content-Type': 'application/json'
+      }
+    };
+    axios.request(config)
+    .then((response) => {
+      store.commit('updateComposition',
+        response.data.values.map(el=>el=`${el.id} - ${el.description}`)
+      )
+    })
+    .catch((error) => {
+    })
+  }
 
-    // let pdfOptions =ref({
-    //         margin: 15,
-    //         image: {
-    //             type: 'jpeg',
-    //             quality: 1,
-    //         },
-    //         html2canvas: { scale: 3 },
-    //         jsPDF: {
-    //             unit: 'mm',
-    //             format: 'a4',
-    //             orientation: 'p',
-    //         },
-    //     }) 
-    // let exportFilename=ref('my-custom-file.pdf') 
-    // const pdf = HtmlToPdf
-    // const download = () => {
-    //     //console.log(HtmlToPdf);
-        
-    // // HtmlToPdf.value.download()
-    // }
   setInterval(() => {
     getTokenY2();
   }, 3600000);
@@ -242,10 +242,9 @@ const getArticles=()=>{
   onBeforeMount(()=>{
     waiting()
   })
-  onMounted(() => {
-    // getRecherche()
+  onMounted(async () => {
     getClassifications()
-    getTokenY2 ()
+    getTokenY2()
   })
 
 </script>

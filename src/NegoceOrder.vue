@@ -1,24 +1,47 @@
 <template>
     <!-- v-if="['A','D'].find(el=>el==store.state.user.groupe)" -->
-    <v-navigation-drawer v-if="['A','D'].find(el=>el==store.state.user.groupe)">
+    <v-navigation-drawer >
         <v-card>
             <v-list-item title="Liste de Commandes" subtitle="Négoce"></v-list-item>
-            <v-row >
-                <!-- <v-checkbox label="Encours"   style="margin-left: 1em;"></v-checkbox> -->
-                <!-- <v-checkbox label="Expédié"  ></v-checkbox>  -->
-                <div  class="input-group input-group-sm mb-3" style="margin:20px;">
-                    <button style="width: 50px;" @click="getCommandeNegoce(numneg,'test','test')" class="btn btn-outline-secondary" type="button" id="button-addon1">get</button>
-                    <!-- <span @click="tab='one';selectArticle(theme.code)" class="input-group-text" id="inputGroup-sizing-sm">{{ theme.code }}</span> -->
-                    <input v-model="numneg"  class="form-control form-control-sm" type="text" >
-                </div>
-            </v-row>
-            <!-- <v-row v-if="inProgress">
-                <v-checkbox label="ATT" v-model="attente" @change="finished=false;accepted=false;denied=false;getReceptions();" style="margin-left: 1em;"></v-checkbox> 
-                <v-checkbox label="OK" v-model="accepted" @change="finished=false;attente=false;denied=false;getReceptions()"></v-checkbox>
-                <v-checkbox label="KO" v-model="denied" @change="finished=false;attente=false;accepted=false;getReceptions()"></v-checkbox> 
-            </v-row>  -->
-           
-
+            <v-expansion-panels
+                v-model="panelOutils"
+                 multiple
+                >
+                <v-expansion-panel>
+                    <v-expansion-panel-title>Outils</v-expansion-panel-title>
+                    <v-expansion-panel-text>
+                        <v-row >
+                            <v-col>
+                                <v-btn
+                                color="primary"
+                                @click="triggerFileInput"
+                                density="compact"
+                                prepend-icon="mdi-file-upload-outline"
+                                >
+                                </v-btn>
+                                <v-file-input
+                                    type="file"
+                                    ref="fileInput"
+                                    style="display: none"
+                                    accept=".xlsx,.xls"
+                                    @change="handleFileUpload"
+                                />
+                            </v-col>
+                            <!-- :loading="loading" -->
+                        </v-row>
+                        <v-row>
+                            <v-col>
+                                <div  class="input-group input-group-sm mb-3" >
+                                    <button style="width: 50px;" @click="getCommandeNegoce(numneg,'test','test')" class="btn btn-outline-secondary" type="button" id="button-addon1">get</button>
+                                    <input v-model="numneg"  class="form-control form-control-sm" type="text" >
+                                </div>
+                            </v-col>
+                        </v-row>
+                    </v-expansion-panel-text>
+                </v-expansion-panel>
+            </v-expansion-panels>
+            <v-divider></v-divider>
+            
             <v-expansion-panels
                 v-model="panelModeles"
                  multiple
@@ -26,21 +49,34 @@
                 <v-expansion-panel>
                     <v-expansion-panel-title>Modèles</v-expansion-panel-title>
                     <v-expansion-panel-text>
-                        <v-list-item 
+                         <v-list-item v-for="item in itemsModele"
                             link
-                            title="Modèle Etrier SS26"
-                            @click="getCommandeNegoce('15','test','test');codeMarque='731';getArticles(['731'])">
+                            style="font-size: 0.70rem;"
+                            :title="item.title"
+                            @click="authentification.type='create_order';modelToDelete.item=item;getCommandeNegoce(item.numero,item.tiers,item.token);codeMarque=item.marque[0];getArticles(item.marque)">
+                            <template v-slot:append>
+                                <div class="d-flex align-center gap-2">
+                                    <v-icon 
+                                        color="primary" 
+                                        @click.stop="modelToDelete.type='edit';modelToDelete.item=item;authentification.statut=true;authentification.type='edit_model'"
+                                        size="small">
+                                        mdi-pencil
+                                    </v-icon>
+                                    <v-icon 
+                                        color="red" 
+                                        @click.stop="modelToDelete.type='delete';modelToDelete.item=item;authentification.statut=true;authentification.type='delete_model'"
+                                        size="small">
+                                        mdi-delete
+                                    </v-icon>
+                                </div>
+                            </template>
                         </v-list-item>
                         <v-list-item 
                             link
-                            title="Modèle Woomen SS26"
-                            @click="getCommandeNegoce('15','test','test');codeMarque='742';getArticles(['742'])">
-                        </v-list-item> 
-                         <v-list-item 
-                            link
-                            title="Modèle Caméléon SS26"
-                            @click="getCommandeNegoce('15','test','test');codeMarque='737';getArticles(['737'])">
-                        </v-list-item> 
+                            @click="authentification.statut=true;authentification.type='add_model'">
+                            <v-icon icon="mdi-plus" ></v-icon>
+                            Ajouter
+                        </v-list-item>  
                     </v-expansion-panel-text>
                 </v-expansion-panel>
             </v-expansion-panels>
@@ -59,8 +95,9 @@
                         link
                         :title="`NEGOCE ${item.numero}`"
                         color="primary"
-                        @click="getCommandeNegoce(item.numero,'test','test');codeMarque=Object.keys(item.articles)[0];getArticles(Array.of(Object.keys(item.articles)[0]))"
-                    ></v-list-item>
+                        @click="authentification.type='edit_order';getCommandeNegoce(item.numero,'test','test')"
+                    ></v-list-item> 
+                    <!-- ;codeMarque=Object.keys(item.articles)[0];getArticles(Array.of(Object.keys(item.articles)[0])) -->
                         
                     </v-expansion-panel-text>
                 </v-expansion-panel>
@@ -131,6 +168,7 @@
                     </v-expansion-panel-text>
                 </v-expansion-panel>
             </v-expansion-panels>
+            <v-divider></v-divider>
             <v-text-field
                 v-model="filtre.rechercher"
                 label="Rechercher"
@@ -168,50 +206,42 @@
     </v-navigation-drawer>
   <!-- <div class="container" width="400" v-if="['A','D','N'].find(el=>el==store.state.user.groupe)"> -->
     
-    <div class="container"  width="400" :elevation="10" >
+    <div class="container"  width="400"  >
         <v-progress-linear  v-if="store.state.waiting"  color="grey" indeterminate></v-progress-linear>
-        <v-card :elevation="10" style="margin-top:5px;margin-bottom:5px">    
+        <v-card :elevation="10" style="margin-top:5px;margin-bottom:5px" :class="getElevationClass">    
             <table  cellspacing="0" cellpadding="5">
                 <tbody>
                     <tr >
                         <td style="border: 1;" width="300"><img src="https://www.edisac.com/images/article_la/adint.png" alt=""></td>
                         <td style="border: 1;" width="700" >
                             <h6>AD INTERNATIONAL</h6>
-                            <p>Parc d'activité de la verte rue  52 Allée des Prêles</p>
-                            <p>59270 Bailleul - FRANCE</p><p>TVA : FR-14-419-363-916</p>
-                            <p>Tel : +33 (0)3 28 42 56 94</p>
+                            <p style="margin-top:-10px">Parc d'activité de la verte rue  52 Allée des Prêles</p>
+                            <p style="margin-top:-10px">59270 Bailleul - FRANCE</p>
+                            <p style="margin-top:-10px">TVA : FR-14-419-363-916</p>
+                            <p style="margin-top:-10px">Tel : +33 (0)3 28 42 56 94</p>
                         </td>
                         <td style="border: 1;" width="300">
-                            <div><h6>Distributeur de la marque</h6>
-                                </div>   
-                            <div><img src="https://www.edisac.com/images/article_la/etrier_negoce.png" alt="" width="300"></div> 
+                            <div><h6>Distributeur de la marque</h6></div>   
+                            <div><img :src="`https://www.edisac.com/images/article_la/${negoce.title.logo?negoce.title.logo:'etrier_negoce.png'}`" alt="" width="300"></div> 
                         </td>
                     </tr>
                     
                 </tbody>
             </table>  
         </v-card>
-         <v-card :elevation="10" style="margin-bottom:5px">
-            <h4 style="text-align: center;">{{negoce.title.libelle}}</h4>
-            <h4 style="text-align: center;">{{ negoce.title.saison }}</h4>
+         <v-card :elevation="10" style="margin-bottom:5px" :class="getElevationClass">
+            <h4 style="text-align: center;">{{ negoce.title.libelle }}</h4>
+            <h4 style="text-align: center;"><input v-model="negoce.title.saison"></h4>
             <h6 style="text-align: center;">{{ negoce.fournisseur.date }}</h6>
         </v-card>
-    <!-- <v-card> -->
-        
-        
-    <!-- </v-card> -->
-    
-    <v-expansion-panels
-    >
-        
-    </v-expansion-panels>
+
         
     <v-expansion-panels
       v-model="panel"
       :readonly="false"
       multiple
     >
-      <v-expansion-panel :elevation="10">
+      <v-expansion-panel :class="getElevationClass" :elevation="10">
         <v-expansion-panel-title color="#ECECEC">Fourisseur</v-expansion-panel-title>
         <v-expansion-panel-text >
             <v-row>
@@ -327,7 +357,7 @@
                     <v-combobox
                             clearable
                             chips
-                            multiple
+                            
                             label="Saison"
                             :items="['E24','E25','E26','H24','H25','H26']"
                             v-model="negoce.fournisseur.saison"
@@ -341,7 +371,7 @@
             </v-row>            
         </v-expansion-panel-text>
       </v-expansion-panel>
-      <v-expansion-panel :elevation="10">
+      <v-expansion-panel :class="getElevationClass" :elevation="10">
         <v-expansion-panel-title  color="#ECECEC">
             <template v-slot:actions="{ expanded }">
                 <v-btn 
@@ -415,20 +445,10 @@
                         >
                     </v-text-field>
                 </v-col>
-                 <!-- <v-col cols="12"  md="8" style="margin: 10px;margin-top: -40px">
-                    <v-btn :disabled="authorized.modif" v-model="negoce.client.siteweb" label="SITE INTERNET" 
-                        >{{negoce.client.siteweb}}
-                    </v-btn>
-                </v-col> -->
-                <!-- <v-col cols="12"  md="1" style="margin: 10px;margin-top: -40px">
-                    <v-btn :disabled="authorized.modif" @click="getStatsTiers('rechercherNegoces',negoce.fournisseur.codeClient)"
-                        >Stats
-                    </v-btn>
-                </v-col>  -->
             </v-row>
         </v-expansion-panel-text>
       </v-expansion-panel>
-      <v-expansion-panel :elevation="10">
+      <v-expansion-panel :class="getElevationClass" :elevation="10">
         <v-expansion-panel-title color="#ECECEC">Articles</v-expansion-panel-title>
         <v-expansion-panel-text >
         <div   style="overflow-y: auto;max-height: 900px;;min-height: 300px;">
@@ -460,17 +480,23 @@
                         <tbody style="border: 0.1em  solid;">
                             <tr >
                                 <th width="100" rowspan="30" valign="top">
-                                    <img style="border: 1px solid grey;padding: 1px;" @click="imageDialog=true;srcImage=`https://www.edisac.com/images/article_la/${refs[Object.keys(refs)[0]].imagename}`" v-if="refs[Object.keys(refs)[0]].imagename" :src="`https://www.edisac.com/images/article_la/${refs[Object.keys(refs)[0]].imagename}`"  width="100px" height="70px">
+                                    <img style="border: 2px solid grey;padding: 1px;" @click="ouvrirPopUpPhotos(refs[Object.keys(refs)[0]])" v-if="getNonEmptyPhotoNames(refs)" :src="`https://www.edisac.com/images/article_la/${getNonEmptyPhotoNames(refs)}`"  alt="Italian Trulli" max-width="200px" width="100%" height="100%">
                                 </th>
                                 <th width="100" :disabled="authorized.modif"><v-icon @click="dialogaAjout=true;selectArticle(refs[Object.keys(refs)[0]].code_theme)" v-if="refs[Object.keys(refs)[0]].reference_y2==theme[Object.keys(theme)[0]][Object.keys(theme[Object.keys(theme)[0]])[0]].reference_y2" class="iconAdd" icon="mdi-plus" ></v-icon><span @dblclick="deleteDialog=true;articleToDelete={type:'ref',art:refs[Object.keys(refs)[0]]}">{{ refs[Object.keys(refs)[0]].reference_y2 }}</span></th>
                                 <th width="100" >{{ refs[Object.keys(refs)[0]].designation }}</th>
-                                <th width="100" :disabled="authorized.modif" class="iconAdd"><v-icon class="iconAdd" icon="mdi-plus" @click="dialogaAjout=true;selectArticle(refs[Object.keys(refs)[0]].code_theme,refs[Object.keys(refs)[0]].reference_y2)"></v-icon></th>
+                                <th width="100" height  ="25px" :disabled="authorized.modif" class="iconAdd"><v-icon class="iconAdd" icon="mdi-plus" @click="dialogaAjout=true;selectArticle(refs[Object.keys(refs)[0]].code_theme,refs[Object.keys(refs)[0]].reference_y2)"></v-icon></th>
                                 <th colspan="8" ></th>
                             </tr>
-                            <tr v-for="article in refs">
+                            <tr v-for="article in refs" >
+                                <td width="100" height  ="25px"></td>
                                 <td width="100" ></td>
-                                <td width="100" ></td>
-                                <td width="100"  ><span @dblclick="deleteDialog=true;articleToDelete={type:'color',art:article}">{{`${article.code_couleur}-${article.couleur}`}}</span></td>
+                                <td width="100" >
+                                    <span @dblclick="deleteDialog=true;articleToDelete={type:'color',art:article}" style="text-align: center;">
+                                        <v-chip @click="ouvrirPopUpPhotos(article)" 
+                                            style="min-width:95px;text-align: center;" size="x-small">{{`${article.couleur}`}}
+                                        </v-chip>
+                                    </span>
+                                </td>
                                 <td width="100"  >{{article.taille}}</td>
                                 <td width="100" ></td>
                                 <td width="100" ><v-icon :icon="etatStock(article).icon" size="small" :color="etatStock(article).color"></v-icon></td>
@@ -616,7 +642,7 @@
                 <v-btn color="success" size="large"  
                     :disabled="store.state.user.groupe=='N'"
                     :loading="loading" 
-                    @click="authentification=true" 
+                    @click="authentification.type='validation';authentification.statut=true" 
                 >
                 <v-icon icon="mdi-check" class="mr-2"></v-icon>
                     Valider la Commande
@@ -802,7 +828,7 @@
     </div>
     <div class="text-center pa-4">
       <v-dialog
-          v-model="authentification"
+          v-model="authentification.statut"
           width="auto"
       >
           <v-card
@@ -817,7 +843,7 @@
             type="text" class="form-control" placeholder="mot de passe" aria-label="mot de passe" aria-describedby="basic-addon2" v-model="mdpSaisie">
             <v-btn
             text="Annuler"
-            @click="authentification = false"
+            @click="authentification.statut = false"
             color="warning"
             ></v-btn>
             <v-btn
@@ -832,6 +858,64 @@
           </v-card>
       </v-dialog>
     </div>
+    <div class="text-center pa-4">
+      <v-dialog
+          v-model="newModele.dialog"
+          width="500px"
+      >
+          <v-card
+          max-width="400"
+          prepend-icon="mdi-account-check"
+          text="Veuillez saisir la marque et la saison"
+          title="Ajout Modèle"
+          >
+          <v-spacer></v-spacer>
+          <v-card-text>
+            <v-row>
+                <v-col cols="12"  md="6">
+                    <v-combobox clearable    chips    
+                        label="Marque"
+                        :items="[{code:'731',label:'ETRIER'},{code:'742',label:'WOOMEN'},{code:'737',label:'CAMELEON'}]"
+                        item-title="label"  
+                        item-value="code"
+                      
+                        v-model="newModele.marque"
+                        variant="outlined" density="compact"
+                    ></v-combobox>
+                </v-col>
+                <v-col cols="12"  md="6">
+                    <v-text-field
+                        density="compact"
+                        v-model="newModele.saison"
+                        label="Saison"
+                        variant="outlined"
+                        :rules="saisonRules"
+                        placeholder="Ex: H25 ou E25"
+                        counter
+                        maxlength="3"
+                        required
+                    ></v-text-field>
+                </v-col>
+            </v-row> 
+            </v-card-text>
+          <v-card-actions >
+            <v-btn
+            text="Annuler"
+            @click="newModele.dialog = false"
+            color="warning"
+            ></v-btn>
+            <v-btn
+            text="Valider"
+            @click="setNewModeleNegoce()"
+            :disabled="!newModele.saison||!newModele.marque?true:false"
+            color="success"
+            ></v-btn>
+            
+            </v-card-actions>
+          </v-card>
+      </v-dialog>
+    </div>
+    
     <div  >
         <v-dialog
             v-model="dialogAdresse.statut"
@@ -958,6 +1042,7 @@
                     <Pie  v-if="!isBarChart" :data="chartDataStats" :options="pieOptions" />
                     <Bar  v-if="isBarChart" :data="chartDataStats" :options="barOptions" />
                 </div>
+                
                 <div v-if="dialogErreur" class="loading-content" width="400px">
                     <p class="mt-4 text-h6">Pas de données...</p>
                     <p class="text-caption">Modifier le filtre</p>
@@ -966,14 +1051,20 @@
                     <!-- </template> -->
                 </div>
             </div>
+            <div  class="chart-chart-container-pie">
+                <NegoceTable
+                :mockData="statsTable">
+
+                </NegoceTable>
+            </div>
         </v-card-text>
-            <template v-slot:actions>
-                <v-btn
+        <v-card-actions>
+            <v-btn
                 class="ms-auto"
                 text="Ok"
                 @click="dialogStatsTiers = false"
-                ></v-btn>
-            </template>
+            ></v-btn>
+        </v-card-actions>
         </v-card>
     </v-dialog>
     <div  class="text-center" >
@@ -1051,7 +1142,13 @@
                 </v-card-actions>
             </v-card>
         </v-dialog>
+        <PhotosFripe v-if="popupVisible"
+            v-model="popupVisible"
+            :article="articlePhoto"
+            :photosTab="photosFripe"
+        ></PhotosFripe>
     </div>
+   
 
 </template>
 <script setup>
@@ -1059,6 +1156,8 @@
     import axios from 'axios'
     import store from './store'
     import router from './router'
+    import NegoceTable from './components/NegoceTable.vue'
+    import PhotosFripe from './components/PhotosFripe.vue'
     import * as XLSX from 'xlsx';
     import {
     Chart as ChartJS,
@@ -1078,7 +1177,7 @@
     const zoom = ref(600)
     let loading = ref(false)
     let dialogStatsTiers=ref(false)
-    let authentification=ref(false)
+    let authentification=ref({type:'',statut:false})
     const isBarChart = ref(false)
     let dialogueFiltreTiers=ref(false)
     let filtre=ref({
@@ -1192,7 +1291,8 @@
         title:{
             libelle:'BON DE COMMANDE',
             saison:'SPRING - SUMMER 2026',
-            dateModif:'2025-09-25'
+            dateModif:'2025-09-25',
+            logo:'etrier_negoce.png'
         },
         fournisseur:{
             date:'2025-10-01',
@@ -1381,7 +1481,10 @@
         (newCode, oldCode) => {
             if (newCode) {
             const client = itemsClient.value.find(item => item.t_tiers === newCode.t_tiers)
+            console.log(client);
+            
             if (client && negoce.value.fournisseur.nomClient !== client.t_libelle) {
+                negoce.value.fournisseur.codeClient=client.t_tiers
                 negoce.value.fournisseur.nomClient = client.t_libelle
                 negoce.value.client={
                     enseigne:client.t_libelle,
@@ -1411,6 +1514,7 @@
                     siteweb:'',
                     remarque:''
                 }
+                console.log(negoce.value.fournisseur);
             }
             } else {
             // Si le code est effacé, effacer aussi le nom
@@ -1419,47 +1523,71 @@
         },
         { immediate: true }
     )
-
+    const saisonRules = [
+        (value) => {
+            if (!value) return 'La saison est requise'
+            return true
+        },
+        (value) => {
+            const regex = /^[HE]\d{2}$/
+            if (!regex.test(value)) {
+            return 'La saison doit commencer par H ou E suivi de 2 chiffres (ex: H25, E25)'
+            }
+            return true
+        },
+        (value) => {
+            const year = parseInt(value.substring(1), 10)
+            const currentYear = new Date().getFullYear() % 100
+            if (year < 0 || year > 99) {
+            return 'L\'année doit être comprise entre 00 et 99'
+            }
+            return true
+        }
+    ]
     // Watcher pour le nom client
     watch(
         () => negoce.value.fournisseur.nomClient,
         (newNom, oldNom) => {
             if (newNom) {
-            const client = itemsClient.value.find(item => item.t_tiers === newNom.t_tiers)
-            if (client && negoce.value.fournisseur.codeClient !== client.t_tiers) {
-                negoce.value.fournisseur.codeClient = client.t_tiers
-                negoce.value.client={
-                    enseigne:client.t_libelle,
-                    raisonSociale:client.t_libelle,
-                    tvaSiret:client.t_siret,
-                    adresseLiv:{
-                        adresse:`${client.t_adresse1} - ${client.t_codepostal} - ${client.t_ville} - ${client.t_pays}`,
-                        libelleAdresse:client.t_libelle,
-                        adresse1: client.t_adresse1,
-                        adresse2: client.t_adresse2,
-                        codePostal: client.t_codepostal,
-                        ville: client.t_ville,
-                        pays: client.t_pays
-                    },
-                    adresseFac:{
-                        adresse:`${client.t_adresse1} - ${client.t_codepostal} - ${client.t_ville} - ${client.t_pays}`,
-                        libelleAdresse:client.t_libelle,
-                        adresse1: client.t_adresse1,
-                        adresse2: client.t_adresse2,
-                        codePostal: client.t_codepostal,
-                        ville: client.t_ville,
-                        pays: client.t_pays
-                    },
-                    contact:'',
-                    email:client.t_email,
-                    telephone:client.t_telephone,
-                    siteweb:'',
-                    remarque:''
+                const client = itemsClient.value.find(item => item.t_tiers === newNom.t_tiers)
+                console.log(client);
+                if (client && negoce.value.fournisseur.codeClient !== client.t_tiers) {
+                    negoce.value.fournisseur.codeClient = client.t_tiers
+                    negoce.value.fournisseur.nomClient = client.t_libelle
+                    negoce.value.client={
+                        enseigne:client.t_libelle,
+                        raisonSociale:client.t_libelle,
+                        tvaSiret:client.t_siret,
+                        adresseLiv:{
+                            adresse:`${client.t_adresse1} - ${client.t_codepostal} - ${client.t_ville} - ${client.t_pays}`,
+                            libelleAdresse:client.t_libelle,
+                            adresse1: client.t_adresse1,
+                            adresse2: client.t_adresse2,
+                            codePostal: client.t_codepostal,
+                            ville: client.t_ville,
+                            pays: client.t_pays
+                        },
+                        adresseFac:{
+                            adresse:`${client.t_adresse1} - ${client.t_codepostal} - ${client.t_ville} - ${client.t_pays}`,
+                            libelleAdresse:client.t_libelle,
+                            adresse1: client.t_adresse1,
+                            adresse2: client.t_adresse2,
+                            codePostal: client.t_codepostal,
+                            ville: client.t_ville,
+                            pays: client.t_pays
+                        },
+                        contact:'',
+                        email:client.t_email,
+                        telephone:client.t_telephone,
+                        siteweb:'',
+                        remarque:''
+                    }
+                    console.log(negoce.value.fournisseur);
+                    
                 }
-            }
             } else {
-            // Si le nom est effacé, effacer aussi le code
-            negoce.value.fournisseur.codeClient = ''
+                // Si le nom est effacé, effacer aussi le code
+                negoce.value.fournisseur.codeClient = ''
             }
         },
         { immediate: true }
@@ -1496,17 +1624,20 @@
         ],
     }))
     const chartDataStats = computed(() => {
-            const data = chartData2()
-            return {
-                labels: data.tabTheme,
-                datasets: [{
-                label: `Données ${axe.value.showPercent?'% ':''}`,
-                data: data.tabQte,
-                backgroundColor: data.colorTab
-                }]
-            }
-        })
-
+        const data = chartData2()
+        // console.log(data.tabQte);
+        
+        return {
+            labels: data.tabTheme,
+            datasets: [{
+            label: `Données ${axe.value.showPercent?'% ':''}`,
+            data: data.tabQte,
+            backgroundColor: data.colorTab
+            }]
+        }
+    })
+    
+    
     ChartJS.register(
         Title,
         Tooltip,
@@ -1594,6 +1725,13 @@
             return '#' + ((Math.random() * 0xFFFFFF) << 0).toString(16).padStart(6, '0');
         }
     } 
+    const getNonEmptyPhotoNames = (data) => {
+        if (!data || typeof data !== 'object') return []
+       
+        return Object.values(data)
+        .filter(item => item && item.photo_name && item.photo_name.trim() !== '')
+        .map(item => item.photo_name.trim())[0]
+    }
     
     watch(
         axe,
@@ -1631,11 +1769,13 @@
     const panel = ref([2])
     const panelFilter= ref([])
     const panelModeles=ref([])
+    const panelOutils=ref([])
     const panelCommandes=ref([])
     const readonly = ref(false)
     let rechercherArticle=ref()
     let rechercherArticleStatut=ref({statut:false,msg:''})
-    function getArticle(){
+    function getArticle(ean13){
+        if (ean13) {rechercherArticle.value=ean13} 
         for (let theme in store.state.articles[codeMarque.value]){
             for(let ref in store.state.articles[codeMarque.value][theme]){
                 if(ref==rechercherArticle.value){
@@ -1732,6 +1872,42 @@
     //     },
     //     { deep: false } // deep: false car on ne watch qu'une propriété primitive
     // );
+    const popupVisible = ref(false)
+    let photosFripe=ref({
+    photos:[],
+    firstPhoto:'',
+    PhotosCount:0
+    })
+    const photo_name = ref('')
+    const ouvrirPopUpPhotos = async (item) => {
+
+        
+        photo_name.value=getCurrentPhotoName(item)
+        if(photo_name.value.photo!=''){
+            let photosTab=[...new Set(
+                Object.values(store.state.articles[item.code_marque][item.code_theme][item.reference_y2])
+                    .map(ref => ref={couleur : `${ref.code_couleur} - ${ref.couleur}`,photo:ref.photo_name})
+                    .filter(code => code && code.photo.trim() !== '')
+            )];
+            srcImage.value=`https://www.edisac.com/images/article_la/${photo_name.value.photo}` 
+            photosFripe.value={
+            photos:photosTab,
+            firstPhoto:{couleur : photo_name.value.couleur,photo:photo_name.value.photo},
+            srcImage:srcImage.value,
+            PhotosCount:photosTab.length,
+            index: photosTab.findIndex(el => el.photo === photo_name.value.photo)
+            }
+
+            popupVisible.value=true
+        }
+    }
+    let articlePhoto=ref()
+    const getCurrentPhotoName = (item) => {
+    articlePhoto.value=store.state.articles[item.code_marque][item.code_theme][item.reference_y2][item.codebarre]
+    if (!articlePhoto.value) return ''
+    photo_name.value=articlePhoto.value.photo_name
+    return {couleur:`${articlePhoto.value.code_couleur} - ${articlePhoto.value.couleur}`,photo:articlePhoto.value.photo_name}
+    }
     function addArticle(){
       for(let art in articleToAdd.value){
         if(articleToAdd.value[art].qte){
@@ -1892,6 +2068,15 @@
         // console.log(negoce.value.articles);
         
     }
+    let  getElevationClass = computed(() => {
+      if (authentification.value.type == 'edit_model' || authentification.value.type == 'edit_order') {
+        return 'elevation-red'
+      } else if (authentification.value.type == 'add_model') {
+        return 'elevation-green'
+      } else {
+        return 'elevation-grey'
+      }
+    })
     function totaleQte(params) {
         let qte=0
         for (let el in params){
@@ -2234,8 +2419,76 @@
         
         
     }
+    const extractNumber = (str) => {
+        if (!str) return 0
+        // Extrait tous les chiffres de la chaîne
+        const matches = str.match(/\d+/)
+        return matches ? parseInt(matches[0], 10) : 0
+    }
+    const findMaxNumero = (items) => {
+    if (!items || items.length === 0) return null
+    
+    let maxItem = items[0]
+    let maxNumber = extractNumber(items[0].numero)
+    
+    for (let i = 1; i < items.length; i++) {
+        const currentNumber = extractNumber(items[i].numero)
+        if (currentNumber > maxNumber) {
+        maxNumber = currentNumber
+        maxItem = items[i]
+        }
+    }
+
+    return extractNumber(maxItem.numero)
+    }
+    let newModele=ref({
+        marque:null,
+        saison:null,
+        dialog:false
+    })
+    let itemsModele=ref([
+        {numero:'E1',tiers:'test',token:'test',marque:['731'],title:'Etrier SS27'},
+        {numero:'W1',tiers:'test',token:'test',marque:['742'],title:'Woomen SS27'},
+        {numero:'C1',tiers:'test',token:'test',marque:['737'],title:'Caméléon SS27'}
+    ])
+    async function setNewModeleNegoce(){
+        if(newModele.value.marque || newModele.value.saison){
+            let numero=''
+            getCommandeNegoce ('new','test','test')  
+            if(newModele.value.marque.code=='737'){
+                negoce.value.title.saison='RC20'+newModele.value.saison.split('H')[1]
+                negoce.value.title.logo='cameleon_negoce.png'
+                numero=`C${findMaxNumero(itemsModele.value.filter(el=>el.numero.match(/C/)))+1}`
+                NegoceModeles('add',{numero:numero,tiers:'test',token:'test',marque:['737'],title:'Caméléon '+negoce.value.title.saison})
+                negoce.value.numero=numero
+                negoce.value.file=`ok_negoce_${numero}_1759602695.json`
+                sendCommandeNegoce()
+            }else if(newModele.value.marque.code=='742'){
+                negoce.value.title.saison=newModele.value.saison.match(/H/,'gmi')?'FW20'+newModele.value.saison.split('H')[1]:'SS20'+newModele.value.saison.split('E')[1]
+                negoce.value.title.logo='etrier_negoce.png'
+                numero=`W${findMaxNumero(itemsModele.value.filter(el=>el.numero.match(/W/)))+1}`
+                NegoceModeles('add',{numero:numero,tiers:'test',token:'test',marque:['742'],title:'Woomen '+negoce.value.title.saison})
+                negoce.value.numero=numero
+                negoce.value.file=`ok_negoce_${numero}_1759602695.json`
+                sendCommandeNegoce()
+            }else if(newModele.value.marque.code=='731'){
+                negoce.value.title.saison=newModele.value.saison.match(/H/,'gmi')?'FW20'+newModele.value.saison.split('H')[1]:'SS20'+newModele.value.saison.split('E')[1]
+                negoce.value.title.logo='woomen_negoce.png'
+                numero=`E${findMaxNumero(itemsModele.value.filter(el=>el.numero.match(/E/)))+1}`
+                NegoceModeles('add',{numero:numero,tiers:'test',token:'test',marque:['731'],title:'Etrier '+negoce.value.title.saison})
+                negoce.value.numero=numero
+                negoce.value.file=`ok_negoce_${numero}_1759602695.json`
+                sendCommandeNegoce()
+            }
+            newModele.value.dialog=false
+        }else{
+            newModele.value.dialog=true
+        }
+    }
+
     async function getCommandeNegoce (numnegtoget,id,token){
         store.commit('updateWaiting')
+        // let url=    `http://localhost:8282/apimyedisac/negoce`
         let url=    `https://my.edisac.com/api/negoce`
         let config = {
             method: 'get',
@@ -2249,20 +2502,27 @@
         return   axios.request(config)
         .then((response) => {
             store.commit('updateWaiting')
-            // console.log(response.data);
-            
             if(response.data.exist){
+                console.log(authentification.value.type);
                 negoce.value=response.data
+                console.log(negoce.value);
+                
                 commandeNotExist.value={exist:true,numero:numnegtoget,new:'old'}
+                if(authentification.value.type=='create_order'){
+                    negoce.value.numero=null
+                    negoce.value.file=null
+                }
             }else{
                 router.replace({ path: '/login' }) 
                 commandeNotExist.value={exist:true,numero:numnegtoget,new:'rien'}
             }
+            
         })
         .catch((error) => {
         //console.log(error);
         });
     }
+    let modelToDelete=ref({type:'',item:{}})
     let negocesCommandes=ref([
         {numero:1},
         {numero:2},
@@ -2276,7 +2536,9 @@
     async  function sendCommandeNegoce(){
         // await sendImages()
         
-        let data = {...negoce.value} 
+        let data = {...negoce.value,code_marque:codeMarque.value} 
+        console.log(data);
+        
         if(store.state.user.groupe!='N'){
             data = {...negoce.value,
                 token:store.state.user.token,
@@ -2296,8 +2558,41 @@
         return axios.request(config)
         .then((response) => { 
             commandeNotExist.value={exist:true,numero:response.data.numero,new:'new'}
-            negoce.value=response.data.donnes
-            negocesCommandes.value.push(response.data.donnes)
+            negocesCommandes.value.push({numero:response.data.numero,tiers:negoce.value.fournisseur.codeClient,token:response.data.token,marque:Object.keys(negoce.value.articles)})
+            // {numero:numero,tiers:'test',token:'test',marque:['737']
+            authentification.value.type='create_order'
+            getCommandeNegoce(modelToDelete.value.item.numero,modelToDelete.value.item.tiers,modelToDelete.value.item.token)
+            // negoce.value=response.data.donnes
+            
+        })
+        .catch((error) => {
+        //console.log(error);
+        });
+    }
+    async  function NegoceModeles(type,modele){
+        let data = {type:type,modele:modele} 
+        let config = {
+            method: 'post',
+            maxBodyLength: Infinity,
+            url: 'https://my.edisac.com/api/negocemodeles',
+            headers: { 
+                'Content-Type': 'application/json'
+            },
+            data : data
+        }
+      
+        return axios.request(config)
+        .then((response) => { 
+            // console.log(response);
+            
+            if(response){
+                newModele.value={
+                    marque:null,
+                    saison:null,
+                    dialog:false
+                }
+                itemsModele.value=response.data.modeles
+            }
         })
         .catch((error) => {
         //console.log(error);
@@ -2311,6 +2606,7 @@
         method: 'post',
         maxBodyLength: Infinity,
         url: 'https://my.edisac.com/api/resendemail',
+        // url: 'http://localhost:8282/apimyedisac/resendemail',
         headers: { 
             'Content-Type': 'application/json'
         },
@@ -2346,12 +2642,33 @@
         .then((response) => {
             // console.log(response.data);
             if(response.data.statut=='connected'){
-                sendCommandeNegoce()
+                if(authentification.value.type=='validation'){
+                    if(authentification.value.type=='edit_model'){
+                        negoce.value.numero=null
+                        negoce.value.file=null
+                        sendCommandeNegoce()
+                    }else{
+                        sendCommandeNegoce()
+                    }
+                    
+                }else if(authentification.value.type=='delete_model'){
+                    NegoceModeles(modelToDelete.value.type,modelToDelete.value.item)
+                }else if(authentification.value.type=='add_model'){
+                    setNewModeleNegoce()
+                }else if(authentification.value.type=='edit_model'){
+                    // NegoceModeles(modelToDelete.value.type,modelToDelete.value.item)
+                    getCommandeNegoce(modelToDelete.value.item.numero,modelToDelete.value.item.tiers,modelToDelete.value.item.token)
+                    codeMarque.value=modelToDelete.value.item.marque[0]
+                    getArticles(modelToDelete.value.item.marque)
+                }
+                
                 // validerProposition(fabricantToValidate.value)
-                authentification.value=false
+                authentification.value.statut=false
             }else {
                 message.value=`${response.data.name}, le mot de passe n'est pas correcte`
             }
+            console.log('authentification.value',authentification.value);
+            console.log('modelToDelete.value',modelToDelete.value);
         })
         .catch((error) => {
             //console.log(error);
@@ -2432,7 +2749,197 @@
         });
 
     }
+    // import * as XLSX from 'xlsx'
+    // State
+    const fileInput = ref(null)
+    const isLoading = ref(false)
+    const processedItems = ref(0)
+    const totalItems = ref(0)
+    const results = ref([])
+    const errors = ref([])
 
+    // Methods
+    const triggerFileInput = () => {
+        fileInput.value.click()
+        }
+        const handleFileUpload = async (event) => {
+    const file = event.target.files[0]
+    if (!file) return
+
+    try {
+        isLoading.value = true
+        results.value = []
+        errors.value = []
+        processedItems.value = 0
+
+        const data = await readExcelFile(file)
+        const eanList = extractEAN13(data)
+        
+        if (eanList.length === 0) {
+        alert('Aucun EAN13 trouvé dans l\'onglet EXPORT')
+        return
+        }
+
+        totalItems.value = eanList.length
+        await processEANList(eanList)
+
+    } catch (error) {
+        console.error('Erreur lors du traitement du fichier:', error)
+        alert('Erreur lors de la lecture du fichier: ' + error.message)
+    } finally {
+        isLoading.value = false
+        // Reset file input
+        event.target.value = ''
+    }
+    }
+
+    const readExcelFile = (file) => {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader()
+        
+        reader.onload = (e) => {
+        try {
+            const data = new Uint8Array(e.target.result)
+            const workbook = XLSX.read(data, { type: 'array' })
+            
+            // Find the EXPORT sheet
+            let sheet = null
+            let sheetName = ''
+            
+            // Try to find sheet named "EXPORT"
+            if (workbook.SheetNames.includes('EXPORT')) {
+            sheetName = 'EXPORT'
+            sheet = workbook.Sheets['EXPORT']
+            } else {
+            // If no EXPORT sheet, use the first sheet
+            sheetName = workbook.SheetNames[0]
+            sheet = workbook.Sheets[sheetName]
+            console.warn(`Aucun onglet "EXPORT" trouvé, utilisation de "${sheetName}"`)
+            }
+            
+            const jsonData = XLSX.utils.sheet_to_json(sheet)
+            resolve(jsonData)
+        } catch (error) {
+            reject(new Error('Erreur lors de la lecture du fichier: ' + error.message))
+        }
+        }
+        
+        reader.onerror = () => {
+        reject(new Error('Erreur lors de la lecture du fichier'))
+        }
+        
+        reader.readAsArrayBuffer(file)
+    })
+    }
+
+    const extractEAN13 = (data) => {
+    const eans = []
+    
+    // Chercher la colonne EAN13 (différentes variantes possibles)
+    const eanColumns = ['EAN13', 'ean13', 'EAN', 'EAN-13', 'ean', 'Code EAN', 'codeEAN']
+    
+    data.forEach(row => {
+        let ean = null
+        
+        // Chercher dans les colonnes possibles
+        for (const col of eanColumns) {
+        if (row[col] !== undefined && row[col] !== null && row[col] !== '') {
+            ean = String(row[col]).trim()
+            break
+        }
+        }
+        
+        // Si rien trouvé, chercher dans toutes les colonnes
+        if (!ean) {
+        for (const key in row) {
+            const value = String(row[key]).trim()
+            // Vérifier si c'est un EAN13 (13 chiffres)
+            if (/^\d{13}$/.test(value)) {
+            ean = value
+            break
+            }
+        }
+        }
+        
+        if (ean && /^\d{13}$/.test(ean)) {
+        eans.push(ean)
+        }
+    })
+    
+    return eans
+    }
+
+    const processEANList = async (eanList) => {
+    const batchSize = 5 // Traiter par lots pour éviter de surcharger l'API
+    
+    for (let i = 0; i < eanList.length; i += batchSize) {
+        const batch = eanList.slice(i, i + batchSize)
+        const promises = batch.map(ean => processSingleEAN(ean))
+        await Promise.allSettled(promises)
+    }
+    }
+
+    const processSingleEAN = async (ean) => {
+    try {
+        const article = await getArticle(ean)
+        
+        results.value.push({
+        ean,
+        article,
+        error: null,
+        timestamp: new Date().toISOString()
+        })
+        
+    } catch (error) {
+        console.error(`Erreur pour l'EAN ${ean}:`, error)
+        
+        results.value.push({
+        ean,
+        article: null,
+        error: error.message || 'Erreur lors de la récupération de l\'article',
+        timestamp: new Date().toISOString()
+        })
+        
+    } finally {
+        processedItems.value++
+    }
+    }
+
+    // Export results to CSV
+    const exportToCSV = () => {
+    if (results.value.length === 0) return
+    
+    const headers = ['EAN13', 'Nom', 'Prix', 'Stock', 'Statut']
+    const csvData = results.value.map(result => [
+        result.ean,
+        result.article ? result.article.nom : '',
+        result.article ? result.article.prix : '',
+        result.article ? result.article.stock : '',
+        result.error ? 'Erreur' : 'Succès'
+    ])
+    
+    const csvContent = [
+        headers.join(','),
+        ...csvData.map(row => row.join(','))
+    ].join('\n')
+    
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' })
+    const link = document.createElement('a')
+    const url = URL.createObjectURL(blob)
+    link.setAttribute('href', url)
+    link.setAttribute('download', `resultats_articles_${new Date().toISOString().slice(0,10)}.csv`)
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+    URL.revokeObjectURL(url)
+    }
+
+    const clearResults = () => {
+    results.value = []
+    errors.value = []
+    processedItems.value = 0
+    totalItems.value = 0
+    }
     onBeforeRouteUpdate((to, from) => {
         loadParams()
     })
@@ -2440,6 +2947,7 @@
         getArticles(['731'])
         loadParams()
         getClients()
+        NegoceModeles()
      
     })
     
@@ -2554,6 +3062,33 @@ background-color: orange;
   width: 1000px;    /* Largeur souhaitée */
   height: 400px;   /* Hauteur souhaitée */
   position: relative;
+}
+.upload-section {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.btn-upload {
+  padding: 10px 20px;
+  background: #4CAF50;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 16px;
+}
+.elevation-red {
+  box-shadow: 0 10px 20px rgba(255, 0, 0, 0.4) !important;
+}
+
+.elevation-green {
+  box-shadow: 0 10px 20px rgba(0, 255, 0, 0.4) !important;
+}
+
+.elevation-grey {
+  box-shadow: 0 10px 20px rgba(128, 128, 128, 0.4) !important;
 }
 /*  */
 </style>

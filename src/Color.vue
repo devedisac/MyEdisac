@@ -1,6 +1,6 @@
 <template>
     <tr :style="[codebarre.codebarre==store.state.barcodeFinded||codebarre.ean13_y2==store.state.barcodeFinded?{'border-bottom': '0.1em solid','border-color':'lightgrey' ,'font-weight': 'bold'}:{'border-bottom': '0.1em solid','border-color':'lightgrey'}]">
-        <td @click="emit('photo_name', codebarre.photo_name)"  width="100" style="background-color: antiquewhite;cursor: pointer">
+        <td @click="emit('photo_name', {couleur:`${codebarre.code_couleur} - ${codebarre.couleur}`,photo:codebarre.photo_name})"  width="100" style="background-color: antiquewhite;cursor: pointer">
             <span >{{ codebarre.code_couleur }}/{{ codebarre.couleur }}</span><br><span>{{codebarre.ean13_y2&&!cab?codebarre.ean13_y2:codebarre.codebarre}}</span>
         </td>
         <td>{{ codebarre.taille }}</td>
@@ -23,9 +23,9 @@
         </td >
         <td v-if="visible||visiblefunction" class="promo" :style="[codebarre.type_promo=='PBG'?typePromoPBG:typePromo]"><span v-if="codebarre.prix_promo">€</span><input class="promo"  :style="[codebarre.type_promo=='PBG'?typePromoPBG:typePromo]" type="text" :disabled="codebarre.type_promo==''?true:false" :value="codebarre.prix_promo?Number(codebarre.prix_promo).toFixed(1):''" size="4" @change="addPromo($event.target.value);emit('isChangedCol', isChanged)"/></td>
         <td>
-            <select name="collections" id="collections" v-model="codebarre.collection" @change="updateCollection($event.target.value)"  >
+            <select name="collections" id="collections" v-model="codebarre.collection" @change="updateReference('collection',$event.target.value)"  >
                 <option >{{codebarre.collection}}</option>
-                <option  v-for="key in collections.filter(el=>el!=codebarre.collection)">{{key}}</option>
+                <option  v-for="key in collections">{{key}}</option>
             </select>
         </td>
         <td class="filiale">
@@ -33,8 +33,8 @@
         </td>
         <td  class="filiale"  v-for="el in etabDEPO.etabliss " :key="el" > {{ codebarre.stock[el]?codebarre.stock[el]:'' }}</td>
         <td  class="filiale"  v-if="!['DEPO','DWEB'].find(el=>el==store.state.etablissement)"> {{ codebarre.stock[store.state.etablissement ]?codebarre.stock[store.state.etablissement ]:'' }}</td>
-        <td class="filiale">
-            <span>{{ sumStock(etabEdiFrNord.etabliss.filter(el=>el!=store.state.etablissement))+sumStock(etabEdiPDC.etabliss.filter(el=>el!=store.state.etablissement))!=0&&!repart?sumStock(etabEdiFrNord.etabliss.filter(el=>el!=store.state.etablissement))+sumStock(etabEdiPDC.etabliss.filter(el=>el!=store.state.etablissement)):'' }}
+        <td class="filiale" >
+            <span @click="ouvrirPopup(etabEdiFrNord.etabliss)">{{ sumStock(etabEdiFrNord.etabliss.filter(el=>el!=store.state.etablissement))+sumStock(etabEdiPDC.etabliss.filter(el=>el!=store.state.etablissement))!=0&&!repart?sumStock(etabEdiFrNord.etabliss.filter(el=>el!=store.state.etablissement))+sumStock(etabEdiPDC.etabliss.filter(el=>el!=store.state.etablissement)):'' }}
             </span>
             <span v-if="repart" class="iconplus" @click="repartDialog=true">
             <v-icon  icon="mdi-plus"  ></v-icon>
@@ -75,7 +75,7 @@
             <span v-if="!repart">{{ codebarre.stock[el]?codebarre.stock[el]:'' }}</span>
             <span v-else><input type="text" :value="codebarre.repart[el]&&codebarre.repart[el]!=0?codebarre.repart[el]:''" size="1" @change.prevent="updateRepart(el,$event.target.value)"/></span>
         </td>
-        <td v-if="localChanged.prixBase">
+        <td v-if="localChanged.prixBase||localChanged.fiche">
             <v-icon color="success" @click="validerArticles()" title="exporter les changements" icon="mdi-check-circle" class="exporter"></v-icon>
              <!-- <v-icon color="success" @click="qteDialog=true" title="exporter les changements" icon="mdi-information" class="exporter"></v-icon> -->
         </td>
@@ -149,7 +149,9 @@
         ></Repartition>
         <InfosQuantities v-if="qteDialog"
             :productData
+            :article="props.article"
             :storeOptions
+            :type="{type:'color'}"
             v-model="qteDialog"
         >
 
@@ -160,14 +162,22 @@
     :color="snackbarColor"
     timeout="2000"
     location="top"
-  >
-    {{ snackbarMessage }}
-    <template v-slot:actions>
-      <v-btn color="white" variant="text" @click="snackbar = false">
-        Fermer
-      </v-btn>
-    </template>
-  </v-snackbar>
+    >
+        {{ snackbarMessage }}
+        <template v-slot:actions>
+        <v-btn color="white" variant="text" @click="snackbar = false">
+            Fermer
+        </v-btn>
+        </template>
+    </v-snackbar>
+    <Transfert v-model="popupVisible"
+      :etablissements="listeEtablissements"
+      :article="props.article"
+      :stockEtabOrigine="stockEtabOrigine"
+      @validate="traiterTransfert"
+    ></Transfert>
+
+  
         
 </template>
 <script setup>
@@ -175,8 +185,10 @@
     import store from './store'
     import axios from 'axios'
     import PeriodePromo from './components/PeriodePromo.vue'
+    import BonTransfertPopup from './components/Transfert.vue'
     import Repartition from './components/Repartition.vue'
     import InfosQuantities from './components/InfosQuantities.vue'
+import Transfert from './components/Transfert.vue'
     const props= defineProps({
         article :   Object,
         col     :   Object,
@@ -184,6 +196,20 @@
         repart  :   Boolean,
         visiblefunction: Boolean
     })
+    const popupVisible = ref(false)
+    const listeEtablissements = ref([
+    { id: 1, nom: 'Magasin Paris' },
+    { id: 2, nom: 'Magasin Lyon' },
+    { id: 3, nom: 'Entrepôt Marseille' }
+    ])
+    const ouvrirPopup = async (etab) => {
+        await getEtablissementStock(etab,props.article.stock)
+        popupVisible.value = true
+    }
+    const traiterTransfert = (data) => {
+    console.log('Transfert validé :', data)
+    // Ici vous pouvez envoyer les données à votre API
+    }
     let dialogSolde=ref(false)
     let d1=ref(false)
     let d2=ref(false)
@@ -233,18 +259,7 @@
     let typesPromo=computed(()=>{
         return codebarre.value.type_promo?[codebarre.value.type_promo]:['PBG','OUTLET','BF','SOLVP','SOLD1','SOLD2','SOLD3','BRADER','PGUESS','BAG','EXTRA']})
     let collections=ref(['E23','E24','E25','E26','E27','H23','H24','H25','H26','H27','R23','R24','R25','R26','R27'])
-    const updateCollection=(value)=>{
-        
-        let newcol=value
-        let oldcol=value
-        let referenceCol=codebarre.value
-        let articlesTab=store.state.articles[codebarre.value.code_marque][codebarre.value.code_theme][codebarre.value.reference_y2]
-        for(let key in articlesTab){
-            if(store.state.articles[codebarre.value.code_marque][codebarre.value.code_theme][codebarre.value.reference_y2][key].code_couleur==codebarre.value.code_couleur){
-                store.commit('updateCollectionColor',{'referenceCol':referenceCol,'key':key,'collection':{newcol,oldcol}})  
-            }
-        }  
-    }
+
     const filiale=(repart,etab,depo)=>{ 
         repart=repart?repart:0
         etab=etab?etab:0
@@ -298,6 +313,25 @@
       .catch((error) => {
       //console.log(error);
       });
+    }
+    const updateReference=(champs,value)=>{
+        let referenceCol=codebarre.value
+        store.commit('updateReference',{'referenceCol':referenceCol,'key':codebarre.value.codebarre,'data':{champs,value}})
+        localChanged.value={
+            ...localChanged.value,
+            fiche:true
+        }
+    }
+    const updateCollection=(value)=>{
+        let newcol=value
+        let oldcol=value
+        let referenceCol=codebarre.value
+        let articlesTab=store.state.articles[codebarre.value.code_marque][codebarre.value.code_theme][codebarre.value.reference_y2]
+        for(let key in articlesTab){
+            if(store.state.articles[codebarre.value.code_marque][codebarre.value.code_theme][codebarre.value.reference_y2][key].code_couleur==codebarre.value.code_couleur){
+                store.commit('updateCollectionColor',{'referenceCol':referenceCol,'key':key,'collection':{newcol,oldcol}})  
+            }
+        }  
     }
     const updatePrix=(value)=>{
         // store.commit('updateIsChangedCol',{key:'prixBase',value:true})
@@ -392,8 +426,8 @@
         let config = {
         method: 'post',
         maxBodyLength: Infinity,
-        url: 'https://my.edisac.com/api/articles',
-        // url: 'http://localhost:8282/apimyedisac/articles',
+        // url: 'https://my.edisac.com/api/articles',
+        url: 'http://localhost:8282/apimyedisac/articles',
         headers: { 
             'Content-Type': 'application/json'
         },
@@ -402,7 +436,7 @@
         return axios.request(config)
         .then((response) => { 
             localChanged.value={ficheArticle:false,prixBase:false,promo:false,repart:false}
-            showSnackbar(`Le prix du code à barre ${codebarre.value.codebarre} a été modifié`, 'success')
+            showSnackbar(`Le code à barre ${codebarre.value.codebarre} a été modifié`, 'success')
         })
         .catch((error) => {
         });
@@ -438,6 +472,27 @@
         }
         
       }
+    let stockEtabOrigine=ref('DEPO') 
+    async function getEtablissementStock(etab, stock) {
+        console.log(etab, stock);
+        
+        let maxEtablissement = null;
+        let maxValeur = -Infinity;
+        
+        for (const etablissement of etab) {
+            if (stock.hasOwnProperty(etablissement)) {
+                const valeur = stock[etablissement];
+                if (valeur > maxValeur) {
+                    maxValeur = valeur;
+                    maxEtablissement = etablissement;
+                }
+            }
+        }
+        stockEtabOrigine.value= maxEtablissement;
+        console.log(stockEtabOrigine.value);
+        
+        
+    }
     let productData=ref(null)
     let storeOptions=ref(null)
     const getReliquat = async (article) => {
