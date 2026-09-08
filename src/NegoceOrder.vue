@@ -1,13 +1,13 @@
 <template>
-    <!-- v-if="['A','D'].find(el=>el==store.state.user.groupe)" -->
-    <v-navigation-drawer >
+    <!-- v-if="['A','D','AGENT','N'].find(el=>el==store.state.user.groupe)" -->
+    <v-navigation-drawer v-if="['A','D','AGENT','N'].find(el=>el==store.state.user.groupe)">
         <v-card>
             <v-list-item title="Liste de Commandes" subtitle="Négoce"></v-list-item>
             <v-expansion-panels
                 v-model="panelOutils"
                  multiple
                 >
-                <v-expansion-panel>
+                <v-expansion-panel v-if="['A','D'].find(el=>el==store.state.user.groupe)">
                     <v-expansion-panel-title>Outils</v-expansion-panel-title>
                     <v-expansion-panel-text>
                         <v-row >
@@ -56,14 +56,14 @@
                             @click="authentification.type='create_order';modelToDelete.item=item;getCommandeNegoce(item.numero,item.tiers,item.token);codeMarque=item.marque[0];getArticles(item.marque)">
                             <template v-slot:append>
                                 <div class="d-flex align-center gap-2">
-                                    <v-icon 
+                                    <v-icon v-if="['A','D'].find(el=>el==store.state.user.groupe)"
                                         color="primary" 
                                         @click.stop="modelToDelete.type='edit';modelToDelete.item=item;authentification.statut=true;authentification.type='edit_model'"
                                         size="small">
                                         mdi-pencil
                                     </v-icon>
                                     <v-icon 
-                                        color="red" 
+                                        color="red" v-if="['A','D'].find(el=>el==store.state.user.groupe)"
                                         @click.stop="modelToDelete.type='delete';modelToDelete.item=item;authentification.statut=true;authentification.type='delete_model'"
                                         size="small">
                                         mdi-delete
@@ -153,6 +153,7 @@
                             :items="commercialItem"
                             item-title="libelle"  
                             item-value="code"
+                            :disabled="store.state.user.groupe=='AGENT'"
                             v-model="filtre.code_commercial"
                             variant="outlined"
                             density="compact"
@@ -206,7 +207,7 @@
     </v-navigation-drawer>
   <!-- <div class="container" width="400" v-if="['A','D','N'].find(el=>el==store.state.user.groupe)"> -->
     
-    <div class="container"  width="400"  >
+    <div class="container"  width="400" v-if="['A','D','AGENT','N'].find(el=>el==store.state.user.groupe)" >
         <v-progress-linear  v-if="store.state.waiting"  color="grey" indeterminate></v-progress-linear>
         <v-card :elevation="10" style="margin-top:5px;margin-bottom:5px" :class="getElevationClass">    
             <table  cellspacing="0" cellpadding="5">
@@ -499,7 +500,17 @@
                                 </td>
                                 <td width="100"  >{{article.taille}}</td>
                                 <td width="100" ></td>
-                                <td width="100" ><v-icon :icon="etatStock(article).icon" size="small" :color="etatStock(article).color"></v-icon></td>
+                                <td width="100" >
+                                    <v-icon :icon="etatStock(article).icon" size="small" :color="etatStock(article).color"></v-icon>
+                                    <!-- <select name="stocks" id="stocks"   >
+                                        <option >
+                                            <v-icon icon="$info" size="small" color="green"></v-icon>
+                                        </option>
+                                        <option >
+                                            <v-icon icon="$info" size="small" color="blue"></v-icon>
+                                        </option>
+                                    </select> -->
+                                </td>
                                 <td width="100" ></td>
                                 <td width="100" style="border: 0.1em  solid;"><input :disabled="authorized.signe" min="0" size="6" style="width: 90%;" type="number" v-model="article.qte"></td>
                                 <td width="100" style="border: 0.1em  solid;"><input :disabled="authorized.modif" min="0" size="6" style="width: 70%;" type="number" v-model="article.vte_negoce"><span >€</span></td>
@@ -590,7 +601,7 @@
                                     </v-card>
                                 </v-card>
                                 <v-card :elevation="10" v-if="!negoce.signature.exist">
-                                    <Vue3Signature   :disabled="store.state.user.groupe!='N'"  ref="signature1" :sigOption="state.option" :w="'500px'" :h="'100px'">
+                                    <Vue3Signature   :disabled="['AGENT','N'].find(el=>el==store.state.user.groupe)"  ref="signature1" :sigOption="state.option" :w="'500px'" :h="'100px'">
                                     </Vue3Signature>
                                 </v-card>
                             </td>
@@ -637,7 +648,7 @@
                     </tbody>
                 </table>
             </div>
-        <v-card v-if="store.state.user.groupe=='A'" class="actions-card">
+        <v-card v-if="['A','D','AGENT','N'].find(el=>el==store.state.user.groupe)" class="actions-card">
             <v-card-actions class="justify-center">
                 <v-btn color="success" size="large"  
                     :disabled="store.state.user.groupe=='N'"
@@ -650,7 +661,7 @@
                 <v-btn v-if="store.state.user.groupe!='N'" @click="nouvelleCommande()" color="warning">
                     <v-icon icon="mdi-autorenew" class="mr-2"></v-icon>
                     Nouvelle Commande</v-btn>
-                <v-btn @click="EnvoyerCommandeNegoce()" color="primary">
+                <v-btn @click="EnvoyerCommandeNegoce()" v-if="['A','D','AGENT'].find(el=>el==store.state.user.groupe)" color="primary">
                     <v-icon icon="mdi-email" class="mr-2"></v-icon>
                     Envoyer</v-btn>
             </v-card-actions>
@@ -858,13 +869,13 @@
           </v-card>
       </v-dialog>
     </div>
-    <div class="text-center pa-4">
+    <div >
       <v-dialog
           v-model="newModele.dialog"
-          width="500px"
+          width="600px"
       >
           <v-card
-          max-width="400"
+          
           prepend-icon="mdi-account-check"
           text="Veuillez saisir la marque et la saison"
           title="Ajout Modèle"
@@ -872,7 +883,7 @@
           <v-spacer></v-spacer>
           <v-card-text>
             <v-row>
-                <v-col cols="12"  md="6">
+                <v-col cols="12"  md="4">
                     <v-combobox clearable    chips    
                         label="Marque"
                         :items="[{code:'731',label:'ETRIER'},{code:'742',label:'WOOMEN'},{code:'737',label:'CAMELEON'}]"
@@ -883,7 +894,7 @@
                         variant="outlined" density="compact"
                     ></v-combobox>
                 </v-col>
-                <v-col cols="12"  md="6">
+                <v-col cols="12"  md="4">
                     <v-text-field
                         density="compact"
                         v-model="newModele.saison"
@@ -894,6 +905,14 @@
                         counter
                         maxlength="3"
                         required
+                    ></v-text-field>
+                </v-col>
+                <v-col cols="12"  md="4">
+                    <v-text-field
+                        density="compact"
+                        v-model="newModele.remarque"
+                        label="Remarque"
+                        variant="outlined"
                     ></v-text-field>
                 </v-col>
             </v-row> 
@@ -1081,7 +1100,8 @@
                             <v-text-field :disabled="authorized.modif" clearable type="text" label="Code Client" style="margin-top: -40px" v-model="filtreSingleParams.gp_tiers" variant="outlined" density="compact"></v-text-field>
                         </v-col>
                         <v-col cols="12" md="4" sm="12">
-                            <v-text-field clearable type="text" label="Commercial" style="margin-top: -40px" v-model="filtreSingleParams.code_commercial" variant="outlined" density="compact"></v-text-field>
+                            <v-text-field clearable type="text" :disabled="store.state.user.groupe=='AGENT'"
+                            label="Commercial" style="margin-top: -40px" v-model="filtreSingleParams.code_commercial" variant="outlined" density="compact"></v-text-field>
                         </v-col>
                         <v-col cols="12" md="4" sm="12">
                              <v-combobox clearable    chips    multiple
@@ -1184,7 +1204,7 @@
         gl_naturepieceg:['CC'],
         gp_librepiece3:null,
         marque:null,
-        code_commercial:null,
+        code_commercial: store.state.user.groupe=='AGENT'?store.state.user.username.toUpperCase():null,
         codeClient:'FR51CAC372',
         rechercher:null
     })
@@ -1196,7 +1216,7 @@
     let filtreSingleParams=ref({
         gp_tiers : null,
         gl_naturepieceg : null,
-        code_commercial: null,
+        code_commercial: store.state.user.groupe=='AGENT'?store.state.user.username.toUpperCase():null,
         gp_librepiece1 : null,
         gp_librepiece3 : null,
         date_debut : null,
@@ -1360,75 +1380,80 @@
 
     })
     function nouvelleCommande(){
-        negoce.value={
-        title:{
-            libelle:'BON DE COMMANDE',
-            saison:'SPRING - SUMMER 2026',
-            dateModif:'2025-09-25'
-        },
-        fournisseur:{
-            date:'2025-10-01',
-            nomClient:'Test',
-            codeClient:'code_test',
-            agent:'agent_test',
-            codeAgent:'code_agent',
-            libCommande:'testcommande',
-            etablissement:'NEGO'
-        },
-        client:{
-            enseigne:'enseigne',
-            raisonSociale:'test',
-            tvaSiret:'TVA_TEST',
-            dateLivraison:'2025-10-15',
-            adresseLiv:{
-                adresse:'30 rue national - 59270 - Bailleul - France',
-                libelleAdresse:'test',
-                adresse1: '30 rue national',
-                adresse2: 'test',
-                codePostal: '59270',
-                ville: 'Bailleul',
-                pays: 'France'
-            },
-            adresseFac:{
-                adresse:'30 rue national - 59270 - Bailleul - France',
-                libelleAdresse:'adresse Fact',
-                adresse1: '30 rue national',
-                adresse2: 'test',
-                codePostal: '59270',
-                ville: 'Bailleul',
-                pays: 'France'
-            },
-            contact:'contact_test',
-            email:'emailtest',
-            telephone:'0769',
-            siteweb:'site',
-            remarque:'Remarque'
-        },
-        fraisPort:20,
-        articles:{
-            'ET90':
-            {
-                '080-0EMAD013':{
-                    '1000005926069':
-                    {
-                        reference_y2:'080-0EMAD013',
-                        codebarre:'1000005926069',
-                        code_couleur:'01',
-                        couleur:'Noir',
-                        codebarre:'3663779244609',
-                        ean13_y2:'',code_theme:'ET90',
-                        theme:'MADRAS',
-                        marque:'etrier',
-                        designation:'Porte-cartes',
-                        vte_euro:59,
-                        vte_negoce:25,
-                        qte:0
-                    }
-                }
-            }
-        },
-        signature:{exist:false,link:'',file:''}
-        }
+        authentification.value.type='create_order';
+        // modelToDelete.item=item;
+        getCommandeNegoce(modelToDelete.value.item.numero,'test','test')
+        // codeMarque=item.marque[0]
+        // getArticles(item.marque)
+    //     negoce.value={
+    //     title:{
+    //         libelle:'BON DE COMMANDE',
+    //         saison:'SPRING - SUMMER 2026',
+    //         dateModif:'2025-09-25'
+    //     },
+    //     fournisseur:{
+    //         date:'2025-10-01',
+    //         nomClient:'Test',
+    //         codeClient:'code_test',
+    //         agent:'agent_test',
+    //         codeAgent:'code_agent',
+    //         libCommande:'testcommande',
+    //         etablissement:'NEGO'
+    //     },
+    //     client:{
+    //         enseigne:'enseigne',
+    //         raisonSociale:'test',
+    //         tvaSiret:'TVA_TEST',
+    //         dateLivraison:'2025-10-15',
+    //         adresseLiv:{
+    //             adresse:'30 rue national - 59270 - Bailleul - France',
+    //             libelleAdresse:'test',
+    //             adresse1: '30 rue national',
+    //             adresse2: 'test',
+    //             codePostal: '59270',
+    //             ville: 'Bailleul',
+    //             pays: 'France'
+    //         },
+    //         adresseFac:{
+    //             adresse:'30 rue national - 59270 - Bailleul - France',
+    //             libelleAdresse:'adresse Fact',
+    //             adresse1: '30 rue national',
+    //             adresse2: 'test',
+    //             codePostal: '59270',
+    //             ville: 'Bailleul',
+    //             pays: 'France'
+    //         },
+    //         contact:'contact_test',
+    //         email:'emailtest',
+    //         telephone:'0769',
+    //         siteweb:'site',
+    //         remarque:'Remarque'
+    //     },
+    //     fraisPort:20,
+    //     articles:{
+    //         'ET90':
+    //         {
+    //             '080-0EMAD013':{
+    //                 '1000005926069':
+    //                 {
+    //                     reference_y2:'080-0EMAD013',
+    //                     codebarre:'1000005926069',
+    //                     code_couleur:'01',
+    //                     couleur:'Noir',
+    //                     codebarre:'3663779244609',
+    //                     ean13_y2:'',code_theme:'ET90',
+    //                     theme:'MADRAS',
+    //                     marque:'etrier',
+    //                     designation:'Porte-cartes',
+    //                     vte_euro:59,
+    //                     vte_negoce:25,
+    //                     qte:0
+    //                 }
+    //             }
+    //         }
+    //     },
+    //     signature:{exist:false,link:'',file:''}
+    //     }
     }
     watch(
         () => filtre.value.rechercher,
@@ -2444,7 +2469,8 @@
     let newModele=ref({
         marque:null,
         saison:null,
-        dialog:false
+        dialog:false,
+        remarque:null
     })
     let itemsModele=ref([
         {numero:'E1',tiers:'test',token:'test',marque:['731'],title:'Etrier SS27'},
@@ -2456,7 +2482,7 @@
             let numero=''
             getCommandeNegoce ('new','test','test')  
             if(newModele.value.marque.code=='737'){
-                negoce.value.title.saison='RC20'+newModele.value.saison.split('H')[1]
+                negoce.value.title.saison='RC20'+newModele.value.saison.split('H')[1]+(newModele.value.remarque?newModele.value.remarque:'')
                 negoce.value.title.logo='cameleon_negoce.png'
                 numero=`C${findMaxNumero(itemsModele.value.filter(el=>el.numero.match(/C/)))+1}`
                 NegoceModeles('add',{numero:numero,tiers:'test',token:'test',marque:['737'],title:'Caméléon '+negoce.value.title.saison})
@@ -2464,7 +2490,7 @@
                 negoce.value.file=`ok_negoce_${numero}_1759602695.json`
                 sendCommandeNegoce()
             }else if(newModele.value.marque.code=='742'){
-                negoce.value.title.saison=newModele.value.saison.match(/H/,'gmi')?'FW20'+newModele.value.saison.split('H')[1]:'SS20'+newModele.value.saison.split('E')[1]
+                negoce.value.title.saison=newModele.value.saison.match(/H/,'gmi')?('FW20'+newModele.value.saison.split('H')[1]+(newModele.value.remarque?newModele.value.remarque:'')):('SS20'+newModele.value.saison.split('E')[1]+(newModele.value.remarque?newModele.value.remarque:''))
                 negoce.value.title.logo='etrier_negoce.png'
                 numero=`W${findMaxNumero(itemsModele.value.filter(el=>el.numero.match(/W/)))+1}`
                 NegoceModeles('add',{numero:numero,tiers:'test',token:'test',marque:['742'],title:'Woomen '+negoce.value.title.saison})
@@ -2472,7 +2498,7 @@
                 negoce.value.file=`ok_negoce_${numero}_1759602695.json`
                 sendCommandeNegoce()
             }else if(newModele.value.marque.code=='731'){
-                negoce.value.title.saison=newModele.value.saison.match(/H/,'gmi')?'FW20'+newModele.value.saison.split('H')[1]:'SS20'+newModele.value.saison.split('E')[1]
+                negoce.value.title.saison=newModele.value.saison.match(/H/,'gmi')?('FW20'+newModele.value.saison.split('H')[1]+(newModele.value.remarque?newModele.value.remarque:'')):('SS20'+newModele.value.saison.split('E')[1]+(newModele.value.remarque?newModele.value.remarque:''))
                 negoce.value.title.logo='woomen_negoce.png'
                 numero=`E${findMaxNumero(itemsModele.value.filter(el=>el.numero.match(/E/)))+1}`
                 NegoceModeles('add',{numero:numero,tiers:'test',token:'test',marque:['731'],title:'Etrier '+negoce.value.title.saison})
@@ -2904,7 +2930,12 @@
         processedItems.value++
     }
     }
-
+    function getCommercial(){
+        if(store.state.user.groupe=='AGENT'){
+            let lib = commercialItem.value.find(el=>el.code==store.state.user.username.toUpperCase())
+            commercialItem.value=commercialItem.value.filter(el=>el.libelle==lib.libelle)
+        }
+    }
     // Export results to CSV
     const exportToCSV = () => {
     if (results.value.length === 0) return
@@ -2948,7 +2979,7 @@
         loadParams()
         getClients()
         NegoceModeles()
-     
+        getCommercial()
     })
     
 </script>

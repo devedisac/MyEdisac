@@ -90,6 +90,8 @@ const getURL=(user)=>{
         break;
         case 'C':   url='/reception'
         break;
+        case 'AGENT':   url='/negoce'
+        break;
         default:
         break;
     }
