@@ -32,7 +32,8 @@ import {createStore}  from 'vuex'
            articlesFripe:[],
            listeReceptions:{receptions:[],data:[]},
            codeFournisseur:{updated:false,code:'951263'},
-           user:{name:"Marwen",username:"m.benhamada",password:"marwen/001",language:"fr",etablissement:"DEPO",groupe:"A",email:"m.benhamada@edisac.com",statut:'connected',token:''},
+           user:{},
+          //  {name:"Marwen",username:"m.benhamada",password:"marwen/001",language:"fr",etablissement:"DEPO",groupe:"A",email:"m.benhamada@edisac.com",statut:'connected',token:''},
            itemsEtablissemnt:{
               etabDEPO:{filliale:'DEPOT', etabliss:['DEPO','DWEB']},
               etabAD:{filliale:'AD', etabliss:['DEFEC','DEPAD','LITIG','NEGO','PHOTO','RECEP','TRANS','NGEXT']},
