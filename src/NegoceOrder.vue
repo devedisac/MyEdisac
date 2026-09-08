@@ -2491,7 +2491,7 @@
                 sendCommandeNegoce()
             }else if(newModele.value.marque.code=='742'){
                 negoce.value.title.saison=newModele.value.saison.match(/H/,'gmi')?('FW20'+newModele.value.saison.split('H')[1]+(newModele.value.remarque?newModele.value.remarque:'')):('SS20'+newModele.value.saison.split('E')[1]+(newModele.value.remarque?newModele.value.remarque:''))
-                negoce.value.title.logo='etrier_negoce.png'
+                negoce.value.title.logo='woomen_negoce.png'
                 numero=`W${findMaxNumero(itemsModele.value.filter(el=>el.numero.match(/W/)))+1}`
                 NegoceModeles('add',{numero:numero,tiers:'test',token:'test',marque:['742'],title:'Woomen '+negoce.value.title.saison})
                 negoce.value.numero=numero
@@ -2499,7 +2499,7 @@
                 sendCommandeNegoce()
             }else if(newModele.value.marque.code=='731'){
                 negoce.value.title.saison=newModele.value.saison.match(/H/,'gmi')?('FW20'+newModele.value.saison.split('H')[1]+(newModele.value.remarque?newModele.value.remarque:'')):('SS20'+newModele.value.saison.split('E')[1]+(newModele.value.remarque?newModele.value.remarque:''))
-                negoce.value.title.logo='woomen_negoce.png'
+                negoce.value.title.logo='etrier_negoce.png'
                 numero=`E${findMaxNumero(itemsModele.value.filter(el=>el.numero.match(/E/)))+1}`
                 NegoceModeles('add',{numero:numero,tiers:'test',token:'test',marque:['731'],title:'Etrier '+negoce.value.title.saison})
                 negoce.value.numero=numero
