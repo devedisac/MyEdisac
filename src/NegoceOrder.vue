@@ -1834,7 +1834,7 @@
                     if(cab==rechercherArticle.value || rechercherArticle.value==store.state.articles[codeMarque.value][theme][ref][cab].ean13_y2){                    
                         articleToAdd.value={[cab]:
                             {
-                            ...store.state.articles[codeMarque.value][theme][ref][cab],qte:1
+                            ...store.state.articles[codeMarque.value][theme][ref][cab],qte:0,remise:0
                             }
                         }
                         addArticle()
