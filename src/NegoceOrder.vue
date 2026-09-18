@@ -1,6 +1,6 @@
 <template>
     <!-- v-if="['A','D','AGENT','N'].find(el=>el==store.state.user.groupe)" -->
-    <v-navigation-drawer width="300">
+    <v-navigation-drawer width="300" v-if="['A','D','AGENT'].find(el=>el==store.state.user.groupe)">
         <v-card>
             <v-list-item title="Liste de Commandes" subtitle="Négoce"></v-list-item>
             <v-expansion-panels
@@ -57,13 +57,13 @@
                             <template v-slot:append>
                                 <!-- v-if="['A','D'].find(el=>el==store.state.user.groupe)" -->
                                 <div class="d-flex align-center gap-2">
-                                    <v-icon 
+                                    <v-icon v-if="['A','D'].find(el=>el==store.state.user.groupe)"
                                         color="primary" 
                                         @click.stop="modelToDelete.type='edit';modelToDelete.item=item;authentification.statut=true;authentification.type='edit_model'"
                                         size="small">
                                         mdi-pencil
                                     </v-icon>
-                                    <v-icon 
+                                    <v-icon v-if="['A','D'].find(el=>el==store.state.user.groupe)"
                                         color="red" 
                                         @click.stop="modelToDelete.type='delete';modelToDelete.item=item;authentification.statut=true;authentification.type='delete_model'"
                                         size="small">
@@ -73,7 +73,7 @@
                             </template>
                         </v-list-item>
                         <v-list-item 
-                            link
+                            link v-if="['A','D'].find(el=>el==store.state.user.groupe)"
                             @click="authentification.statut=true;authentification.type='add_model'">
                             <v-icon icon="mdi-plus" ></v-icon>
                             Ajouter
