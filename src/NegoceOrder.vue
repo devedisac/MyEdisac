@@ -676,6 +676,9 @@
                 <v-btn @click="EnvoyerCommandeNegoce()" v-if="['A','D','AGENT'].find(el=>el==store.state.user.groupe)" color="primary">
                     <v-icon icon="mdi-email" class="mr-2"></v-icon>
                     Envoyer</v-btn>
+                <v-btn v-if="['A'].find(el=>el==store.state.user.groupe)" color="primary">
+                <v-icon icon="mdi-file-export" class="mr-2"></v-icon>
+                Exporter</v-btn>
             </v-card-actions>
         </v-card>
         </v-expansion-panel-text>
