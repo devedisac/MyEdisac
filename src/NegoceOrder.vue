@@ -2030,19 +2030,19 @@
             for(let art in store.state.articles[codeMarque.value][theme][codeArticle]){
                 if(!negoce.value.articles[theme]){
                     store.state.articles[codeMarque.value][theme][codeArticle][art]={
-                        ...store.state.articles[codeMarque.value][theme][codeArticle][art],qte:0
+                        ...store.state.articles[codeMarque.value][theme][codeArticle][art],qte:0,remise:0
                         }
                         articleToAddTab.value.push(store.state.articles[codeMarque.value][theme][codeArticle][art])
                 }else{
                     if(!negoce.value.articles[theme][codeArticle]){
                     store.state.articles[codeMarque.value][theme][codeArticle][art]={
-                        ...store.state.articles[codeMarque.value][theme][codeArticle][art],qte:0
+                        ...store.state.articles[codeMarque.value][theme][codeArticle][art],qte:0,remise:0
                         }
                         articleToAddTab.value.push(store.state.articles[codeMarque.value][theme][codeArticle][art])
                     }else{
                         if(!negoce.value.articles[theme][codeArticle][art]){
                             store.state.articles[codeMarque.value][theme][codeArticle][art]={
-                            ...store.state.articles[codeMarque.value][theme][codeArticle][art],qte:0
+                            ...store.state.articles[codeMarque.value][theme][codeArticle][art],qte:0,remise:0
                             }
                             articleToAddTab.value.push(store.state.articles[codeMarque.value][theme][codeArticle][art])
                         }  
