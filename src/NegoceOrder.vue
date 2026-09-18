@@ -677,8 +677,7 @@
                     <v-icon icon="mdi-email" class="mr-2"></v-icon>
                     Envoyer</v-btn>
                 <v-btn v-if="['A'].find(el=>el==store.state.user.groupe)" color="primary">
-                <v-icon icon="mdi-file-export" class="mr-2"></v-icon>
-                Exporter</v-btn>
+                <v-icon icon="mdi-file-export" class="mr-2"></v-icon>Exporter</v-btn>
             </v-card-actions>
         </v-card>
         </v-expansion-panel-text>
@@ -1386,7 +1385,7 @@
                         designation:'Porte-cartes',
                         vte_euro:59,
                         vte_negoce:25,
-                        qte:0
+                        qte:1
                     }
                 }
             }
@@ -1463,7 +1462,7 @@
     //                     designation:'Porte-cartes',
     //                     vte_euro:59,
     //                     vte_negoce:25,
-    //                     qte:0
+    //                     qte:1
     //                 }
     //             }
     //         }
@@ -1837,7 +1836,7 @@
                     if(cab==rechercherArticle.value || rechercherArticle.value==store.state.articles[codeMarque.value][theme][ref][cab].ean13_y2){                    
                         articleToAdd.value={[cab]:
                             {
-                            ...store.state.articles[codeMarque.value][theme][ref][cab],qte:0,remise:0
+                            ...store.state.articles[codeMarque.value][theme][ref][cab],qte:1,remise:0
                             }
                         }
                         addArticle()
@@ -2033,19 +2032,19 @@
             for(let art in store.state.articles[codeMarque.value][theme][codeArticle]){
                 if(!negoce.value.articles[theme]){
                     store.state.articles[codeMarque.value][theme][codeArticle][art]={
-                        ...store.state.articles[codeMarque.value][theme][codeArticle][art],qte:0,remise:0
+                        ...store.state.articles[codeMarque.value][theme][codeArticle][art],qte:1,remise:0
                         }
                         articleToAddTab.value.push(store.state.articles[codeMarque.value][theme][codeArticle][art])
                 }else{
                     if(!negoce.value.articles[theme][codeArticle]){
                     store.state.articles[codeMarque.value][theme][codeArticle][art]={
-                        ...store.state.articles[codeMarque.value][theme][codeArticle][art],qte:0,remise:0
+                        ...store.state.articles[codeMarque.value][theme][codeArticle][art],qte:1,remise:0
                         }
                         articleToAddTab.value.push(store.state.articles[codeMarque.value][theme][codeArticle][art])
                     }else{
                         if(!negoce.value.articles[theme][codeArticle][art]){
                             store.state.articles[codeMarque.value][theme][codeArticle][art]={
-                            ...store.state.articles[codeMarque.value][theme][codeArticle][art],qte:0,remise:0
+                            ...store.state.articles[codeMarque.value][theme][codeArticle][art],qte:1,remise:0
                             }
                             articleToAddTab.value.push(store.state.articles[codeMarque.value][theme][codeArticle][art])
                         }  
@@ -2673,7 +2672,7 @@
             //                 console.log('Article found:', store.state.articles[codeMarque.value][theme][ref][cab]);
             //                 articleToAdd.value={[cab]:
             //                     {
-            //                     ...store.state.articles[codeMarque.value][theme][ref][cab],qte:0
+            //                     ...store.state.articles[codeMarque.value][theme][ref][cab],qte:1
             //                     }
             //                 }
             //                 addArticle()
