@@ -57,7 +57,7 @@
             <v-row>
               <v-col cols="12" md="4">
                 <div class="text-caption text-medium-emphasis">Ventes totales</div>
-                <div class="text-h6">{{ stats.totalVentes }}</div>
+                <div class="text-h6" > <v-chip @click="emit('salesbystore',{...salesbystore,etabs:etabs})">{{ stats.totalVentes }}</v-chip></div>
                 <div class="text-caption text-grey">
                   {{ getSalesLabels() }}
                 </div>
@@ -263,7 +263,8 @@
                     <td>{{ item.couleur || '-' }}</td>
                     <td>{{ item.taille || '-' }}</td>
                     <td class="text-center">
-                      <v-chip size="small" color="primary" variant="tonal">
+                      <v-chip size="small" color="primary" variant="tonal"
+                        @click="emit('salesbystore',{title:`Ventes par magasin`})">
                         {{ parseInt(item.quantitevte || 0) + parseInt(item.quantiteneg || 0) }}
                       </v-chip>
                     </td>
@@ -364,10 +365,10 @@
                     Ventes: {{ parseInt(selectedItem?.quantitevte || 0) }}
                   </v-chip>
                   <v-chip size="small" color="error" variant="tonal" class="mr-2">
-                    Négatif: {{ parseInt(selectedItem?.quantiteneg || 0) }}
+                    Négoces: {{ parseInt(selectedItem?.quantiteneg || 0) }}
                   </v-chip>
                   <v-chip size="small" color="success" variant="tonal">
-                    Reçu: {{ parseInt(selectedItem?.quantitebrf || 0) }}
+                    Reçus: {{ parseInt(selectedItem?.quantitebrf || 0) }}
                   </v-chip>
                 </v-list-item-subtitle>
               </v-list-item>
@@ -431,7 +432,12 @@ const props = defineProps({
     })
   }
 });
-
+const emit = defineEmits(['salesbystore'])
+let salesbystore=ref({title:`Ventes par magasin`,
+      barcode:props.p_codeabarre,
+      id:props.p_code_article.substring(0,12),
+      stores:[]
+})
 // États
 let saison=ref(props.p_saison)
 const data = ref(null);
@@ -632,6 +638,38 @@ const fetchSaisons = async () => {
     error.value = err.message || 'Erreur lors du chargement des données';
   }
 } 
+  let etabs = ref([
+    'MN01', 'LI02', 'DK03', 'FT04', 'VX05', 'RO06', 'LO07', 'BR08',
+    'AR09', 'OO10', 'EN11', 'NP19', 'HB21', 'GE22', 'CA24', 'PR25',
+    'WEDI', 'WEBE', 'WENL', 'WCAM', 'WOOM', 'WETR', 'WAMZ'
+  ]);
+function convertToWarehousesArray(data) {
+  // console.log('data',data);
+  // Liste des entrepôts à extraire (clés de l'objet source)
+  const warehouseKeys = [
+    'mn01', 'li02', 'dk03', 'ft04', 'vx05', 'ro06', 'lo07', 'br08',
+    'ar09', 'oo10', 'en11', 'co18', 'np19', 'hb21', 'ge22', 'ca24', 'pr25',
+    'wedi', 'webe', 'wenl', 'wcam', 'woom', 'wetr', 'wamz','quantiteneg'
+  ];
+
+  return warehouseKeys
+    // On ne garde que les entrepôts présents dans l'objet
+    .filter(key => data[key] !== undefined && data[key] !== null)
+    .map(key => {
+      const id = key.toUpperCase();
+      const quantity = parseInt(data[key], 10) || 0;
+
+      return {
+        id: id,
+        warehouses: [{
+          id: id,
+          quantities: {
+            frontOfficeSalesQuantity: quantity
+          }
+        }]
+      };
+    });
+}
 // Fonction pour récupérer les données
 const fetchData = async () => {
   // console.log(saison);
@@ -660,11 +698,14 @@ const fetchData = async () => {
       let supplyByEtab = {};
 
       // Si total > 1, regroupement par code_article
+       
       if (apiData.total > 1) {
         isRegrouped.value = true;
         
         // Grouper les données par code_article
         const groupedMap = {};
+        
+        
         apiData.data.forEach(item => {
           const codeArticle = item.code_article;
           if (!groupedMap[codeArticle]) {
@@ -685,7 +726,15 @@ const fetchData = async () => {
           
           // Ajouter l'item au groupe
           groupedMap[codeArticle].items.push(item);
-          
+          // console.log('item',item);
+          // salesbystore.value.stores=apiData.data.push({
+          //   id:[item],
+          //   warehouses:[{
+          //       id:[item],
+          //       quatities:{frontOfficeSalesQuantity:item}
+          //     }
+          //   ]
+          // })
           // Accumuler les quantités
           groupedMap[codeArticle].quantitevte += parseInt(item.quantitevte || 0);
           groupedMap[codeArticle].quantiteneg += parseInt(item.quantiteneg || 0);
@@ -701,13 +750,15 @@ const fetchData = async () => {
 
         // Convertir en tableau
         data.value = Object.values(groupedMap);
-
+        // console.log('data.value',data.value);
         // Calcul des totaux
         data.value.forEach(item => {
           totalVentes += parseInt(item.quantitevte || 0) + parseInt(item.quantiteneg || 0);
           totalReceptions += parseInt(item.quantitebrf || 0);
         });
       } else {
+          salesbystore.value.stores=convertToWarehousesArray(apiData.data[0])
+        
         // Pas de regroupement nécessaire
         isRegrouped.value = false;
         const item = apiData.data[0];

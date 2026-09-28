@@ -126,7 +126,7 @@
                     
                     <PieQuantities 
                     v-if="['DEPO','NEGO','NGEXT','LO07'].includes(selectedStoreId)"
-                    :data="props.productData"
+                    :data="productData"
                     :quantityLabels
                     :selectedQuantityPrime
                     :selectedStore="selectedStoreId"
@@ -135,6 +135,7 @@
                     :p_saison="'H26'"
                     :p_code_article="props.productData.id"
                     :p_codeabarre="props.productData.barcode"
+                    @salesbystore="(value)=>{getsalesbystore(value)}"
                     ></TauxRevente>
                 </v-card-text>
 
@@ -222,17 +223,26 @@
                                 v-model="props.article.code_sousfamille"
                             ></v-text-field>
                         </v-col>
-                        
+                        <v-col cols="12" md="4" sm="6">
+                            <v-text-field 
+                                label="EAN13" 
+                                v-model="props.article.ean13_y2" 
+                                density="compact" 
+                                variant="outlined" 
+                                @change.prevent="update('ean13_y2', $event.target.value)">
+                            </v-text-field>
+                        </v-col>
                         <v-col cols="12" md="4" sm="6">
                             <v-text-field label="Prix Achat" v-model="PrixAchat" density="compact" variant="outlined"></v-text-field>
                         </v-col>
+                        
                         <v-col cols="12" md="4" sm="6">
                             <v-text-field 
                                 label="Photo" 
                                 v-model="props.article.photo_name" 
                                 density="compact" 
                                 variant="outlined" 
-                                @change.prevent="updatePhoto($event.target.value)">
+                                @change.prevent="update('photo_name', $event.target.value)">
                             </v-text-field>
                         </v-col>
                         </v-row>
@@ -283,11 +293,14 @@
         required: true
       }
     })
+    
     let tab=ref('one')
     // États
     const selectedStoreId = ref(store.state.etablissement)
     const displayedQuantities = ref([])
     let selectedQuantityPrime=ref('frontOfficeSalesQuantity')
+    // console.log(props.productData);
+    let productData=ref(props.productData)
     // Traductions
     const quantityLabels = {
         customerAvailableQuantity: { libelle: 'Qté disponible client', type: '' },
@@ -375,17 +388,21 @@
             
     }
     
-    // console.log(displayedQuantities.value);
-    async function updatePhoto(data){
-        data={
-            photo_name:data,
+    // console.log(displayedQuantities.value);url: `https://my.edisac.com/api/update/${id}`,
+    async function getsalesbystore(data){
+        // console.log('salesbystore.value',data);
+        productData.value=data
+    }
+    async function update(id,value){
+        let data={
+            id:id,
+            value:value,
             codebarre:props.article.codebarre
         }
-        // console.log(data);
         let config = {
             method: 'post',
             maxBodyLength: Infinity,
-            url: 'https://my.edisac.com/api/updatephoto', //
+            url: `https://my.edisac.com/api/update/${id}`,
             headers: { 
             'Content-Type': 'application/json'
             },

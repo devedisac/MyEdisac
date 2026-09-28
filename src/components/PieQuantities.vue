@@ -116,7 +116,7 @@ const props = defineProps({
     required: true
   }
 });
-
+// console.log('props.data',props);
 // ============ ÉTAT ============
 const selectedQuantity = ref('frontOfficeSalesQuantity');
 const pieItems = ref([]);

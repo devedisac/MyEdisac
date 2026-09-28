@@ -678,12 +678,33 @@
     </div> 
     </div>
     <InfosQuantities v-if="qteDialog"
-            :productData
-            :storeOptions
-            v-model="qteDialog"
-        >
-
-        </InfosQuantities>
+        :productData="productData"
+        :article="qteArticle"
+        :storeOptions="storeOptions"
+        :type="{type:'color'}"
+        v-model="qteDialog"
+    >
+    </InfosQuantities>
+    <div class="text-center">
+        <v-dialog persistent v-model="dialogSpin" 
+            max-width="600"
+            width="600">
+            <!-- <div :class="{'pointer-events-none': dialogSpin}">
+            </div> -->
+            <!-- <v-card> -->
+                
+                <div  class="loading-content" width="400px">
+                    <v-progress-circular
+                        indeterminate
+                        size="64"
+                        width="6"
+                        color="primary"
+                    />
+                    <p class="mt-4 text-h6">Chargement en cours...</p>
+                    <p class="text-caption">Veuillez patienter</p>
+                </div>
+        </v-dialog>
+    </div>
 </template>
 <script setup>
     import { reactive, onMounted, ref, computed, watch, toRaw } from 'vue'
@@ -701,6 +722,7 @@
     } from 'chart.js'
     import { Pie } from 'vue-chartjs'
     let message=ref()
+    let dialogSpin=ref(false)
     let srcImage=ref()
     let fournisseur=ref()
     let imageDialog=ref(false)
@@ -778,159 +800,159 @@
         }
         return ligne
     }
+    let achat=ref({})
+    // let achat=ref({
+    //     title:{
+    //         libelle:'BON DE COMMANDE',
+    //         saison:'SPRING - SUMMER 2026',
+    //         dateModif:'2025-09-25'
+    //     },
+    //     fournisseur:{
+    //         date:'2025-10-01',
+    //         nomClient:'Test',
+    //         codeClient:'code_test',
+    //         agent:'agent_test',
+    //         codeAgent:'code_agent',
+    //         libCommande:'testcommande',
+    //         etablissement:'NEGO'
+    //     },
+    //     client:{
+    //         enseigne:'enseigne',
+    //         raisonSociale:'test',
+    //         tvaSiret:'TVA_TEST',
+    //         dateLivraison:'2025-10-15',
+    //         adresseLiv:'Adresse liv',
+    //         adresseFac:'Adresse Fac',
+    //         contact:'contact_test',
+    //         email:'emailtest',
+    //         telephone:'0769',
+    //         siteweb:'site',
+    //         remarque:'Remarque'
+    //     },
+    //     fraisPort:20,
+    //     remisePied1:10,
+    //     remisePied2:0,
+    //     articles:{
+    //         "903060": {
+    //             "231": {
+    //               "AA060": {
+    //                 "350-2158-424": {
+    //                   "1000006315640": {
+    //                     "ETABLISSEMENT": "DEPO",
+    //                     "SAISON": "PRP",
+    //                     "TYPE_COMMANDE": "ATT",
+    //                     "CODEpole": "BUS",
+    //                     "pole": "Pôle Business",
+    //                     "acheteur": "JASPER",
+    //                     "code_marque": "231",
+    //                     "marque": "ARTHUR & ASTON",
+    //                     "CODERAYON": "H",
+    //                     "RAYON": "HOMME",
+    //                     "CODEFAMILLE": "H2",
+    //                     "FAMILLE": "PETITE MAROQUINERIE",
+    //                     "SOUSFAMILLE": "PORTEFEUILLE",
+    //                     "CODEtheme": "AA060",
+    //                     "theme": "MARCO",
+    //                     "codearticle": "350-2158-424",
+    //                     "designation": "Portefeuille",
+    //                     "CODEFOURN": "2158-424",
+    //                     "CODEcouleur": "1RI",
+    //                     "couleur": "CHATAIGNE",
+    //                     "CODEtaille": "",
+    //                     "taille": "",
+    //                     "CODEABARRE": "1000006315640",
+    //                     "EAN13": "3555030176081",
+    //                     "code_fournisseur": "903060",
+    //                     "fournisseur": "LIBELLE_903060",
+    //                     "QUANTITEPROP": "20",
+    //                     "achat_euro": "30.5",
+    //                     "promo": {base: 0, promo: 0, code: ''},
+    //                     "remise_pied":0,
+    //                     "remise_ligne":0,
+    //                     "stock_DEPO":0,
+    //                     "frais_port": 5
+    //                   },
+    //                   "1000006315626": {
+    //                     "ETABLISSEMENT": "DEPO",
+    //                     "SAISON": "PRP",
+    //                     "TYPE_COMMANDE": "ATT",
+    //                     "CODEpole": "BUS",
+    //                     "pole": "Pôle Business",
+    //                     "acheteur": "JASPER",
+    //                     "code_marque": "231",
+    //                     "marque": "ARTHUR & ASTON",
+    //                     "CODERAYON": "H",
+    //                     "RAYON": "HOMME",
+    //                     "CODEFAMILLE": "H2",
+    //                     "FAMILLE": "PETITE MAROQUINERIE",
+    //                     "SOUSFAMILLE": "PORTEFEUILLE",
+    //                     "CODEtheme": "AA060",
+    //                     "theme": "MARCO",
+    //                     "codearticle": "350-2158-424",
+    //                     "designation": "Portefeuille",
+    //                     "CODEFOURN": "2158-424",
+    //                     "CODEcouleur": "01C",
+    //                     "couleur": "noir",
+    //                     "CODEtaille": "",
+    //                     "taille": "",
+    //                     "CODEABARRE": "1000006315626",
+    //                     "EAN13": "3555030176067",
+    //                     "code_fournisseur": "903060",
+    //                     "fournisseur": "LIBELLE_903060",
+    //                     "QUANTITEPROP": "20",
+    //                     "achat_euro": "30.5",
+    //                     "promo": {base: 0, promo: 0, code: ''},
+    //                     "remise_pied":0,
+    //                     "remise_ligne":0,
+    //                     "stock_DEPO":0,
+    //                     "frais_port": 5
+    //                   }
+    //                 },
+    //                 "350-2158-126": {
+    //                   "1000006315589": {
+    //                     "ETABLISSEMENT": "DEPO",
+    //                     "SAISON": "PRP",
+    //                     "TYPE_COMMANDE": "ATT",
+    //                     "CODEpole": "BUS",
+    //                     "pole": "Pôle Business",
+    //                     "ACHATEUR": "JASPER",
+    //                     "code_marque": "231",
+    //                     "marque": "ARTHUR & ASTON",
+    //                     "CODERAYON": "H",
+    //                     "RAYON": "HOMME",
+    //                     "CODEFAMILLE": "H2",
+    //                     "FAMILLE": "PETITE MAROQUINERIE",
+    //                     "SOUSFAMILLE": "PORTEFEUILLE",
+    //                     "CODEtheme": "AA060",
+    //                     "theme": "MARCO",
+    //                     "codearticle": "350-2158-126",
+    //                     "designation": "Portefeuille",
+    //                     "CODEFOURN": "2158-126",
+    //                     "CODEcouleur": "1RI",
+    //                     "couleur": "CHATAIGNE",
+    //                     "CODEtaille": "",
+    //                     "taille": "",
+    //                     "CODEABARRE": "1000006315589",
+    //                     "EAN13": "3555030176029",
+    //                     "code_fournisseur": "903060",
+    //                     "fournisseur": "LIBELLE_903060",
+    //                     "QUANTITEPROP": "20",
+    //                     "achat_euro": "30.5",
+    //                     "promo": {base: 0, promo: 0, code: ''},
+    //                     "remise_pied":0,
+    //                     "remise_ligne":0,
+    //                     "stock_DEPO":0,
+    //                     "frais_port": 5
+    //                   }
+    //                 }
+    //               }
+    //             }
+    //         }
+    //     },
 
-    let achat=ref({
-        title:{
-            libelle:'BON DE COMMANDE',
-            saison:'SPRING - SUMMER 2026',
-            dateModif:'2025-09-25'
-        },
-        fournisseur:{
-            date:'2025-10-01',
-            nomClient:'Test',
-            codeClient:'code_test',
-            agent:'agent_test',
-            codeAgent:'code_agent',
-            libCommande:'testcommande',
-            etablissement:'NEGO'
-        },
-        client:{
-            enseigne:'enseigne',
-            raisonSociale:'test',
-            tvaSiret:'TVA_TEST',
-            dateLivraison:'2025-10-15',
-            adresseLiv:'Adresse liv',
-            adresseFac:'Adresse Fac',
-            contact:'contact_test',
-            email:'emailtest',
-            telephone:'0769',
-            siteweb:'site',
-            remarque:'Remarque'
-        },
-        fraisPort:20,
-        remisePied1:10,
-        remisePied2:0,
-        articles:{
-            "903060": {
-                "231": {
-                  "AA060": {
-                    "350-2158-424": {
-                      "1000006315640": {
-                        "ETABLISSEMENT": "DEPO",
-                        "SAISON": "PRP",
-                        "TYPE_COMMANDE": "ATT",
-                        "CODEpole": "BUS",
-                        "pole": "Pôle Business",
-                        "acheteur": "JASPER",
-                        "code_marque": "231",
-                        "marque": "ARTHUR & ASTON",
-                        "CODERAYON": "H",
-                        "RAYON": "HOMME",
-                        "CODEFAMILLE": "H2",
-                        "FAMILLE": "PETITE MAROQUINERIE",
-                        "SOUSFAMILLE": "PORTEFEUILLE",
-                        "CODEtheme": "AA060",
-                        "theme": "MARCO",
-                        "codearticle": "350-2158-424",
-                        "designation": "Portefeuille",
-                        "CODEFOURN": "2158-424",
-                        "CODEcouleur": "1RI",
-                        "couleur": "CHATAIGNE",
-                        "CODEtaille": "",
-                        "taille": "",
-                        "CODEABARRE": "1000006315640",
-                        "EAN13": "3555030176081",
-                        "code_fournisseur": "903060",
-                        "fournisseur": "LIBELLE_903060",
-                        "QUANTITEPROP": "20",
-                        "achat_euro": "30.5",
-                        "promo": {base: 0, promo: 0, code: ''},
-                        "remise_pied":0,
-                        "remise_ligne":0,
-                        "stock_DEPO":0,
-                        "frais_port": 5
-                      },
-                      "1000006315626": {
-                        "ETABLISSEMENT": "DEPO",
-                        "SAISON": "PRP",
-                        "TYPE_COMMANDE": "ATT",
-                        "CODEpole": "BUS",
-                        "pole": "Pôle Business",
-                        "acheteur": "JASPER",
-                        "code_marque": "231",
-                        "marque": "ARTHUR & ASTON",
-                        "CODERAYON": "H",
-                        "RAYON": "HOMME",
-                        "CODEFAMILLE": "H2",
-                        "FAMILLE": "PETITE MAROQUINERIE",
-                        "SOUSFAMILLE": "PORTEFEUILLE",
-                        "CODEtheme": "AA060",
-                        "theme": "MARCO",
-                        "codearticle": "350-2158-424",
-                        "designation": "Portefeuille",
-                        "CODEFOURN": "2158-424",
-                        "CODEcouleur": "01C",
-                        "couleur": "noir",
-                        "CODEtaille": "",
-                        "taille": "",
-                        "CODEABARRE": "1000006315626",
-                        "EAN13": "3555030176067",
-                        "code_fournisseur": "903060",
-                        "fournisseur": "LIBELLE_903060",
-                        "QUANTITEPROP": "20",
-                        "achat_euro": "30.5",
-                        "promo": {base: 0, promo: 0, code: ''},
-                        "remise_pied":0,
-                        "remise_ligne":0,
-                        "stock_DEPO":0,
-                        "frais_port": 5
-                      }
-                    },
-                    "350-2158-126": {
-                      "1000006315589": {
-                        "ETABLISSEMENT": "DEPO",
-                        "SAISON": "PRP",
-                        "TYPE_COMMANDE": "ATT",
-                        "CODEpole": "BUS",
-                        "pole": "Pôle Business",
-                        "ACHATEUR": "JASPER",
-                        "code_marque": "231",
-                        "marque": "ARTHUR & ASTON",
-                        "CODERAYON": "H",
-                        "RAYON": "HOMME",
-                        "CODEFAMILLE": "H2",
-                        "FAMILLE": "PETITE MAROQUINERIE",
-                        "SOUSFAMILLE": "PORTEFEUILLE",
-                        "CODEtheme": "AA060",
-                        "theme": "MARCO",
-                        "codearticle": "350-2158-126",
-                        "designation": "Portefeuille",
-                        "CODEFOURN": "2158-126",
-                        "CODEcouleur": "1RI",
-                        "couleur": "CHATAIGNE",
-                        "CODEtaille": "",
-                        "taille": "",
-                        "CODEABARRE": "1000006315589",
-                        "EAN13": "3555030176029",
-                        "code_fournisseur": "903060",
-                        "fournisseur": "LIBELLE_903060",
-                        "QUANTITEPROP": "20",
-                        "achat_euro": "30.5",
-                        "promo": {base: 0, promo: 0, code: ''},
-                        "remise_pied":0,
-                        "remise_ligne":0,
-                        "stock_DEPO":0,
-                        "frais_port": 5
-                      }
-                    }
-                  }
-                }
-            }
-        },
+    //     signature:{exist:false,link:'',file:''}
 
-        signature:{exist:false,link:'',file:''}
-
-    })
+    // })
     let repartEdited=ref([])
     function setRepart(){
        
@@ -1205,7 +1227,7 @@
     let duppliquerArticle=ref()
     
     let newColor=ref({code_couleur:'',couleur:''})
-    let noOrderGetted=ref(true)
+    let noOrderGetted=ref(false)
 
 
         
@@ -1950,6 +1972,7 @@
         });
     }
     async function getAchat (){
+        dialogSpin.value=true
         let url=    `https://my.edisac.com/api/getachat`
         // let url=    `http://localhost:8282/apimyedisac/getachat`
         let config = {
@@ -1962,20 +1985,20 @@
             if(response.data.success){
                 achat.value.articles=response.data.data
                 noOrderGetted.value=false
-            }
-            else{
+                itemsCommandesFourn.value=response.data.commandes
+                itemsCommandesFournFiltred.value=itemsCommandesFourn.value
+                filtreCommandesItems.value.saison=[...new Set(itemsCommandesFourn.value.map(commande => commande.saison))]
+                filtreCommandesItems.value.fournisseur=[...new Set(itemsCommandesFourn.value.map(commande => `${commande.code_fournisseur} - ${commande.fournisseur}`))]
+                filtreCommandesItems.value.marque=[...new Set(itemsCommandesFourn.value.map(commande => `${commande.code_marque} - ${commande.marque}`))]
+                let marquesItems=(commandes) => [...new Set( Object.values(commandes).flatMap(commande => Object.keys(commande)))]
+                if(marquesItems(achat.value.articles).length>0){
+                    getArticles(marquesItems(achat.value.articles))
+                }
+                dialogSpin.value=false
+            } else {
                 noOrderGetted.value=true
+                dialogSpin.value=false
             }
-            itemsCommandesFourn.value=response.data.commandes
-            itemsCommandesFournFiltred.value=itemsCommandesFourn.value
-            filtreCommandesItems.value.saison=[...new Set(itemsCommandesFourn.value.map(commande => commande.saison))]
-            filtreCommandesItems.value.fournisseur=[...new Set(itemsCommandesFourn.value.map(commande => `${commande.code_fournisseur} - ${commande.fournisseur}`))]
-            filtreCommandesItems.value.marque=[...new Set(itemsCommandesFourn.value.map(commande => `${commande.code_marque} - ${commande.marque}`))]
-            let marquesItems=(commandes) => [...new Set( Object.values(commandes).flatMap(commande => Object.keys(commande)))]
-            if(marquesItems(achat.value.articles).length>0){
-                getArticles(marquesItems(achat.value.articles))
-            }
-           
             
         })
         .catch((error) => {
@@ -2060,8 +2083,10 @@
     }
     let productData=ref(null)
     let storeOptions=ref(null)
+    let qteArticle=ref({})
     const getStatsReliquat = async (article) => {
         try {
+            qteArticle.value={...article,reference_y2:article.codearticle}
             const config = {
             method: 'get',
             maxBodyLength: Infinity,
@@ -2236,5 +2261,15 @@ background-color: orange;
   color: #6b7280;
   max-width: 300px;
   line-height: 1.5;
+}
+.loading-content {
+  background: white;
+  padding: 40px;
+  border-radius: 16px;
+  text-align: center;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+  
+  /* Permet les clics dans le contenu du loader */
+  pointer-events: auto !important;
 }
 </style>

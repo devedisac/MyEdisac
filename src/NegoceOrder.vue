@@ -53,7 +53,7 @@
                             link
                             style="font-size: 0.70rem;"
                             :title="item.title"
-                            @click="authentification.type='create_order';modelToDelete.item=item;getCommandeNegoce(item.numero,item.tiers,item.token);codeMarque=item.marque[0];getArticles(item.marque)">
+                            @click="authentification.type='create_order';modelToDelete.item=item;getCommandeNegoce(item.numero,item.tiers,item.token);codeMarque=item.marque[0];getArticles(item.marque);negocesCommandes=negocesCommandes.filter(el=>el.saison==item.saison)">
                             <template v-slot:append>
                                 <!-- v-if="['A','D'].find(el=>el==store.state.user.groupe)" -->
                                 <div class="d-flex align-center gap-2">
