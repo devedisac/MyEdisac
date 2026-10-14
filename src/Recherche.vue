@@ -340,6 +340,8 @@
             store.state.mode=''
             totalCodeArticles.value=response.data.totalCodeArticles
             store.commit('addArticles',response.data.articles) 
+            store.state.currentPage=1
+            store.state.itemsPerPage=100
             store.commit('setArticlesBackUp',JSON.parse(JSON.stringify(response.data.articles))) 
             store.commit('updateComponent',router.currentRoute.value.name)
             store.commit('updateWaiting')    
@@ -411,7 +413,6 @@
                 }
             }
         }
-        console.log(allRefs);
         
         await runWithConcurrency(allRefs, CONCURRENCY, async (reference) => {
             try {
@@ -441,7 +442,7 @@
      */
     async function runWithConcurrency(items, limit, worker) {
         const queue = [...items];
-        console.log(queue);
+        // console.log(queue);
         
         const runners = Array.from({ length: Math.min(limit, queue.length) }, async () => {
             
@@ -531,7 +532,7 @@
         }
     }
     async function refreshPriceTheme(reference, etablissement, date, subTypeMapLocal) {
-        console.log();
+        // console.log();
         
         const referenceCol = reference[Object.keys(reference)[0]];
         const themeCol=store.state.articles?.[referenceCol.code_marque]?.[referenceCol.code_theme]

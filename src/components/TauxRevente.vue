@@ -670,6 +670,43 @@ function convertToWarehousesArray(data) {
       };
     });
 }
+function convertToWarehousesArrayList(dataList) {
+  // Liste des entrepôts à extraire (clés des objets source)
+  const warehouseKeys = [
+    'mn01', 'li02', 'dk03', 'ft04', 'vx05', 'ro06', 'lo07', 'br08',
+    'ar09', 'oo10', 'en11', 'co18', 'np19', 'hb21', 'ge22', 'ca24', 'pr25',
+    'wedi', 'webe', 'wenl', 'wcam', 'woom', 'wetr', 'wamz', 'quantiteneg'
+  ];
+
+  // Accepte aussi un seul objet (compatibilité avec l'ancien appel)
+  const liste = Array.isArray(dataList) ? dataList : [dataList];
+
+  // Somme des quantités par magasin
+  const totaux = {};
+  for (const data of liste) {
+    if (!data) continue;
+    for (const key of warehouseKeys) {
+      if (data[key] === undefined || data[key] === null) continue;
+      totaux[key] = (totaux[key] || 0) + (parseInt(data[key], 10) || 0);
+    }
+  }
+
+  // Même format de retour qu'avant, dans l'ordre de warehouseKeys
+  return warehouseKeys
+    .filter(key => totaux[key] !== undefined) // présent dans au moins un objet
+    .map(key => {
+      const id = key.toUpperCase();
+      return {
+        id: id,
+        warehouses: [{
+          id: id,
+          quantities: {
+            frontOfficeSalesQuantity: totaux[key]
+          }
+        }]
+      };
+    });
+}
 // Fonction pour récupérer les données
 const fetchData = async () => {
   // console.log(saison);
@@ -705,7 +742,8 @@ const fetchData = async () => {
         // Grouper les données par code_article
         const groupedMap = {};
         
-        
+        salesbystore.value.stores=convertToWarehousesArrayList(apiData.data)
+        // console.log('salesbystore.value.stores',salesbystore.value);
         apiData.data.forEach(item => {
           const codeArticle = item.code_article;
           if (!groupedMap[codeArticle]) {

@@ -19,6 +19,7 @@ import Crosspoint from "@/components/Crosspoint.vue";
 import Statistiques from "@/components/Statistiques.vue";
 import Home from "@/components/Home.vue";
 import FripeReponse from "@/components/FripeReponse.vue";
+import SousFamillesEditor from "@/components/SousFamillesEditor.vue";
 import store from "@/store";
 
 const routes=[
@@ -43,6 +44,7 @@ const routes=[
   {path:'/crp' ,name: 'Table', component : Crosspoint},
   {path:'/friperesponse' ,name: 'FripeReponse', component : FripeReponse},
   {path:'/statistiques' ,name: 'Statistiques', component : Statistiques},
+  {path:'/classification' ,name: 'Classification', component : SousFamillesEditor},
   {path: '/:pathMatch(.*)*', name: 'NotFound', component: Login}
   ]
 

@@ -429,9 +429,11 @@ const tabs = computed(() => [
 ])
 
 // Computed properties
+
 const articlesCount = computed(() => {
   if (!fileContent.value) return 0
   const lines = fileContent.value.split('\n').filter(line => line.trim())
+
   return Math.max(0, lines.length - 1)
 })
 let marque=ref()
@@ -468,14 +470,23 @@ const handleFileUpload = (event) => {
     reader.readAsText(file)
   }
 }
+watch(fileContent,()=>{
+  if (fileContent.value){
+    const marqueFile = fileContent.value.split('\n')[1].split(';')[2].trim()
+    store.commit('addmarque',marqueFile)
+    filtreParams.value.code_marque=marqueFile
+    getArticles(marqueFile)
+  }
+  
+})
 watch(marque,()=>{
     store.commit('addmarque',marque.value)
 })
-async function getArticles(){
+async function getArticles(marque){
     isLoadingFrep.value = true
     let params=
     {   
-        marques:`{${filtreParams.value.code_marque.split(" - ").splice(0,1)}}`
+        marques:marque?`{${marque}}`:`{${filtreParams.value.code_marque.split(" - ").splice(0,1)}}`
     }
     let url=    `https://my.edisac.com/goapi/articlesdeep`
     let config = {
@@ -544,8 +555,7 @@ const verifyArticles = () => {
   qteDateLivraison(Frep.value)
   Frep.value=convertTabToStructuredJSON(Frep.value)
   store.commit('addArticlesFrep',Frep.value[store.state.marque])
-  //console.log('storeFripe',store.state.frep.articles);
-  //console.log('storeDates',store.state.dateLivraisons);  
+  console.log('storeFripe',store.state.frep.articles);  
 }
 let qteDateLivraison=(articles)=>{
       for( let date in store.state.dateLivraisons){
@@ -634,13 +644,61 @@ const findInFrep = (article) => {
               for( let art in Frep.value){
                 if (Frep.value[art].ean13_y2==ean13){
                   Frep.value[art][convertirDate(article.DATE_LIVRAISON)]={qte:Number(article.QTE_COMMANDE),export:false}
+                  Frep.value[art].repart=parseChaineVersObjet(article.REPARTITION)
+                
+                    Frep.value[art].code_paysorigine=getPaysOrigine(article.ORIGINEFAB)  || ''
+                    Frep.value[art].ean13_y2=article.EAN13 || ''
+                    Frep.value[art].collection=article.SAISON || ''
+                    Frep.value[art].achat_devise=article.PRIX_ACHAT_$ || article.PRIX_ACHAT_HT || ''
+                    Frep.value[art].achat_euro=article.PRIX_ACHAT_HT || ''
+                    Frep.value[art].remise_ligne=parseInt(article.REMISE_LIGNE) || 0
+                    Frep.value[art].remise_pied1=parseInt(article.REMISE_PIED1) || 0
+                    Frep.value[art].remise_pied2=parseInt(article.REMISE_PIED2) || 0
+                    Frep.value[art].vte_euro=article.PRIX_PUBLIC_TTC || ''
+                    Frep.value[art].prix_promo=article.PRIX_PROMO || ''
+                    Frep.value[art].type_promo= article.PRIX_PROMO!=0?'PBG':''
+                    Frep.value[art].vte_negoce=article.PRIX_NEGOCE || ''
+                    Frep.value[art].code_composition=getComposition(article.COMPOSITION) || ''
+                    Frep.value[art].dimension=article.DIMENSIONS_LxHxP || Frep.value[art].dimension
+                    Frep.value[art].poidsnet=article.POIDNET_Kg || Frep.value[art].poidsnet
+                    // code_rayon=article.CODE_RAYON || '',
+                    // code_famille=article.CODE_FAMILLE || '',
+                    // code_sousfamille=article.CODE_SOUS_FAMILLE || '',
+                    Frep.value[art].designation=article.DESIGNATION_FR || ''
+                    // calcprart=getTypeMarchandise(article.TYPE_MARCHANDISE) || ''
+                    Frep.value[art].designCompl=getDesignationCompl(article.CODE_RAYON,article.DESIGNATION_COMP) || {code:"",fr:"",en:"",nl:""}
+                    Frep.value[art].code_catdouanie=article.CATDOUANIE  || Frep.value[art].code_catdouanie
+                    Frep.value[art].statut='old'
                 }
               }
             }else{
               Frep.value.push({...frepData.value[codemarque][codeTheme][refFourn][cab],
                 [convertirDate(article.DATE_LIVRAISON)]:{qte:Number(article.QTE_COMMANDE),export:false},
                 repart:parseChaineVersObjet(article.REPARTITION),
-                STATUT:'old'
+                
+                code_paysorigine:getPaysOrigine(article.ORIGINEFAB)  || '',
+                ean13_y2:article.EAN13 || '',
+                collection:article.SAISON || '',
+                achat_devise:article.PRIX_ACHAT_$ || article.PRIX_ACHAT_HT || '',
+                achat_euro:article.PRIX_ACHAT_HT || '',
+                remise_ligne:parseInt(article.REMISE_LIGNE) || 0,
+                remise_pied1:parseInt(article.REMISE_PIED1) || 0,
+                remise_pied2:parseInt(article.REMISE_PIED2) || 0,
+                vte_euro:article.PRIX_PUBLIC_TTC || '',
+                prix_promo:article.PRIX_PROMO || '',
+                type_promo: article.PRIX_PROMO!=0?'PBG':'',
+                vte_negoce:article.PRIX_NEGOCE || '',
+                code_composition:getComposition(article.COMPOSITION) || '',
+                dimension:article.DIMENSIONS_LxHxP || frepData.value[codemarque][codeTheme][refFourn][cab].dimension,
+                poidsnet:article.POIDNET_Kg || frepData.value[codemarque][codeTheme][refFourn][cab].poidsnet,
+                // code_rayon:article.CODE_RAYON || '',
+                // code_famille:article.CODE_FAMILLE || '',
+                // code_sousfamille:article.CODE_SOUS_FAMILLE || '',
+                designation:article.DESIGNATION_FR || '',
+                // calcprart:getTypeMarchandise(article.TYPE_MARCHANDISE) || '',
+                designCompl:getDesignationCompl(article.CODE_RAYON,article.DESIGNATION_COMP) || {code:"",fr:"",en:"",nl:""},
+                code_catdouanie:article.CATDOUANIE  || '',
+                statut:'old'
               })
             }
             return{
@@ -703,31 +761,34 @@ const findInFrep = (article) => {
         couleur:article.LIB_COULEUR || '',
         taille:article.TAILLE_AD_INT || '',
         code_taille:article.TAILLE_FOURN || '',
-        code_paysorigine:article.ORIGINEFAB || '',
+        code_paysorigine:getPaysOrigine(article.ORIGINEFAB)  || '',
         ean13_y2:article.EAN13 || '',
-        POIDSNET:article.POIDNET_Kg || '',
+        dimension:article.DIMENSIONS_LxHxP || '',
+        poidsnet:article.POIDNET_Kg || '',
         collection:article.SAISON || '',
-        achat_euro:article.PRIX_ACHAT_$ || '',
+        achat_devise:article.PRIX_ACHAT_$ || article.PRIX_ACHAT_HT || '',
         achat_euro:article.PRIX_ACHAT_HT || '',
-        REMISE_LIGNE:article.REMISE_LIGNE || '',
-        REMISE_PIED1:article.REMISE_PIED1 || '',
-        REMISE_PIED2:article.REMISE_PIED2 || '',
+        remise_ligne:parseInt(article.REMISE_LIGNE) || 0,
+        remise_pied1:parseInt(article.REMISE_PIED1) || 0,
+        remise_pied2:parseInt(article.REMISE_PIED2) || 0,
         vte_euro:article.PRIX_PUBLIC_TTC || '',
-        type_promo: article.TYPE_PROMO  || '',
         prix_promo:article.PRIX_PROMO || '',
+        type_promo: article.PRIX_PROMO!=0?'PBG':'',
         vte_negoce:article.PRIX_NEGOCE || '',
-        code_composition:article.COMPOSITION || '',
+        code_composition:getComposition(article.COMPOSITION) || '',
         code_rayon:article.CODE_RAYON || '',
         code_famille:article.CODE_FAMILLE || '',
         code_sousfamille:article.CODE_SOUS_FAMILLE || '',
         designation:article.DESIGNATION_FR || '',
-        GA_COMPTAARTICLE:article.TYPE_MARCHANDISE || '',
+        calcprart:getTypeMarchandise(article.TYPE_MARCHANDISE) || '',
+        designCompl:getDesignationCompl(article.CODE_RAYON,article.DESIGNATION_COMP) || {code:"",fr:"",en:"",nl:""},
         code_pole:article.POLE || '',
         ref_fourn:article.NOM_PRODUIT || '',
         codebarre:newCAB.value,
         [convertirDate(article.DATE_LIVRAISON)]:{qte:Number(article.QTE_COMMANDE),export:false},
+        ga_comptaarticle:getFamilleCompta(article.CODE_FAMILLE) || '',
         code_catdouanie:article.CATDOUANIE  || '',
-        STATUT:'new'
+        statut:'new'
     })
   }
   
@@ -747,6 +808,96 @@ const findInFrep = (article) => {
     location: details[0],
     details: details.join(' | ')
   }
+}
+function supprimerCaracteresSpeciaux(texte, garderAccents = false) {
+  let s = String(texte ?? '')
+  let text=''
+  if (!garderAccents) s = s.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+  text=s.replace(garderAccents ? /[^\p{L}\p{N}]/gu : /[^A-Za-z0-9]/g, '').toLowerCase()
+  // console.log(text);
+  return text
+}
+function getTypeMarchandise(marchandise) {
+  const m = marchandise || ''
+
+  if (/\binternationale?\b/i.test(m)) return 'MIN'
+  if (/\bnationale?\b/i.test(m))      return 'MNA'
+  if (/\beurope\b/i.test(m))          return 'MEU'
+  if (/\bimage\b/i.test(m))           return 'IMG'
+  return 'MNA'
+}
+function getDesignationCompl(code_rayon,designation) {
+  let desigCompl={
+    code:'',
+    fr:'',
+    en:'',
+    nl:''
+  }
+  let regex = new RegExp(supprimerCaracteresSpeciaux(designation), 'gmi');
+  if(code_rayon){
+    store.state.designCompl[code_rayon].forEach(el=>{
+      if(regex.test(supprimerCaracteresSpeciaux(el.fr)) || regex.test(supprimerCaracteresSpeciaux(el.en))){
+        desigCompl= {
+          code:el.code,
+          fr:el.fr,
+          en:el.en ,
+          nl:el.nl
+        }
+        return desigCompl
+      }
+    })
+  }
+  return desigCompl
+}
+// console.log(store.state.countries);
+function getPaysOrigine(origine) {    
+  let code_origineFab =''
+  let regex = new RegExp(supprimerCaracteresSpeciaux(origine), 'gmi');
+  store.state.countries.forEach(el=>{
+    if(regex.test(supprimerCaracteresSpeciaux(el.libelle)) || regex.test(supprimerCaracteresSpeciaux(el.label))){
+      code_origineFab=el.code
+      return code_origineFab
+    }
+  })
+  return code_origineFab
+}
+function getFamilleCompta(code_famille){
+  let familleCompta=''
+  switch (code_famille){
+      case "D1" : familleCompta="EMB";
+          break;
+      case "D2" : familleCompta="PEN";
+          break;
+      case "D3" : familleCompta="FAD";
+          break;
+      case "D4" : familleCompta="REP";
+          break;
+      case "D5" : familleCompta="PUB";
+          break;
+      case "D6" : familleCompta="PKG";
+          break;
+      case "D7" : familleCompta="PTO";
+          break;
+      case "D8" : familleCompta="VET";
+      break;
+      default: familleCompta="MAR";
+  }
+  return familleCompta
+}
+function getComposition(composition) {
+  let compo =''
+  let regex = new RegExp(`^${composition}$` , 'gmi');
+  store.state.compositions.forEach(el=>{
+    if(supprimerCaracteresSpeciaux(composition,true)==supprimerCaracteresSpeciaux(el.libelle,true) 
+    ||  supprimerCaracteresSpeciaux(composition)==supprimerCaracteresSpeciaux(el.libelle)
+    || supprimerCaracteresSpeciaux(composition)==supprimerCaracteresSpeciaux(el.libelle,true)
+    || supprimerCaracteresSpeciaux(composition,true)==supprimerCaracteresSpeciaux(el.libelle)
+  ){
+      compo=el.code
+      return compo
+    }
+  })
+  return compo
 }
 function excelDateToYYYYMMDD(excelDate) {
   // Excel commence au 1er janvier 1900

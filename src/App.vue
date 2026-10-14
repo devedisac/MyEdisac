@@ -20,6 +20,7 @@
             <v-tab v-if="['A'].find(el=>el==store.state.user.groupe)" text="Importxt" value="Importxt" @click="goTo('/importxt')"></v-tab>
             <v-tab v-if="['A','B'].find(el=>el==store.state.user.groupe)" text="Achat" value="achat" @click="goTo('/achat')"></v-tab>
             <v-tab v-if="['A','B'].find(el=>el==store.state.user.groupe)" text="CRM" value="Stats" @click="goTo('/crm')"></v-tab>
+            <v-tab v-if="['A','B'].find(el=>el==store.state.user.groupe)" text="Classification" value="Classification" @click="goTo('/classification')"></v-tab>
             <!-- <v-tab v-if="['A'].find(el=>el==store.state.user.groupe)" text="Table" value="Table" @click="goTo('/table')"></v-tab> -->
           </v-tabs>
           <!-- <JsonToExcel></JsonToExcel> -->
@@ -41,6 +42,19 @@ import store from './store'
 import router from './router'
 import * as XLSX from 'xlsx';
 import LogoutButton from '@/components/LogoutButton.vue'
+import countries from 'i18n-iso-countries'
+import fr from 'i18n-iso-countries/langs/fr.json'
+import en from 'i18n-iso-countries/langs/en.json'
+
+countries.registerLocale(fr)
+countries.registerLocale(en)
+store.state.countries = Object.entries(countries.getNames('fr'))
+  .map(([code, libelle]) => ({
+    code: countries.alpha2ToAlpha3(code),
+    libelle,                              // nom français
+    label: countries.getName(code, 'en')  // nom anglais
+  }))
+  .sort((a, b) => a.libelle.localeCompare(b.libelle, 'fr'))
 let navBar=ref(false)
 // let groupe=ref(['A','',''])
 const handleBeforeLogout = async () => {
@@ -52,6 +66,7 @@ const handleAfterLogout = async () => {
   // console.log('Déconnecté avec succès')
   // Notification ou autre action
 }
+
 const goTo=(link)=>{
   store.commit('updateComponent',router.currentRoute.value.name)
   router.replace({ path: link }) 
@@ -227,8 +242,11 @@ const getArticles=()=>{
     };
     axios.request(config)
     .then((response) => {
-      store.commit('updateComposition',
-        response.data.values.map(el=>el=`${el.id} - ${el.description}`)
+      store.commit('updateComposition',response.data.values.map(el=>el=`${el.id} - ${el.description}`))
+      store.commit('updateCompositions',
+        response.data.values
+        .map(el => ({ code: el.id, libelle: el.description }))
+        .sort((a, b) => (a.libelle || '').localeCompare(b.libelle || '', 'fr', { sensitivity: 'base' }))
       )
     })
     .catch((error) => {

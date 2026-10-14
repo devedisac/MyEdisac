@@ -262,7 +262,6 @@ function updatePieData() {
     .sort((a, b) => Math.abs(b.total) - Math.abs(a.total));
   
   totalValue.value = items.reduce((sum, item) => sum + Math.abs(item.total), 0);
-  
   pieItems.value = items.map((item, index) => ({
     key: index + 1,
     title: item.storeId,

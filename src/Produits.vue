@@ -94,19 +94,19 @@
                     v-bind="activatorProps"
                     size="x-small"
                     icon="$vuetify"
-                  >{{ itemsPerPage }}
+                  >{{ store.state.itemsPerPage }}
                 </v-fab>
                 </template>
                 
                 <v-btn rounded="circle" 
                   v-for="(page,index) in [100, 200, 300, 400, 500]" :key="index"
-                  @click="itemsPerPage=page">{{ page }}
+                  @click="store.state.itemsPerPage=page">{{ page }}
                 </v-btn>
               </v-speed-dial>
             </v-col>
             <v-col cols="auto">
               <v-pagination style="margin-top: -10px;"
-                v-model="currentPage"
+                v-model="store.state.currentPage"
                 :length="totalPages"
                 :total-visible="7"
                 rounded="circle"
@@ -170,8 +170,8 @@ let filtreSpeedDial=ref(false)
 let cpt = ref(0)
 let importDialog = ref(false)
 // Variables de pagination
-let currentPage = ref(1)
-let itemsPerPage = ref(100)
+// let currentPage = ref(1)
+// let itemsPerPage = ref(100)
 const fabSpeedDial = ref({
   'promo': false,
   'stock': false,
@@ -249,9 +249,9 @@ const flattenedThemes = computed(() => {
 
 // Calculs de pagination
 const totalItems = computed(() => flattenedThemes.value.length)
-const totalPages = computed(() => Math.max(1, Math.ceil(totalItems.value / itemsPerPage.value)))
-const startIndex = computed(() => (currentPage.value - 1) * itemsPerPage.value)
-const endIndex = computed(() => Math.min(startIndex.value + itemsPerPage.value, totalItems.value))
+const totalPages = computed(() => Math.max(1, Math.ceil(totalItems.value / store.state.itemsPerPage)))
+const startIndex = computed(() => (store.state.currentPage - 1) * store.state.itemsPerPage)
+const endIndex = computed(() => Math.min(startIndex.value + store.state.itemsPerPage, totalItems.value))
 
 // Éléments paginés (reconstruit la structure originale)
 const paginatedArticles = computed(() => {

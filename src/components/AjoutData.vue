@@ -120,6 +120,7 @@ watch(
         { immediate: true }
 )
 async function getNewId(){
+  console.log(itemsData.value)
     if(props.typeDataToAdd.id=='2' && props.typeDataToAdd.tableId=='tableId'){
         
         dataToAdd.value.id=genererProchainId(itemsData.value)
@@ -127,7 +128,7 @@ async function getNewId(){
     }
     else{
         let id=1
-        while(itemsData.value.find(el=>el.id.replace(/\D/g, '')==id)){
+        while(itemsData.value.find(el=>el.id.toString().replace(/\D/g, '')==id)){
             id++
         }
         dataToAdd.value.id=id
