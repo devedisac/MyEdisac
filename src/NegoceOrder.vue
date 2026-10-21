@@ -29,14 +29,14 @@
                             </v-col>
                             <!-- :loading="loading" -->
                         </v-row>
-                        <v-row>
+                        <!-- <v-row>
                             <v-col>
                                 <div  class="input-group input-group-sm mb-3" >
                                     <button style="width: 50px;" @click="getCommandeNegoce(numneg,'test','test')" class="btn btn-outline-secondary" type="button" id="button-addon1">get</button>
                                     <input v-model="numneg"  class="form-control form-control-sm" type="text" >
                                 </div>
                             </v-col>
-                        </v-row>
+                        </v-row> -->
                     </v-expansion-panel-text>
                 </v-expansion-panel>
             </v-expansion-panels>
