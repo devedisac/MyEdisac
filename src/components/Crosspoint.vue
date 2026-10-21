@@ -338,6 +338,7 @@
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import axios from 'axios'
+import store from '@/store'
 import Chart from 'chart.js/auto'
 import ChartJSPluginDatalabels from 'chartjs-plugin-datalabels'
 
@@ -494,6 +495,10 @@ const getCrosspoint = async (etab) => {
   try {
     const config = {
       method: 'get',
+      headers: { 
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${store.state.user.token}`   // ⬅️ Ajout du token
+      },
       url: url
     }
     
@@ -843,7 +848,6 @@ const showSnackbar = (message, color) => {
 
 import { useRoute, onBeforeRouteUpdate } from 'vue-router'
 const route = useRoute()
-import store from '@/store'
 import router from '@/router'
 
 let etab = ref([])

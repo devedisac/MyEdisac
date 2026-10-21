@@ -573,6 +573,10 @@
     // console.log(url)
     let config = {
     method: 'get',
+    headers: { 
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${store.state.user.token}`   // ⬅️ Ajout du token
+    },
     url: url
     };
     return   axios.request(config)
@@ -591,7 +595,8 @@
     maxBodyLength: Infinity,
     url: 'https://my.edisac.com/api/getID',
     headers: { 
-        'Content-Type': 'application/json'
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${store.state.user.token}`   // ⬅️ Ajout du token
     },
     data : data
     }
@@ -615,7 +620,8 @@
     maxBodyLength: Infinity,
     url: 'https://my.edisac.com/api/getArticle',
     headers: { 
-        'Content-Type': 'application/json'
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${store.state.user.token}`   // ⬅️ Ajout du token
     },
     data : data
     }
@@ -639,6 +645,10 @@
     // console.log(url)
     let config = {
     method: 'get',
+    headers: { 
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${store.state.user.token}`   // ⬅️ Ajout du token
+    },
     url: url
     };
     return   axios.request(config)
@@ -658,7 +668,8 @@
     maxBodyLength: Infinity,
     url: 'https://my.edisac.com/api/cab',
     headers: { 
-        'Content-Type': 'application/json'
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${store.state.user.token}`   // ⬅️ Ajout du token
     },
     data : data
     }

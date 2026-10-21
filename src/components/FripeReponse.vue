@@ -83,6 +83,10 @@
         try {
             const config = {
             method: 'post',
+            headers: { 
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${store.state.user.token}`   // ⬅️ Ajout du token
+            },
             url: url,
             data: donnes
             }

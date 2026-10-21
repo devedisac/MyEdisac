@@ -155,9 +155,10 @@ const props= defineProps({
       let config = {
       method: 'post',
       maxBodyLength: Infinity,
-      url: 'http://172.16.1.10:8282https://my.edisac.com/api/deletepromo',
+      url: 'https://my.edisac.com/api/deletepromo',
       headers: { 
-          'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${store.state.user.token}`   // ⬅️ Ajout du token
       },
       data : data
       }

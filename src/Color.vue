@@ -188,7 +188,7 @@
     import BonTransfertPopup from './components/Transfert.vue'
     import Repartition from './components/Repartition.vue'
     import InfosQuantities from './components/InfosQuantities.vue'
-import Transfert from './components/Transfert.vue'
+    import Transfert from './components/Transfert.vue'
     const props= defineProps({
         article :   Object,
         col     :   Object,
@@ -296,7 +296,8 @@ import Transfert from './components/Transfert.vue'
       maxBodyLength: Infinity,
       url: 'https://my.edisac.com/api/deletepromo',
       headers: { 
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${store.state.user.token}`   // ⬅️ Ajout du token
       },
       data : data
       }
@@ -429,7 +430,8 @@ import Transfert from './components/Transfert.vue'
         url: 'https://my.edisac.com/api/articles',
         // url: 'http://localhost:8282/apimyedisac/articles',
         headers: { 
-            'Content-Type': 'application/json'
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${store.state.user.token}`   // ⬅️ Ajout du token
         },
         data : data
         }

@@ -10,6 +10,7 @@
 </template>
 <script setup>
 //   import { computed } from 'vue'
+import store from '@/store'
 import { reactive, onMounted, ref, computed, watch, toRaw, onUnmounted } from 'vue'
 import axios from 'axios'
   const headers = [
@@ -99,6 +100,10 @@ import axios from 'axios'
   let url = `https://my.edisac.com/api/statistics/${type}`
   let config = {
     method: 'get',
+    headers: { 
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${store.state.user.token}`   // ⬅️ Ajout du token
+    },
     url: url,
     params: params
   }

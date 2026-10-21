@@ -303,7 +303,8 @@ let editDialog=ref(false)
     maxBodyLength: Infinity,
     url: 'https://my.edisac.com/api/recordsfripe',
     headers: { 
-        'Content-Type': 'application/json'
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${store.state.user.token}`   // ⬅️ Ajout du token
     },
     data : data
     }
@@ -343,7 +344,8 @@ let editDialog=ref(false)
     maxBodyLength: Infinity,
     url: 'https://my.edisac.com/api/exportreception',
     headers: { 
-        'Content-Type': 'application/json'
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${store.state.user.token}`   // ⬅️ Ajout du token
     },
     data : data
     }
@@ -359,8 +361,12 @@ let editDialog=ref(false)
  function getNumBon(){  
     let url=    `https://my.edisac.com/api/numbon`
     let config = {
-    method: 'get',
-    url: url
+      method: 'get',
+      url: url,
+      headers: { 
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${store.state.user.token}`   // ⬅️ Ajout du token
+      },
     };
     return   axios.request(config)
     .then((response) => {
@@ -381,7 +387,8 @@ let editDialog=ref(false)
     maxBodyLength: Infinity,
     url: 'https://my.edisac.com/api/numbon',
     headers: { 
-        'Content-Type': 'application/json'
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${store.state.user.token}`   // ⬅️ Ajout du token
     },
     data : data
     }
@@ -399,6 +406,10 @@ let editDialog=ref(false)
     let config = {
     method: 'get',
     url: url,
+    headers: { 
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${store.state.user.token}`   // ⬅️ Ajout du token
+    },
     params:{numrec:singleRec.value}
     };
     return   axios.request(config)
@@ -424,7 +435,8 @@ let editDialog=ref(false)
     maxBodyLength: Infinity,
     url: 'https://my.edisac.com/api/getArticle',
     headers: { 
-        'Content-Type': 'application/json'
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${store.state.user.token}`   // ⬅️ Ajout du token
     },
     data : data
     }

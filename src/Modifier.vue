@@ -283,7 +283,8 @@
         maxBodyLength: Infinity,
         url: 'https://my.edisac.com/api/getArticle',
         headers: { 
-            'Content-Type': 'application/json'
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${store.state.user.token}`   // ⬅️ Ajout du token
         },
         data : data
         }

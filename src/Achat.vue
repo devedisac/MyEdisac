@@ -1755,6 +1755,10 @@
         let url=    `https://my.edisac.com/goapi/articlesdeep`
         let config = {
         method: 'get',
+        headers: { 
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${store.state.user.token}`   // ⬅️ Ajout du token
+        },
         url: url,
         params:params
         };
@@ -1783,6 +1787,10 @@
         let url=    `https://my.edisac.com/api/colors`
         let config = {
         method: 'get',
+        headers: { 
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${store.state.user.token}`   // ⬅️ Ajout du token
+        },
         url: url,
         };
         return   axios.request(config)
@@ -1857,6 +1865,10 @@
         let url=    `https://my.edisac.com/api/fournisseur`
         let config = {
         method: 'get',
+        headers: { 
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${store.state.user.token}`   // ⬅️ Ajout du token
+        },
         url: url,
         params:{refInterne:refInterne}
         };
@@ -1907,6 +1919,10 @@
         let url=    `https://my.edisac.com/api/fournisseur`
         let config = {
             method: 'get',
+            headers: { 
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${store.state.user.token}`   // ⬅️ Ajout du token
+            },
             url: url
         };
         return   axios.request(config)
@@ -1934,6 +1950,10 @@
         }
         let config = {
         method: 'get',
+        headers: { 
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${store.state.user.token}`   // ⬅️ Ajout du token
+        },
         url: url,
         params:params
         };
@@ -1977,6 +1997,10 @@
         // let url=    `http://localhost:8282/apimyedisac/getachat`
         let config = {
         method: 'get',
+        headers: { 
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${store.state.user.token}`   // ⬅️ Ajout du token
+        },
         url: url,
         };
         return   axios.request(config)
@@ -2014,7 +2038,8 @@
         maxBodyLength: Infinity,
         url: 'https://my.edisac.com/api/getachat',
         headers: { 
-            'Content-Type': 'application/json'
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${store.state.user.token}`   // ⬅️ Ajout du token
         },
         data : data
         }
@@ -2039,7 +2064,8 @@
         maxBodyLength: Infinity,
         url: 'https://my.edisac.com/api/achatarticles',
         headers: { 
-            'Content-Type': 'application/json'
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${store.state.user.token}`   // ⬅️ Ajout du token
         },
         data : data
         }

@@ -1982,6 +1982,10 @@ async function getStatsTiers(type,tiers){
         let config = {
             method: 'post',
             url: url,
+            headers: { 
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${store.state.user.token}`   // ⬅️ Ajout du token
+            },
             data:filtreSingleParams.value
         }
         
@@ -2067,6 +2071,10 @@ async function getClients(code_tiers){
     let config = {
     method: 'get',
     url: url,
+    headers: { 
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${store.state.user.token}`   // ⬅️ Ajout du token
+    },
     params : {
         tiers:code_tiers
     }
@@ -2112,6 +2120,10 @@ async function getStatsFiltres(typeStats,type){
   let config = {
     method: 'get',
     url: url,
+    headers: { 
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${store.state.user.token}`   // ⬅️ Ajout du token
+    },
     params: params
   }
   
@@ -2134,6 +2146,10 @@ async function exportClient(){
 //   let url = `https://my.edisac.com/api/statistics/${type}?page=${page},statsToGet=${statsToGet.value}`
   let config = {
     method: 'post',
+    headers: { 
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${store.state.user.token}`   // ⬅️ Ajout du token
+    },
     url: url,
     data: tiers.value
   }

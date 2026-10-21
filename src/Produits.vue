@@ -306,7 +306,8 @@ async function importExport() {
     url: 'https://my.edisac.com/api/scheduledTasksY2',
     // url: 'http://localhost:8282/apimyedisac/scheduledTasksY2',
     headers: { 
-      'Content-Type': 'application/json'
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${store.state.user.token}`   // ⬅️ Ajout du token
     },
     data: {
       first: 2265,
@@ -543,7 +544,8 @@ async function exportPromo(){
     maxBodyLength: Infinity,
     url: 'https://my.edisac.com/api/articles',
     headers: { 
-        'Content-Type': 'application/json'
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${store.state.user.token}`   // ⬅️ Ajout du token
     },
     data : data
     }

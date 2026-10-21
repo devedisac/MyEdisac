@@ -242,6 +242,7 @@
 <script setup>
 import { ref, reactive, computed, watch, onMounted } from 'vue'
 import axios from 'axios'
+import store from '@/store'
 // Données d'exemple
 let sampleData = ref([
   { region: 'Nord', produit: 'Ordinateur', mois: 'Janvier', ventes: 50000, quantite: 50 },

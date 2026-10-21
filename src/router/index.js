@@ -19,11 +19,12 @@ import Crosspoint from "@/components/Crosspoint.vue";
 import Statistiques from "@/components/Statistiques.vue";
 import Home from "@/components/Home.vue";
 import FripeReponse from "@/components/FripeReponse.vue";
+import FripeResponsePrime from "@/components/FripeResponsePrime.vue";
 import SousFamillesEditor from "@/components/SousFamillesEditor.vue";
+import UsersManager from "@/components/UsersManager.vue";
 import store from "@/store";
 
 const routes=[
-  
   {path:'/' , name: 'login',component : Login},
   {path:'/home' , name: 'home',component : Home},
   {path:'/login' , name: 'login1',component : Login},
@@ -43,10 +44,12 @@ const routes=[
   {path:'/table' ,name: 'Table', component : VirtualTable},
   {path:'/crp' ,name: 'Table', component : Crosspoint},
   {path:'/friperesponse' ,name: 'FripeReponse', component : FripeReponse},
+  {path:'/friperesponseprime' ,name: 'FripeResponsePrime', component : FripeResponsePrime},
   {path:'/statistiques' ,name: 'Statistiques', component : Statistiques},
   {path:'/classification' ,name: 'Classification', component : SousFamillesEditor},
+  {path:'/users' ,name: 'Utilisateurs', component : UsersManager},
   {path: '/:pathMatch(.*)*', name: 'NotFound', component: Login}
-  ]
+]
 
 
 const router=createRouter({

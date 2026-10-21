@@ -284,7 +284,7 @@
 
 <script setup>
 import { ref, reactive, computed, onMounted } from 'vue'
-
+import store from '@/store'
 // État du composant
 const email = reactive({
   to: '',
@@ -405,6 +405,10 @@ const sendEmail = async () => {
     // Ici, vous appelleriez votre API d'envoi d'email
     const response = await fetch('https://my.edisac.com/api/send-email', {
       method: 'POST',
+      headers: { 
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${store.state.user.token}`   // ⬅️ Ajout du token
+      },
       body: formData
     })
 

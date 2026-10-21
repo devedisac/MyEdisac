@@ -634,7 +634,8 @@ async  function validerArticles(){
     maxBodyLength: Infinity,
     url: 'https://my.edisac.com/api/recordsfripe',
     headers: { 
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${store.state.user.token}`   // ⬅️ Ajout du token
     },
     data : data
     }
@@ -663,8 +664,12 @@ async  function validerArticles(){
         // console.log(url);
         
         let config = {
-        method: 'get',
-        url: url
+            method: 'get',
+            url: url,
+            headers: { 
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${store.state.user.token}`   // ⬅️ Ajout du token
+            },
         };
         return   axios.request(config)
         .then((response) => {
@@ -691,7 +696,8 @@ async  function validerArticles(){
         maxBodyLength: Infinity,
         url: 'https://my.edisac.com/api/upload',
         headers: { 
-            'Content-Type': 'application/json'
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${store.state.user.token}`   // ⬅️ Ajout du token
         },
         data : data
         }
@@ -713,7 +719,8 @@ async  function validerArticles(){
         maxBodyLength: Infinity,
         url: 'https://my.edisac.com/api/uploadphotos',
         headers: { 
-            'Content-Type': 'multipart/form-data'
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${store.state.user.token}`   // ⬅️ Ajout du token
         },
         data:formData 
         }
@@ -735,6 +742,10 @@ async  function validerArticles(){
     let config = {
     method: 'get',
     url: url,
+    headers: { 
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${store.state.user.token}`   // ⬅️ Ajout du token
+    },
     params:{finished:'false',inprogress:'true',magasin:magasin.value}
     };
     return   axios.request(config)
@@ -776,7 +787,8 @@ async function addClient(){
     maxBodyLength: Infinity,
     url: 'https://my.edisac.com/api/client',
     headers: { 
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${store.state.user.token}`   // ⬅️ Ajout du token
     },
     data : data
     }
@@ -829,7 +841,11 @@ async function getNumBon(){
     let url=    `https://my.edisac.com/api/numbon`
     let config = {
     method: 'get',
-    url: url
+    url: url,
+    headers: { 
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${store.state.user.token}`   // ⬅️ Ajout du token
+    },
     };
     return   axios.request(config)
     .then((response) => {
@@ -850,7 +866,8 @@ async function getPhotos(el){
     maxBodyLength: Infinity,
     url: 'https://my.edisac.com/api/getphoto',
     headers: { 
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${store.state.user.token}`   // ⬅️ Ajout du token
     },
     params : {photo:el}
     }

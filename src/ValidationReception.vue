@@ -687,6 +687,10 @@ async function getReceptions(){
     let url=    `https://my.edisac.com/api/receptions`
     let config = {
     method: 'get',
+    headers: { 
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${store.state.user.token}`   // ⬅️ Ajout du token
+    },
     url: url,
     params:{finished:finished.value,inprogress:inProgress.value,attente:attente.value,accepted:accepted.value,denied:denied.value}
     };
@@ -716,7 +720,8 @@ async function verifierEmail(email) {
     maxBodyLength: Infinity,
     url: 'https://my.edisac.com/api/verify-email',
     headers: { 
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${store.state.user.token}`   // ⬅️ Ajout du token
     },
     data : data
     
@@ -856,7 +861,8 @@ async  function getPhotos (el){
     maxBodyLength: Infinity,
     url: 'https://my.edisac.com/api/getphoto',
     headers: { 
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${store.state.user.token}`   // ⬅️ Ajout du token
     },
     params : {photo:el}
     }
@@ -882,7 +888,8 @@ async  function validerReception(debloquer){
     maxBodyLength: Infinity,
     url: 'https://my.edisac.com/api/recordsfripe',
     headers: { 
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${store.state.user.token}`   // ⬅️ Ajout du token
     },
     data : data
     }
@@ -903,7 +910,8 @@ async  function validerReception(debloquer){
     maxBodyLength: Infinity,
     url: 'https://my.edisac.com/api/resendemail',
     headers: { 
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${store.state.user.token}`   // ⬅️ Ajout du token
     },
     data : data
     }

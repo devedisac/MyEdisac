@@ -75,6 +75,10 @@ const getArticles=()=>{
   // store.commit('updateWaiting')  
     let config = {
     method: 'get',
+    headers: { 
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${store.state.user.token}`   // ⬅️ Ajout du token
+    },
     url: 'https://my.edisac.com/api/theme'
     };
     return   axios.request(config)
@@ -112,6 +116,10 @@ const getArticles=()=>{
         let themes=[]
         let config = {
         method: 'get',
+        headers: { 
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${store.state.user.token}`   // ⬅️ Ajout du token
+        },
         url: 'https://my.edisac.com/api/recherche'
         };
         return   axios.request(config)
@@ -138,6 +146,10 @@ const getArticles=()=>{
       let sousFamilles=[]
         let config = {
         method: 'get',
+        headers: { 
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${store.state.user.token}`   // ⬅️ Ajout du token
+        },
         url: 'https://my.edisac.com/api/classification'
         };
         return   axios.request(config)
@@ -162,6 +174,10 @@ const getArticles=()=>{
     async function getClassifications () {
         let config = {
         method: 'get',
+        headers: { 
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${store.state.user.token}`   // ⬅️ Ajout du token
+        },
         url: 'https://my.edisac.com/api/classifications'
         };
         return   axios.request(config)
@@ -216,6 +232,10 @@ const getArticles=()=>{
     method: 'post',
     maxBodyLength: Infinity,
     url: 'https://my.edisac.com/api/getID',
+    headers: { 
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${store.state.user.token}`   // ⬅️ Ajout du token
+    },
     headers: { 
         'Content-Type': 'application/json'
     },

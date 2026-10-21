@@ -262,7 +262,7 @@
                         </thead>
                     </table>
                 </div>
-                <div  v-for="(theme,codetheme) in store.state.frep.articles"  :key="codeTheme">
+                <div  v-for="(theme,codetheme) in store.state.frep.articles"  :key="codetheme">
                     <div style="min-width: 1200px;">
                         <table>
                             <tbody>
@@ -276,10 +276,10 @@
                                     <th width="100" style="background-color:#FFF4D7">Total HT marque :</th>
                                     <th width="200" style="background-color:#FFF4D7">{{totaux.themes[codetheme].totalht.toFixed(2)}} €</th>
                                     <th width="100" style="background-color:#FFF4D7">Total HT Remisé marque :</th>
-                                    <th width="200" style="background-color:#FFF4D7">{{totaleTheme(theme).totalhtremise}} €</th>  
+                                    <th width="200" style="background-color:#FFF4D7">{{totaux.themes[codetheme].totalhtremise.toFixed(2)}} €</th>  
                                 </tr>
                                 <tr>
-                                    <th width="100" style="background-color:#FFF4D7"><span><v-icon class="iconAdd" icon="mdi-plus" @click="dialogAjout=true;selectArticle(getLibelleFournisseur(theme,2))"></v-icon></span>{{getLibelleFournisseur(theme,2).theme}} : {{totaleTheme(theme).qte}} </th>
+                                    <th width="100" style="background-color:#FFF4D7"><span><v-icon class="iconAdd" icon="mdi-plus" @click="dialogAjout=true;selectArticle(getLibelleFournisseur(theme,2))"></v-icon></span>{{getLibelleFournisseur(theme,2).theme}} : {{totaux.themes[codetheme].qte}} </th>
                                     <th width="100" style="background-color:#FFF4D7">{{ totaux.themes[codetheme].totalht.toFixed(2) }} €</th>
                                     <th width="100" style="background-color:#FFF4D7">{{ totaux.themes[codetheme].totalht.toFixed(2) }} €</th>
                                     <th width="100" style="background-color:#FFF4D7"></th>
@@ -297,7 +297,7 @@
                         
                     </div>
                 
-                    <div  v-for="(refs, codeRef) in theme"  :key="codeRef">
+                    <div  v-for="(refs, codeRef) in theme"  :key="codeRef" class="bloc-ref">
                         <table  style="min-width: 1200px;max-width: 1200px;">
                             <tbody style="border: 0.1em  solid;">
                                 <tr>
@@ -394,7 +394,7 @@
                                     <th  style="max-width: 70px; overflow: hidden ;border: 0.1em  solid;background-color:#DDE2ED;">
                                         <select style="width: 100%; text-align: center; text-align-last: center;; overflow: hidden ;text-overflow: ellipsis; white-space: nowrap;"
                                             v-model="ref0(refs).code_paysorigine"
-                                            @focus="paysOuvert = ref0(refs).reference_y2"
+                                            @focus="paysOuvert = ref0(refs).reference_y2" 
                                             @change="setInfoArticles('code_paysorigine',ref0(refs),$event.target.value)">
                                             <option v-for="pays in store.state.countries" :value="pays.code">{{ pays.libelle }}</option>
                                            
@@ -448,7 +448,7 @@
                                         </select>
                                     </th>
                                     <th v-for="date in store.state.dateLivraisons" :key="date" style="border: 0.1em  solid;background-color:#B0C4E9;" width="40">{{totaux.refs[codeRef].parDate[date]}}</th>
-                                    <th width="50" style="border: 0.1em  solid;background-color:#B0C4E9;">{{totaux.refs[codeRef].parDate[date]}}</th>
+                                    <th width="50" style="border: 0.1em  solid;background-color:#B0C4E9;">{{totaux.refs[codeRef].qte}}</th>
                                     <td width="70" style="border: 0.1em  solid;background-color:#B0C4E9;"><input size="6" v-model="ref0(refs).achat_devise" @change="setPrices('achat_devise',ref0(refs),ref0(refs).achat_devise)"><span >{{ getdevise(devise)  }}</span></td>
                                     <td width="70" style="border: 0.1em  solid;background-color:#B0C4E9;"><input size="6" v-model="ref0(refs).achat_euro" @change="setPrices('achat_euro',ref0(refs),ref0(refs).achat_euro)"><span >€</span></td>
                                     <td width="70" style="border: 0.1em  solid;background-color:#B0C4E9;"><input size="6" v-model="ref0(refs).remise_ligne" @change="setPrices('remise_ligne',ref0(refs),ref0(refs).remise_ligne)"><span >%</span></td>
@@ -2641,6 +2641,10 @@
         let config = {
         method: 'get',
         url: url,
+        headers: { 
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${store.state.user.token}`   // ⬅️ Ajout du token
+        },
         params:params
         };
         return   axios.request(config)
@@ -2673,6 +2677,10 @@
         let url=    `https://my.edisac.com/goapi/articlesdeep`
         let config = {
             method: 'get',
+            headers: { 
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${store.state.user.token}`   // ⬅️ Ajout du token
+            },
             url: url,
             params:params
         };
@@ -2714,7 +2722,8 @@
             maxBodyLength: Infinity,
             url: 'https://my.edisac.com/api/upload',
             headers: { 
-                'Content-Type': 'application/json'
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${store.state.user.token}`   // ⬅️ Ajout du token
             },
             data : data
             }
@@ -2734,6 +2743,10 @@
         let url=    `https://my.edisac.com/api/frep`
         let config = {
         method: 'get',
+        headers: { 
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${store.state.user.token}`   // ⬅️ Ajout du token
+        },
         url: url,
         params:{numero:numnegtoget}
         };
@@ -2756,6 +2769,10 @@
         let url=    `https://my.edisac.com/api/colors`
         let config = {
         method: 'get',
+        headers: { 
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${store.state.user.token}`   // ⬅️ Ajout du token
+        },
         url: url,
         };
         return   axios.request(config)
@@ -2773,6 +2790,10 @@
         let url=    `https://my.edisac.com/api/classificationfripe`
         let config = {
         method: 'get',
+        headers: { 
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${store.state.user.token}`   // ⬅️ Ajout du token
+        },
         url: url,
         };
         return   axios.request(config)
@@ -2792,9 +2813,10 @@
         let config = {
             method: 'post',
             maxBodyLength: Infinity,
-            url: 'http://localhost:8282/apimyedisac/freparticles',
+            url: 'https://my.edisac.com/api/freparticles',
             headers: { 
-                'Content-Type': 'application/json'
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${store.state.user.token}`   // ⬅️ Ajout du token
             },
             data : data
         }
@@ -2832,6 +2854,10 @@
     
 </script>
 <style>
+.bloc-ref {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 250px; /* hauteur approximative d'une référence */
+}
 .v-expansion-panel-title{
    height: 10px; 
 }

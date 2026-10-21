@@ -407,7 +407,7 @@
 <script setup>
 import { ref, computed, onMounted, watch } from 'vue';
 import axios from 'axios';
-
+import store from '@/store'
 // Props
 const props = defineProps({
   p_saison: {
@@ -618,7 +618,11 @@ const fetchSaisons = async () => {
       params: {
         p_code_article: props.p_code_article.substring(0,12),
         p_codeabarre: props.p_codeabarre?props.p_codeabarre:null
-      }
+      },
+      headers: { 
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${store.state.user.token}`   // ⬅️ Ajout du token
+      },
       
     });
     // 
@@ -721,7 +725,11 @@ const fetchData = async () => {
         p_saison: saison.value,
         p_code_article: props.p_code_article.substring(0,12),
         p_codeabarre: props.p_codeabarre?props.p_codeabarre:null
-      }
+      },
+      headers: { 
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${store.state.user.token}`   // ⬅️ Ajout du token
+      },
       
     });
     // 

@@ -479,7 +479,8 @@
       maxBodyLength: Infinity,
       url: 'https://my.edisac.com/api/photos_article_fripe',
       headers: { 
-          'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${store.state.user.token}`   // ⬅️ Ajout du token
       },
       params : {codebarre:props.references[Object.keys(props.references)[0]].codebarre}
     }
@@ -672,7 +673,8 @@
     url: 'https://my.edisac.com/api/articles',
     // url: 'http://localhost:8282/apimyedisac/articles',
     headers: { 
-        'Content-Type': 'application/json'
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${store.state.user.token}`   // ⬅️ Ajout du token
     },
     data : data
     }
@@ -749,7 +751,8 @@
     maxBodyLength: Infinity,
     url: 'https://my.edisac.com/api/deletepromo',
     headers: { 
-      'Content-Type': 'application/json'
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${store.state.user.token}`   // ⬅️ Ajout du token
     },
     data : data
     }

@@ -446,6 +446,7 @@
 import { ref, computed, onMounted, watch, onUpdated } from 'vue'
 import Chart from 'chart.js/auto'
 import axios from 'axios'
+import store from '@/store'
 // Références pour les canvas des graphiques
 const barChartCanvas = ref(null)
 const pieChartCanvas = ref(null)
@@ -763,7 +764,7 @@ const fetchData = async (type,etablissement) => {
         etablissement : etablissement
       }
   }
-  console.log(params);
+  // console.log(params);
   
   try {
     // Simulation d'appel API
@@ -771,7 +772,11 @@ const fetchData = async (type,etablissement) => {
     const config = {
       method: 'get',
       url: url,
-      params:params
+      params:params,
+      headers: { 
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${store.state.user.token}`   // ⬅️ Ajout du token
+      },
     }
     
     const response = await axios.request(config)
@@ -1013,7 +1018,6 @@ const initCharts = () => {
 }
 let etab=ref()
 let type=ref()
-import store from '@/store'
 import { useRoute, onBeforeRouteUpdate } from 'vue-router'
 const route = useRoute()
 const loadParams = () => {

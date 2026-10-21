@@ -331,6 +331,10 @@
         
         let config = {
         method : 'get',
+        headers: { 
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${store.state.user.token}`   // ⬅️ Ajout du token
+        },
         url : url,
         params : params
         };

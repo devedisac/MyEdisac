@@ -727,6 +727,10 @@ async function getArticles(){
         let config = {
         method: 'get',
         url: url,
+        headers: { 
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${store.state.user.token}`   // ⬅️ Ajout du token
+        },
         params:params
         };
         return   axios.request(config)

@@ -99,7 +99,8 @@ async  function getPhoto (el){
     maxBodyLength: Infinity,
     url: 'https://my.edisac.com/api/getphoto',
     headers: { 
-        'Content-Type': 'application/json'
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${store.state.user.token}`   // ⬅️ Ajout du token
     },
     params : {photo:el}
     }
