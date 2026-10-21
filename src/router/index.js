@@ -31,7 +31,7 @@ const routes=[
   {path:'/edisac' ,name: 'produits', component : Produits},
   {path:'/fripe' , name: 'fripe',component : Fripe},
   {path:'/negoce' , name: 'negoce',component : Negoce},
-  {path:'/negoce/:id/:num/:token' , name: 'negoceid', component: Negoce, props: true},
+  {path:'/negoce/:token' , name: 'negoceid', component: Negoce, props: true},
   {path:'/frep' , name: 'frep',component : Frep},
   {path:'/import' , name: 'import',component : ImportExcel},
   {path:'/importxt' , name: 'importxt',component : ImportText},

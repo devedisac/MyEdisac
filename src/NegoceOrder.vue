@@ -1447,24 +1447,20 @@
         token: String,
     })
     const loadParams = () => {
-        // console.log(route.params);
-        if(route.params.id&&route.params.num){
+        console.log(route.params)
+        if(route.params&&route.params.token){
             try {
-                id.value = route.params.id
-                num.value = route.params.num
+                
                 token.value = route.params.token
                 currentUrl.value = window.location.href
                 
-                // console.log('Params reçus:', { id: id.value, num: num.value, token:token.value })
-                // if(router.currentRoute.value.params.id&&router.currentRoute.value.params.num){
                 store.commit('addUser',{groupe:'N'})
                 getCommandeNegoce (token.value)
                 // }
-                if (!id.value || !num.value || !token.value) {
+                if (!token.value) {
                     error.value = 'Paramètres manquants'
-                }
-                else{
-                    router.replace({ path: '/login' })
+                }else{
+                    // router.replace({ path: '/login' })
                     return
                 }
             } catch (err) {
@@ -3514,13 +3510,15 @@
         loadParams()
     })
     onMounted(()=>{
-        getArticles(['731'])
         loadParams()
-        getClients()
-        getAgents()
-        // NegoceModeles()
-        getNegoceModeles()
-        getCommandesNegoces()
+        if(store.state.user.groupe!='N'){
+            // getArticles(['731'])
+            getClients()
+            getAgents()
+            getNegoceModeles()
+            getCommandesNegoces()
+        }
+       
         // getCommercial()
     })
     
