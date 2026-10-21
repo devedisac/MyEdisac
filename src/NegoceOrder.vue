@@ -55,11 +55,7 @@
                             :title="item.title"
                             @click="authentification.type='create_order';
                             model.item=item;
-                            getCommandeNegoce(item.token);
-                            codeMarque=item.code_marque;
-                            filtreCommandes(item);
-                            // console.log(item);
-                            getArticles(Array.of(item.code_marque))"
+                            getModeleCommande(item);"
                             >
                             <template v-slot:append>
                                 <!-- v-if="['A','D'].find(el=>el==store.state.user.groupe)" -->
@@ -1467,10 +1463,10 @@
                 if (!id.value || !num.value || !token.value) {
                     error.value = 'Paramètres manquants'
                 }
-                // else{
-                //     router.replace({ path: '/login' })
-                //     return
-                // }
+                else{
+                    router.replace({ path: '/login' })
+                    return
+                }
             } catch (err) {
                 error.value = err.message
             }
@@ -1652,7 +1648,7 @@
             // negoce.value.numero = null
             // negoce.value.file = null
             negoce.value.fournisseur = { ...negoce.value.fournisseur, codeClient: null, nomClient: null }
-            negoce.value.client = clientVide()
+            negoce.value.client = clientVide(negoce.value.client.dateLivraison)
         }else{
             negoce.value.fournisseur.codeClient
             negoce.value.fournisseur.nomClient
@@ -2759,10 +2755,10 @@
             newModele.value.dialog=true
         }
     }
-    const clientVide = () => {
+    const clientVide = (dateLivraison) => {
     const adresse = () => ({ adresse: null, libelleAdresse: null, adresse1: null, adresse2: null,
                             codePostal: null, ville: null, pays: null })
-    return { enseigne: null, raisonSociale: null, tvaSiret: null,
+    return { enseigne: null, raisonSociale: null, tvaSiret: null,dateLivraison:dateLivraison,
             adresseLiv: adresse(), adresseFac: adresse(),
             contact: null, email: null, telephone: null, siteweb: null, remarque: null }
     }
@@ -2796,9 +2792,9 @@
             negoce.value.numero = null
             negoce.value.file = null
             negoce.value.fournisseur.date=new Date().toISOString().split('T')[0]
-            negoce.value.client.dateLivraison=null
+            // negoce.value.client.dateLivraison=null
             negoce.value.fournisseur = { ...negoce.value.fournisseur, codeClient: null, nomClient: null }
-            negoce.value.client = clientVide()
+            negoce.value.client = clientVide(negoce.value.client.dateLivraison)
             }
         } catch (error) {
             console.error('Erreur chargement négoce :', error)
@@ -2905,6 +2901,12 @@
     //     //console.log(error);
     //     });
     // }
+    async function getModeleCommande(item){
+        codeMarque.value=item.code_marque;
+        await getCommandeNegoce(item.token);
+        await filtreCommandes(item);
+        await getArticles(Array.of(item.code_marque))
+    } 
     async function duplicateCommandeNegoce(item) {
         authentification.value.type='duplicate_order'
         getCommandeNegoce(item.token)
@@ -2929,40 +2931,56 @@
         };
         return   axios.request(config)
         .then((response) => {
-            // console.log('negocesCommandes',response.data);
-            // if(response.data.commandes){
-            negocesCommandes.value = response.data.commandes.map(el => {
-                return {
-                    ...el,
-                    numero: el.refinterne.split('_')[1],
-                    tiers: el.tiers
-                };
-            });
-            negocesCommandesFiltred.value=negocesCommandes.value
-            // console.log('negocesCommandes after mapping',negocesCommandes.value);
-            // }
-          
-            
+            if(response){
+                if(response.data.commandes){
+                    negocesCommandes.value = response.data.commandes.map(el => {
+                        return {
+                            ...el,
+                            numero: el.refinterne.split('_')[1],
+                            tiers: el.tiers
+                        };
+                    });
+                    negocesCommandesFiltred.value=negocesCommandes.value
+                }
+                
+            }else{
+                router.replace({ path: '/login' })
+            }
+
         })
         .catch((error) => {
-        //console.log(error);
+            if (error.response && error.response.status === 401) {
+                // Token absent → rediriger vers login
+                router.replace({ path: '/login' })
+                // console.log('Non authentifié')
+            } else if (error.response && error.response.status === 403) {
+                // Token invalide/expiré → rediriger vers login
+                router.replace({ path: '/login' })
+                // console.log('Token invalide ou expiré')
+            }
+
         });
     }
-    function filtreCommandes(){
-        // console.log('model.value.item:',model.value.item);
-        // console.log('negocesCommandesFiltred.value:',negocesCommandesFiltred.value);
+    async function filtreCommandes(){
         negocesCommandesFiltred.value=negocesCommandes.value.filter(el=>el.code_marque==model.value.item.code_marque && el.saison==model.value.item.saison)
         switch (model.value.item.code_marque) {
             case '731': 
                 commercialItemsFiltred.value=supprimerDoublons(commercialItems.value.filter(el=>el.code&&el.code.match(/ETR/,'gmi')))
+                
             break;
             case '742': 
                 commercialItemsFiltred.value=supprimerDoublons(commercialItems.value.filter(el=>el.code&&el.code.match(/WOO/,'gmi')))
             break;
             case '737': 
                 commercialItemsFiltred.value=supprimerDoublons(commercialItems.value.filter(el=>el.code&&el.code.match(/CAM/,'gmi')))
+                 
             break;
         }
+        if(store.state.user.groupe=='AGENT'){
+            negoce.value.fournisseur.codeAgent=commercialItemsFiltred.value[0].code
+            negoce.value.fournisseur.agent=commercialItemsFiltred.value[0].libelle
+        }
+       
     }
     let model=ref({type:'',item:{}})
    
@@ -3038,9 +3056,11 @@
         .catch((error) => {
             if (error.response && error.response.status === 401) {
                 // Token absent → rediriger vers login
+                router.replace({ path: '/login' })
                 // console.log('Non authentifié')
             } else if (error.response && error.response.status === 403) {
                 // Token invalide/expiré → rediriger vers login
+                router.replace({ path: '/login' })
                 // console.log('Token invalide ou expiré')
             }
         });
@@ -3085,9 +3105,11 @@
         .catch((error) => {
             if (error.response && error.response.status === 401) {
                 // Token absent → rediriger vers login
+                router.replace({ path: '/login' })
                 console.log('Non authentifié')
             } else if (error.response && error.response.status === 403) {
                 // Token invalide/expiré → rediriger vers login
+                router.replace({ path: '/login' })
                 console.log('Token invalide ou expiré')
             }
         });
@@ -3263,7 +3285,7 @@
         };
         return   axios.request(config)
         .then((response) => {
-            commercialItems.value=response.data.map(x=>x={...x,title:`${x.libelle} - ${x.marque}`}) //.filter(el=>el.code_marque==codeMarque.value)
+            commercialItems.value=response.data.map(x=>x={...x,title:`${x.libelle}`}) //.filter(el=>el.code_marque==codeMarque.value)
 
             commercialItemsFiltred.value=commercialItems.value
             getCommercial()
@@ -3447,7 +3469,9 @@
             // console.log('commercialItem.value',commercialItems.value);
             let lib = commercialItems.value.find(el=>el.code==store.state.user.username.toUpperCase())
             // console.log('lib',lib);
-            commercialItems.value=supprimerDoublons(commercialItems.value.filter(el=>el.libelle==lib.libelle))
+            // console.log('commercialItem.value',commercialItems.value);
+            commercialItems.value=commercialItems.value.filter(el=>el.libelle.trim().toUpperCase()==lib.libelle.trim().toUpperCase())
+            // console.log('commercialItem.value',commercialItems.value);
             commercialItemsFiltred.value=commercialItems.value
         }
     }
