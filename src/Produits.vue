@@ -81,11 +81,13 @@
               <br>
               <br>
             </div>
+            
           </div>
 
-          
           <v-divider ></v-divider>
-          <v-row   v-if="totalPages > 1">
+          
+          <v-row v-if="totalPages > 1">
+            
             <v-col cols="auto" v-if="hasData">
              
               <v-speed-dial location="top center" transition="fade-transition" v-if="hasData">

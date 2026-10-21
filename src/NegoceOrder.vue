@@ -56,6 +56,7 @@
                             @click="authentification.type='create_order';
                             model.item=item;
                             getCommandeNegoce(item.token);
+                            codeMarque=item.code_marque;
                             filtreCommandes(item);
                             // console.log(item);
                             getArticles(Array.of(item.code_marque))"
@@ -106,7 +107,7 @@
                         link
                         :title="`${item.tiers?.substring(0,10)}-${item.numero}`"
                         color="primary"
-                        @click="authentification.type='edit_order';getCommandeNegoce(item.token)"
+                        @click="authentification.type='edit_order';getCommandeNegoce(item.token);codeMarque=item.code_marque"
                     >
                     <template v-slot:append>
                         <!-- v-if="['A','D'].find(el=>el==store.state.user.groupe)" -->
@@ -2768,7 +2769,7 @@
     async function getCommandeNegoce(token) {
         store.commit('updateWaiting')
         // console.log('store.state.user',store.state.user);
-        
+        // https://my.edisac.com/api/commandes/by-token
         try {
             const { data } = await axios.get('https://my.edisac.com/api/commandes/by-token', {
                 params: { token },
@@ -2909,7 +2910,6 @@
     }
     let negocesCommandes=ref([
         {saison:'H27',tiers:'TEST',numero:1,code_marque:'731'}
-       
     ])
     let negocesCommandesFiltred=ref([])
     async function getCommandesNegoces (){
@@ -2948,9 +2948,9 @@
         });
     }
     function filtreCommandes(){
+        // console.log('model.value.item:',model.value.item);
+        // console.log('negocesCommandesFiltred.value:',negocesCommandesFiltred.value);
         negocesCommandesFiltred.value=negocesCommandes.value.filter(el=>el.code_marque==model.value.item.code_marque && el.saison==model.value.item.saison)
-        // console.log('commercialItems.value',commercialItems.value);
-        
         switch (model.value.item.code_marque) {
             case '731': 
                 commercialItemsFiltred.value=supprimerDoublons(commercialItems.value.filter(el=>el.code&&el.code.match(/ETR/,'gmi')))
@@ -2966,18 +2966,17 @@
     let model=ref({type:'',item:{}})
    
     async  function sendCommandeNegoce(){
-        // await sendImages()
-        
-        let data = {...negoce.value,fraisPort:fraisPort.value,code_marque:codeMarque.value} 
-        // console.log('sendCommandeNegoce',data);
-        
+        let data = {
+            ...negoce.value,
+            fraisPort:fraisPort.value,
+            code_marque:codeMarque.value} 
         if(store.state.user.groupe!='N'){
             data = {...negoce.value,
                 fraisPort:fraisPort.value,
-                user:store.state.user
+                user:store.state.user,
+                code_marque:codeMarque.value
             } 
         }
-        // let url=    `http://localhost:8282/apimyedisac/commandes`
         let config = {
             method: 'post',
             maxBodyLength: Infinity,
@@ -2991,15 +2990,11 @@
       
         return axios.request(config)
         .then((response) => { 
-            // console.log(response);
             authentification.value.type='create_order'
-            // console.log(model.value.item);
             if(model.value?.item?.token){
                 commandeNotExist.value={exist:true,numero:response.data.numero,new:'new'}
                 negocesCommandes.value.push({numero:response.data.numero,tiers:negoce.value.fournisseur.nomClient,saison:negoce.value.fournisseur.saison,token:response.data.token,code_marque:codeMarque.value})
                 negocesCommandesFiltred.value.push({numero:response.data.numero,tiers:negoce.value.fournisseur.nomClient,saison:negoce.value.fournisseur.saison,token:response.data.token,code_marque:codeMarque.value})
-                console.log(negocesCommandesFiltred.value);
-                
                 getCommandeNegoce(model.value.item.token)
             }else{
                 getCommandeNegoce(negoce.value.token)
@@ -3030,6 +3025,7 @@
             if(response){
                 // newModele.value={
                 //     marque:null,
+                //      code_marque:null,
                 //     saison:null,
                 //     dialog:false
                 // }

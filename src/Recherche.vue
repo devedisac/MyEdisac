@@ -387,7 +387,7 @@
                 console.error('Erreur refreshPrice', error);
             }
            
-            // await refreshPeriodePromo(reference, etablissement)
+            await refreshPeriodePromo(reference, etablissement)
         });
 
         // Un seul commit à la fin plutôt qu'à chaque article

@@ -4,7 +4,7 @@
         <v-navigation-drawer v-if="navBar&&store.state.user.token" >
 
           
-          <Recherche></Recherche>
+          <RechercheArticles></RechercheArticles>
       </v-navigation-drawer>
       <v-app-bar v-if="store.state.user.token">
         <v-btn icon="$vuetify" @click="navBar=!navBar"></v-btn>
@@ -35,7 +35,7 @@
   </div>
 </template>
 <script setup>
-import Recherche from './Recherche.vue';
+import RechercheArticles from './RechercheArticles.vue';
 import axios from 'axios'
 import {onBeforeMount, onMounted, onUpdated, ref} from 'vue'
 import store from './store'
