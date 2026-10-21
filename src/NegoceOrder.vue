@@ -63,7 +63,7 @@
                             >
                             <template v-slot:append>
                                 <!-- v-if="['A','D'].find(el=>el==store.state.user.groupe)" -->
-                                <div class="d-flex align-center gap-2">
+                                <div class="d-flex align-center gap-2" v-if="['A','D'].find(el=>el==store.state.user.groupe)">
                                     <v-icon 
                                         color="primary" 
                                         @click.stop="authentification.statut=true;
@@ -83,7 +83,8 @@
                                 </div>
                             </template>
                         </v-list-item>
-                        <v-list-item 
+                        <v-list-item
+                            v-if="['A','D'].find(el=>el==store.state.user.groupe)" 
                             link
                             @click="authentification.statut=true;authentification.type='add_model'">
                             <v-icon icon="mdi-plus" ></v-icon>
