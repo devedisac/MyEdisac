@@ -1669,7 +1669,7 @@
             if (client && negoce.value.fournisseur.nomClient !== client.t_libelle) {
                 negoce.value.fournisseur.codeClient=client.t_tiers
                 negoce.value.fournisseur.nomClient = client.t_libelle
-                negoce.value.client={
+                negoce.value.client={...negoce.value.client,
                     enseigne:client.t_libelle,
                     raisonSociale:client.t_libelle,
                     tvaSiret:client.t_siret,
@@ -1737,7 +1737,7 @@
                 if (client && negoce.value.fournisseur.codeClient !== client.t_tiers) {
                     negoce.value.fournisseur.codeClient = client.t_tiers
                     negoce.value.fournisseur.nomClient = client.t_libelle
-                    negoce.value.client={
+                    negoce.value.client={...negoce.value.client,
                         enseigne:client.t_libelle,
                         raisonSociale:client.t_libelle,
                         tvaSiret:client.t_siret,
