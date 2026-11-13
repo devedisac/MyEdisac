@@ -1,76 +1,80 @@
 <template>
-<div class="text-center pa-4">
-        <v-icon @click="dialog = true" icon="$vuetify" size="x-small"></v-icon>
-   <v-dialog
-      v-model="dialog"
-      width="auto"
-    >
-      <v-card
-      >
+  <!-- Bouton visible uniquement sur tablette (iPad, tablette Android…) -->
+  <template v-if="estTablette">
+  
+    <v-icon @click="dialog = true" icon="mdi-barcode-scan" ></v-icon>
+    <div class="text-center pa-4">
+      <v-dialog v-model="dialog" width="auto">
         <v-card>
-            <StreamBarcodeReader
-            @decode="onDecode"
-            @loaded="onLoaded"
-            ></StreamBarcodeReader>
-            <h4>EAN13:{{ decodedText }}</h4>
+          <!-- v-if : la caméra n'est active que lorsque le dialogue est ouvert -->
+          <StreamBarcodeReader v-if="dialog" @decode="onDecode"></StreamBarcodeReader>
         </v-card>
-        <template v-slot:actions>
-          <v-btn
-            class="ms-auto"
-            text="Ok"
-            @click="dialog = false"
-          ></v-btn>
-        </template>
-      </v-card>
-    </v-dialog>
-  </div>
+      </v-dialog>
 
+      <v-snackbar v-model="snackbar" :color="snackbarColor" timeout="2500" location="top">
+        {{ snackbarMessage }}
+      </v-snackbar>
+    </div>
+  </template>
 </template>
+
 <script setup>
-import { StreamBarcodeReader } from "vue-barcode-reader";
+import { StreamBarcodeReader } from 'vue-barcode-reader'
 import axios from 'axios'
-import store from "./store";
-import { ref,watch } from "vue";
-const decodedText = ref("");
+import store from './store'
+import { ref } from 'vue'
+import router from './router'
 
-const onLoaded = () => {
-  // console.log("loaded");
-};
+// Tablette = iPad (y compris iPadOS qui se présente comme un Mac tactile), tablette Android, autres tablettes.
+// Les téléphones et les ordinateurs sont exclus.
+const estTablette = (() => {
+  const ua = navigator.userAgent || ''
+  const iPad = /iPad/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+  const androidTablette = /Android/i.test(ua) && !/Mobile/i.test(ua)
+  const autres = /Tablet|PlayBook|Silk|Kindle/i.test(ua)
+  return iPad || androidTablette || autres
+})()
 
-const onDecode = (text) => {
-  decodedText.value = text;
-  dialog.value=false
-};
-const dialog=ref(false)
+const dialog = ref(false)
+const snackbar = ref(false)
+const snackbarMessage = ref('')
+const snackbarColor = ref('error')
 
-watch(decodedText,()=>{
-    // console.log(decodedText.value);
-    getArticles(decodedText.value)
-})
+function afficher(message, color = 'error') {
+  snackbarMessage.value = message
+  snackbarColor.value = color
+  snackbar.value = true
+}
 
+// Appelé à chaque lecture : un même code rescanné relance bien la recherche
+async function onDecode(text) {
+  const code = String(text ?? '').trim()
+  if (!code) return
+  dialog.value = false
+  await getArticles(code)
+}
 
-function getArticles(article){   
-      store.commit('updateWaiting')
-      let url=    `https://my.edisac.com/goapi/articlesdeep?reference=${article}`
+async function getArticles(code) {
+  store.state.waiting = true
+  try {
+    const { data } = await axios.get('https://my.edisac.com/goapi/articlesdeep', {
+      params: { reference: code },
+      headers: { Authorization: `Bearer ${store.state.user.token}` },
+    })
+    // console.log(data);
+    
+    if (!data?.articles) {
       
-      let config = {
-      method: 'get',
-      headers: { 
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${store.state.user.token}`   // ⬅️ Ajout du token
-      },
-      url: url
-      };
-      return   axios.request(config)
-      .then((response) => {
-          store.commit('addArticles',response.data) 
-          store.commit('updateWaiting')      
-      })
-      .catch((error) => {
-      //console.log(error);
-      });
-      
+      afficher(`Code ${code} introuvable`, 'warning')
+      return
+    }
+    store.commit('addArticles', data.articles)
+    await router.replace({ path: '/edisac' })
+  } catch (error) {
+    console.error('articlesdeep :', error.response?.status, error.message)
+    afficher(`Erreur lors de la recherche du code ${code}`)
+  } finally {
+    store.state.waiting = false // toujours remis à faux, même en cas d'erreur
   }
-
-
+}
 </script>

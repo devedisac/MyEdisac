@@ -9,7 +9,8 @@
       <v-app-bar v-if="store.state.user.token">
         <v-btn icon="$vuetify" @click="navBar=!navBar"></v-btn>
         <v-tabs
-          >
+          > 
+            <v-tab v-if="['A','B'].find(el=>el==store.state.user.groupe)" text="Catalogue" value="Edisac" @click="goTo('/edisac')"></v-tab>
             <v-tab v-if="['D'].find(el=>el==store.state.user.groupe)" text="Edisac" value="Edisac" @click="goTo('/edisac')"></v-tab>
             <v-tab v-if="['A','B'].find(el=>el==store.state.user.groupe)" text="Fripe" value="Fripe" @click="goTo('/fripe')"></v-tab>
             <v-tab v-if="['A','B','C','D'].find(el=>el==store.state.user.groupe)" text="Reception" value="Reception" @click="goTo('/reception')"></v-tab>

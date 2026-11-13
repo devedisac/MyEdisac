@@ -18,7 +18,6 @@
       />
 
       <barcodeScanner />
-      <h6>{{ store.state.scanBarCode }}</h6>
 
       <v-text-field
         clearable
@@ -294,7 +293,12 @@ async function rafraichirPrixEtStock(etablissement, dateJour) {
         const repart = {}
         for (const s of entry.stores ?? []) {
           const mini = s.warehouses?.[0]?.replenishment?.minimumInventoryQuantity
-          if (mini) repart[s.id] = mini
+          const maxi = s.warehouses?.[0]?.replenishment?.maximumInventoryQuantity
+          if (mini && s.id!='DEPO') repart[s.id] = mini
+          if (mini && maxi && s.id=='DEPO'){
+            repart.DMIN = mini
+            repart.DMAX = maxi
+          }
         }
         store.commit('updateArticleRepartition', { ...pos, barcode: entry.barcode, repart })
       }

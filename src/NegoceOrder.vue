@@ -2962,19 +2962,18 @@
         switch (model.value.item.code_marque) {
             case '731': 
                 commercialItemsFiltred.value=supprimerDoublons(commercialItems.value.filter(el=>el.code&&el.code.match(/ETR/,'gmi')))
-                
             break;
             case '742': 
                 commercialItemsFiltred.value=supprimerDoublons(commercialItems.value.filter(el=>el.code&&el.code.match(/WOO/,'gmi')))
             break;
             case '737': 
                 commercialItemsFiltred.value=supprimerDoublons(commercialItems.value.filter(el=>el.code&&el.code.match(/CAM/,'gmi')))
-                 
             break;
         }
         if(store.state.user.groupe=='AGENT'){
             negoce.value.fournisseur.codeAgent=commercialItemsFiltred.value[0].code
             negoce.value.fournisseur.agent=commercialItemsFiltred.value[0].libelle
+            negocesCommandesFiltred.value=negocesCommandesFiltred.value.filter(el=>el.code_commecial==commercialItemsFiltred.value[0].code)
         }
        
     }

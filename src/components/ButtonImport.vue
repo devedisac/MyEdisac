@@ -71,7 +71,7 @@
               <strong>{{ Math.ceil(value) }}%</strong>
             </template>
           </v-progress-linear>
-          <p class="mt-2">{{ progressMessage }}</p>
+          <p class="mt-2" style="white-space: pre-line">{{ progressMessage }}</p>
           <!-- Affichage de la démarque sélectionnée -->
           <v-chip 
             v-if="selectedDemarqueDisplay" 
@@ -124,17 +124,17 @@ const selectedDemarque = ref('')
 const validationError = ref('')
 let pendingExcelData = null
 
+const DEMARQUES = ['VP', 'D1', 'D2', 'D3', 'OT']
+const DEMARQUES_LIBELLES = {
+  VP: 'VP (Prix de vente)',
+  D1: 'D1 (Première démarque)',
+  D2: 'D2 (Deuxième démarque)',
+  D3: 'D3 (Troisième démarque)',
+  OT: 'OT (Autre démarque)',
+}
+
 // Affichage de la démarque sélectionnée
-const selectedDemarqueDisplay = computed(() => {
-  const demarqueMap = {
-    'VP': 'VP (Prix de vente)',
-    'D1': 'D1 (Première démarque)',
-    'D2': 'D2 (Deuxième démarque)',
-    'D3': 'D3 (Troisième démarque)',
-    'OT': 'OT (Autre démarque)'
-  }
-  return demarqueMap[selectedDemarque.value] || ''
-})
+const selectedDemarqueDisplay = computed(() => DEMARQUES_LIBELLES[selectedDemarque.value] || '')
 
 // Colonnes obligatoires pour chaque type
 const PROMO_COLUMNS = ['REFERENCE', 'CODE_BARRE', 'PVC', 'PROMO', 'PRIX_PROMO', 'PERIODE_PROMO']
@@ -142,6 +142,12 @@ const SOLDE_COLUMNS = ['REFERENCE', 'CODE_BARRE', 'PVC', 'VP', 'D1%', 'D1€', '
 
 const triggerFileInput = () => {
   fileInput.value?.click()
+}
+
+// Remet le champ fichier à zéro pour pouvoir réimporter le même fichier
+const resetFile = () => {
+  file.value = null
+  fileInput.value?.reset?.()
 }
 
 const handleFileUpload = async (event) => {
@@ -154,35 +160,28 @@ const handleFileUpload = async (event) => {
     progressMessage.value = 'Lecture du fichier...'
 
     const data = await readExcelFile(uploadedFile)
-    
-    // Détecter le type de fichier
     const fileType = detectFileType(data)
-    // console.log(fileType);
-    
+
     if (fileType === 'promo') {
-      // Traitement direct pour les promos
       await processPromoFile(data)
     } else if (fileType === 'solde') {
       // Ouvrir le dialog pour choisir la démarque
       pendingExcelData = data
-      soldeDialog.value = true
       selectedDemarque.value = ''
       validationError.value = ''
+      soldeDialog.value = true
     } else {
       throw new Error('Format de fichier non reconnu. Veuillez vérifier les colonnes.')
     }
-
   } catch (error) {
-    console.error('Erreur lors de l\'importation:', error)
+    console.error("Erreur lors de l'importation:", error)
     showSnackbar(`Erreur: ${error.message}`, 'error')
     dialog.value = false
-    loading.value = false
   } finally {
+    // Si le dialog des soldes est ouvert, le chargement continue jusqu'à la validation ou l'annulation
     if (!soldeDialog.value) {
-      file.value = null
-      if (fileInput.value) {
-        fileInput.value.reset()
-      }
+      loading.value = false
+      resetFile()
     }
   }
 }
@@ -193,34 +192,15 @@ const detectFileType = (data) => {
   }
 
   const headers = Object.keys(data[0])
-  
-  // Vérifier les colonnes promo
-  const hasPromoColumns = PROMO_COLUMNS.every(col => 
-    headers.some(h => h.trim().toUpperCase() === col)
-  )
-  
-  if (hasPromoColumns) {
-    return 'promo'
-  }
-  
-  // Vérifier les colonnes soldes
-  const hasSoldeColumns = SOLDE_COLUMNS.every(col => 
-    headers.some(h => h.trim().toUpperCase() === col)
-  )
-  
-  if (hasSoldeColumns) {
-    return 'solde'
-  }
-  
-  // Trouver les colonnes manquantes pour un message plus précis
-  const missingPromo = PROMO_COLUMNS.filter(col => 
-    !headers.some(h => h.trim().toUpperCase() === col)
-  )
-  
-  const missingSolde = SOLDE_COLUMNS.filter(col => 
-    !headers.some(h => h.trim().toUpperCase() === col)
-  )
-  
+  const manquantes = (colonnes) => colonnes.filter(col => !headers.includes(col))
+
+  const missingPromo = manquantes(PROMO_COLUMNS)
+  if (missingPromo.length === 0) return 'promo'
+
+  const missingSolde = manquantes(SOLDE_COLUMNS)
+  if (missingSolde.length === 0) return 'solde'
+
+  // Message précis : colonnes manquantes pour le format le plus proche du fichier
   let errorMsg = 'Colonnes manquantes : '
   if (missingPromo.length < PROMO_COLUMNS.length) {
     errorMsg += `\nPour un fichier PROMO : ${missingPromo.join(', ')}`
@@ -228,26 +208,41 @@ const detectFileType = (data) => {
   if (missingSolde.length < SOLDE_COLUMNS.length) {
     errorMsg += `\nPour un fichier SOLDE : ${missingSolde.join(', ')}`
   }
-  
   throw new Error(errorMsg)
+}
+
+// Message affiché à la fin de l'import
+const messageResume = (r, demarqueLibelle = '') => {
+  const lignes = [`${r.trouves} articles trouvés sur ${r.lignes} lignes du fichier.`]
+  if (demarqueLibelle) {
+    lignes.push(`Démarque ${demarqueLibelle} appliquée.`)
+    lignes.push('Articles calculés par démarque : ' + DEMARQUES.map(d => `${d}: ${r.stats[d]}`).join(' | '))
+  }
+  if (r.supprimes > 0) {
+    lignes.push(`${r.supprimes} articles hors promo retirés de la liste, ${r.conserves} conservés.`)
+  } else {
+    lignes.push(`Aucun article n'est passé en promo : la liste n'a pas été modifiée.`)
+  }
+  return lignes.join('\n')
 }
 
 const processPromoFile = async (data) => {
   dialog.value = true
   progress.value = 30
   progressMessage.value = 'Traitement du fichier promo...'
-  
-  await updateArticles(data, 'promo')
-  
+
+  const resultat = await updateArticles(data, 'promo')
+
   progress.value = 100
-  progressMessage.value = 'Importation terminée avec succès !'
-  
-  setTimeout(() => {
-    dialog.value = false
-    loading.value = false
-  }, 1000)
-  
-  showSnackbar('Importation des promos réussie !', 'success')
+  progressMessage.value = messageResume(resultat)
+
+  setTimeout(() => { dialog.value = false }, 1500)
+
+  if (resultat.supprimes > 0) {
+    showSnackbar(`Importation des promos réussie : ${resultat.conserves} articles en promo (${resultat.supprimes} retirés).`, 'success')
+  } else {
+    showSnackbar(`Importation terminée, mais aucun article n'est en promo : rien n'a été retiré.`, 'warning')
+  }
 }
 
 const confirmSoldeImport = async () => {
@@ -255,39 +250,38 @@ const confirmSoldeImport = async () => {
     validationError.value = 'Veuillez sélectionner une démarque'
     return
   }
-  
+
   validationError.value = ''
   soldeLoading.value = true
-  
+  const libelle = selectedDemarqueDisplay.value
+
   try {
     soldeDialog.value = false
     dialog.value = true
     progress.value = 30
-    progressMessage.value = `Traitement du fichier soldes avec la démarque ${selectedDemarqueDisplay.value}...`
-    
-    await updateArticles(pendingExcelData, 'solde', selectedDemarque.value)
-    
+    progressMessage.value = `Traitement du fichier soldes avec la démarque ${libelle}...`
+
+    const resultat = await updateArticles(pendingExcelData, 'solde', selectedDemarque.value)
+
     progress.value = 100
-    progressMessage.value = `Importation terminée avec succès ! (Démarque: ${selectedDemarqueDisplay.value})`
-    
-    setTimeout(() => {
-      dialog.value = false
-      loading.value = false
-    }, 1000)
-    
-    showSnackbar(`Importation des soldes (${selectedDemarqueDisplay.value}) réussie !`, 'success')
+    progressMessage.value = messageResume(resultat, libelle)
+
+    setTimeout(() => { dialog.value = false }, 1500)
+
+    if (resultat.supprimes > 0) {
+      showSnackbar(`Importation des soldes (${libelle}) réussie : ${resultat.conserves} articles en solde (${resultat.supprimes} retirés).`, 'success')
+    } else {
+      showSnackbar(`Importation terminée, mais aucun article n'est en solde : rien n'a été retiré.`, 'warning')
+    }
   } catch (error) {
-    console.error('Erreur lors de l\'importation des soldes:', error)
+    console.error("Erreur lors de l'importation des soldes:", error)
     showSnackbar(`Erreur: ${error.message}`, 'error')
     dialog.value = false
-    loading.value = false
   } finally {
     soldeLoading.value = false
+    loading.value = false
     pendingExcelData = null
-    file.value = null
-    if (fileInput.value) {
-      fileInput.value.reset()
-    }
+    resetFile()
   }
 }
 
@@ -296,217 +290,183 @@ const cancelSoldeImport = () => {
   pendingExcelData = null
   selectedDemarque.value = ''
   loading.value = false
-  file.value = null
-  if (fileInput.value) {
-    fileInput.value.reset()
-  }
+  resetFile()
 }
+
+// En-têtes normalisés (espaces retirés, majuscules), comme dans detectFileType
+const normaliserLigne = (ligne) =>
+  Object.fromEntries(Object.entries(ligne).map(([cle, valeur]) => [cle.trim().toUpperCase(), valeur]))
 
 const readExcelFile = (file) => {
   return new Promise((resolve, reject) => {
     const reader = new FileReader()
-    
+
     reader.onload = (e) => {
       try {
         const data = new Uint8Array(e.target.result)
         const workbook = XLSX.read(data, { type: 'array' })
         const firstSheet = workbook.Sheets[workbook.SheetNames[0]]
-        const jsonData = XLSX.utils.sheet_to_json(firstSheet)
-        resolve(jsonData)
+        resolve(XLSX.utils.sheet_to_json(firstSheet).map(normaliserLigne))
       } catch (error) {
         reject(new Error('Erreur de lecture du fichier Excel'))
       }
     }
-    
-    reader.onerror = () => {
-      reject(new Error('Erreur de lecture du fichier'))
-    }
-    
+
+    reader.onerror = () => reject(new Error('Erreur de lecture du fichier'))
     reader.readAsArrayBuffer(file)
   })
 }
-let allDemarques=ref([])
-let demarqueStats=ref()
-const updateArticles = async (excelData, fileType, demarque = null) => {
-  store.state.mode='import'
-  const articles = ref(store.state.articles)
-  let updatedCount = 0
-  let totalRows = excelData.length
-  // Liste des démarques disponibles
-  for (let i = 0; i < excelData.length; i++) {
-    if(excelData[i]['CODE_BARRE']!==''){
-        const row = excelData[i]
-    // Récupérer les valeurs communes
-    const codeMarque = String(row.CODE_MARQUE || row['CODE_MARQUE'] || '').trim()
-    const codeTheme = String(row.CODE_THEME || row['CODE_THEME'] || '').trim()
-    const reference = String(row.REFERENCE || row['REFERENCE'] || '').trim()
-    const codeBarre = String(row.CODE_BARRE || row['CODE_BARRE'] || '').trim()
-    const prixBase = parseFloat(row.PVC || row['PVC'] || 0)
-    // Vérifier si l'article existe dans le store
-    if (articles.value[codeMarque] && 
-        articles.value[codeMarque][codeTheme] && 
-        articles.value[codeMarque][codeTheme][reference] &&
-        articles.value[codeMarque][codeTheme][reference][codeBarre]){
-            const article = articles.value[codeMarque][codeTheme][reference][codeBarre]
-            // Mettre à jour vte_euro (PRIX_BASE)
-            if (prixBase > 0) {
-                article.vte_euro = String(prixBase) 
-            }
-            article.soldes = {}
-            if (fileType === 'promo') {
-                // Traitement pour les promos
-                const promo = parseFloat(row.PROMO || row['PROMO'] || 0)
-                const prixPromo = parseFloat(row.PRIX_PROMO || row['PRIX_PROMO'] || 0)
-                const periodePromo = String(row.PERIODE_PROMO || row['PERIODE_PROMO'] || '').trim()
-                if (periodePromo!=''&&!article.soldes[article.type_promo]) {
-                    article.soldes[periodePromo] = {}
-                }
-                if (promo > 0 && prixPromo > 0) {
-                // const remise = ((prixBase - prixPromo) / prixBase) * 100
-                    article.promo = String(promo)
-                    article.prix_promo = prixPromo
-                    article.type_promo = periodePromo
-                    article.imported = true
-                    article.soldes[article.type_promo] = {
-                        promo: String(Math.round(((article.vte_euro - prixPromo) / article.vte_euro) * 100)),
-                        prix_promo: prixPromo,
-                        type_promo: periodePromo,
-                        prix_base: article.vte_euro
-                    }
-                } else if (promo === 0) {
-                    article.promo = ''
-                    article.prix_promo = ''
-                    article.type_promo = ''
-                    article.imported = true
-                // delete article.soldes[article.type_promo]
-                }
 
-            } else if (fileType === 'solde') {
-                allDemarques.value = ['VP', 'D1', 'D2', 'D3', 'OT']
-                
-                // Statisques pour chaque démarque
-                demarqueStats.value = {}
-                allDemarques.value.forEach(d => {
-                    demarqueStats.value[d] = 0
-                })
-                // Récupérer les valeurs pour chaque démarque
-                const vp = parseFloat(row.VP || row['VP'] || 0)
-                const d1 = parseFloat(row['D1€'] || row['D1€'] || 0)
-                const d2 = parseFloat(row['D2€'] || row['D2€'] || 0)
-                const d3 = parseFloat(row['D3€'] || row['D3€'] || 0)
-                const ot = parseFloat(row['OT€'] || row['OT€'] || 0)
-                article.imported = true
-                // Initialiser l'objet soldes si nécessaire
-                if (!article.soldes) {
-                article.soldes = {}
-                }
+const nombre = (valeur) => parseFloat(valeur) || 0
+const texte = (valeur) => String(valeur ?? '').trim()
 
-                // Calculer pour chaque démarque et stocker dans article.soldes
-                const demarquesData = {
-                'VP': {
-                    prixPromo: Math.round((prixBase - (prixBase * vp )) * 10) / 10,
-                    typePromo: 'SOLVP',
-                    pourcentage: vp
-                },
-                'D1': {
-                    prixPromo: d1,
-                    typePromo: 'SOLD1',
-                    pourcentage: parseFloat(row['D1%'] || row['D1%'] || 0)
-                },
-                'D2': {
-                    prixPromo: d2,
-                    typePromo: 'SOLD2',
-                    pourcentage: parseFloat(row['D2%'] || row['D2%'] || 0)
-                },
-                'D3': {
-                    prixPromo: d3,
-                    typePromo: 'SOLD3',
-                    pourcentage: parseFloat(row['D3%'] || row['D3%'] || 0)
-                },
-                'OT': {
-                    prixPromo: ot,
-                    typePromo: 'EXTRA',
-                    pourcentage: parseFloat(row['OT%'] || row['OT%'] || 0)
-                }
-                }
-
-                // Stocker chaque démarque dans article.soldes
-                allDemarques.value.forEach(d => {
-                const demarqueInfo = demarquesData[d]
-                const prixPromo = demarqueInfo.prixPromo
-                
-                // Mettre à jour ou créer l'entrée pour cette démarque
-                if (!article.soldes[d]) {
-                    article.soldes[d] = {}
-                }
-                
-                if (prixPromo > 0 && prixPromo < prixBase) {
-                    const remise = ((prixBase - prixPromo) / prixBase) * 100
-                    article.soldes[d] = {
-                    promo: String(Math.round(remise)),
-                    prix_promo: prixPromo,
-                    type_promo: demarqueInfo.typePromo,
-                    pourcentage: demarqueInfo.pourcentage,
-                    prix_base: prixBase
-                    }
-                    demarqueStats.value[d]++
-                } else {
-                    // Si pas de solde valide, supprimer l'entrée
-                    delete article.soldes[d]
-                }
-                })
-
-                // Appliquer la démarque sélectionnée à l'article principal
-                const selectedDemarqueData = demarquesData[demarque]
-                if (selectedDemarqueData) {
-                const prixPromo = selectedDemarqueData.prixPromo
-                const typePromo = selectedDemarqueData.typePromo
-
-                if (prixPromo > 0 && prixPromo < prixBase) {
-                    const remise = ((prixBase - prixPromo) / prixBase) * 100
-                    article.promo = String(Math.round(remise))
-                    article.prix_promo = prixPromo
-                    article.type_promo = typePromo
-                } else {
-                    article.promo = ''
-                    article.prix_promo = ''
-                    article.type_promo = ''
-                }
-                }
-
-                
-            }
+// Retire de la liste tous les articles qui ne sont pas dans `aConserver`
+// (et les références, thèmes et marques qui deviennent vides).
+const purgerArticles = (articles, aConserver) => {
+  const resultat = {}
+  for (const marque in articles) {
+    for (const theme in articles[marque]) {
+      for (const reference in articles[marque][theme]) {
+        for (const barcode in articles[marque][theme][reference]) {
+          const article = articles[marque][theme][reference][barcode]
+          if (!aConserver.has(article)) continue
+          resultat[marque] ??= {}
+          resultat[marque][theme] ??= {}
+          resultat[marque][theme][reference] ??= {}
+          resultat[marque][theme][reference][barcode] = article
         }
-        updatedCount++
-    // Mettre à jour la progression
-    progress.value = 30 + ((i + 1) / totalRows) * 70
-    }
-    
-  }
-
-  // Sauvegarder les modifications dans le store
-//   console.log(articles);
-//   console.log(articles);
-  
-  store.commit('addArticles', articles)
-  
-  // Message avec les statistiques
-  if (fileType === 'solde') {
-    let statsMessage = `Démarque ${selectedDemarqueDisplay.value} appliquée sur ${updatedCount} articles.\n`
-    statsMessage += 'Autres démarques disponibles :\n'
-    allDemarques.value.forEach(d => {
-      if (d !== demarque) {
-        statsMessage += `- ${d}: ${demarqueStats.value[d]} articles calculés\n`
       }
-    })
-    progressMessage.value += `\n${statsMessage}`
+    }
+  }
+  return resultat
+}
+
+const compterArticles = (articles) => {
+  let total = 0
+  for (const marque in articles)
+    for (const theme in articles[marque])
+      for (const reference in articles[marque][theme])
+        total += Object.keys(articles[marque][theme][reference]).length
+  return total
+}
+
+const updateArticles = async (excelData, fileType, demarque = null) => {
+  store.state.mode = 'import'
+  const articles = store.state.articles
+  const totalRows = excelData.length
+  // Copie de l'état d'origine, avant toute modification (pour la restauration)
+  const sauvegarde = JSON.parse(JSON.stringify(articles ?? {}))
+  let trouves = 0
+  const enPromo = new Set() // articles passés en promo / solde par cet import
+  const stats = Object.fromEntries(DEMARQUES.map(d => [d, 0]))
+
+  for (let i = 0; i < totalRows; i++) {
+    const row = excelData[i]
+    const codeBarre = texte(row.CODE_BARRE)
+
+    if (codeBarre) {
+      const codeMarque = texte(row.CODE_MARQUE)
+      const codeTheme = texte(row.CODE_THEME)
+      const reference = texte(row.REFERENCE)
+      const prixBase = nombre(row.PVC)
+      const article = articles?.[codeMarque]?.[codeTheme]?.[reference]?.[codeBarre]
+
+      if (article) {
+        trouves++
+        if (prixBase > 0) article.vte_euro = String(prixBase)
+        article.soldes = {}
+        article.imported = true
+
+        if (fileType === 'promo') {
+          const promo = nombre(row.PROMO)
+          const prixPromo = nombre(row.PRIX_PROMO)
+          const periodePromo = texte(row.PERIODE_PROMO)
+          if (periodePromo) article.soldes[periodePromo] = {}
+
+          if (promo > 0 && prixPromo > 0) {
+            const base = Number(article.vte_euro) || prixBase
+            article.promo = String(promo)
+            article.prix_promo = prixPromo
+            article.type_promo = periodePromo
+            article.soldes[periodePromo] = {
+              promo: String(Math.round(((base - prixPromo) / base) * 100)),
+              prix_promo: prixPromo,
+              type_promo: periodePromo,
+              prix_base: article.vte_euro,
+            }
+            enPromo.add(article)
+          } else {
+            // Pas de promo pour cet article : il sera retiré de la liste
+            article.promo = ''
+            article.prix_promo = ''
+            article.type_promo = ''
+          }
+        } else if (fileType === 'solde') {
+          // VP peut être saisi en fraction (0,3) ou en pourcentage (30)
+          const vp = nombre(row.VP)
+          const vpRatio = vp > 1 ? vp / 100 : vp
+
+          const demarquesData = {
+            VP: { prixPromo: Math.round((prixBase - prixBase * vpRatio) * 10) / 10, typePromo: 'SOLVP', pourcentage: vp },
+            D1: { prixPromo: nombre(row['D1€']), typePromo: 'SOLD1', pourcentage: nombre(row['D1%']) },
+            D2: { prixPromo: nombre(row['D2€']), typePromo: 'SOLD2', pourcentage: nombre(row['D2%']) },
+            D3: { prixPromo: nombre(row['D3€']), typePromo: 'SOLD3', pourcentage: nombre(row['D3%']) },
+            OT: { prixPromo: nombre(row['OT€']), typePromo: 'EXTRA', pourcentage: nombre(row['OT%']) },
+          }
+
+          // Enregistre chaque démarque valide dans article.soldes
+          for (const d of DEMARQUES) {
+            const { prixPromo, typePromo, pourcentage } = demarquesData[d]
+            if (prixPromo > 0 && prixPromo < prixBase) {
+              article.soldes[d] = {
+                promo: String(Math.round(((prixBase - prixPromo) / prixBase) * 100)),
+                prix_promo: prixPromo,
+                type_promo: typePromo,
+                pourcentage,
+                prix_base: prixBase,
+              }
+              stats[d]++
+            }
+          }
+
+          // Applique la démarque choisie à l'article principal
+          const choisie = demarquesData[demarque]
+          if (choisie && choisie.prixPromo > 0 && choisie.prixPromo < prixBase) {
+            article.promo = String(Math.round(((prixBase - choisie.prixPromo) / prixBase) * 100))
+            article.prix_promo = choisie.prixPromo
+            article.type_promo = choisie.typePromo
+            enPromo.add(article)
+          } else {
+            article.promo = ''
+            article.prix_promo = ''
+            article.type_promo = ''
+          }
+        }
+      }
+    }
+
+    progress.value = 30 + ((i + 1) / totalRows) * 70
   }
 
-  progressMessage.value = `${updatedCount} articles mis à jour sur ${totalRows}`
-  
-  if (updatedCount === 0) {
+  if (trouves === 0) {
     throw new Error('Aucun article trouvé dans le store')
   }
+
+  // Suppression des articles qui ne sont pas passés en promo.
+  // S'il n'y en a aucun, on ne touche à rien (fichier probablement erroné).
+  const avant = compterArticles(articles)
+  let supprimes = 0
+  if (enPromo.size > 0) {
+    // Sauvegarde pour pouvoir tout restaurer avec le bouton « recycler » de la page Produits
+    store.commit('setArticlesBackUp', sauvegarde)
+    store.commit('addArticles', purgerArticles(articles, enPromo))
+    store.state.currentPage = 1
+    supprimes = avant - enPromo.size
+  } else {
+    store.commit('addArticles', articles)
+  }
+
+  return { lignes: totalRows, trouves, conserves: enPromo.size, supprimes, stats }
 }
 
 const showSnackbar = (message, color = 'success') => {

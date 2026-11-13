@@ -1,6 +1,6 @@
 <template>
     <tr :style="[codebarre.codebarre==store.state.barcodeFinded||codebarre.ean13_y2==store.state.barcodeFinded?{'border-bottom': '0.1em solid','border-color':'lightgrey' ,'font-weight': 'bold'}:{'border-bottom': '0.1em solid','border-color':'lightgrey'}]">
-        <td @click="emit('photo_name', {couleur:`${codebarre.code_couleur} - ${codebarre.couleur}`,photo:codebarre.photo_name})"  width="100" style="background-color: antiquewhite;cursor: pointer">
+        <td @click="emit('photo_name', {couleur:`${codebarre.code_couleur} - ${codebarre.couleur}`,photo:codebarre.photo_name})"  width="150px" style="background-color: antiquewhite;cursor: pointer">
             <span >{{ codebarre.code_couleur }}/{{ codebarre.couleur }}</span><br><span>{{codebarre.ean13_y2&&!cab?codebarre.ean13_y2:codebarre.codebarre}}</span>
         </td>
         <td>{{ codebarre.taille }}</td>
@@ -31,7 +31,11 @@
         <td class="filiale">
              <v-icon color="primary" @click="getReliquat(codebarre)" title="Afficher les compteurs du code à barre" icon="mdi-information" ></v-icon>
         </td>
-        <td  class="filiale"  v-for="el in etabDEPO.etabliss " :key="el" > {{ codebarre.stock[el]?codebarre.stock[el]:'' }}</td>
+        <td  class="filiale"  v-for="el in ['DEPO'] " :key="el" > {{ codebarre.stock[el]?codebarre.stock[el]:'' }}</td>
+        <td class="filiale" :style="[filiale(codebarre.repart[el],codebarre.stock[el],codebarre.stock['DEPO'])?etabclass2:'' ]" v-for="el in ['DWEB'] " :key="el"> 
+            <span v-if="!repart">{{ codebarre.stock[el]?codebarre.stock[el]:'' }}</span>
+            <span v-else><input type="text" :value="codebarre.repart[el]&&codebarre.repart[el]!=0?codebarre.repart[el]:''" size="1" @change.prevent="updateRepart(el,$event.target.value)"/></span>        
+        </td>
         <td  class="filiale"  v-if="!['DEPO','DWEB'].find(el=>el==store.state.etablissement)"> {{ codebarre.stock[store.state.etablissement ]?codebarre.stock[store.state.etablissement ]:'' }}</td>
         <td class="filiale" >
             <span @click="ouvrirPopup(etabEdiFrNord.etabliss)">{{ sumStock(etabEdiFrNord.etabliss.filter(el=>el!=store.state.etablissement))+sumStock(etabEdiPDC.etabliss.filter(el=>el!=store.state.etablissement))!=0&&!repart?sumStock(etabEdiFrNord.etabliss.filter(el=>el!=store.state.etablissement))+sumStock(etabEdiPDC.etabliss.filter(el=>el!=store.state.etablissement)):'' }}

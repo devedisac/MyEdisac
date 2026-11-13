@@ -7,8 +7,12 @@
         <v-progress-linear v-if="store.state.waiting" color="antiquewhite" indeterminate></v-progress-linear>
         
         <v-row>
-          <v-col cols="1" title="exporter un fichier Excel">
+          
+          <v-col v-if="!estTablette" cols="1" title="exporter un fichier Excel">
             <JsonToExcel  v-if="['A'].find(el=>el==store.state.user.groupe)" :type="type"></JsonToExcel>
+          </v-col>
+          <v-col v-if="!estTablette" cols="1">
+            <PdfArticlesButton />
           </v-col>
           <v-col cols="1">
             <v-btn density="compact" title="Mise à jour des données" v-if="['A'].find(el=>el==store.state.user.groupe)" @click="refreshPrices(store.state.etablissement,store.state.date)" color="primary">
@@ -20,9 +24,10 @@
               <v-icon icon="mdi-database-export-outline"></v-icon>
             </v-btn>   
           </v-col>
-          <v-col cols="1">
+          <v-col v-if="!estTablette" cols="1">
             <ButtonImport />
           </v-col>
+          
           <v-col v-if="store.state.mode=='import'" cols="1">
             <v-btn density="compact" :loading="loading" @click="exportPromo()" color="red" prepend-icon="mdi-sale-outline"></v-btn> 
           </v-col>
@@ -60,7 +65,9 @@
             <v-btn  icon="mdi-recycle" density="compact" @click="restaurerBackup();filtreSpeedDial=false" color="blue"
             > </v-btn>
           </v-col>
-          
+          <v-col cols="1" title="exporter un fichier Excel">
+            <barcodeScanner  v-if="['A'].find(el=>el==store.state.user.groupe)" ></barcodeScanner>
+          </v-col>
            
         </v-row>
 
@@ -168,6 +175,9 @@ import { onMounted, ref, computed } from 'vue'
 import store from './store'
 import JsonToExcel from './JsonToExcel.vue';
 import ButtonImport from '@/components/ButtonImport.vue'
+import PdfArticlesButton from '@/components/PdfArticlesButton.vue'
+import { estTablette } from '@/outils/appareil'
+import barcodeScanner from './barcodeScanner.vue'
 let filtreSpeedDial=ref(false)
 let cpt = ref(0)
 let importDialog = ref(false)

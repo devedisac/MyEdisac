@@ -659,6 +659,8 @@ const rafraichir = () => Promise.all([
 // (tous les CodeArticle passent par la même file Cegid, limitée à 10 appels simultanés)
 watch(() => [store.state.etablissement, store.state.date], ([etab, date]) => {
   if (etab && date && store.state.mode !== 'import') refreshPrices(etabPrix(etab), date)
+  // console.log('references',props.references);
+  
 })
 
 // ---------------------------------------------- Période de la promotion ---
