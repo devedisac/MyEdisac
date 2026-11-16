@@ -7,7 +7,9 @@
         <v-progress-linear v-if="store.state.waiting" color="antiquewhite" indeterminate></v-progress-linear>
         
         <v-row>
-          
+          <v-col cols="1">
+            <ButtonTransfert v-if="['A'].find(el=>el==store.state.user.groupe)" />
+          </v-col>
           <v-col v-if="!estTablette" cols="1" title="exporter un fichier Excel">
             <JsonToExcel  v-if="['A'].find(el=>el==store.state.user.groupe)" :type="type"></JsonToExcel>
           </v-col>
@@ -176,6 +178,7 @@ import store from './store'
 import JsonToExcel from './JsonToExcel.vue';
 import ButtonImport from '@/components/ButtonImport.vue'
 import PdfArticlesButton from '@/components/PdfArticlesButton.vue'
+import ButtonTransfert from '@/components/ButtonTransfert.vue'
 import { estTablette } from '@/outils/appareil'
 import barcodeScanner from './barcodeScanner.vue'
 let filtreSpeedDial=ref(false)

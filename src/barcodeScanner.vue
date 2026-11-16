@@ -7,7 +7,7 @@
       <v-dialog v-model="dialog" width="auto">
         <v-card>
           <!-- v-if : la caméra n'est active que lorsque le dialogue est ouvert -->
-          <StreamBarcodeReader v-if="dialog" @decode="onDecode"></StreamBarcodeReader>
+          <LecteurCodeBarres v-if="dialog" @decode="onDecode" />
         </v-card>
       </v-dialog>
 
@@ -19,7 +19,7 @@
 </template>
 
 <script setup>
-import { StreamBarcodeReader } from 'vue-barcode-reader'
+import LecteurCodeBarres from './components/LecteurCodeBarres.vue'
 import axios from 'axios'
 import store from './store'
 import { ref } from 'vue'

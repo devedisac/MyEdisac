@@ -22,6 +22,7 @@
             <v-tab v-if="['A','B'].find(el=>el==store.state.user.groupe)" text="Achat" value="achat" @click="goTo('/achat')"></v-tab>
             <v-tab v-if="['A','B'].find(el=>el==store.state.user.groupe)" text="CRM" value="Stats" @click="goTo('/crm')"></v-tab>
             <v-tab v-if="['A','B'].find(el=>el==store.state.user.groupe)" text="Classification" value="Classification" @click="goTo('/classification')"></v-tab>
+            <v-tab v-if="['A','B','C'].find(el=>el==store.state.user.groupe)" text="Inventaire" value="Inventaire" @click="goTo('/inventaire')"></v-tab>
             <!-- <v-tab v-if="['A'].find(el=>el==store.state.user.groupe)" text="Table" value="Table" @click="goTo('/table')"></v-tab> -->
           </v-tabs>
           <!-- <JsonToExcel></JsonToExcel> -->
