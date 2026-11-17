@@ -1,6 +1,7 @@
 <template>
   <!-- Bouton visible uniquement sur tablette (iPad, tablette Android…) -->
-  <template v-if="estTablette">
+   <!-- v-if="estTablette" -->
+  <!-- <template > -->
   
     <v-icon @click="dialog = true" icon="mdi-barcode-scan" ></v-icon>
     <div class="text-center pa-4">
@@ -15,11 +16,11 @@
         {{ snackbarMessage }}
       </v-snackbar>
     </div>
-  </template>
+  <!-- </template> -->
 </template>
 
 <script setup>
-import LecteurCodeBarres from './components/LecteurCodeBarres.vue'
+import LecteurCodeBarres from './components/LecteurCodeBarresStream.vue'
 import axios from 'axios'
 import store from './store'
 import { ref } from 'vue'

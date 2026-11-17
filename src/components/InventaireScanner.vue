@@ -154,7 +154,7 @@
 import { ref, computed, watch } from 'vue'
 import axios from 'axios'
 import store from '@/store'
-import LecteurCodeBarres from '@/components/LecteurCodeBarres.vue'
+import LecteurCodeBarres from '@/components/LecteurCodeBarresQr.vue'
 
 // Adresses du backend (à adapter si besoin)
 const API_INVENTAIRE = 'https://my.edisac.com/api/inventaire' // reçoit l'inventaire validé

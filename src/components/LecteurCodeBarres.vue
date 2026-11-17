@@ -33,7 +33,10 @@ class LecteurCodesBarres extends BrowserMultiFormatReader {
     try {
       return this.decodeBitmap(bitmap)
     } catch (e) {
-      if (!(e instanceof NotFoundException)) throw e
+      // Test par nom et non par instanceof : Vite peut dupliquer la classe (« NotFoundException2 »)
+      // et instanceof échouerait, ce qui empêcherait la lecture en image inversée.
+      const nom = e?.getKind?.() || e?.constructor?.name || ''
+      if (!nom.startsWith('NotFoundException') && !(e instanceof NotFoundException)) throw e
       const source = new HTMLCanvasElementLuminanceSource(this.getCaptureCanvas(element))
       return this.decodeBitmap(new BinaryBitmap(new HybridBinarizer(source.invert())))
     }

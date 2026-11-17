@@ -11,7 +11,6 @@ import Frep from "@/Frep.vue";
 import ImportExcel from "@/ImportExcel.vue";
 import ImportText from "@/ImportText.vue";
 import Achat from "@/Achat.vue";
-import Achat12 from "@/Achat12.vue";
 import Test from "@/Test.vue";
 import Stats from "@/Statistics.vue";
 import VirtualTable from '@/components/PivotInfo.vue';
@@ -37,7 +36,6 @@ const routes=[
   {path:'/import' , name: 'import',component : ImportExcel},
   {path:'/importxt' , name: 'importxt',component : ImportText},
   {path:'/achat' , name: 'achat',component : Achat},
-  {path:'/achat12' , name: 'achat12',component : Achat12},
   {path:'/test' , name: 'test',component : Test},
   {path:'/reception' , name: 'receptionFripeMag',component : ReceptionFripeMag},
   {path:'/validation' ,name: 'validationReception', component : ValidationReception},
