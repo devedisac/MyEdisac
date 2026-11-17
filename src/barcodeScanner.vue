@@ -1,7 +1,7 @@
 <template>
   <!-- Bouton visible uniquement sur tablette (iPad, tablette Android…) -->
-   <!-- v-if="estTablette" -->
-  <!-- <template > -->
+   <!--  -->
+  <template v-if="estTablette">
   
     <v-icon @click="dialog = true" icon="mdi-barcode-scan" ></v-icon>
     <div class="text-center pa-4">
@@ -16,7 +16,7 @@
         {{ snackbarMessage }}
       </v-snackbar>
     </div>
-  <!-- </template> -->
+  </template>
 </template>
 
 <script setup>

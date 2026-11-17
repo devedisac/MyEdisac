@@ -17,7 +17,7 @@
         density="compact"
       />
 
-      <barcodeScanner />
+      <!-- <barcodeScanner /> -->
 
       <v-text-field
         clearable
