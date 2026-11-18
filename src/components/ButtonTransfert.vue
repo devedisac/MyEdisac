@@ -175,7 +175,7 @@ import axios from 'axios'
 import store from '@/store'
 
 // Adresse du backend qui reçoit le bon de transfert (à adapter si besoin)
-const API_TRANSFERT = 'http://localhost:8282/apimyedisac/transfert'
+const API_TRANSFERT = 'https://my.edisac.com/api/transfert'
 
 // Établissements proposés (mêmes codes que dans CodeArticle.vue)
 const DEPOTS = ['DEPO', 'DWEB']

@@ -245,7 +245,7 @@ import store from '@/store'
 import LecteurCodeBarres from '@/components/LecteurCodeBarresQr.vue'
 
 // Backend (même adresse que ButtonTransfert.vue ; à adapter si besoin)
-const API_TRANSFERT = 'http://localhost:8282/apimyedisac/transfert'
+const API_TRANSFERT = 'https://my.edisac.com/api/transfert'
 const API_RECEPTION = `${API_TRANSFERT}/reception`
 const API_EXPEDITION = `${API_TRANSFERT}/expedition`
 

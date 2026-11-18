@@ -2,7 +2,7 @@ import axios from 'axios'
 import store from '@/store'
 
 // Backend (même adresse que ButtonTransfert.vue ; à adapter si besoin)
-export const API_TRANSFERT = 'http://localhost:8282/apimyedisac/transfert'
+export const API_TRANSFERT = 'https://my.edisac.com/api/transfert'
 
 // Transforme les données émises par Transfert.vue (@validate) dans le format attendu par le backend
 // (même structure que ButtonTransfert.vue). `article` : l'article transféré (toutes ses informations).
