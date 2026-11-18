@@ -201,10 +201,11 @@
         visiblefunction: Boolean
     })
     const popupVisible = ref(false)
+    // Codes établissements réels (les mêmes que les clés de article.stock) : dépôts puis boutiques
     const listeEtablissements = ref([
-    { id: 1, nom: 'Magasin Paris' },
-    { id: 2, nom: 'Magasin Lyon' },
-    { id: 3, nom: 'Entrepôt Marseille' }
+      'DEPO', 'DWEB',
+      'DK03', 'MN01', 'EN11', 'FT04', 'LI02', 'RO06', 'AR09', 'CO18', 'HB21',
+      'BR08', 'NP19', 'GE22', 'OO10', 'LO07', 'CA24', 'VX05', 'PR25'
     ])
     const ouvrirPopup = async (etab) => {
         await getEtablissementStock(etab,props.article.stock)

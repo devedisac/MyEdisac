@@ -1076,6 +1076,7 @@
                     Theme:data[codemarque][codeTheme][codeArticle][codeAbarre].theme,
                     Reference_fournisseur:data[codemarque][codeTheme][codeArticle][codeAbarre].ref_fourn,
                     Couleur:data[codemarque][codeTheme][codeArticle][codeAbarre].couleur,
+                    Taille:data[codemarque][codeTheme][codeArticle][codeAbarre].taille,
                     Ean13_Y2: data[codemarque][codeTheme][codeArticle][codeAbarre].ean13_y2,
                     Qte_commande:data[codemarque][codeTheme][codeArticle][codeAbarre].qte_commande,
                     Prix_Achat_Euro: data[codemarque][codeTheme][codeArticle][codeAbarre].achat_euro,

@@ -293,30 +293,30 @@ async function validerTransfert() {
 
   // JSON envoyé au backend (même structure que le bon de Transfert.vue)
   const bon = {
-    etablissementOrigine: origine.value,
-    etablissementDestinataire: destinataire.value,
-    createur: createur.value,
+    originStore: origine.value,
+    recipientStore: destinataire.value,
+    creator: createur.value,
     date: new Date().toISOString(),
-    lignes: lignes.value.map(l => ({
-      designation: l.designation,
+    lines: lignes.value.map(l => ({
+      description: l.designation,
       reference: l.reference,
-      couleur: l.couleur,
-      taille: l.taille,
-      codeBarre: l.codeBarre,
-      prixTTC: l.prixTTC,
-      qte: l.qte,
-      stockOrigine: l.stock,
-      totalLigne: totalLigne(l),
+      color: l.couleur,
+      size: l.taille,
+      barcode: l.codeBarre,
+      unitPriceInclTax: l.prixTTC,
+      quantity: l.qte,
+      originStock: l.stock,
+      lineTotal: totalLigne(l),
       // Toutes les informations de l'article (copie simple, sans proxy Vue)
       article: JSON.parse(JSON.stringify(l.article))
     })),
-    totalQte: totalQte.value,
-    totalTTC: totalTTC.value
+    totalQuantity: totalQte.value,
+    totalInclTax: totalTTC.value
   }
 
   try {
     // Le backend renvoie le PDF du transfert (blob) ; en cas d'erreur, un JSON { message }
-    const res = await axios.post(API_TRANSFERT, bon, {
+    const res = await axios.post(API_TRANSFERT, { ...bon,mode : 'soap' }, {
       headers: { Authorization: `Bearer ${store.state.user?.token}` },
       responseType: 'blob'
     })
@@ -324,7 +324,7 @@ async function validerTransfert() {
     const numero = res.headers?.['x-transfert-numero'] || ''
     telechargerPdf(res, numero)
     afficher(
-      `Transfert ${numero} envoyé : ${bon.totalQte} articles de ${bon.etablissementOrigine} vers ${bon.etablissementDestinataire}`
+      `Transfert ${numero} envoyé : ${bon.totalQuantity} articles de ${bon.originStore} vers ${bon.recipientStore}`
     )
     dialog.value = false
   } catch (error) {

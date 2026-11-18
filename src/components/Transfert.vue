@@ -1,14 +1,6 @@
 <template>
   <v-dialog v-model="dialogVisible" max-width="900px" persistent>
     <v-card>
-      <!-- En-tête -->
-      <!-- <v-card-title class="text-h5 bg-primary text-white pa-4">
-        <span>Bon de Transfert d'Articles</span>
-        <v-spacer></v-spacer>
-        <v-btn icon dark @click="closeDialog">
-          <v-icon>mdi-close</v-icon>
-        </v-btn>
-      </v-card-title> -->
         <v-toolbar height="auto" flat class="pa-2">
             <v-toolbar-title class="w-100">
                 <v-row align="center" no-gutters>
@@ -21,9 +13,6 @@
                     <div class="text-subtitle-1 font-weight-bold">
                         Bon de Transfert d'Articles
                     </div>
-                    <!-- <div class="text-caption grey--text">
-                    Code-barres: {{ props.article.codebarre }}
-                    </div> -->
                 </v-col>
                 <v-col cols="auto">
                     <v-btn icon dark @click="closeDialog">
@@ -40,37 +29,37 @@
           <v-col cols="12" md="3">
             <v-select
               v-model="store.state.transfert.etablissementOrigine"
-              :items="etablissements"
+              :items="itemsEtablissements"
               item-title="nom"
               item-value="id"
               label="Origine *"
-              :rules="[v => !!v || 'Champ requis']"
-              required
               variant="outlined"
               density="compact"
+              hide-details="auto"
             ></v-select>
           </v-col>
           <v-col cols="12" md="3">
             <v-select
               v-model="store.state.transfert.etablissementDestinataire"
-              :items="etablissements"
+              :items="itemsEtablissements"
               item-title="nom"
               item-value="id"
               label="Destinataire *"
-              :rules="[v => !!v || 'Champ requis']"
-              required
               variant="outlined"
               density="compact"
+              hide-details="auto"
+              :error-messages="memeEtablissement ? ['Doit être différent de l\'origine'] : []"
             ></v-select>
           </v-col>
           <v-col cols="12" md="3">
+            <!-- Lecture seule : ne modifie plus l'utilisateur connecté du store -->
             <v-text-field
-              v-model="store.state.user.username"
-              label="Utilisaleur *"
-              :rules="[v => !!v || 'Champ requis']"
-              required
+              v-model="store.state.transfert.createur"
+              label="Utilisateur *"
+              readonly
               variant="outlined"
               density="compact"
+              hide-details
             ></v-text-field>
           </v-col>
         </v-row>
@@ -80,11 +69,6 @@
         <!-- Lignes du transfert -->
         <div class="d-flex align-center mb-2">
           <span class="text-h6">Articles</span>
-          <v-spacer></v-spacer>
-          <v-btn color="primary" size="small" @click="ajouterLigne">
-            <v-icon left>mdi-plus</v-icon>
-            Ajouter une ligne
-          </v-btn>
         </div>
 
         <v-table class="border rounded">
@@ -98,28 +82,35 @@
             </tr>
           </thead>
           <tbody>
-            <tr v-for="(ligne, index) in store.state.transfert.lignes" :key="index">
+            <tr v-for="(ligne, index) in store.state.transfert.lignes" :key="ligne.codeBarre || index">
               <td>
-                <v-chip 
+                <v-chip
                   density="compact"
                   variant="outlined"
                 >{{ ligne.designation }}</v-chip>
               </td>
-              
+
               <td class="text-center">
-                <v-chip density="compact" variant="outlined" size="2"  >
-                    <input size="2" type="number" v-model.number="ligne.prixTTC" step="0.01" @input="calculerTotalLigne(index)">
+                <v-chip density="compact" variant="outlined">
+                    <input size="5" type="number" min="0" v-model.number="ligne.prixTTC" step="0.01">
                 </v-chip>
-                
               </td>
               <td class="text-center">
-                <v-chip density="compact" variant="outlined"  size="2">
-                    <input size="2" type="number" v-model.number="ligne.qte" min="1" step="1" @input="calculerTotalLigne(index)">
+                <v-chip density="compact" variant="outlined">
+                    <input
+                      size="3"
+                      type="number"
+                      min="1"
+                      step="1"
+                      :max="stockOrigine ?? undefined"
+                      v-model.number="ligne.qte"
+                      @change="corrigerQte(ligne)"
+                    >
                 </v-chip>
-               
+                <div v-if="stockOrigine !== null" class="text-caption text-grey">stock : {{ stockOrigine }}</div>
               </td>
               <td class="text-right font-weight-bold">
-                {{ formatPrix(ligne.totalLigne) }}
+                {{ formatPrix(totalLigne(ligne)) }}
               </td>
               <td class="text-center">
                 <v-btn
@@ -134,7 +125,7 @@
               </td>
             </tr>
             <tr v-if="store.state.transfert.lignes.length === 0">
-              <td colspan="7" class="text-center pa-4 text-grey">
+              <td colspan="5" class="text-center pa-4 text-grey">
                 Aucun article ajouté
               </td>
             </tr>
@@ -168,7 +159,7 @@
         <v-btn variant="text" @click="closeDialog">Annuler</v-btn>
         <v-spacer></v-spacer>
         <v-btn color="primary" @click="validerTransfert" :disabled="!estValide">
-          <v-icon left>mdi-check</v-icon>
+          <v-icon start>mdi-check</v-icon>
           Valider le transfert
         </v-btn>
       </v-card-actions>
@@ -177,22 +168,25 @@
 </template>
 
 <script setup>
-import { ref, computed, watch } from 'vue'
+import { computed, watch } from 'vue'
 import store from '@/store'
+
 // Props
 const props = defineProps({
   modelValue: {
     type: Boolean,
     default: false
   },
-  article:{
+  article: {
     type: Object
   },
   etablissements: {
-    type: Array
+    type: Array,
+    default: () => []
   },
+  // Établissement d'origine proposé par défaut
   stockEtabOrigine: {
-    type : String
+    type: String
   }
 })
 
@@ -205,46 +199,66 @@ const dialogVisible = computed({
   set: (value) => emit('update:modelValue', value)
 })
 
-// Données du transfert
-store.state.transfert = {
-  etablissementOrigine: props.stockEtabOrigine,
-  etablissementDestinataire: store.state.etablissement,
-  createur: store.state.user.username,
-  lignes: [
-    {
-        designation: `${props.article.designation} -${props.article.reference_y2} - ${props.article.couleur}${props.article.taille?' - '+props.article.taille:''} - ${props.article.codebarre}`,
-        reference: props.article.reference_y2,
-        couleur: props.article.couleur,
-        taille: props.article.taille,
-        codeBarre: props.article.codebarre,
-        prixTTC: props.article.vte_euro,
-        qte: 1,
-        totalLigne: props.article.vte_euro
-    }
-  ]
+// Accepte une liste de codes (['DK03', ...]) ou d'objets ({ id, nom })
+const itemsEtablissements = computed(() =>
+  (props.etablissements || []).map(e =>
+    typeof e === 'object' && e !== null ? { id: e.id, nom: e.nom ?? e.id } : { id: e, nom: e }
+  )
+)
+
+// Données du transfert : (ré)initialisées à chaque ouverture du dialogue et si l'article change
+function nouvelleLigne(a) {
+  return {
+    designation: `${a.designation} - ${a.reference_y2} - ${a.couleur}${a.taille ? ' - ' + a.taille : ''} - ${a.codebarre}`,
+    reference: a.reference_y2,
+    couleur: a.couleur,
+    taille: a.taille,
+    codeBarre: a.codebarre,
+    prixTTC: a.vte_euro,
+    qte: 1,
+    totalLigne: a.vte_euro
+  }
 }
+
+function initialiserTransfert() {
+  const a = props.article
+  store.state.transfert = {
+    etablissementOrigine: props.stockEtabOrigine || null,
+    etablissementDestinataire: store.state.etablissement || null,
+    createur: store.state.user?.username || '',
+    lignes: a ? [nouvelleLigne(a)] : []
+  }
+}
+
+watch(
+  () => [props.modelValue, props.article?.codebarre],
+  ([ouvert]) => {
+    if (ouvert) initialiserTransfert()
+  },
+  { immediate: true }
+)
 
 // Fonctions
-const ajouterLigne = () => {
-  store.state.transfert.lignes.push({
-    designation: `${props.article.designation} -${props.article.reference_y2} - ${props.article.couleur}${props.article.taille?' - '+props.article.taille:''} - ${props.article.codebarre}`,
-    reference: props.article.reference_y2,
-    couleur: props.article.couleur,
-    taille: props.article.taille,
-    codeBarre: props.article.codebarre,
-    prixTTC: props.article.vte_euro,
-    qte: 1,
-    totalLigne: props.article.vte_euro
-  })
-}
-
 const supprimerLigne = (index) => {
   store.state.transfert.lignes.splice(index, 1)
 }
 
-const calculerTotalLigne = (index) => {
-  const ligne = store.state.transfert.lignes[index]
-  ligne.totalLigne = (ligne.prixTTC || 0) * (ligne.qte || 0)
+const arrondir = (x) => Math.round((Number(x) || 0) * 100) / 100
+const totalLigne = (ligne) => arrondir((Number(ligne.prixTTC) || 0) * (Number(ligne.qte) || 0))
+
+// Stock de l'article dans l'établissement d'origine (null si inconnu)
+const stockOrigine = computed(() => {
+  const stock = props.article?.stock?.[store.state.transfert.etablissementOrigine]
+  const n = Number(stock)
+  return stock === undefined || stock === null || Number.isNaN(n) ? null : n
+})
+
+// Quantité : entier, au moins 1, au plus le stock de l'origine (si connu)
+const corrigerQte = (ligne) => {
+  let q = Math.floor(Number(ligne.qte))
+  if (!Number.isFinite(q) || q < 1) q = 1
+  if (stockOrigine.value !== null && stockOrigine.value >= 1 && q > stockOrigine.value) q = stockOrigine.value
+  ligne.qte = q
 }
 
 const formatPrix = (valeur) => {
@@ -256,51 +270,56 @@ const formatPrix = (valeur) => {
 }
 
 // Totaux
-const totalQte = computed(() => {
-  return store.state.transfert.lignes.reduce((acc, ligne) => acc + (ligne.qte || 0), 0)
-})
+const totalQte = computed(() =>
+  store.state.transfert.lignes.reduce((acc, ligne) => acc + (Number(ligne.qte) || 0), 0)
+)
 
-const totalTTC = computed(() => {
-  return store.state.transfert.lignes.reduce((acc, ligne) => acc + (ligne.totalLigne || 0), 0)
-})
+const totalTTC = computed(() =>
+  arrondir(store.state.transfert.lignes.reduce((acc, ligne) => acc + totalLigne(ligne), 0))
+)
 
 // Validation
+const memeEtablissement = computed(
+  () =>
+    !!store.state.transfert.etablissementOrigine &&
+    store.state.transfert.etablissementOrigine === store.state.transfert.etablissementDestinataire
+)
+
 const estValide = computed(() => {
-  return (
-    store.state.transfert.etablissementOrigine &&
-    store.state.transfert.etablissementDestinataire &&
-    store.state.transfert.createur &&
-    store.state.transfert.lignes.length > 0 &&
-    store.state.transfert.lignes.every(ligne => ligne.designation && ligne.qte > 0)
+  const t = store.state.transfert
+  return !!(
+    t.etablissementOrigine &&
+    t.etablissementDestinataire &&
+    !memeEtablissement.value &&
+    t.createur &&
+    t.lignes.length > 0 &&
+    t.lignes.every(
+      l =>
+        l.designation &&
+        Number.isInteger(l.qte) &&
+        l.qte > 0 &&
+        (stockOrigine.value === null || l.qte <= stockOrigine.value)
+    )
   )
 })
 
 const validerTransfert = () => {
-  if (estValide.value) {
-    emit('validate', { ...store.state.transfert })
-    closeDialog()
-  }
+  if (!estValide.value) return
+  const t = store.state.transfert
+  // Copie indépendante du store : le parent reçoit des données figées, avec les totaux à jour
+  emit('validate', {
+    etablissementOrigine: t.etablissementOrigine,
+    etablissementDestinataire: t.etablissementDestinataire,
+    createur: t.createur,
+    lignes: t.lignes.map(l => ({ ...l, totalLigne: totalLigne(l) }))
+  })
+  closeDialog()
 }
 
+// La réinitialisation se fait à l'ouverture (watch ci-dessus) : rien à remettre à zéro ici
 const closeDialog = () => {
   dialogVisible.value = false
-  // Réinitialiser après fermeture
-  setTimeout(() => {
-    store.state.transfert = {
-      etablissementOrigine: null,
-      etablissementDestinataire: null,
-      createur: '',
-      lignes: []
-    }
-  }, 300)
 }
-
-// Réinitialiser quand le dialogue s'ouvre
-// watch(dialogVisible, (nouvelleValeur) => {
-//   if (nouvelleValeur) {
-//     store.state.transfert.lignes = []
-//   }
-// })
 </script>
 
 <style scoped>
