@@ -2813,7 +2813,7 @@
         let config = {
             method: 'post',
             maxBodyLength: Infinity,
-            url: 'http://localhost:8282/apimyedisac/freparticles',
+            url: 'https://my.edisac.com/api/freparticles',
             headers: { 
                 'Content-Type': 'application/json',
                 'Authorization': `Bearer ${store.state.user.token}`   // ⬅️ Ajout du token
