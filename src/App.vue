@@ -16,14 +16,14 @@
             <v-tab v-if="['A','B','C','D'].find(el=>el==store.state.user.groupe)" text="Reception" value="Reception" @click="goTo('/reception')"></v-tab>
             <v-tab v-if="['A','B','D'].find(el=>el==store.state.user.groupe)" text="Validation" value="Validation" @click="goTo('/validation')"></v-tab>
             <v-tab v-if="['A','N','D','AGENT'].find(el=>el==store.state.user.groupe)" text="Negoce" value="Negoce" @click="goTo('/negoce')"></v-tab>
-            <v-tab v-if="['A'].find(el=>el==store.state.user.groupe)" text="Frep" value="Frep" @click="goTo('/frep')"></v-tab>
-            <v-tab v-if="['A'].find(el=>el==store.state.user.groupe)" text="Import" value="Import" @click="goTo('/import')"></v-tab>
-            <v-tab v-if="['A'].find(el=>el==store.state.user.groupe)" text="Importxt" value="Importxt" @click="goTo('/importxt')"></v-tab>
+            <v-tab v-if="['m.benhamada'].find(el=>el==store.state.user.username)" text="Frep" value="Frep" @click="goTo('/frep')"></v-tab>
+            <v-tab v-if="['m.benhamada'].find(el=>el==store.state.user.username)" text="Import" value="Import" @click="goTo('/import')"></v-tab>
+            <v-tab v-if="['m.benhamada'].find(el=>el==store.state.user.username)" text="Importxt" value="Importxt" @click="goTo('/importxt')"></v-tab>
             <v-tab v-if="['A','B'].find(el=>el==store.state.user.groupe)" text="Achat" value="achat" @click="goTo('/achat')"></v-tab>
-            <v-tab v-if="['A','B'].find(el=>el==store.state.user.groupe)" text="CRM" value="Stats" @click="goTo('/crm')"></v-tab>
-            <v-tab v-if="['A','B'].find(el=>el==store.state.user.groupe)" text="Classification" value="Classification" @click="goTo('/classification')"></v-tab>
-            <v-tab v-if="['A','B','C'].find(el=>el==store.state.user.groupe)" text="Inventaire" value="Inventaire" @click="goTo('/inventaire')"></v-tab>
-            <v-tab v-if="['A','B','C','D'].find(el=>el==store.state.user.groupe)" text="Transferts" value="Transferts" @click="goTo('/transferts')"></v-tab>
+            <v-tab v-if="['m.benhamada'].find(el=>el==store.state.user.username)" text="CRM" value="Stats" @click="goTo('/crm')"></v-tab>
+            <v-tab v-if="['m.benhamada'].find(el=>el==store.state.user.username)" text="Classification" value="Classification" @click="goTo('/classification')"></v-tab>
+            <v-tab v-if="['m.benhamada'].find(el=>el==store.state.user.username)" text="Inventaire" value="Inventaire" @click="goTo('/inventaire')"></v-tab>
+            <v-tab v-if="['m.benhamada'].find(el=>el==store.state.user.username)" text="Transferts" value="Transferts" @click="goTo('/transferts')"></v-tab>
             <!-- <v-tab v-if="['A'].find(el=>el==store.state.user.groupe)" text="Table" value="Table" @click="goTo('/table')"></v-tab> -->
           </v-tabs>
           <!-- <JsonToExcel></JsonToExcel> -->
@@ -40,7 +40,7 @@
 <script setup>
 import RechercheArticles from './RechercheArticles.vue';
 import axios from 'axios'
-import {onBeforeMount, onMounted, onUpdated, ref} from 'vue'
+import { onBeforeMount, onMounted, onUpdated, ref, watch } from 'vue'
 import store from './store'
 import router from './router'
 import * as XLSX from 'xlsx';
@@ -48,7 +48,7 @@ import LogoutButton from '@/components/LogoutButton.vue'
 import countries from 'i18n-iso-countries'
 import fr from 'i18n-iso-countries/langs/fr.json'
 import en from 'i18n-iso-countries/langs/en.json'
-
+watch(() => store.state.user?.token_y2, (t) => { if (t) getComposition(t) }, { immediate: true })
 countries.registerLocale(fr)
 countries.registerLocale(en)
 store.state.countries = Object.entries(countries.getNames('fr'))
@@ -193,35 +193,7 @@ const getArticles=()=>{
           store.commit('updateWaiting') 
         }
     )}
-    async function getTokenY2 () {
-      let data = {
-        client_id: 'CegidRetailResourceFlowClient',
-        username: 'DEVELOPPEUR@98661025_001_PROD',
-        password: '!UiP73h',
-        grant_type: 'password',
-        scope: 'RetailBackendApi offline_access' 
-      };
-
-      let config = {
-        method: 'post',
-        maxBodyLength: Infinity,
-        url: 'https://retail-services.cegid.cloud/p/as/connect/token',
-        headers: { 
-          'Content-Type': 'application/x-www-form-urlencoded', 
-        },
-        data : data
-      };
-
-      axios.request(config)
-      .then((response) => {
-        store.commit('setTokenY2',response.data.access_token)
-        getComposition(response.data.access_token)
-      })
-      .catch((error) => {
-        //console.log(error);
-      });
-
-    }
+    
 
     const waiting=()=>{
       store.commit('updateWaiting') 
@@ -275,17 +247,38 @@ const getArticles=()=>{
     .catch((error) => {
     })
   }
+  const getTokenY2 = async () => {
+    // Rien à renouveler tant que l'utilisateur n'est pas connecté
+    if (!store.state.user?.token) return
+    try {
+      const { data } = await axios.post('https://my.edisac.com/api/y2token', {
+        username: store.state.user.username
+      },
+      {
+        headers: {
+          'Authorization': `Bearer ${store.state.user.token}`   // ⬅️ Ajout du token
+        }
+      })
 
+      if (data.statut === 'connected' && data.token_y2) {
+        store.commit('addUser', { ...store.state.user, token: data.token ?? store.state.user.token, token_y2: data.token_y2 })
+      }
+
+      
+    } catch (err) {
+      console.error('❌ y2token', err)
+    } 
+  }
+  // Renouvellement toutes les 50 minutes : le jeton Cegid expire au bout d'une heure
   setInterval(() => {
     getTokenY2();
-  }, 3600000);
+  }, 50 * 60 * 1000);
 
   onBeforeMount(()=>{
     waiting()
   })
   onMounted(async () => {
     getClassifications()
-    getTokenY2()
   })
 
 </script>

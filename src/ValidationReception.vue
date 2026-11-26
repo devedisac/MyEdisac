@@ -68,7 +68,7 @@
                     </td>
                     <td  >
                         <v-main  >
-                            <div class="container" style="margin-top: 50px;min-width: 1200px;" >
+                            <div class="container" style="margin-top: 50px" >
                                 
                             
                             <v-expansion-panels
@@ -142,7 +142,7 @@
                                                 </v-col> 
                                                 <v-col cols="12"  md="2">
                                                     <v-combobox  v-model="item.grade" label="Grade" :items="itemsGrade"  variant="outlined" density="compact"
-                                                     @update:model-value="modifier(item.grade.libelle,title,item.id,'grade')"
+                                                     @update:model-value="(v)=>modifier(v&&typeof v==='object'?v.libelle:v,title,item.id,'grade')"
                                                      item-title="libelle"  item-value="libelle"></v-combobox>
                                                 </v-col> 
                                                 <v-col cols="12"  md="2">
@@ -249,7 +249,7 @@
                                                     <v-text-field v-model="bonReception.client.telephone" label="Téléphone" readonly variant="outlined" density="compact"></v-text-field>
                                                 </v-col> 
                                                 <v-col cols="12" md="3">
-                                                    <v-text-field v-model="bonReception.client.email" label="E-mail" variant="outlined" density="compact"></v-text-field>
+                                                    <v-text-field v-model="bonReception.client.email" label="E-mail" variant="outlined" density="compact" @change="verifierEmail(bonReception.client.email)"></v-text-field>
                                                 </v-col> 
                                                 <v-col  cols="12" md="1">
                                                     <v-text-field  v-model="bonReception.client.sexe" label="Sexe" readonly variant="outlined" density="compact"></v-text-field>
@@ -280,7 +280,8 @@
                                     <v-expansion-panel-text v-if="selected">
                                             <v-row>
                                                 <v-col cols="12" md="3">
-                                                    <v-text-field v-model="reception.email" label="E-mail" variant="outlined" density="compact"></v-text-field>
+                                                    <!-- client.email : c'est l'adresse utilisée par le serveur pour envoyer les emails -->
+                                                    <v-text-field v-model="bonReception.client.email" label="E-mail" variant="outlined" density="compact" @change="verifierEmail(bonReception.client.email)"></v-text-field>
                                                 </v-col> 
                                                 <v-col cols="12" md="2">
                                                     <v-text-field v-model="reception.prenom" label="Prénom" variant="outlined" density="compact"></v-text-field>
@@ -340,7 +341,7 @@
                                     <v-card
                                     max-width="400"
                                     prepend-icon="mdi-update"
-                                    :text="`Le dernier email a été renvoyé`"
+                                    :text="messageEmail"
                                     title="Email envoyé"
                                     >
                                     <template v-slot:actions>
@@ -352,6 +353,9 @@
                                     </template>
                                     </v-card>
                                 </v-dialog>
+                                <v-snackbar v-model="notification.visible" :color="notification.color" timeout="5000">
+                                    {{ notification.message }}
+                                </v-snackbar>
                             </div>
                         </div>
                         </v-main>
@@ -519,7 +523,15 @@ import {
     import { Pie, Bar } from 'vue-chartjs'
 
 let rechercher=ref()
-let listeReceptions=ref(store.state.listeReceptions.receptions.sort((a,b)=>{return b.reception.numeroBon-a.reception.numeroBon}))
+// Copie avant tri : sort() modifie le tableau en place, donc celui du store
+const trierReceptions=(liste)=>[...(liste||[])].sort((a,b)=>{return b.reception.numeroBon-a.reception.numeroBon})
+let listeReceptions=ref(trierReceptions(store.state.listeReceptions.receptions))
+// Message affiché en bas de l'écran (succès / erreur des appels API)
+let notification=ref({visible:false,message:'',color:'success'})
+const notifier=(message,color='success')=>{
+    notification.value={visible:true,message,color}
+}
+const messageErreur=(error)=>error?.response?.data?.message||error?.message||'Erreur inconnue'
 
 let formattedPrixPublicTTC=computed({
  get: () => {
@@ -527,11 +539,10 @@ let formattedPrixPublicTTC=computed({
       ? '' 
       : articles.value[0].prixPublicTTC;
   },
+  // La mise à jour du store (et le recalcul ×1,8) se fait sur @change dans le template.
+  // L'ancien appel à modifier() ici recevait la ref `title` au lieu de sa valeur et ne faisait rien.
   set: (value) => {
-    const finalValue = value === '' ? null : value;
-    articles.value[0].prixPublicTTC = finalValue;
-    // Appeler votre fonction modifier ici
-    modifier(finalValue, title, articles.value[0].id, 'prixPublicTTC');
+    articles.value[0].prixPublicTTC = value === '' ? null : value;
   }
 })
 let formattedPrixAchatHT=computed({
@@ -541,10 +552,7 @@ let formattedPrixAchatHT=computed({
       : articles.value[0].prixAchatHT;
   },
   set: (value) => {
-    const finalValue = value === '' ? null : value;
-    articles.value[0].prixAchatHT = finalValue;
-    // Appeler votre fonction modifier ici
-    modifier(finalValue, title, articles.value[0].id, 'prixAchatHT');
+    articles.value[0].prixAchatHT = value === '' ? null : value;
   }
 })
 let formattedPrixAchatOrigine=computed({
@@ -554,10 +562,7 @@ let formattedPrixAchatOrigine=computed({
       : articles.value[0].prixAchatOrigine;
   },
   set: (value) => {
-    const finalValue = value === '' ? null : value;
-    articles.value[0].prixAchatOrigine = finalValue;
-    // Appeler votre fonction modifier ici
-    modifier(finalValue, title, articles.value[0].id, 'prixAchatOrigine');
+    articles.value[0].prixAchatOrigine = value === '' ? null : value;
   }
 })
 let compositionLib=computed(()=>{
@@ -573,39 +578,45 @@ let compositionLib=computed(()=>{
             
             break;
         default:
-            break; compo='Cuir'
+            break;
     }
     return compo
 })
 watch(rechercher,()=>{
-    let regex = new RegExp(rechercher.value, "i")
-     listeReceptions.value=store.state.listeReceptions.receptions.filter(el=>(`${el.title}${el.reception.informations?'-'+el.reception.informations+'-'+el.articles[0].cab+'-'+el.articles[0].id:''}${el.reception.bonAchat?'-'+el.reception.bonAchat:''}`).match(regex)).sort((a,b)=>{return b.reception.numeroBon-a.reception.numeroBon})
+    // Échapper la saisie : "(", "[" ou "*" faisaient planter new RegExp
+    const saisie=(rechercher.value||'').replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    let regex = new RegExp(saisie, "i")
+     listeReceptions.value=trierReceptions(store.state.listeReceptions.receptions.filter(el=>(`${el.title}${el.reception.informations?'-'+el.reception.informations+'-'+el.articles[0].cab+'-'+el.articles[0].id:''}${el.reception.bonAchat?'-'+el.reception.bonAchat:''}`).match(regex)))
 })
 const modifier=(value,title,id,champs)=>{
     store.commit('editRowArticleReception',{'value':value,'title':title,'id':id,'champs':champs})
 }
+// true = bouton Valider désactivé
 let etat=()=>{
-    return (reception.value&&(reception.value.etat.match(/cours/gmi)
-    || (articles.value[0].prixAchatHT==0&&!reception.value.etat.match(/refus/gmi))
-    || (reception.value.etat.match(/proposition/gmi)&&articles.value[0].prixAchatHT==0)
-    // || (reception.value.etat.match(/valid/gmi)&&reception.value.ticket.match(/non/gmi))
-    || (!reception.value.etat.match(/REFUS_CLIENT/gmi)&&reception.value.etat.match(/refus/gmi)&&(reception.value.informations==''||reception.value.informations==null))
-    || (!reception.value.etat.match(/ACCEPT_CLIENT/gmi)&&reception.value.etat.match(/valid/gmi)&&(reception.value.informations==''||reception.value.informations==null))))
-    ?true:false
+    if(!reception.value) return false
+    if(!articles.value||!articles.value[0]) return true
+    const statut=reception.value.etat||''
+    const sansMotif=reception.value.informations==''||reception.value.informations==null
+    return !!(statut.match(/cours/gmi)
+    || (articles.value[0].prixAchatHT==0&&!statut.match(/refus/gmi))
+    || (statut.match(/proposition/gmi)&&articles.value[0].prixAchatHT==0)
+    || (!statut.match(/REFUS_CLIENT/gmi)&&statut.match(/refus/gmi)&&sansMotif)
+    // (l'ancienne exception ACCEPT_CLIENT ne correspondait à aucun statut : ACCEPTE_CLIENT ne contient pas "valid")
+    || (statut.match(/valid/gmi)&&sansMotif))
 }
 let indexPhoto=ref({
     type:'photo',
     index:1
 })
 let dialogEmail=ref(false)
+let messageEmail=ref('')
 let groupe=ref(['A','B'])
 let panel=ref( [0, 1])
-let itemtoDelete=ref()
 let imageDialog=ref(false)
 let srcImage=ref()
 let itemsGrade=ref([
     {code:'A',libelle:'A-Excellent état'},
-    {code:'A',libelle:'B-Très bon état'},
+    {code:'B',libelle:'B-Très bon état'},
     {code:'C',libelle:'C-Bon état'}])
 let articles=ref()
 let itemsStatus=ref(['En cours','Refusé','Validé','Proposition'])
@@ -619,50 +630,20 @@ let axe=ref({
         showPercent:false
     })
 const isBarChart = ref(false)
-let headers=ref([
-    { key: 'marque',title: 'Marque'},
-    // { key: 'theme', title: 'Thème' },
-    { key: 'grade', title: 'Grade' },
-    // { key: 'refFourn', title: 'Ref_fourn' },
-    { key: 'composition', title: 'Composition' },
-    { key: 'prixPublicTTC', title: 'Prix_TTC' },
-    { key: 'sousFamille', title: 'Sous_Famille' },
-    { key: 'libCouleur', title: 'Couleur' },
-    { key: 'prixAchatHT', title: 'Prix_Reprise' },
-    { key: 'prixAchatOrigine', title: 'Prix_Origine' },
-    { key: 'qteCommande', title: 'Qte' },
-    { key: 'accessoires', title: 'Acessoires' },
-    // { key: 'poidnet', title: 'PoidsNet' },
-    // { key: 'dimensions', title: 'Dimensions_L*H*P' },
-    { key: 'remarque', title: 'Remarque_acheteur' }
-    // ,
-    // { key: 'totalBrut', title: 'Total_Brut' } 
-    ]) 
 let photos=ref()
-const supprimer=(item)=>{
-    itemtoDelete=item
-}
 let inProgress=ref(false)
 let finished=ref(false)
 let accepted=ref(false)
 let attente=ref(false)
 let denied=ref(false)
 let reception=ref()
-let checked=ref(true)
 let disabled=ref(false)
-let deleteDialog=ref(false)
 let selected=ref(false)
 let photo=ref()
 let termine=ref()
+// Simple confirmation dans l'interface : la vraie protection est le token exigé par /recordsfripe
 const mdp=ref('fripe')
 
-const sum=(object,value)=>{
-    let sum=0
-    for(let key in object){
-        sum=sum+(object[key][value]?Number(object[key][value]):0)
-    } 
-    return sum
-    } 
 let rules=(value)=>{
     if (value===mdp.value){
         return [true]
@@ -679,8 +660,9 @@ const getReception=(item,i)=>{
     reception.value=bonReception.value.reception
     photos.value=bonReception.value.photos
     termine.value = bonReception.value.termine === 'true' || bonReception.value.termine === true
-    title.value=bonReception.value.title   
-    verifierEmail(reception.value.email)
+    title.value=bonReception.value.title
+    // On vérifie l'adresse réellement utilisée pour l'envoi des emails
+    verifierEmail(bonReception.value.client?.email)
 }
 async function getReceptions(){  
     store.commit('updateWaiting')  
@@ -699,11 +681,14 @@ async function getReceptions(){
         store.commit('addListeReceptions',response.data)
         statsTable.value=response.data
         statsTableFiltred.value=response.data
-        listeReceptions.value=store.state.listeReceptions.receptions.sort((a,b)=>{return b.reception.numeroBon-a.reception.numeroBon})
-        store.commit('updateWaiting')  
+        listeReceptions.value=trierReceptions(store.state.listeReceptions.receptions)
     })
     .catch((error) => {
-    //console.log(error);
+        notifier(`Chargement des réceptions impossible : ${messageErreur(error)}`,'error')
+    })
+    .finally(() => {
+        // Avant : en cas d'erreur, le voile de chargement restait affiché
+        store.commit('updateWaiting')
     });
 }
 let emailStatus=ref({
@@ -712,8 +697,16 @@ let emailStatus=ref({
     message:'Email Validé'
 })
 async function verifierEmail(email) {
+    const adresse=(email||'').trim()
+    if(!adresse){
+        emailStatus.value={email:'',status:false,message:'Aucune adresse e-mail'}
+        return
+    }
+    // Statut neutre pendant la vérification (sinon on voyait celui de la reprise précédente)
+    emailStatus.value={email:adresse,status:true,message:'Vérification…'}
     let data={
-        email:encodeURIComponent(email.trim())
+        // Pas d'encodeURIComponent : le serveur cherchait le "@" et recevait "%40"
+        email:adresse
     }
     let config = {
     method: 'post',
@@ -730,6 +723,8 @@ async function verifierEmail(email) {
 
     axios.request(config)
     .then((response) => {
+        // Réponse d'une reprise précédente arrivée en retard : on l'ignore
+        if((bonReception.value?.client?.email||'').trim()!==adresse) return
         if(response.data.isValid){
             
             emailStatus.value= {
@@ -745,8 +740,8 @@ async function verifierEmail(email) {
             }
         }
     })
-    .catch((error) => {
-    // console.log(error);
+    .catch(() => {
+        emailStatus.value={email:adresse,status:false,message:'Vérification e-mail indisponible'}
     });
 }
 const chartDataStats = computed(() => {
@@ -790,10 +785,11 @@ const chartDataStats = computed(() => {
     let statsTableFiltred=ref([])
     function chartData2() {
         const qte = { autre: 0 };
-        const colorTab = [generateRandomColor()];
+        const colorTab = [generateRandomColor('autre')];
         let sum = 0;
-        
-        const data = statsTableFiltred.value.data.map(el=>el={...el,annee:(new Date(el.date)).getFullYear(),mois:(new Date(el.date)).toLocaleString('fr-FR', { month: 'long' }),mois_annee:`${(new Date(el.date)).toLocaleString('fr-FR', { month: 'long' })}_${(new Date(el.date)).getFullYear()}`});
+
+        // data est vide tant que getReceptions n'a pas répondu
+        const data = (statsTableFiltred.value?.data||[]).map(el=>el={...el,annee:(new Date(el.date)).getFullYear(),mois:(new Date(el.date)).toLocaleString('fr-FR', { month: 'long' }),mois_annee:`${(new Date(el.date)).toLocaleString('fr-FR', { month: 'long' })}_${(new Date(el.date)).getFullYear()}`});
         
         
         // Traitement unique
@@ -807,7 +803,7 @@ const chartDataStats = computed(() => {
                     qte.autre += yVal;
                 } else {
                     if (!qte[xVal]) {
-                        colorTab.push(generateRandomColor());
+                        colorTab.push(generateRandomColor(xVal));
                         qte[xVal] = yVal;
                     } else {
                         qte[xVal] += yVal;
@@ -827,7 +823,7 @@ const chartDataStats = computed(() => {
         const tabTheme = Object.keys(qte);
         let tabQte = Object.values(qte);
         
-        if (axe.value.showPercent) {
+        if (axe.value.showPercent && sum !== 0) {
             const factor = 100 / sum;
             tabQte = tabQte.map(value => value * factor);
         }
@@ -843,8 +839,11 @@ const chartDataStats = computed(() => {
         //             : statsTableFiltred.value;
         // }
         
-        function generateRandomColor() {
-            return '#' + ((Math.random() * 0xFFFFFF) << 0).toString(16).padStart(6, '0');
+        // Couleur stable par libellé (avant : tirée au hasard à chaque recalcul)
+        function generateRandomColor(libelle) {
+            let h = 0;
+            for (const c of String(libelle)) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+            return `hsl(${h % 360}, 65%, 55%)`;
         }
     } 
     
@@ -880,9 +879,7 @@ async  function getPhotos (el){
 
 async  function validerReception(debloquer){
 
-    termine.value=termine.value?false:true
     let data = {...bonReception.value,termine:true,debloquer:debloquer}
-    store.commit('terminerReception',data)   
     let config = {
     method: 'post',
     maxBodyLength: Infinity,
@@ -893,16 +890,24 @@ async  function validerReception(debloquer){
     },
     data : data
     }
+    // L'état local et le store ne changent qu'après la réponse du serveur
+    // (avant : la reprise s'affichait validée même si l'appel échouait)
+    store.commit('updateWaiting')
     return axios.request(config)
-    .then((response) => {    
+    .then((response) => {
+        termine.value=!debloquer
+        store.commit('terminerReception',data)
+        bonReception.value={...bonReception.value,termine:debloquer?'false':'true'}
+        notifier(response.data?.message||(debloquer?'Reprise débloquée':'Reprise validée'))
     })
     .catch((error) => {
-    //console.log(error);
+        notifier(`${debloquer?'Déblocage':'Validation'} impossible : ${messageErreur(error)}`,'error')
+    })
+    .finally(() => {
+        store.commit('updateWaiting')
     });
  }
  async function reSendEmail(){
-    dialogEmail.value=true
-    
     let data = {...bonReception.value,attente:attente.value}
         
     let config = {
@@ -917,11 +922,13 @@ async  function validerReception(debloquer){
     }
 
     return axios.request(config)
-    .then((response) => { 
-        
+    .then((response) => {
+        // La fenêtre ne s'ouvre qu'une fois l'envoi accepté par le serveur
+        messageEmail.value=`${response.data?.message||'Email renvoyé'} à ${bonReception.value.client?.email||''}`
+        dialogEmail.value=true
     })
     .catch((error) => {
-    //console.log(error);
+        notifier(`Envoi de l'email impossible : ${messageErreur(error)}`,'error')
     });
 }
 const exportToExcel = () => {

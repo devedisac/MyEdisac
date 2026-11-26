@@ -1447,7 +1447,7 @@
             
             
             headers: { 
-                'Authorization': `Bearer ${store.state.token_y2}`, 
+                'Authorization': `Bearer ${store.state.user.token_y2}`, 
                 'Content-Type': 'application/json'
             }
         };
@@ -1469,7 +1469,7 @@
             
             
     //         headers: { 
-    //             'Authorization': `Bearer ${store.state.token_y2}`, 
+    //             'Authorization': `Bearer ${store.state.user.token_y2}`, 
     //             'Content-Type': 'application/json'
     //         }
     //     };
@@ -1510,7 +1510,7 @@
                 maxBodyLength: Infinity,
                 url: `/cegid-api/Y2/98661025_001_PROD/api/inventory-quantities/v1?barcodes=${article.codebarre}&fields=Replenishment`, //
                 headers: { 
-                    'Authorization': `Bearer ${store.state.token_y2}`, 
+                    'Authorization': `Bearer ${store.state.user.token_y2}`, 
                     'Content-Type': 'application/json' 
                 }
             }
@@ -2119,7 +2119,7 @@
             maxBodyLength: Infinity,
             url: `/cegid-api/Y2/98661025_001_PROD/api/inventory-quantities/v1?barcodes=${article.codebarre}&fields=Quantities`,
             headers: {
-                'Authorization': `Bearer ${store.state.token_y2}`,
+                'Authorization': `Bearer ${store.state.user.token_y2}`,
                 'Content-Type': 'application/json'
             }
             }

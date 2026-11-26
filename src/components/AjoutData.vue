@@ -340,7 +340,7 @@ async function getData(){
             maxBodyLength: Infinity,
             url: `/cegid-api/Y2/98661025_001_PROD/api/${props.typeDataToAdd.url}`, //
             headers: { 
-                'Authorization' : `Bearer ${store.state.token_y2}`, 
+                'Authorization' : `Bearer ${store.state.user.token_y2}`, 
                 'Content-Type'  : 'application/json'
             }
         };
@@ -427,7 +427,7 @@ async function sendData(data){
         maxBodyLength: Infinity,
         url: `/cegid-api/Y2/98661025_001_PROD/api/${props.typeDataToAdd.url}/${data.id}`, //
         headers: { 
-        'Authorization': `Bearer ${store.state.token_y2}`, 
+        'Authorization': `Bearer ${store.state.user.token_y2}`, 
         'Content-Type': 'application/json'
         },
         data:data

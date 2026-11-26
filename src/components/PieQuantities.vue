@@ -23,6 +23,12 @@
       
     </v-row>
     
+    <v-progress-linear v-if="selectedStore=='DEPO' && isTransferMode && transferLoading" indeterminate class="mt-2"></v-progress-linear>
+    <v-alert v-if="selectedStore=='DEPO' && isTransferMode && transferError" type="error" variant="tonal" density="compact" class="mt-2">{{ transferError }}</v-alert>
+    <v-alert v-else-if="selectedStore=='DEPO' && isTransferMode && !transferLoading && transferItems && !transferItems.length" type="info" variant="tonal" density="compact" class="mt-2">
+      Aucune demande de transfert en cours pour cet article.
+    </v-alert>
+
     <v-card class="d-flex justify-center" v-if="selectedStore=='DEPO'">
       <v-pie
         :title="`${selectedQuantityLabel} de ${props.data.barcode ? props.data.barcode : props.data.id}`"
@@ -114,8 +120,16 @@ const props = defineProps({
   selectedStore: {
     type: String,
     required: true
-  }
+  },
+  // Demandes de transfert de l'article par boutique destinataire : [{ storeId, total }] (null = non chargé)
+  transferItems: {
+    type: Array,
+    default: null
+  },
+  transferLoading: { type: Boolean, default: false },
+  transferError: { type: String, default: '' }
 });
+const emit = defineEmits(['quantityChange']);
 // console.log('props.data',props);
 // ============ ÉTAT ============
 const selectedQuantity = ref('frontOfficeSalesQuantity');
@@ -136,6 +150,9 @@ const quantityOptions = computed(() => {
   }
   return Object.keys(props.data.stores[0].warehouses[0].quantities);
 });
+
+// Compteur « demande de transfert » : les données viennent de GET /transfert?item=... (quantité restante par boutique)
+const isTransferMode = computed(() => selectedQuantity.value === 'transferRequestQuantity');
 
 // Label formaté
 const selectedQuantityLabel = computed(() => {
@@ -233,6 +250,13 @@ function calculateResaleRate() {
 
 // ============ MISE À JOUR DU PIE ============
 function updatePieData() {
+  if (isTransferMode.value) {
+    const liste = [...(props.transferItems || [])].filter(i => i.total !== 0).sort((a, b) => b.total - a.total);
+    totalValue.value = liste.reduce((sum, i) => sum + i.total, 0);
+    pieItems.value = liste.map((i, index) => ({ key: index + 1, title: i.storeId, value: i.total }));
+    if (props.data && props.data.stores) calculateResaleRate();
+    return;
+  }
   if (!props.data || !props.data.stores) {
     pieItems.value = [];
     totalValue.value = 0;
@@ -278,7 +302,8 @@ function getSelectedQuantity() {
 }
 
 watch(() => props.selectedQuantityPrime, getSelectedQuantity);
-watch(selectedQuantity, updatePieData);
+watch(selectedQuantity, (v) => { updatePieData(); emit('quantityChange', v); });
+watch(() => props.transferItems, updatePieData, { deep: true });
 watch(() => props.data, updatePieData, { deep: true });
 watch(() => props.selectedStore, updatePieData);
 

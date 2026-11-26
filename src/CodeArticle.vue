@@ -463,9 +463,9 @@ function addData(url, tableId, id) {
 }
 
 // ------------------------------------------------- Enregistrement serveur ---
-/** Utilisateur envoyé au serveur, sans mot de passe ni jeton. */
+/** Utilisateur envoyé au serveur, sans mot de passe ni jetons (API et Cegid). */
 function utilisateur() {
-  const { password, token, ...reste } = store.state.user || {}
+  const { password, token, token_y2, ...reste } = store.state.user || {}
   return reste
 }
 

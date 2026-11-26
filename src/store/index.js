@@ -32,7 +32,7 @@ import {createStore}  from 'vuex'
            articlesFripe:[],
            listeReceptions:{receptions:[],data:[]},
            codeFournisseur:{updated:false,code:'951263'},
-           user:{name:"Marwen",username:"m.benhamada",password:"marwen/001",language:"fr",etablissement:"DEPO",groupe:"A",email:"m.benhamada@edisac.com",statut:'connected',token:''},
+           user:{},
            itemsSaisons:['E24','E25','E26','E27','E28','E29','H24','H25','H26','H27','H28','H29'],
            itemsEtablissemnt:{
               etabDEPO:{filliale:'DEPOT', etabliss:['DEPO','DWEB']},
@@ -1016,7 +1016,8 @@ import {createStore}  from 'vuex'
         terminerReception(state,payload){
           for(let reception in state.listeReceptions.receptions){
             if(state.listeReceptions.receptions[reception].title==payload.title){
-              state.listeReceptions.receptions[reception]={...state.listeReceptions.receptions[reception],termine:'true'}
+              // payload.debloquer : la reprise redevient modifiable (avant, elle restait 'true' après un déblocage)
+              state.listeReceptions.receptions[reception]={...state.listeReceptions.receptions[reception],termine:payload.debloquer?'false':'true'}
             }
           }
         }

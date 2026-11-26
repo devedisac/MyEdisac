@@ -718,8 +718,9 @@ async  function validerArticles(){
         method: 'post',
         maxBodyLength: Infinity,
         url: 'https://my.edisac.com/api/uploadphotos',
-        headers: { 
-          'Content-Type': 'application/json',
+        // Pas de Content-Type : avec 'application/json', axios convertit le FormData en JSON
+        // et le fichier est perdu. Le navigateur ajoute lui-même multipart/form-data + boundary.
+        headers: {
           'Authorization': `Bearer ${store.state.user.token}`   // ⬅️ Ajout du token
         },
         data:formData 
@@ -729,10 +730,10 @@ async  function validerArticles(){
             //console.log(response);
 
             store.commit('addPhotos',{exist:true,link:response.data.file,id:response.data.file})
-            
+
         })
         .catch((error) => {
-        //console.log(error);
+            console.error('Échec upload photo :', error.response?.data?.message || error.message);
         });
     }
 

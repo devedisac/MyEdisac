@@ -466,7 +466,7 @@ async function refreshPrice(reference, etablissement, date) {
     maxBodyLength: Infinity,
     url: `/cegid-api/Y2/98661025_001_PROD/api/stores/${etablissement}/selling-prices/v1?taxExcluded=false&date=${date}${await getBarCodes(reference)}`,
     headers: { 
-      'Authorization': `Bearer ${store.state.token_y2}`, 
+      'Authorization': `Bearer ${store.state.user.token_y2}`, 
       'Content-Type': 'application/json'
     }
   };
@@ -506,7 +506,7 @@ async function refreshStock(reference) {
     maxBodyLength: Infinity,
     url: `/cegid-api/Y2/98661025_001_PROD/api/available-quantities/v1?${(await getBarCodes(reference)).substring(1)}`,
     headers: { 
-      'Authorization': `Bearer ${store.state.token_y2}`, 
+      'Authorization': `Bearer ${store.state.user.token_y2}`, 
       'Content-Type': 'application/json'
     }
   };

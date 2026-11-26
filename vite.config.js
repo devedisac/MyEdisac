@@ -73,7 +73,7 @@ export default defineConfig({
     })
   ],
   build: {
-    sourcemap: true
+    sourcemap: false // ne pas publier le code source d'origine en production
   },
   resolve: {
     alias: {

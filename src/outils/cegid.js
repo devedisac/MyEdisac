@@ -31,7 +31,7 @@ export const appelY2 = (chemin, params) =>
   limiter(() => axios.get(`${API_Y2}${chemin}`, {
     params,
     paramsSerializer: { indexes: null },
-    headers: { Authorization: `Bearer ${store.state.token_y2}` },
+    headers: { Authorization: `Bearer ${store.state.user.token_y2}` },
   }))
 
 export function decouper(liste, taille) {

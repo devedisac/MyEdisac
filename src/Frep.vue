@@ -365,7 +365,7 @@
                                         </select>
                                     </th> -->
                                     <th :colspan="store.state.dateLivraisons.length+1" style="border: 0.1em  solid;background-color:#DDE2ED;max-width: 200;" width="50">
-                                        {{ store.state.sousFamillesObj[ref0(refs).code_sousfamille][language] }}
+                                        {{ store.state.sousFamillesObj[ref0(refs)?.code_sousfamille]?.[language] }}
                                     </th>
                                     <th max-width="100" colspan="2" style=" max-width: 100px; overflow: hidden ;border: 0.1em  solid;background-color:#DDE2ED;" >
                                         
@@ -2813,7 +2813,7 @@
         let config = {
             method: 'post',
             maxBodyLength: Infinity,
-            url: 'https://my.edisac.com/api/freparticles',
+            url: 'http://localhost:8282/apimyedisac/freparticles',
             headers: { 
                 'Content-Type': 'application/json',
                 'Authorization': `Bearer ${store.state.user.token}`   // ⬅️ Ajout du token

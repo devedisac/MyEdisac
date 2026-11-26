@@ -1712,10 +1712,39 @@ let itemMagasinsOriginalOrder = computed(() => {
     })
     return result
 })
+// Colonnes à exporter en nombres (le backend renvoie des chaînes : "12.50", "3"...)
+const COLONNES_NOMBRES = /^(gl_qtestock|gl_totalttc|gl_numligne|nbrpassages|age|pourcentage_ca|(total|moyenne|nb|ca)_.+)$/i
+// Parmi elles, les quantités / compteurs (entiers) ; les autres sont des montants (2 décimales)
+const COLONNES_ENTIERS = /qte|^nb_|^nbrpassages$|numligne|^age$/i
+
+const versNombre = (valeur) => {
+    if (typeof valeur !== 'string') return valeur
+    const texte = valeur.replace(/[\s\u00a0€]/g, '').replace(',', '.')
+    return /^-?\d+(\.\d+)?$/.test(texte) ? Number(texte) : valeur
+}
+
 const exportToExcel = (excelData) => {
-    const worksheet = XLSX.utils.json_to_sheet(excelData);
-    
-    
+    // Copie avec les colonnes de chiffres d'affaire / quantités converties en vrais nombres
+    const lignes = excelData.map(ligne => {
+        const copie = { ...ligne }
+        for (const cle of Object.keys(copie)) {
+            if (COLONNES_NOMBRES.test(cle)) copie[cle] = versNombre(copie[cle])
+        }
+        return copie
+    })
+    const worksheet = XLSX.utils.json_to_sheet(lignes);
+
+    // Format d'affichage des cellules numériques (entier ou 2 décimales)
+    const colonnes = lignes.length ? Object.keys(lignes[0]) : []
+    colonnes.forEach((cle, c) => {
+        if (!COLONNES_NOMBRES.test(cle)) return
+        const format = COLONNES_ENTIERS.test(cle) ? '0' : '#,##0.00'
+        for (let r = 1; r <= lignes.length; r++) {
+            const cellule = worksheet[XLSX.utils.encode_cell({ r, c })]
+            if (cellule && cellule.t === 'n') cellule.z = format
+        }
+    })
+
     const workbook = XLSX.utils.book_new();
     
     XLSX.utils.book_append_sheet(workbook, worksheet, `EXPORT_STATS_`);

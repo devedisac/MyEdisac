@@ -39,7 +39,8 @@
         <v-tabs v-model="tab" bg-color="grey" height="40">
             <v-tab value="one" >Compteurs Y2</v-tab>
             <v-tab value="two" > Infos</v-tab>
-        </v-tabs> 
+            <v-tab value="three" > Ventes</v-tab>
+        </v-tabs>
         <v-tabs-window v-model="tab" >
             <v-tabs-window-item value="one" >
             <v-card >
@@ -76,7 +77,7 @@
                     <template #item.label="{ item }">
                         <v-chip
                         size="small"
-                        @click="selectedQuantityPrime=item.label"
+                        @click="choisirCompteur(item.label)"
                         >
                         {{ quantityLabels[item.label].libelle }}
                         </v-chip>
@@ -130,6 +131,10 @@
                     :quantityLabels
                     :selectedQuantityPrime
                     :selectedStore="selectedStoreId"
+                    :transferItems="transfertsParBoutique"
+                    :transferLoading="transfertsChargement"
+                    :transferError="transfertsErreur"
+                    @quantityChange="choisirCompteur"
                     ></PieQuantities>
                     <TauxRevente
                     :p_saison="'H26'"
@@ -226,6 +231,7 @@
                         <v-col cols="12" md="4" sm="6">
                             <v-text-field 
                                 label="EAN13" 
+                                :style="[checkingEAN13(props.article.ean13_y2).erreur?{'color':'red'}:{'color':'green'}]"
                                 v-model="props.article.ean13_y2" 
                                 density="compact" 
                                 variant="outlined" 
@@ -262,6 +268,23 @@
                     </v-card-actions>
                 </v-card>
             </v-tabs-window-item>
+
+            <v-tabs-window-item value="three">
+                <v-card>
+                    <v-card-text>
+                        <!-- v-if : l'appel API n'est lancé qu'à l'ouverture de l'onglet -->
+                        <SalesDetails
+                        v-if="tab === 'three'"
+                        :p_code_article="props.productData.id"
+                        :p_codeabarre="props.productData.barcode"
+                        ></SalesDetails>
+                    </v-card-text>
+                    <v-card-actions class="py-1">
+                        <v-spacer />
+                        <v-btn variant="text" @click="qteDialog = false" color="red">Fermer</v-btn>
+                    </v-card-actions>
+                </v-card>
+            </v-tabs-window-item>
         </v-tabs-window>
     </v-card>
     <!-- </card> -->
@@ -272,6 +295,7 @@
     import { ref, watch,computed , onMounted } from 'vue'
     import PieQuantities from './PieQuantities.vue'
     import TauxRevente from './TauxRevente.vue'
+    import SalesDetails from './SalesDetails.vue'
     import store from '../store'
     import axios from 'axios'
     const qteDialog = defineModel()
@@ -293,12 +317,61 @@
         required: true
       }
     })
-    
+    function checkingEAN13(cab){
+        let ean=cab
+        let ean13=ean.toString().substring(0,12)
+        let c=Number(ean13[0])+Number(ean13[2])+Number(ean13[4])+Number(ean13[6])+Number(ean13[8])+Number(ean13[10])
+        let b= 3*(Number(ean13[1])+Number(ean13[3])+Number(ean13[5])+Number(ean13[7])+Number(ean13[9])+Number(ean13[11]))
+        let cle=(10-(b+c)%10)%10
+        return ean13+cle.toString()!=cab&&cab!=''?{erreur:true,color:'red'}: {erreur:false}
+    }
     let tab=ref('one')
     // États
     const selectedStoreId = ref(store.state.etablissement)
     const displayedQuantities = ref([])
     let selectedQuantityPrime=ref('frontOfficeSalesQuantity')
+    // ---- Demandes de transfert de l'article par boutique (camembert « Qté demande transfert »)
+    const API_TRANSFERT = 'https://my.edisac.com/api/transfert'
+    const transfertsParBoutique = ref(null)      // [{ storeId, total }] ; null tant que non chargé
+    const transfertsChargement = ref(false)
+    const transfertsErreur = ref('')
+    let transfertsArticle = ''                   // article déjà chargé (évite de relire Cegid à chaque clic)
+    function choisirCompteur(label){
+        selectedQuantityPrime.value = label
+        if (label === 'transferRequestQuantity') chargerTransferts()
+    }
+    async function chargerTransferts(){
+        const identifiants = [props.productData?.barcode, props.article?.codebarre, props.productData?.id].filter(Boolean)
+        console.log('identifiants', identifiants)
+        const cle = identifiants.join('|')
+        if (!identifiants.length || transfertsChargement.value || (cle === transfertsArticle && transfertsParBoutique.value)) return
+        transfertsChargement.value = true
+        transfertsErreur.value = ''
+        try {
+            let transferts = []
+            for (const item of [...new Set(identifiants)]) {       // code-barres d'abord, puis code article
+                const { data } = await axios.get(API_TRANSFERT, {
+                    params: { item, type: 'TransferRequest', months: 1 },
+                    headers: { Authorization: `Bearer ${store.state.user?.token}` }
+                })
+                transferts = data.transfers || []
+                if (transferts.length) break
+            }
+            // quantité restante à transférer, cumulée par boutique destinataire
+            const parBoutique = {}
+            for (const t of transferts) {
+                const boutique = t.recipient?.warehouse || '?'
+                parBoutique[boutique] = (parBoutique[boutique] || 0) + (Number(t.itemRemainingQuantity) || 0)
+            }
+            transfertsParBoutique.value = Object.entries(parBoutique).map(([storeId, total]) => ({ storeId, total })).filter(i => i.total > 0)
+            transfertsArticle = cle
+        } catch (e) {
+            transfertsParBoutique.value = []
+            transfertsErreur.value = e.response?.data?.message || e.message
+        } finally {
+            transfertsChargement.value = false
+        }
+    }
     // console.log(props.productData);
     let productData=ref(props.productData)
     // Traductions
