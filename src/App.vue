@@ -48,7 +48,8 @@ import LogoutButton from '@/components/LogoutButton.vue'
 import countries from 'i18n-iso-countries'
 import fr from 'i18n-iso-countries/langs/fr.json'
 import en from 'i18n-iso-countries/langs/en.json'
-watch(() => store.state.user?.token_y2, (t) => { if (t) getComposition(t) }, { immediate: true })
+// Compositions Cegid chargées dès qu'un utilisateur est connecté (appel relayé par l'API Edisac)
+watch(() => store.state.user?.token, (t) => { if (t) getComposition() }, { immediate: true })
 countries.registerLocale(fr)
 countries.registerLocale(en)
 store.state.countries = Object.entries(countries.getNames('fr'))
@@ -174,7 +175,12 @@ const getArticles=()=>{
             store.commit('addSousFamilles',sousFamilles)
         })
     }
+    // Classifications chargées une fois l'utilisateur connecté (la route demande un jeton)
+    let classificationsChargees = false
     async function getClassifications () {
+        if (!store.state.user?.token || classificationsChargees) return
+        classificationsChargees = true
+        waiting()
         let config = {
         method: 'get',
         headers: { 
@@ -192,7 +198,11 @@ const getArticles=()=>{
           store.commit('addSousFamilles',response.data.classification.lists.sousFamilles)
           store.commit('updateWaiting') 
         }
-    )}
+    ).catch((error) => {
+          classificationsChargees = false
+          console.error('Erreur classifications :', error)
+          store.commit('updateWaiting')
+        })}
     
 
     const waiting=()=>{
@@ -225,13 +235,12 @@ const getArticles=()=>{
     //console.log(error);
     });
   }
-  async function getComposition(token){
+  async function getComposition(){
     let config = {
       method: 'get',
       maxBodyLength: Infinity,
       url: `/cegid-api/Y2/98661025_001_PROD/api/products-statistics/v1/1/values`, //
       headers: { 
-        'Authorization': `Bearer ${token}`, 
         'Content-Type': 'application/json'
       }
     };
@@ -260,8 +269,9 @@ const getArticles=()=>{
         }
       })
 
-      if (data.statut === 'connected' && data.token_y2) {
-        store.commit('addUser', { ...store.state.user, token: data.token ?? store.state.user.token, token_y2: data.token_y2 })
+      // Renouvelle le jeton de l'application (le jeton Cegid reste côté serveur)
+      if (data.statut === 'connected' && data.token) {
+        store.commit('addUser', { ...store.state.user, token: data.token })
       }
 
       
@@ -269,14 +279,12 @@ const getArticles=()=>{
       console.error('❌ y2token', err)
     } 
   }
-  // Renouvellement toutes les 50 minutes : le jeton Cegid expire au bout d'une heure
+  // Renouvellement toutes les 50 minutes : le jeton de l'application expire au bout d'une heure
   setInterval(() => {
     getTokenY2();
   }, 50 * 60 * 1000);
 
-  onBeforeMount(()=>{
-    waiting()
-  })
+  watch(() => store.state.user?.token, () => getClassifications())
   onMounted(async () => {
     getClassifications()
   })

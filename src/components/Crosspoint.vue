@@ -397,25 +397,7 @@ const dataTypes = [
   { title: 'Taux', value: 'ratio' }
 ]
 
-const tokens = ref({ 
-  'MN01':'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VybmFtZSI6Im1uMDEiLCJpYXQiOjE3NzA4MTg4OTcsImV4cCI6MTc3MDgyMjQ5N30.lm7OqDOgknI65mMeTdzpMEhC05cIfiOnDmcm7hLc9bA' ,
-  'LI02':'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VybmFtZSI6Im1uMDEiLCJpYXQiOjE3NzA1NjQxOTIsImV4cCI6MTc3MDU2Nzc5Mn0.7RM0LRdlqACT9K7u2RpkzHbS_ouBZPIVPivzGnz7LPs' ,
-  'DK03':'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VybmFtZSI6Im1uMDEiLCJpYXQiOjE3NzAzOTU4NDMsImV4cCI6MTc3MDM5OTQ0M30._F5aFnGQ6Y2-IhqA7X7TDY86q-XnVEkYJ9WMvVgM6Rw' ,
-  'FT04':'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VybmFtZSI6Im1uMDEiLCJpYXQiOjE3NzAyMTIxOTAsImV4cCI6MTc3MDIxNTc5MH0.ZEGuOAxNE-mmugvtWCvYaFTslSFbofONhvukI6x54t0' ,
-  'RO06':'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VybmFtZSI6ImhiMjEiLCJpYXQiOjE3NzAwNDUxNTcsImV4cCI6MTc3MDA0ODc1N30.xM1P9oLJrS-FfEci54y3PCufDqQ9AU4fy46vmWNLRPc' ,
-  'AR09':'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VybmFtZSI6Im1uMDEiLCJpYXQiOjE3NzA0NTk2NjEsImV4cCI6MTc3MDQ2MzI2MX0.YuPhSfSpxdOOzlzaTOHbPVgQgheauW8eVEbFsrMLU74' ,
-  'EN11':'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VybmFtZSI6Im1uMDEiLCJpYXQiOjE3Njg5MjM1MTUsImV4cCI6MTc2ODkyNzExNX0.IPGT8P7VaT_YubApidLy34LJ9v0PMWzSuT2Z0i-68uo' ,
-  'CO18':'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VybmFtZSI6Im1uMDEiLCJpYXQiOjE3NzA4MjA1NTksImV4cCI6MTc3MDgyNDE1OX0.g2-8sLuIBtmBGdB6gyhSE7fzxQZ-pyILZHnEus99m48' ,
-  'HB21':'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VybmFtZSI6Im1uMDEiLCJpYXQiOjE3NzA4MDkwNjMsImV4cCI6MTc3MDgxMjY2M30.Yy_lHIasCet3Z9XLCe3evBrJGyiSmGJirIHHjQ0zJ18' ,
-  'VX05':'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VybmFtZSI6Im1uMDEiLCJpYXQiOjE3NjgzMTkyMzEsImV4cCI6MTc2ODMyMjgzMX0.INQ-ZTSgttq5hBU49eok7EQgRwdoaLSnHsKyoeXd1BY' ,
-  'CA24':'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VybmFtZSI6InJvMDYiLCJpYXQiOjE3NzAyODMxMTIsImV4cCI6MTc3MDI4NjcxMn0.yWTApANjs9ScS3Yuu9idHoESREKGnAQ9ocENUzVSeZ4' ,
-  'PR25':'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VybmFtZSI6ImFyMDkiLCJpYXQiOjE3Njk3ODM0NzksImV4cCI6MTc2OTc4NzA3OX0.ukOH-mVl-JxaomdKU3FKUya5viIagcq4bqpktu1-1KY' ,
-  'LO07':'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VybmFtZSI6InJvMDYiLCJpYXQiOjE3Njk4NTMzMTksImV4cCI6MTc2OTg1NjkxOX0.p60qXSv2ktEOnV9wf2S7gvHFu5mpxYQ1AYO4oHYLuV4' ,
-  'BR08':'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VybmFtZSI6Im1uMDEiLCJpYXQiOjE3NzAxMzA4NTUsImV4cCI6MTc3MDEzNDQ1NX0.bNUgXlg1TdDiM8w9sb8MZOFtmt_bYeQyHec-WUIBCfU' ,
-  'OO10':'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VybmFtZSI6ImVuMTEiLCJpYXQiOjE3Njk3NjkyMjcsImV4cCI6MTc2OTc3MjgyN30.PB7lZ6EaKPgQaaE_-vXJxfCrQtrb-UeoLBKm3h65mFY' ,
-  'NP19':'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VybmFtZSI6ImNvMTgiLCJpYXQiOjE3NzAxMTE5ODIsImV4cCI6MTc3MDExNTU4Mn0.OAkybQjVvzG4xsXdm_UO82BqG39DTtB7VjopWiMVMew' ,
-  'GE22':'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VybmFtZSI6Im1uMDEiLCJpYXQiOjE3NzAxOTU5MDYsImV4cCI6MTc3MDE5OTUwNn0.mVU8RGnJ8CAzm331bhWAp886dIjfsoyc1EKcFIAniA4' 
-})
+// Les liens magasin (?etab=…&token=…) sont vérifiés par l'API (scripts/liensCrosspoint.js côté etlEdisac)
 
 // Headers pour le tableau
 const headers = [
@@ -491,6 +473,10 @@ const filteredData = computed(() => {
 const getCrosspoint = async (etab) => {
   loading.value = true
   const url = `https://my.edisac.com/api/statistics/crosspoint?etabissement=${etab}`
+  // Accès par lien magasin : l'API contrôle le jeton et ne renvoie que cet établissement
+  const lien = route.query.etab && route.query.token
+    ? { etab: String(route.query.etab).toUpperCase(), token: String(route.query.token) }
+    : undefined
   
   try {
     const config = {
@@ -499,7 +485,8 @@ const getCrosspoint = async (etab) => {
         'Content-Type': 'application/json',
         'Authorization': `Bearer ${store.state.user.token}`   // ⬅️ Ajout du token
       },
-      url: url
+      url: url,
+      params: lien
     }
     
     const response = await axios.request(config)
@@ -873,7 +860,7 @@ function getLastWeekAndMonth() {
 
 const loadParams = () => {
   if (['A', 'D'].find(el => el == store.state.user.groupe) ||
-     (route.query.etab && route.query.token && tokens.value[route.query.etab] == route.query.token)) {
+     (route.query.etab && route.query.token)) {
     try {
       etab.value = []
       etab.value.push(route.query.etab.toUpperCase())

@@ -38,9 +38,12 @@
 <script setup>
 import { ref, nextTick, onBeforeUnmount } from 'vue';
 import HelloSign from 'hellosign-embedded';
+import store from '@/store/index';
 
 const props = defineProps({
   signerEmail: { type: String, required: true },
+  // Jeton de la commande : permet au client sans compte de signer sa propre commande
+  commandeToken: { type: String, default: null },
   signerName: { type: String, required: true },
   clientId: { type: String, required: true },   // ✅ passer le clientId en prop
   createEndpoint: {
@@ -65,6 +68,13 @@ const snackbar = ref({ show: false, text: '', color: 'info' });
 
 let helloSignClient = null;
 
+// Utilisateur connecté : son JWT ; client : le jeton de commande envoyé dans le corps
+function enTetes() {
+  const h = { 'Content-Type': 'application/json' };
+  if (store.state.user && store.state.user.token) h.Authorization = `Bearer ${store.state.user.token}`;
+  return h;
+}
+
 async function initierSignature() {
   loading.value = true;
 
@@ -72,8 +82,9 @@ async function initierSignature() {
     // 1. Créer la demande → signatureId
     const createRes = await fetch(props.createEndpoint, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: enTetes(),
       body: JSON.stringify({
+        token: props.commandeToken,
         email: props.signerEmail,
         name: props.signerName,
         numero : props.numero,
@@ -101,8 +112,8 @@ async function initierSignature() {
     // 3. Générer le signUrl AU DERNIER MOMENT
     const urlRes = await fetch(props.getUrlEndpoint, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ signatureId }),  // ✅ utilise la variable locale
+      headers: enTetes(),
+      body: JSON.stringify({ signatureId, token: props.commandeToken }),  // ✅ utilise la variable locale
     });
 
     if (!urlRes.ok) {

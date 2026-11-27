@@ -1942,30 +1942,7 @@
         // console.log(error);
         });
     }
-    async function getCurrencyRates(){
-        let url=    "https://currencyapi.nethttps://my.edisac.com/api/v1/rates"
-        let params = {
-            "key": "18705f65c7b2ca18b60a68541aa202286cd5",
-            "base": "USD",
-            "output": "JSON"
-        }
-        let config = {
-        method: 'get',
-        headers: { 
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${store.state.user.token}`   // ⬅️ Ajout du token
-        },
-        url: url,
-        params:params
-        };
-        return   axios.request(config)
-        .then((response) => {
-            
-        })
-        .catch((error) => {
-        // console.log(error);
-        });
-    }
+    // Taux de change : passer par l'API Edisac (/api/getrates), la clé currencyapi reste côté serveur
     let itemsCommandesFourn=ref([])
     async function importExport(){
         let config = {

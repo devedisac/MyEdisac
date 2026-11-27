@@ -76,8 +76,8 @@
     <v-dialog v-model="dialogLogIn" width="auto">
       <v-card max-width="400">
         <v-card-text>
-          {{ user?.name }}, le mot de passe a été envoyé à l'adresse
-          <b>{{ user?.email }}</b>
+          Si le compte existe, un lien pour choisir un nouveau mot de passe a été envoyé
+          à son adresse e-mail. Le lien est valable 1 heure.
         </v-card-text>
         <v-card-actions>
           <v-spacer />
@@ -174,7 +174,7 @@ const logIn = async () => {
  * ------------------------------------------------------------------ */
 const sendEmail = async () => {
   try {
-    await axios.post('https://my.edisac.com/api/mdp', user.value)
+    await axios.post('https://my.edisac.com/api/mdp', { username: user.value?.username || login.value.toLowerCase().trim() })
     dialogLogIn.value = true
   } catch (err) {
     console.error('❌ sendEmail', err)

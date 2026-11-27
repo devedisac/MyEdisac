@@ -719,6 +719,7 @@
                                     client-id="6e3ac0a3fe8218ee0e6e81b0b7fce125"
                                     :numero="`${negoce.numero}`" 
                                     :file="negoce.file"
+                                    :commande-token="negoce.token || null"
                                     @signed="onSigned"
                                     @cancelled="onCancelled"
                                     @error="onError"

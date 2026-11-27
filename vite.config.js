@@ -2,7 +2,7 @@ import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import { VitePWA } from 'vite-plugin-pwa'
 import { fileURLToPath, URL } from 'node:url'
-export default defineConfig({
+export default defineConfig(({ command }) => ({
   plugins: [
     vue(),
     VitePWA({
@@ -75,6 +75,8 @@ export default defineConfig({
   build: {
     sourcemap: false // ne pas publier le code source d'origine en production
   },
+  // En production : retire console.log / console.debug et debugger (console.error et console.warn restent)
+  esbuild: command === 'build' ? { pure: ['console.log', 'console.debug'], drop: ['debugger'] } : {},
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url))
@@ -93,4 +95,4 @@ export default defineConfig({
       }
     }
   }
-})
+}))

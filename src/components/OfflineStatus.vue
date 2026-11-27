@@ -15,6 +15,7 @@
 <script setup>
 import { ref, onMounted, onUnmounted } from 'vue'
 import OfflineManager from '@/utils/offlineManager'
+import store from '@/store/index'
 
 const isOnline = ref(navigator.onLine)
 const queuedRequests = ref(0)
@@ -34,7 +35,10 @@ const syncPendingRequests = async () => {
     try {
       const response = await fetch('/api/sync', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${store.state.user.token}`
+        },
         body: JSON.stringify({ requests })
       })
       

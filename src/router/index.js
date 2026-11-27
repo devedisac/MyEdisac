@@ -4,6 +4,7 @@ import Fripe from "@/Fripe.vue";
 import NotFound from "@/NotFound.vue";
 import Produits from "@/Produits.vue";
 import Login from "@/Login.vue";
+import ResetPassword from "@/ResetPassword.vue";
 import Negoce from "@/NegoceOrder.vue";
 import { createRouter, createWebHashHistory ,createWebHistory } from "vue-router";
 import ValidationReception from "@/ValidationReception.vue";
@@ -29,6 +30,7 @@ const routes=[
   {path:'/' , name: 'login',component : Login},
   {path:'/home' , name: 'home',component : Home},
   {path:'/login' , name: 'login1',component : Login},
+  {path:'/reset' , name: 'reset', component : ResetPassword},
   {path:'/edisac' ,name: 'produits', component : Produits},
   {path:'/fripe' , name: 'fripe',component : Fripe},
   {path:'/negoce' , name: 'negoce',component : Negoce},
@@ -58,24 +60,7 @@ const router=createRouter({
   history:createWebHashHistory (import.meta.env.BASE_URL),
   routes});
 
-router.beforeEach(async (to, from, next) => {
-  try {
-    // Récupérer l'IP via une API
-    const response = await fetch('https://api.ipify.org?format=json')
-    const data = await response.json()
-    
-    // Stocker dans les meta de la route
-    to.meta.clientIP = data.ip
-    // console.log(data);
-    store.commit('setClientIP',data.ip)
-    // Ou dans le store si vous en avez un
-    // store.commit('setClientIP', data.ip)
-  } catch (error) {
-    console.error('Erreur récupération IP:', error)
-    to.meta.clientIP = 'unknown'
-  }
-  
-  next()
-})
+// L'IP n'est plus demandée à api.ipify.org à chaque navigation (service tiers, donnée non utilisée).
+// Si elle devient nécessaire, la lire côté serveur (en-tête X-Forwarded-For de nginx).
 
 export default router;

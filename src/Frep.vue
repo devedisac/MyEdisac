@@ -2820,7 +2820,7 @@
             },
             data : data
         }
-        console.log(data);
+        // console.log(data);
         
         return axios.request(config)
         .then((response) => { 
@@ -2846,7 +2846,6 @@
         // console.log('frep',store.state.frep);
         
         getArticles()
-        // getColors ()
         getClassification ()
         getCurrencyRates()
         console.log('store.state.frep',store.state.frep.articles);
