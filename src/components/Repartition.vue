@@ -218,7 +218,6 @@
         method: 'post',
         maxBodyLength: Infinity,
         url: 'https://my.edisac.com/api/articles',
-        // url: 'http://localhost:8282/apimyedisac/articles',
         headers: { 
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${store.state.user.token}`   // ⬅️ Ajout du token

@@ -222,7 +222,6 @@ import store from '@/store'
  * Config
  * ------------------------------------------------------------------ */
 const API = 'https://my.edisac.com/api/users'
-// const API = 'http://localhost:8282/apimyedisac/users'
 
 /* ------------------------------------------------------------------
  * State

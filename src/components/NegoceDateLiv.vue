@@ -2590,7 +2590,6 @@
 
     async function getCommandeNegoce (numnegtoget,id,token){
         store.commit('updateWaiting')
-        // let url=    `http://localhost:8282/apimyedisac/negoce`
         let url=    `https://my.edisac.com/api/negoce`
         let config = {
             method: 'get',
@@ -2629,7 +2628,6 @@
        
     ])
     async function getCommandesNegoces (){
-        // let url=    `http://localhost:8282/apimyedisac/negoce`
         let url=    `https://my.edisac.com/api/getnegocecommandes`
         let config = {
             method: 'get',
@@ -2672,7 +2670,6 @@
                 
             } 
         }
-        // let url=    `http://localhost:8282/apimyedisac/negoce`
         let config = {
             method: 'post',
             maxBodyLength: Infinity,
@@ -2755,7 +2752,6 @@
         method: 'post',
         maxBodyLength: Infinity,
         url: 'https://my.edisac.com/api/resendemail',
-        // url: 'http://localhost:8282/apimyedisac/resendemail',
         headers: { 
             'Content-Type': 'application/json'
         },

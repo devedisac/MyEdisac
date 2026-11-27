@@ -319,7 +319,6 @@ async function importExport() {
     method: 'post',
     maxBodyLength: Infinity,
     url: 'https://my.edisac.com/api/scheduledTasksY2',
-    // url: 'http://localhost:8282/apimyedisac/scheduledTasksY2',
     headers: { 
       'Content-Type': 'application/json',
       'Authorization': `Bearer ${store.state.user.token}`   // ⬅️ Ajout du token

@@ -1972,7 +1972,6 @@
     async function getAchat (){
         dialogSpin.value=true
         let url=    `https://my.edisac.com/api/getachat`
-        // let url=    `http://localhost:8282/apimyedisac/getachat`
         let config = {
         method: 'get',
         headers: { 
