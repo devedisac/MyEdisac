@@ -37,8 +37,8 @@
             <span v-else><input type="text" :value="codebarre.repart[el]&&codebarre.repart[el]!=0?codebarre.repart[el]:''" size="1" @change.prevent="updateRepart(el,$event.target.value)"/></span>        
         </td>
         <td  class="filiale"  v-if="!['DEPO','DWEB'].find(el=>el==store.state.etablissement)" > {{ codebarre.stock[store.state.etablissement ]?codebarre.stock[store.state.etablissement ]:'' }}</td>
-        <td class="filiale" >
-            <span @click="ouvrirPopup(etabEdiFrNord.etabliss)">{{ sumStock(etabEdiFrNord.etabliss.filter(el=>el!=store.state.etablissement))+sumStock(etabEdiPDC.etabliss.filter(el=>el!=store.state.etablissement))!=0&&!repart?sumStock(etabEdiFrNord.etabliss.filter(el=>el!=store.state.etablissement))+sumStock(etabEdiPDC.etabliss.filter(el=>el!=store.state.etablissement)):'' }}
+        <td class="filiale" @click="ouvrirPopup([...etabEdiFrNord.etabliss, ...etabEdiPDC.etabliss])">
+            <span >{{ sumStock(etabEdiFrNord.etabliss.filter(el=>el!=store.state.etablissement))+sumStock(etabEdiPDC.etabliss.filter(el=>el!=store.state.etablissement))!=0&&!repart?sumStock(etabEdiFrNord.etabliss.filter(el=>el!=store.state.etablissement))+sumStock(etabEdiPDC.etabliss.filter(el=>el!=store.state.etablissement)):'' }}
             </span>
             <span v-if="repart" class="iconplus" @click="repartDialog=true">
             <v-icon  icon="mdi-plus"  ></v-icon>
@@ -53,18 +53,18 @@
             <span v-else><input type="text" :value="codebarre.repart[el]&&codebarre.repart[el]!=0?codebarre.repart[el]:''" size="1" @change.prevent="updateRepart(el,$event.target.value)"/></span>
         </td>
 
-        <td class="filiale"><span>{{ sumStock(etabEdiBE.etabliss.filter(el=>el!=store.state.etablissement))!=0&&!repart?sumStock(etabEdiBE.etabliss.filter(el=>el!=store.state.etablissement)):'' }}</span></td>
+        <td class="filiale" @click="ouvrirPopup(etabEdiBE.etabliss)"><span>{{ sumStock(etabEdiBE.etabliss.filter(el=>el!=store.state.etablissement))!=0&&!repart?sumStock(etabEdiBE.etabliss.filter(el=>el!=store.state.etablissement)):'' }}</span></td>
 
         <td  class="etabclass" v-if="col.edisacBelgiqueCol"  :style="[filiale(codebarre.repart[el],codebarre.stock[el],codebarre.stock['DEPO'])?etabclass2:'' ]"  v-for="el in etabEdiBE.etabliss " :key="el" :title="el">
             <span v-if="!repart">{{ codebarre.stock[el]?codebarre.stock[el]:'' }}</span>
             <span v-else><input type="text" :value="codebarre.repart[el]&&codebarre.repart[el]!=0?codebarre.repart[el]:''" size="1" @change.prevent="updateRepart(el,$event.target.value)"/></span>
         </td>
-        <td class="filiale"><span>{{ sumStock(etabLc.etabliss.filter(el=>el!=store.state.etablissement))!=0&&!repart?sumStock(etabLc.etabliss.filter(el=>el!=store.state.etablissement)):'' }}</span></td>
+        <td class="filiale" @click="ouvrirPopup(etabLc.etabliss)"><span>{{ sumStock(etabLc.etabliss.filter(el=>el!=store.state.etablissement))!=0&&!repart?sumStock(etabLc.etabliss.filter(el=>el!=store.state.etablissement)):'' }}</span></td>
         <td class="etabclass" v-if="col.etabLcCol" :style="[filiale(codebarre.repart[el],codebarre.stock[el],codebarre.stock['DEPO'])?etabclass2:'' ]"  v-for="el in etabLc.etabliss.filter(el=>el!=store.state.etablissement) " :key="el" :title="el"> 
             <span v-if="!repart">{{ codebarre.stock[el]?codebarre.stock[el]:'' }}</span>
             <span v-else><input type="text" :value="codebarre.repart[el]&&codebarre.repart[el]!=0?codebarre.repart[el]:''" size="1" @change.prevent="updateRepart(el,$event.target.value)"/></span>
         </td>
-        <td class="filiale"><span>{{ sumStock(etabEtrier.etabliss.filter(el=>el!=store.state.etablissement))!=0&&!repart?sumStock(etabEtrier.etabliss.filter(el=>el!=store.state.etablissement)):'' }}</span></td>
+        <td class="filiale" @click="ouvrirPopup(etabEtrier.etabliss)"><span>{{ sumStock(etabEtrier.etabliss.filter(el=>el!=store.state.etablissement))!=0&&!repart?sumStock(etabEtrier.etabliss.filter(el=>el!=store.state.etablissement)):'' }}</span></td>
         <td class="etabclass"  v-if="col.etabEtrierCol" :style="[filiale(codebarre.repart[el],codebarre.stock[el],codebarre.stock['DEPO'])?etabclass2:'' ]"  v-for="el in etabEtrier.etabliss.filter(el=>el!=store.state.etablissement) " :key="el" :title="el">
             <span v-if="!repart">{{ codebarre.stock[el]?codebarre.stock[el]:'' }}</span>
             <span v-else><input type="text" :value="codebarre.repart[el]&&codebarre.repart[el]!=0?codebarre.repart[el]:''" size="1" @change.prevent="updateRepart(el,$event.target.value)"/></span>
@@ -210,7 +210,7 @@
     ])
     const ouvrirPopup = async (etab) => {
         await getEtablissementStock(etab,props.article.stock)
-        popupVisible.value = true
+        
     }
     // Envoi du bon de transfert au backend : le PDF renvoyé est téléchargé
     let transfertEnCours = false
@@ -506,14 +506,14 @@
         for (const etablissement of etab) {
             if (stock.hasOwnProperty(etablissement)) {
                 const valeur = stock[etablissement];
-                if (valeur > maxValeur) {
+                if (valeur>0 && valeur > maxValeur) {
                     maxValeur = valeur;
                     maxEtablissement = etablissement;
+                    popupVisible.value = true
                 }
             }
         }
         stockEtabOrigine.value= maxEtablissement;
-        // console.log(stockEtabOrigine.value);
         
         
     }

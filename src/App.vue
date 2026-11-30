@@ -10,20 +10,14 @@
         <v-btn icon="$vuetify" @click="navBar=!navBar"></v-btn>
         <v-tabs
           > 
-            <v-tab v-if="['A','B'].find(el=>el==store.state.user.groupe)" text="Catalogue" value="Edisac" @click="goTo('/edisac')"></v-tab>
-            <v-tab v-if="['D'].find(el=>el==store.state.user.groupe)" text="Edisac" value="Edisac" @click="goTo('/edisac')"></v-tab>
-            <v-tab v-if="['A','B'].find(el=>el==store.state.user.groupe)" text="Fripe" value="Fripe" @click="goTo('/fripe')"></v-tab>
-            <v-tab v-if="['A','B','C','D'].find(el=>el==store.state.user.groupe)" text="Reception" value="Reception" @click="goTo('/reception')"></v-tab>
-            <v-tab v-if="['A','B','D'].find(el=>el==store.state.user.groupe)" text="Validation" value="Validation" @click="goTo('/validation')"></v-tab>
-            <v-tab v-if="['A','N','D','AGENT'].find(el=>el==store.state.user.groupe)" text="Negoce" value="Negoce" @click="goTo('/negoce')"></v-tab>
-            <v-tab v-if="['m.benhamada'].find(el=>el==store.state.user.username)" text="Frep" value="Frep" @click="goTo('/frep')"></v-tab>
-            <v-tab v-if="['m.benhamada'].find(el=>el==store.state.user.username)" text="Import" value="Import" @click="goTo('/import')"></v-tab>
-            <v-tab v-if="['m.benhamada'].find(el=>el==store.state.user.username)" text="Importxt" value="Importxt" @click="goTo('/importxt')"></v-tab>
-            <v-tab v-if="['A','B'].find(el=>el==store.state.user.groupe)" text="Achat" value="achat" @click="goTo('/achat')"></v-tab>
-            <v-tab v-if="['m.benhamada'].find(el=>el==store.state.user.username)" text="CRM" value="Stats" @click="goTo('/crm')"></v-tab>
-            <v-tab v-if="['m.benhamada'].find(el=>el==store.state.user.username)" text="Classification" value="Classification" @click="goTo('/classification')"></v-tab>
-            <v-tab v-if="['m.benhamada'].find(el=>el==store.state.user.username)" text="Inventaire" value="Inventaire" @click="goTo('/inventaire')"></v-tab>
-            <v-tab v-if="['m.benhamada'].find(el=>el==store.state.user.username)" text="Transferts" value="Transferts" @click="goTo('/transferts')"></v-tab>
+            <!-- Onglets autorisés par la table access (store.state.user.access), voir src/outils/acces.js -->
+            <v-tab
+              v-for="o in ongletsAutorises(store.state.user)"
+              :key="o.chemin"
+              :text="o.chemin === '/edisac' && store.state.user.groupe === 'D' ? 'Edisac' : o.texte"
+              :value="o.valeur"
+              @click="goTo(o.chemin)"
+            ></v-tab>
             <!-- <v-tab v-if="['A'].find(el=>el==store.state.user.groupe)" text="Table" value="Table" @click="goTo('/table')"></v-tab> -->
           </v-tabs>
           <!-- <JsonToExcel></JsonToExcel> -->
@@ -45,6 +39,7 @@ import store from './store'
 import router from './router'
 import * as XLSX from 'xlsx';
 import LogoutButton from '@/components/LogoutButton.vue'
+import { ongletsAutorises } from '@/outils/acces'
 import countries from 'i18n-iso-countries'
 import fr from 'i18n-iso-countries/langs/fr.json'
 import en from 'i18n-iso-countries/langs/en.json'
@@ -271,7 +266,8 @@ const getArticles=()=>{
 
       // Renouvelle le jeton de l'application (le jeton Cegid reste côté serveur)
       if (data.statut === 'connected' && data.token) {
-        store.commit('addUser', { ...store.state.user, token: data.token })
+        // Droits relus en même temps : une modification de la table access s'applique sans reconnexion
+        store.commit('addUser', { ...store.state.user, token: data.token, ...(data.access ? { access: data.access } : {}) })
       }
 
       

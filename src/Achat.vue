@@ -1,5 +1,5 @@
 <template>
-    <div v-if="['A','D'].find(el=>el==store.state.user.groupe)">
+    <div v-if="aAcces(store.state.user, 'frep')">
     <!-- v-if="['A','D'].find(el=>el==store.state.user.groupe)" -->
          <v-navigation-drawer >
         <v-card>
@@ -710,6 +710,7 @@
     import { reactive, onMounted, ref, computed, watch, toRaw } from 'vue'
     import axios from 'axios'
     import store from './store'
+    import { aAcces } from './outils/acces'
     import * as XLSX from 'xlsx';
     import EmailComposer from './Email.vue'
     import InfosQuantities from './components/InfosQuantities.vue'

@@ -23,8 +23,10 @@ import FripeResponsePrime from "@/components/FripeResponsePrime.vue";
 import SousFamillesEditor from "@/components/SousFamillesEditor.vue";
 import UsersManager from "@/components/UsersManager.vue";
 import InventaireScanner from '@/components/InventaireScanner.vue'
+import TicketsVente from '@/components/TicketsVente.vue'
 import TransfertsBoutique from '@/components/TransfertsBoutique.vue'
 import store from "@/store";
+import { aAcces, droitDuChemin, pageAccueil } from "@/outils/acces";
 
 const routes=[
   {path:'/' , name: 'login',component : Login},
@@ -51,6 +53,7 @@ const routes=[
   {path:'/classification' ,name: 'Classification', component : SousFamillesEditor},
   {path:'/users' ,name: 'Utilisateurs', component : UsersManager},
   {path:'/inventaire' ,name: 'Inventaire', component : InventaireScanner},
+  {path:'/ventes' ,name: 'Ventes', component : TicketsVente},
   {path:'/transferts' ,name: 'Transferts', component : TransfertsBoutique},
   {path: '/:pathMatch(.*)*', name: 'NotFound', component: Login}
 ]
@@ -59,6 +62,17 @@ const routes=[
 const router=createRouter({
   history:createWebHashHistory (import.meta.env.BASE_URL),
   routes});
+
+// Accès direct à l'URL d'un onglet non autorisé (table access) : retour à la page d'accueil de l'utilisateur.
+// Sans session, rien ne change ici : les pages publiques (liens clients) restent accessibles et l'API refuse le reste.
+router.beforeEach((to) => {
+  const user = store.state.user
+  if (!user?.token) return true
+  const droit = droitDuChemin(to.path)
+  if (aAcces(user, droit)) return true
+  const accueil = pageAccueil(user)
+  return accueil === to.path ? '/home' : accueil
+})
 
 // L'IP n'est plus demandée à api.ipify.org à chaque navigation (service tiers, donnée non utilisée).
 // Si elle devient nécessaire, la lire côté serveur (en-tête X-Forwarded-For de nginx).

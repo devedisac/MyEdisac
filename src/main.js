@@ -57,6 +57,30 @@ axios.interceptors.request.use((config) => {
   return config
 })
 
+// Session expirée ou invalide : toute réponse 401 de l'API Edisac (Node ou Go) déconnecte l'utilisateur
+// et le renvoie à l'écran de connexion. Les API ne répondent 401 que pour un jeton absent, faux, expiré,
+// révoqué ou un compte désactivé (403 = connecté mais pas le droit : pas de déconnexion).
+// Pages publiques sans compte (lien client, Crosspoint...) : pas d'utilisateur connecté, donc rien à faire.
+let deconnexionEnCours = false
+axios.interceptors.response.use(
+  (reponse) => reponse,
+  async (erreur) => {
+    const url = String(erreur.config?.url || '')
+    const versApiEdisac = /^https:\/\/my\.edisac\.com\/(api|goapi)\//.test(url) || url.startsWith('/api/')
+    const connecte = !!(store.state.user && store.state.user.token)
+    if (erreur.response?.status === 401 && versApiEdisac && connecte && !deconnexionEnCours) {
+      deconnexionEnCours = true
+      try {
+        store.commit('addUser', {})
+        try { sessionStorage.clear() } catch { /* ignoré */ }
+        await router.push({ path: '/login', query: { session: 'expiree' } })
+      } finally {
+        deconnexionEnCours = false
+      }
+    }
+    return Promise.reject(erreur)
+  }
+)
 
 const vuetify = createVuetify({
   components

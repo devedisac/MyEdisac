@@ -3,7 +3,7 @@
     <v-card
       title="Formulaire"
       flat
-      v-if="store.state.user.token&&groupe.find(g=>g==store.state.user.groupe)"
+      v-if="store.state.user.token&&aAcces(store.state.user, 'frep')"
     >
     <v-progress-linear  v-if="store.state.waiting"  color="antiquewhite" indeterminate></v-progress-linear>
     <v-divider></v-divider>
@@ -164,6 +164,7 @@
 </template>
 <script setup>
 import store from './store'
+import { aAcces } from './outils/acces'
 import DialogCodeArticle from './DialogCodeArticle.vue'
 import Supprimer from './Supprimer.vue'
 import axios from 'axios'

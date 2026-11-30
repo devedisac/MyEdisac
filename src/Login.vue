@@ -14,6 +14,9 @@
           <v-divider />
 
           <v-card-text>
+            <v-alert v-if="sessionExpiree" type="warning" variant="tonal" density="compact" class="mb-4">
+              Votre session a expiré. Veuillez vous reconnecter.
+            </v-alert>
             <v-form ref="formRef" @submit.prevent="logIn">
               <v-text-field
                 v-model="login"
@@ -93,10 +96,13 @@ import { ref } from 'vue'
 import axios from 'axios'
 import store from './store'
 import router from './router'
+import { pageAccueil } from './outils/acces'
 
 /* ------------------------------------------------------------------
  * State
  * ------------------------------------------------------------------ */
+// Arrivée ici après une déconnexion automatique (réponse 401 de l'API)
+const sessionExpiree = ref(router.currentRoute.value.query.session === 'expiree')
 const login        = ref('')
 const password     = ref('')
 const showPwd      = ref(false)
@@ -107,17 +113,8 @@ const dialogLogIn  = ref(false)
 const formRef      = ref(null)
 
 /* ------------------------------------------------------------------
- * Redirection selon le groupe
+ * Redirection : page habituelle du groupe si autorisée (table access), sinon premier onglet autorisé
  * ------------------------------------------------------------------ */
-const getURL = (u) => {
-  switch (u.groupe) {
-    case 'A':     return '/home'
-    case 'B':     return '/validation'
-    case 'C':     return '/reception'
-    case 'AGENT': return '/negoce'
-    default:      return '/home'
-  }
-}
 
 /* ------------------------------------------------------------------
  * Login
@@ -138,7 +135,7 @@ const logIn = async () => {
 
     if (data.statut === 'connected') {
       store.commit('addUser', data)
-      router.replace({ path: getURL(store.state.user) })
+      router.replace({ path: pageAccueil(store.state.user) })
       return
     }
 

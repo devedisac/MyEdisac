@@ -1,5 +1,5 @@
 <template>
-  <v-container v-if="['A'].find(el=>el==store.state.user.groupe)" fluid class="pa-6">
+  <v-container v-if="aAcces(store.state.user, 'users')" fluid class="pa-6">
     <v-card elevation="2" class="mx-auto" max-width="1200">
       <v-card-title class="d-flex align-center">
         <v-icon class="mr-2">mdi-account-group</v-icon>
@@ -54,6 +54,17 @@
             >
               {{ item.actif ? 'Actif' : 'Inactif' }}
             </v-chip>
+          </template>
+
+          <template #item.access="{ item }">
+            <span v-if="!ongletsDe(item).length" class="text-medium-emphasis text-caption">Aucun</span>
+            <v-chip
+              v-for="o in ongletsDe(item)"
+              :key="o"
+              size="x-small"
+              class="mr-1 my-1"
+              label
+            >{{ o }}</v-chip>
           </template>
 
           <template #item.actions="{ item }">
@@ -172,6 +183,29 @@
                   density="compact"
                 />
               </v-col>
+
+              <!-- Droits d'accès aux onglets (table access) -->
+              <v-col cols="12">
+                <div class="d-flex align-center mb-1">
+                  <span class="text-subtitle-2">Accès aux onglets</span>
+                  <v-spacer />
+                  <v-btn size="x-small" variant="text" @click="toutCocher(true)">Tout cocher</v-btn>
+                  <v-btn size="x-small" variant="text" @click="toutCocher(false)">Tout décocher</v-btn>
+                </div>
+                <v-row dense>
+                  <v-col v-for="d in DROITS" :key="d.droit" cols="12" sm="6">
+                    <v-checkbox
+                      v-model="edited.access[d.droit]"
+                      :label="d.onglets.join(', ')"
+                      :disabled="d.droit === 'users' && edited.username === store.state.user.username"
+                      :hint="d.droit === 'users' && edited.username === store.state.user.username ? 'users — votre propre accès ne peut pas être retiré' : d.droit"
+                      persistent-hint
+                      color="primary"
+                      density="compact"
+                    />
+                  </v-col>
+                </v-row>
+              </v-col>
             </v-row>
           </v-form>
         </v-card-text>
@@ -218,6 +252,7 @@
 import { ref, onMounted } from 'vue'
 import axios from 'axios'
 import store from '@/store'
+import { DROITS, accesVide, aAcces } from '@/outils/acces'
 /* ------------------------------------------------------------------
  * Config
  * ------------------------------------------------------------------ */
@@ -252,9 +287,19 @@ const emptyUser = () => ({
   etablissement: 'DEPO',
   groupe: 'A',
   email: '',
-  actif: true
+  actif: true,
+  access: accesVide()
 })
 const edited = ref(emptyUser())
+
+// Droits : libellés des onglets ouverts, et cocher/décocher tout
+const ongletsDe = (u) => DROITS.filter(d => u.access?.[d.droit]).flatMap(d => d.onglets)
+const toutCocher = (v) => {
+  for (const d of DROITS) {
+    if (d.droit === 'users' && edited.value.username === store.state.user.username) continue // son propre accès reste coché
+    edited.value.access[d.droit] = v
+  }
+}
 
 const headers = [
   { title: 'Nom',           key: 'name' },
@@ -264,6 +309,7 @@ const headers = [
   { title: 'Langue',        key: 'language' },
   { title: 'Groupe',        key: 'groupe' },
   { title: 'Statut',        key: 'actif' },
+  { title: 'Onglets',       key: 'access', sortable: false },
   { title: 'Actions',       key: 'actions', sortable: false, align: 'end' }
 ]
 
@@ -306,7 +352,7 @@ const openCreate = () => {
 }
 
 const openEdit = (item) => {
-  edited.value = { ...item, password: '' }
+  edited.value = { ...item, password: '', access: { ...accesVide(), ...(item.access || {}) } }
   dialog.value = true
 }
 
@@ -318,7 +364,7 @@ const save = async () => {
 
   saving.value = true
   try {
-    const payload = { ...edited.value }
+    const { access, ...payload } = edited.value
     if (!payload.password) delete payload.password
 
     const token = localStorage.getItem('token')
@@ -338,7 +384,18 @@ const save = async () => {
     }
 
     if (data.statut === 'ok') {
-      notify(edited.value.id ? 'Utilisateur mis à jour' : 'Utilisateur créé')
+      // Droits d'accès : enregistrés après l'utilisateur (la ligne access dépend de son username)
+      const id = edited.value.id || data.user?.id
+      try {
+        const rep = await axios.put(`${API}/${id}/access`, { access }, config)
+        // Ses propres droits modifiés : onglets mis à jour sans reconnexion
+        if (data.user?.username === store.state.user.username || payload.username === store.state.user.username) {
+          store.commit('addUser', { ...store.state.user, access: rep.data.access })
+        }
+        notify(edited.value.id ? 'Utilisateur mis à jour' : 'Utilisateur créé')
+      } catch (e) {
+        notify(`Utilisateur enregistré, mais droits non enregistrés : ${e.response?.data?.message || e.message}`, 'warning')
+      }
       dialog.value = false
       loadUsers()
     } else {

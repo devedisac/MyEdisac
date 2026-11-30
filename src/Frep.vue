@@ -1,6 +1,6 @@
 <template>
     
-  <div class="container" width="400" v-if="['A'].find(el=>el==store.state.user.groupe)">
+  <div class="container" width="400" v-if="aAcces(store.state.user, 'frep')">
 
         <!-- <h4 style="text-align: center;">{{store.state.frep.title.libelle}}</h4>
         <h4 style="text-align: center;">{{ store.state.frep.title.saison }}</h4>
@@ -1136,6 +1136,7 @@
     import { reactive, onMounted, ref, computed, watch, toRaw } from 'vue'
     import axios from 'axios'
     import store from './store'
+    import { aAcces } from './outils/acces'
     import FrepPieChart from './components/FrepPieChart.vue'
     import FrepPieChartDialog from './components/FrepPieChartDialog.vue'
     // import countries from 'i18n-iso-countries'
