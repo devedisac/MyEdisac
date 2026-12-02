@@ -448,7 +448,7 @@ async function ouvrirAlerte() {
   dialogAlerte.value = true
   chargementAlerte.value = true
   try {
-    const { data } = await axios.get(`http://localhost:8282/apimyedisac/articles/alerte`, { ...enteteApi(), params: { reference: premier.value.reference_y2 } })
+    const { data } = await axios.get(`https://my.edisac.com/api/articles/alerte`, { ...enteteApi(), params: { reference: premier.value.reference_y2 } })
     alerteBrute.value = data.alerte
     if (alerteActuelle.value) formAlerte.value = { niveau: alerteActuelle.value.niveau, description: alerteActuelle.value.description }
   } catch (error) {
@@ -463,7 +463,7 @@ async function enregistrerAlerte() {
   if (!alerteValide.value) return
   enregistrementAlerte.value = true
   try {
-    const { data } = await axios.put(`http://localhost:8282/apimyedisac/articles/alerte`, {
+    const { data } = await axios.put(`https://my.edisac.com/api/articles/alerte`, {
       reference: premier.value.reference_y2,
       niveau: formAlerte.value.niveau,
       description: formAlerte.value.description.trim(),
@@ -482,7 +482,7 @@ async function enregistrerAlerte() {
 async function supprimerAlerte() {
   suppressionAlerte.value = true
   try {
-    await axios.delete(`http://localhost:8282/apimyedisac/articles/alerte`, { ...enteteApi(), params: { reference: premier.value.reference_y2 } })
+    await axios.delete(`https://my.edisac.com/api/articles/alerte`, { ...enteteApi(), params: { reference: premier.value.reference_y2 } })
     alerteBrute.value = null
     dialogAlerte.value = false
     showSnackbar(`Alerte supprimée sur la référence ${premier.value.reference_y2}`, 'success')
