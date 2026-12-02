@@ -440,8 +440,20 @@ const classeAlerte = computed(() => {
   if (!alerteActuelle.value) return undefined
   return alerteActuelle.value.niveau === 'urgent' ? 'elevation-red' : 'elevation-orange'
 })
-watch(() => premier.value.reference_y2, () => { alerteBrute.value = premier.value.alerte || null })
+watch(() => premier.value.reference_y2, () => { alerteBrute.value = premier.value.alerte || null; chargerAlerte() })
 const enteteApi = () => ({ headers: { Authorization: `Bearer ${store.state.user.token}` } })
+
+// Lecture de l'alerte au montage et à chaque changement de référence (silencieuse : pas de message d'erreur)
+async function chargerAlerte() {
+  const reference = premier.value.reference_y2
+  if (!reference || !store.state.user?.token) return
+  try {
+    const { data } = await axios.get(`https://my.edisac.com/api/articles/alerte`, { ...enteteApi(), params: { reference } })
+    if (premier.value.reference_y2 === reference) alerteBrute.value = data.alerte
+  } catch (error) {
+    console.error('chargerAlerte :', error.response?.status, error.message)
+  }
+}
 
 async function ouvrirAlerte() {
   formAlerte.value = { niveau: 'normal', description: '' }
@@ -866,6 +878,7 @@ async function getRepartition() {
 // watch(repartDialog, ouverte => { if (!ouverte) getRepartition() })
 
 onMounted(() => {
+  chargerAlerte()
   // Référence affichée sans passer par la recherche (ex. mode import) : on lit sa répartition
   if (store.state.mode === 'import') getRepartition()
 })
