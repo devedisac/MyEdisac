@@ -37,8 +37,8 @@
             <span v-else><input type="text" :value="codebarre.repart[el]&&codebarre.repart[el]!=0?codebarre.repart[el]:''" size="1" @change.prevent="updateRepart(el,$event.target.value)"/></span>        
         </td>
         <td  class="filiale"  v-if="!['DEPO','DWEB'].find(el=>el==store.state.etablissement)" > {{ codebarre.stock[store.state.etablissement ]?codebarre.stock[store.state.etablissement ]:'' }}</td>
-        <td class="filiale" @click="ouvrirPopup([...etabEdiFrNord.etabliss, ...etabEdiPDC.etabliss])">
-            <span >{{ sumStock(etabEdiFrNord.etabliss.filter(el=>el!=store.state.etablissement))+sumStock(etabEdiPDC.etabliss.filter(el=>el!=store.state.etablissement))!=0&&!repart?sumStock(etabEdiFrNord.etabliss.filter(el=>el!=store.state.etablissement))+sumStock(etabEdiPDC.etabliss.filter(el=>el!=store.state.etablissement)):'' }}
+        <td class="filiale" >
+            <span @click="ouvrirPopup([...etabEdiFrNord.etabliss, ...etabEdiPDC.etabliss])">{{ sumStock(etabEdiFrNord.etabliss.filter(el=>el!=store.state.etablissement))+sumStock(etabEdiPDC.etabliss.filter(el=>el!=store.state.etablissement))!=0&&!repart?sumStock(etabEdiFrNord.etabliss.filter(el=>el!=store.state.etablissement))+sumStock(etabEdiPDC.etabliss.filter(el=>el!=store.state.etablissement)):'' }}
             </span>
             <span v-if="repart" class="iconplus" @click="repartDialog=true">
             <v-icon  icon="mdi-plus"  ></v-icon>

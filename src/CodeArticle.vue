@@ -12,7 +12,7 @@
     
     <table style="margin-top: -30px">
       <v-progress-linear v-if="waiting" color="antiquewhite" indeterminate></v-progress-linear>
-      <v-sheet :elevation="10"   >
+      <v-sheet :elevation="10" :class="classeAlerte" :title="alerteActuelle ? `Alerte ${alerteActuelle.niveau} : ${alerteActuelle.description}` : undefined">
         <tbody>
           <tr>
             <th width="100">Image</th>
@@ -62,6 +62,10 @@
               <v-chip size="x-small" @click="ouvrirDimensions()">{{ premier.dimension }}</v-chip>
               <v-chip size="x-small" @click="ouvrirDimensions()">{{ Number(premier.poidsnet).toFixed(3) }} Kg</v-chip>
               <v-chip v-if="premier.volume" size="x-small" @click="ouvrirDimensions()">{{ Number(premier.volume).toFixed(3) }} L</v-chip>
+              <v-btn size="x-small" variant="tonal" class="ms-2"
+                     :color="alerteActuelle ? (alerteActuelle.niveau === 'urgent' ? 'red' : 'orange') : 'grey'"
+                     prepend-icon="mdi-alert-outline" title="Signaler un problème aux acheteurs"
+                     @click="ouvrirAlerte()">Alerte</v-btn>
               <span :style="{ color: typesPromo === 'PBG' ? 'blue' : 'red', marginLeft: '10px' }">{{ periodProperties }}</span>
             </td>
             <td colspan="20"></td>
@@ -246,6 +250,39 @@
     </v-card>
   </v-dialog>
 
+  <!-- Alerte acheteurs : problème signalé sur la référence (toutes couleurs) -->
+  <v-dialog v-model="dialogAlerte" max-width="460">
+    <v-card prepend-icon="mdi-alert-outline" :title="`Alerte acheteurs · ${premier.reference_y2}`">
+      <v-form v-model="alerteValide" @submit.prevent="enregistrerAlerte()">
+        <v-card-text>
+          <v-progress-linear v-if="chargementAlerte" indeterminate color="primary" class="mb-2"></v-progress-linear>
+          <v-alert v-if="alerteActuelle" density="compact" variant="tonal" class="mb-4"
+                   :type="alerteActuelle.niveau === 'urgent' ? 'error' : 'warning'">
+            <div class="text-caption">Alerte en cours · {{ alerteActuelle.auteur }} · {{ alerteActuelle.niveau }}</div>
+            {{ alerteActuelle.description }}
+          </v-alert>
+          <div class="text-body-2 mb-1">Niveau d'urgence</div>
+          <v-btn-toggle v-model="formAlerte.niveau" mandatory divided density="compact" class="mb-4">
+            <v-btn value="normal" color="orange">Normal</v-btn>
+            <v-btn value="urgent" color="red">Urgent</v-btn>
+          </v-btn-toggle>
+          <v-textarea v-model="formAlerte.description" label="Description du problème" variant="outlined"
+                      density="compact" rows="3" auto-grow counter="500" autofocus
+                      :rules="[v => !!(v || '').trim() || 'Description obligatoire', v => (v || '').length <= 500 || '500 caractères maximum']">
+          </v-textarea>
+        </v-card-text>
+        <v-card-actions>
+          <v-btn v-if="alerteActuelle" color="grey" variant="plain" :loading="suppressionAlerte"
+                 @click="supprimerAlerte()">Supprimer l'alerte</v-btn>
+          <v-spacer></v-spacer>
+          <v-btn color="red" text="Annuler" variant="plain" @click="dialogAlerte = false"></v-btn>
+          <v-btn type="submit" :disabled="!alerteValide || chargementAlerte" :loading="enregistrementAlerte"
+                 color="green" text="Valider" variant="plain"></v-btn>
+        </v-card-actions>
+      </v-form>
+    </v-card>
+  </v-dialog>
+
   <InfosQuantities v-if="qteDialog" :productData :article="premier" :storeOptions :type="{ type: 'reference' }" v-model="qteDialog">
   </InfosQuantities>
 
@@ -383,6 +420,78 @@ function showSnackbar(message, color = 'success') {
   snackbarMessage.value = message
   snackbarColor.value = color
   snackbar.value = true
+}
+
+// ------------------------------------------------- Alerte acheteurs ---
+// Stockée par l'API dans articles.alerte sous la forme « username-niveau-description »
+const dialogAlerte = ref(false)
+const alerteValide = ref(false)
+const chargementAlerte = ref(false)
+const enregistrementAlerte = ref(false)
+const suppressionAlerte = ref(false)
+const alerteBrute = ref(premier.value.alerte || null)
+const formAlerte = ref({ niveau: 'normal', description: '' })
+const alerteActuelle = computed(() => {
+  const m = /^(.*?)-(normal|urgent)-([\s\S]*)$/.exec(alerteBrute.value || '')
+  return m ? { auteur: m[1], niveau: m[2], description: m[3] } : null
+})
+// Ombre de la fiche selon l'alerte (la couleur du composant ne change pas)
+const classeAlerte = computed(() => {
+  if (!alerteActuelle.value) return undefined
+  return alerteActuelle.value.niveau === 'urgent' ? 'elevation-red' : 'elevation-orange'
+})
+watch(() => premier.value.reference_y2, () => { alerteBrute.value = premier.value.alerte || null })
+const enteteApi = () => ({ headers: { Authorization: `Bearer ${store.state.user.token}` } })
+
+async function ouvrirAlerte() {
+  formAlerte.value = { niveau: 'normal', description: '' }
+  dialogAlerte.value = true
+  chargementAlerte.value = true
+  try {
+    const { data } = await axios.get(`http://localhost:8282/apimyedisac/articles/alerte`, { ...enteteApi(), params: { reference: premier.value.reference_y2 } })
+    alerteBrute.value = data.alerte
+    if (alerteActuelle.value) formAlerte.value = { niveau: alerteActuelle.value.niveau, description: alerteActuelle.value.description }
+  } catch (error) {
+    console.error('ouvrirAlerte :', error.response?.status, error.message)
+    showSnackbar(error.response?.data?.message || "Impossible de lire l'alerte de la référence", 'error')
+  } finally {
+    chargementAlerte.value = false
+  }
+}
+
+async function enregistrerAlerte() {
+  if (!alerteValide.value) return
+  enregistrementAlerte.value = true
+  try {
+    const { data } = await axios.put(`http://localhost:8282/apimyedisac/articles/alerte`, {
+      reference: premier.value.reference_y2,
+      niveau: formAlerte.value.niveau,
+      description: formAlerte.value.description.trim(),
+    }, enteteApi())
+    alerteBrute.value = data.alerte
+    dialogAlerte.value = false
+    showSnackbar(`Alerte enregistrée sur la référence ${premier.value.reference_y2}`, 'success')
+  } catch (error) {
+    console.error('enregistrerAlerte :', error.response?.status, error.message)
+    showSnackbar(error.response?.data?.message || "L'alerte n'a pas été enregistrée", 'error')
+  } finally {
+    enregistrementAlerte.value = false
+  }
+}
+
+async function supprimerAlerte() {
+  suppressionAlerte.value = true
+  try {
+    await axios.delete(`http://localhost:8282/apimyedisac/articles/alerte`, { ...enteteApi(), params: { reference: premier.value.reference_y2 } })
+    alerteBrute.value = null
+    dialogAlerte.value = false
+    showSnackbar(`Alerte supprimée sur la référence ${premier.value.reference_y2}`, 'success')
+  } catch (error) {
+    console.error('supprimerAlerte :', error.response?.status, error.message)
+    showSnackbar(error.response?.data?.message || "L'alerte n'a pas été supprimée", 'error')
+  } finally {
+    suppressionAlerte.value = false
+  }
 }
 
 // ------------------------------------------------- Colonnes filiales ---
@@ -759,6 +868,13 @@ onMounted(() => {
 </script>
 
 <style>
+/* Fiche article en alerte acheteurs */
+.elevation-red {
+  box-shadow: 0 10px 20px rgba(255, 0, 0, 0.4) !important;
+}
+.elevation-orange {
+  box-shadow: 0 10px 20px rgba(255, 152, 0, 0.4) !important;
+}
 td {
   text-align: center;
   font-size: 10px;
