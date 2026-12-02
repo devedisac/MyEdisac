@@ -25,6 +25,8 @@ export const DROITS = [...new Set(ONGLETS.map(o => o.droit))].map(droit => ({
   droit,
   onglets: ONGLETS.filter(o => o.droit === droit).map(o => o.texte)
 }))
+// Droits sans onglet (colonnes de la table access qui ne donnent pas accès à une page)
+  .concat([{ droit: 'alerte', onglets: ['E-mails d\'alerte article (acheteur)'] }])
 export const accesVide = () => Object.fromEntries(DROITS.map(d => [d.droit, false]))
 
 // Droit exigé par un chemin (undefined : page libre, ex. /home, /login, /negoce/:token)
