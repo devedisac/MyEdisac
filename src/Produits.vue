@@ -1,9 +1,9 @@
 
 <template>
   <div class="container" style="margin-top: 1em;" v-if="['A'].find(el=>el==store.state.user.groupe)">
-    <div class="raw">
-      <div class="col-1"></div>
-      <div class="col-11">
+    <!-- <div class="raw"> -->
+      <!-- <div class="col-1"></div> -->
+      <!-- <div class="col-11"> -->
         <v-progress-linear v-if="store.state.waiting" color="antiquewhite" indeterminate></v-progress-linear>
         
         <v-row>
@@ -93,7 +93,7 @@
             
           </div>
 
-          <v-divider ></v-divider>
+          <!-- <v-divider ></v-divider> -->
           
           <v-row v-if="totalPages > 1">
             
@@ -134,8 +134,8 @@
           </v-row>
         </div>
       </div>
-    </div>
-  </div>
+    <!-- </div> -->
+  <!-- </div> -->
 
   <v-dialog v-model="store.state.progressDialog" width="auto">
     <v-progress-circular :model-value="cpt" :rotate="360" :size="100" :width="15" color="danger">

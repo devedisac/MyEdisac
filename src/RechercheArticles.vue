@@ -49,6 +49,8 @@
                   @update:model-value="v => { if (v) filtreParams.enStock = true }" />
       <v-checkbox label="Promo?" style="margin-top: -30px" v-model="filtreParams.promo" density="compact"
                   @update:model-value="v => { if (!v) filtreParams.type_promo = null }" />
+      <v-checkbox label="Alerte?" style="margin-top: -30px" v-model="filtreParams.alerte" density="compact"
+                  title="Seulement les articles signalés aux acheteurs" />
 
       <v-btn class="mt-2" block type="submit" :loading="chargement">Submit</v-btn>
       <v-overlay v-model="store.state.waiting" />
@@ -68,15 +70,14 @@
 
 <script setup>
 import { onMounted, computed, ref } from 'vue'
-import axios from 'axios'
 import store from './store'
 import barcodeScanner from './barcodeScanner.vue'
 import router from './router'
-// File d'attente Cegid commune avec CodeArticle.vue (10 appels simultanés au maximum pour toute la page)
-import { appelY2, decouper, etabPrix, LIMITE_PRIX, LIMITE_STOCK } from './outils/cegid'
+import { etabPrix } from './outils/cegid'
+// Recherche goapi et mise à jour prix/stock/répartition : code commun avec components/Home.vue
+import { chercherArticles, chargerArticlesDansStore, rafraichirPrixEtStock, aujourdhui } from './outils/rechercheArticles'
 
 // ------------------------------------------------------------ Constantes ---
-const API_ARTICLES = 'https://my.edisac.com/goapi/articlesdeep'
 
 const TYPES_PROMO = ['PBG', 'OUTLET', 'BF', 'SOLD1', 'SOLD2', 'SOLD3', 'SOLVP', 'BAG', 'PGEUSS', 'BRADER']
 const itemsCollections = ['E23', 'E24', 'E25', 'E26', 'E27', 'H23', 'H24', 'H25', 'H26', 'H27', 'R23', 'R24', 'R25', 'R26', 'R27']
@@ -97,6 +98,7 @@ const filtreParams = ref({
   promo: null,
   enStock: true,
   monStock: null,
+  alerte: null,   // true : seulement les articles avec une alerte acheteurs (goapi p_alerte)
 })
 const chargement = ref(false)      // recherche des articles en cours
 const majEnCours = ref(false)      // mise à jour prix/stock en cours
@@ -107,7 +109,6 @@ const date = computed({
   get: () => store.state.date,
   set: v => store.commit('setDate', v),
 })
-const aujourdhui = () => new Date().toLocaleDateString('sv-SE') // AAAA-MM-JJ en heure locale
 
 // ------------------------------------------------------------ Snackbar ---
 const snackbar = ref(false)
@@ -162,9 +163,7 @@ async function getArticles() {
   const f = filtreParams.value
 
   try {
-    const { data } = await axios.get(API_ARTICLES, {
-      headers: { Authorization: `Bearer ${store.state.user.token}` },
-      params: {
+    const data = await chercherArticles({
         reference: f.reference?.trim().toUpperCase() || null,
         marques: versListe(f.code_marque),
         themes: versListe(f.code_theme),
@@ -177,18 +176,13 @@ async function getArticles() {
         depot: store.state.etablissement,
         enStock: f.enStock || null,
         monStock: f.monStock || null,
-      },
+        alerte: f.alerte || null,
     })
 
     await router.replace({ path: '/edisac' })
-    store.state.mode = ''
-    store.commit('addArticles', data.articles)
-    store.state.currentPage = 1
-    store.state.itemsPerPage = 100
-    store.commit('setArticlesBackUp', structuredClone(data.articles))
-    store.commit('updateComponent', router.currentRoute.value.name)
+    chargerArticlesDansStore(data.articles, router.currentRoute.value.name)
 
-    rafraichirPrixEtStock(etabPrix(store.state.etablissement), store.state.date) // sans await : la liste s'affiche, les prix arrivent ensuite
+    rafraichirPrixEtStock(etabPrix(store.state.etablissement), store.state.date, suiviMaj) // sans await : la liste s'affiche, les prix arrivent ensuite
   } catch (error) {
     console.error('getArticles :', error.response?.status, error.message)
     showSnackbar(
@@ -202,127 +196,21 @@ async function getArticles() {
 }
 
 // ------------------------------------------------ Prix et stock Cegid ---
-/** codebarre -> position de l'article dans store.state.articles[marque][theme][reference][codebarre] */
-function indexerArticles() {
-  const index = new Map()
-  for (const marque in store.state.articles)
-    for (const theme in store.state.articles[marque])
-      for (const reference in store.state.articles[marque][theme])
-        for (const barcode in store.state.articles[marque][theme][reference])
-          index.set(barcode, { marque, theme, reference })
-  return index
-}
-const articleDe = (pos, barcode) => store.state.articles[pos.marque]?.[pos.theme]?.[pos.reference]?.[barcode]
-
-async function rafraichirPrixEtStock(etablissement, dateJour) {
-  const index = indexerArticles()
-  const codes = [...index.keys()]
-  if (!codes.length) return
-
-  const lotsPrix = decouper(codes, LIMITE_PRIX)
-  const lotsStock = decouper(codes, LIMITE_STOCK)
-  const lotsRepart = decouper(codes, LIMITE_STOCK) // inventory-quantities : même limite de 21
-  const total = lotsPrix.length + lotsStock.length + lotsRepart.length
-  let faits = 0
-  let erreurs = 0
-  const avancer = () => { progression.value = (100 * ++faits) / total }
-
-  const sub = { promo: new Set(), collec: new Set(), couleur: new Set(), taille: new Set() }
-
-  progression.value = 0
-  majEnCours.value = true
-  showSnackbar('Mise à jour des prix, stock et répartition en cours…', 'warning')
-
-  // Prix
-  // appelY2 passe par la file commune : on peut lancer tous les lots, ils partent 10 par 10
-  const prix = Promise.all(lotsPrix.map(async lot => {
-    try {
-      const { data } = await appelY2(`/stores/${etablissement}/selling-prices/v1`, {
-        taxExcluded: false, date: dateJour, barcodes: lot,
-      })
-      for (const p of data?.prices ?? []) {
-        const pos = index.get(p.barcode)
-        if (!pos) continue
-        const enPromo = p.unitPrice.base !== p.unitPrice.current
-        store.commit('updateArticlePrice', {
-          marque: pos.marque, theme: pos.theme, reference: pos.reference, barcode: p.barcode,
-          vte_euro: p.unitPrice.base.toFixed(2),
-          prix_promo: enPromo ? p.unitPrice.current.toFixed(2) : 0,
-          type_promo: enPromo ? p.periodId : '',
-        })
-        const a = articleDe(pos, p.barcode)
-        if (enPromo && p.periodId) sub.promo.add(p.periodId)
-        if (a?.collection) sub.collec.add(a.collection)
-        if (a?.code_couleur) sub.couleur.add(a.code_couleur)
-        if (a?.taille) sub.taille.add(a.taille)
-      }
-    } catch (error) {
-      erreurs++
-      console.error('selling-prices : lot en échec', error.response?.status, error.message)
-    } finally {
-      avancer()
-    }
-  }))
-
-  // Stock
-  const stock = Promise.all(lotsStock.map(async lot => {
-    try {
-      const { data } = await appelY2('/available-quantities/v1', { barcodes: lot })
-      for (const entry of Object.values(data ?? {})) {
-        const pos = index.get(entry.barcode)
-        if (!pos) continue
-        const qtes = {}
-        for (const s of entry.stores ?? []) qtes[s.id] = s.physicalQty
-        store.commit('updateArticleStock', { ...pos, barcode: entry.barcode, stock: qtes })
-      }
-    } catch (error) {
-      erreurs++
-      console.error('available-quantities : lot en échec', error.response?.status, error.message)
-    } finally {
-      avancer()
-    }
-  }))
-
-  // Répartition (minimum de réassort par magasin) de tous les articles trouvés
-  const repartition = Promise.all(lotsRepart.map(async lot => {
-    try {
-      const { data } = await appelY2('/inventory-quantities/v1', { fields: 'Replenishment', barcodes: lot })
-      for (const entry of data ?? []) {
-        const pos = index.get(entry.barcode)
-        if (!pos) continue
-        const repart = {}
-        for (const s of entry.stores ?? []) {
-          const mini = s.warehouses?.[0]?.replenishment?.minimumInventoryQuantity
-          const maxi = s.warehouses?.[0]?.replenishment?.maximumInventoryQuantity
-          if (mini && s.id!='DEPO') repart[s.id] = mini
-          if (mini && maxi && s.id=='DEPO'){
-            repart.DMIN = mini
-            repart.DMAX = maxi
-          }
-        }
-        store.commit('updateArticleRepartition', { ...pos, barcode: entry.barcode, repart })
-      }
-    } catch (error) {
-      erreurs++
-      console.error('inventory-quantities (répartition) : lot en échec', error.response?.status, error.message)
-    } finally {
-      avancer()
-    }
-  }))
-
-  await Promise.all([prix, stock, repartition])
-
-  store.commit('setSubTypeMap', {
-    promo: [...sub.promo],
-    collec: [...sub.collec],
-    couleur: [...sub.couleur],
-    taille: [...sub.taille],
-  })
-  majEnCours.value = false
-  showSnackbar(
-    erreurs ? `Prix et stock mis à jour, ${erreurs} appel(s) en erreur` : 'Mise à jour des prix et stock réussie !',
-    erreurs ? 'warning' : 'success'
-  )
+// Affichage de la mise à jour (le traitement est dans outils/rechercheArticles.js)
+const suiviMaj = {
+  surDebut: () => {
+    progression.value = 0
+    majEnCours.value = true
+    showSnackbar('Mise à jour des prix, stock et répartition en cours…', 'warning')
+  },
+  surProgression: p => { progression.value = p },
+  surFin: erreurs => {
+    majEnCours.value = false
+    showSnackbar(
+      erreurs ? `Prix et stock mis à jour, ${erreurs} appel(s) en erreur` : 'Mise à jour des prix et stock réussie !',
+      erreurs ? 'warning' : 'success'
+    )
+  },
 }
 
 onMounted(() => {

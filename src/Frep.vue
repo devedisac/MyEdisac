@@ -326,8 +326,10 @@
                                     </th>
                                 </tr>
                                 <tr> 
-                                    <th width="100" style="border: 0.1em   solid;background-color:#DDE2ED;" @dblclick="deleteDialog=true;articleToDelete={type:'ref',art:ref0(refs)}"><input size="10" v-model="ref0(refs).ref_fourn" @change="setInfoArticles('ref_fourn',ref0(refs),ref0(refs).ref_fourn)"></th>
-                                    <th width="100" colspan="1" style="border: 0.1em  solid;background-color:#DDE2ED;" @dblclick="newRef=ref0(refs);tab='seven';dialogAjout=true;modifRef=true" class="iconAdd">{{ref0(refs).reference_y2  }}</th>
+                                    <th width="100" style="border: 0.1em   solid;background-color:#DDE2ED;" @dblclick="deleteDialog=true;articleToDelete={type:'ref',art:ref0(refs)}"></th>
+                                    <th width="100" colspan="1" style="border: 0.1em  solid;background-color:#DDE2ED;" @dblclick="newRef=ref0(refs);tab='seven';dialogAjout=true;modifRef=true" class="iconAdd">
+                                        <input size="10" v-model="ref0(refs).reference_y2" @change="setInfoArticles('reference_y2',ref0(refs),ref0(refs).reference_y2)">
+                                    </th>
                                     <th colspan="2" style="max-width:  100px; overflow: hidden ;border: 0.1em  solid;background-color:#DDE2ED;">
                                         <select style="width: 100%; text-align: center; text-align-last: center; overflow: hidden ;text-overflow: ellipsis; white-space: nowrap;"
                                                 v-model="ref0(refs).code_composition"
