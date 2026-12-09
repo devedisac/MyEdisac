@@ -157,7 +157,7 @@
             ></v-combobox> -->
             <v-row style="margin-top: 10px">
                 <v-col  >
-                    <v-btn @click="marque=filtreParams.code_marque.split('-')[0].trim();getArticles()"
+                    <v-btn @click="chargerMarque()"
                         color="success"
                     >
                         getmarque
@@ -268,9 +268,9 @@
                             <tbody>
                                 <tr>
                                     <th width="100" style="background-color:#FFF4D7">marque :</th>
-                                    <th width="100" style="background-color:#FFF4D7">{{getLibelleFournisseur(theme,2).theme  }}</th>
+                                    <th width="100" style="background-color:#FFF4D7">{{enteteTheme[codetheme].theme  }}</th>
                                     <th width="100" style="background-color:#FFF4D7">Code marque :</th>
-                                    <th width="100" style="background-color:#FFF4D7">{{ getLibelleFournisseur(theme,2).code_theme }}</th>
+                                    <th width="100" style="background-color:#FFF4D7">{{ enteteTheme[codetheme].code_theme }}</th>
                                     <th width="100" style="background-color:#FFF4D7">Qté marque :</th>
                                     <th width="100" style="background-color:#FFF4D7">{{totaux.themes[codetheme].qte }}</th>
                                     <th width="100" style="background-color:#FFF4D7">Total HT marque :</th>
@@ -279,16 +279,16 @@
                                     <th width="200" style="background-color:#FFF4D7">{{totaux.themes[codetheme].totalhtremise.toFixed(2)}} €</th>  
                                 </tr>
                                 <tr>
-                                    <th width="100" style="background-color:#FFF4D7"><span><v-icon class="iconAdd" icon="mdi-plus" @click="dialogAjout=true;selectArticle(getLibelleFournisseur(theme,2))"></v-icon></span>{{getLibelleFournisseur(theme,2).theme}} : {{totaux.themes[codetheme].qte}} </th>
+                                    <th width="100" style="background-color:#FFF4D7"><span><v-icon class="iconAdd" icon="mdi-plus" @click="dialogAjout=true;selectArticle(enteteTheme[codetheme])"></v-icon></span>{{enteteTheme[codetheme].theme}} : {{totaux.themes[codetheme].qte}} </th>
                                     <th width="100" style="background-color:#FFF4D7">{{ totaux.themes[codetheme].totalht.toFixed(2) }} €</th>
                                     <th width="100" style="background-color:#FFF4D7">{{ totaux.themes[codetheme].totalht.toFixed(2) }} €</th>
                                     <th width="100" style="background-color:#FFF4D7"></th>
                                     <th width="100" style="background-color:#FFF4D7">Composition : </th>
-                                    <th width="100" style="background-color:#FFF4D7">{{ getLibelleFournisseur(theme,2).code_composition }}</th>
+                                    <th width="100" style="background-color:#FFF4D7">{{ enteteTheme[codetheme].code_composition }}</th>
                                     <th width="100" style="background-color:#FFF4D7">Code thème:</th>
-                                    <th width="200" style="background-color:#FFF4D7">{{getLibelleFournisseur(theme,2).code_theme}} </th>
+                                    <th width="200" style="background-color:#FFF4D7">{{enteteTheme[codetheme].code_theme}} </th>
                                     <th width="100" style="background-color:#FFF4D7">Rayon :</th>
-                                    <th width="200" style="background-color:#FFF4D7" colspan="4">{{ getLibelleFournisseur(theme,2).code_rayon }} </th>
+                                    <th width="200" style="background-color:#FFF4D7" colspan="4">{{ enteteTheme[codetheme].code_rayon }} </th>
                                 </tr>
                                 
                             </tbody>
@@ -417,7 +417,7 @@
                                 </tr>
                                 <tr>
                                     <th width="100"  style="border: 0.1em solid; background-color:#E6F3E6;">Image</th>
-                                    <th width="50" :colspan="ref0(refs).taille?0:3"  style="border: 0.1em  solid; background-color:#E6F3E6;" class="iconAdd"  @click="dialogAjout=true;selectArticle(ref0(refs),ref0(refs).code_theme,ref0(refs).reference_y2)" ><v-icon icon="mdi-plus" ></v-icon>couleur </th>
+                                    <th width="50" :colspan="ref0(refs).taille?1:3"  style="border: 0.1em  solid; background-color:#E6F3E6;" class="iconAdd"  @click="dialogAjout=true;selectArticle(ref0(refs),ref0(refs).code_theme,ref0(refs).reference_y2)" ><v-icon icon="mdi-plus" ></v-icon>couleur </th>
                                     <th v-if="ref0(refs).taille" width="50" style="border: 0.1em  solid; background-color:#E6F3E6;">Taille</th>
                                     <th v-if="ref0(refs).taille" width="50" style="border: 0.1em  solid; background-color:#E6F3E6;">T. Fourn</th>
                                     <th width="50" style="border: 0.1em  solid; background-color:#E6F3E6;">Repart</th>
@@ -438,7 +438,7 @@
                                         <img loading="lazy" style="border: 1px solid grey;padding: 1px;" @click="imageDialog=true;srcImage=`https://www.edisac.com/images/article_la/${ref0(refs).imagename}`" v-if="ref0(refs).imagename" :src="`https://www.edisac.com/images/article_la/${ref0(refs).imagename}`"  width="100px" height="70px">
                                     
                                     </th>
-                                    <th :colspan="ref0(refs).taille?'':3" width="100"  style="background-color:#B0C4E9;max-height: 10px;" >{{ getColorNumber(refs).color }}</th>
+                                    <th :colspan="ref0(refs).taille?1:3" width="100"  style="background-color:#B0C4E9;max-height: 10px;" >{{ getColorNumber(refs).color }}</th>
                                     <th v-if="ref0(refs).taille" width="50" style="border: 0.1em  solid;background-color:#B0C4E9;">{{getColorNumber(refs).taille}}</th>
                                     <th v-if="ref0(refs).taille" width="50" style="border: 0.1em  solid;background-color:#B0C4E9;">T. Fourn</th>
                                     <th width="50" style="border: 0.1em  solid; background-color:#B0C4E9;"
@@ -449,8 +449,8 @@
                                             <option  v-for="key in collections">{{key}}</option>
                                         </select>
                                     </th>
-                                    <th v-for="date in store.state.dateLivraisons" :key="date" style="border: 0.1em  solid;background-color:#B0C4E9;" width="40">{{totaux.refs[codeRef].parDate[date]}}</th>
-                                    <th width="50" style="border: 0.1em  solid;background-color:#B0C4E9;">{{totaux.refs[codeRef].qte}}</th>
+                                    <th v-for="date in store.state.dateLivraisons" :key="date" style="border: 0.1em  solid;background-color:#B0C4E9;" width="40">{{totaux.refs[codetheme][codeRef].parDate[date]}}</th>
+                                    <th width="50" style="border: 0.1em  solid;background-color:#B0C4E9;">{{totaux.refs[codetheme][codeRef].qte}}</th>
                                     <td width="70" style="border: 0.1em  solid;background-color:#B0C4E9;"><input size="6" v-model="ref0(refs).achat_devise" @change="setPrices('achat_devise',ref0(refs),ref0(refs).achat_devise)"><span >{{ getdevise(devise)  }}</span></td>
                                     <td width="70" style="border: 0.1em  solid;background-color:#B0C4E9;"><input size="6" v-model="ref0(refs).achat_euro" @change="setPrices('achat_euro',ref0(refs),ref0(refs).achat_euro)"><span >€</span></td>
                                     <td width="70" style="border: 0.1em  solid;background-color:#B0C4E9;"><input size="6" v-model="ref0(refs).remise_ligne" @change="setPrices('remise_ligne',ref0(refs),ref0(refs).remise_ligne)"><span >%</span></td>
@@ -459,12 +459,12 @@
                                     <td width="70" style="border: 0.1em  solid;background-color:#B0C4E9;"><input size="6" v-model="ref0(refs).prix_promo" @change="setPrices('prix_promo',ref0(refs),ref0(refs).prix_promo)"><span >€</span></td>
                                     <td width="70" style="border: 0.1em  solid;background-color:#B0C4E9;"><input size="6" v-model="ref0(refs).prix_negoce" @change="setPrices('prix_negoce',ref0(refs),ref0(refs).prix_negoce)"><span >€</span></td>
                                     <td width="70" style="border: 0.1em  solid;background-color:#B0C4E9;">
-                                        {{ totaux.refs[codeRef].totalht.toFixed(2) }} 
+                                        {{ totaux.refs[codetheme][codeRef].totalht.toFixed(2) }} 
                                         <span > {{ getdevise(devise)  }}</span></td>
                                 </tr>
                                 
-                                <tr v-for="article in lignesTriees[codeRef]" :key="article.codebarre" :style="[article.statut=='new'?{'background-color':'orange'}:{'color':'green'}]">
-                                    <td width="100"  :colspan="ref0(refs).taille?0:3" style="border: 0.1em  solid;"><span @dblclick="deleteDialog=true;articleToDelete={type:'color',art:article}">{{`${article.code_couleur}-${article.couleur}`}}</span></td>
+                                <tr v-for="article in lignesTriees[codetheme][codeRef]" :key="article.codebarre" :style="[article.statut=='new'?{'background-color':'orange'}:{'color':'green'}]">
+                                    <td width="100"  :colspan="ref0(refs).taille?1:3" style="border: 0.1em  solid;"><span @dblclick="deleteDialog=true;articleToDelete={type:'color',art:article}">{{`${article.code_couleur}-${article.couleur}`}}</span></td>
                                     <td v-if="ref0(refs).taille" width="50"  style="border: 0.1em  solid;" >{{article.taille}}</td>
                                     <td v-if="ref0(refs).taille" width="50" style="border: 0.1em  solid;" >{{article.taille}}</td>
                                     <td width="50" class="iconAdd" style="border: 0.1em  solid;" @click="repartDialog=true;articleRepart={type:'color',art:article}">Repart</td>
@@ -475,11 +475,11 @@
                                     </td>
                                     <td v-for="date in store.state.dateLivraisons" :key="date" width="40" :style="[article[date]&&article[date].export?{'background-color':'orange','border': '0.1em solid'}:{'border': '0.1em solid'}]"><input min="0" size="6" style="width: 90%" :disabled="article[date]&&article[date].export" type="number" v-model="article[date].qte"></td>
                                     <td width="40" style="border: 0.1em  solid;">{{ qteDateLivraison(article) }}</td>
-                                    <td widtd="70" style="border: 0.1em  solid;"><input min="0" size="6" style="width: 70%;" type="number" v-model="article.achat_devise" @change="setPrices('achat_devise_dim',article,article.achat_devise)"><span >{{ getdevise(devise) }}</span></td>
-                                    <td widtd="70" style="border: 0.1em  solid;"><input min="0" size="6" style="width: 70%;" type="number" v-model="article.achat_euro"><span >€</span></td>
-                                    <td widtd="70" style="border: 0.1em  solid;"><input min="0" size="6" style="width: 70%;" type="number" v-model="article.remise_ligne"><span >%</span></td>
-                                    <td widtd="70" style="border: 0.1em  solid;">{{ ((1-(article.remise_ligne?article.remise_ligne:0)/100)*article.achat_euro).toFixed(2) }}<span > €</span></td>
-                                    <td widtd="70" style="border: 0.1em  solid;"><input min="0" size="6" style="width: 70%;" type="number" v-model="article.vte_euro"><span >€</span></td>
+                                    <td width="70" style="border: 0.1em  solid;"><input min="0" size="6" style="width: 70%;" type="number" v-model="article.achat_devise" @change="setPrices('achat_devise_dim',article,article.achat_devise)"><span >{{ getdevise(devise) }}</span></td>
+                                    <td width="70" style="border: 0.1em  solid;"><input min="0" size="6" style="width: 70%;" type="number" v-model="article.achat_euro"><span >€</span></td>
+                                    <td width="70" style="border: 0.1em  solid;"><input min="0" size="6" style="width: 70%;" type="number" v-model="article.remise_ligne"><span >%</span></td>
+                                    <td width="70" style="border: 0.1em  solid;">{{ ((1-(article.remise_ligne?article.remise_ligne:0)/100)*article.achat_euro).toFixed(2) }}<span > €</span></td>
+                                    <td width="70" style="border: 0.1em  solid;"><input min="0" size="6" style="width: 70%;" type="number" v-model="article.vte_euro"><span >€</span></td>
                                     <td width="70" style="border: 0.1em  solid;"><input min="0" size="6" style="width: 70%;" type="number" v-model="article.prix_promo"><span >€</span></td>
                                     <td width="70" style="border: 0.1em  solid;"><input min="0" size="6" style="width: 70%;" type="number" v-model="article.prix_negoce"><span >€</span></td>
                                     <td width="70" style="border: 0.1em  solid;">
@@ -615,7 +615,7 @@
         <div style="text-align: center;">
              <v-row >
                 <v-col cols="12"  md="1">
-                    <v-btn @click="sendCommandeFrep()" color="sucess"> Valider</v-btn>
+                    <v-btn @click="sendCommandeFrep()" color="success" :loading="envoiEnCours"> Valider</v-btn>
 
                 </v-col> 
                 <v-col cols="12"  md="1">
@@ -856,7 +856,7 @@
                                 <v-text-field density="compact" label="Prix Achat" variant="outlined"  v-model="newRef.achat_euro"  prefix="€" :rules="rules(newRef.achat_euro,'Prix Achat','^[0-9]*[.,]?[0-9]*$')" :style="[newRef.achat_euro?{'color':'green'}:{'color':'red'}]"></v-text-field>
                             </v-col>
                             <v-col cols="4" >
-                                <v-text-field density="compact" label="Prix Négoce" variant="outlined"  v-model="newRef.achat_euro"  prefix="€" :rules="rules(newRef.achat_euro,'Prix Achat','^[0-9]*[.,]?[0-9]*$')" :style="[newRef.achat_euro?{'color':'green'}:{'color':'red'}]"></v-text-field>
+                                <v-text-field density="compact" label="Prix Négoce" variant="outlined"  v-model="newRef.vte_negoce"  prefix="€" :rules="rules2(newRef.vte_negoce,'Prix Négoce','^[0-9]*[.,]?[0-9]*$')" :style="[newRef.vte_negoce?{'color':'green'}:{'color':'red'}]"></v-text-field>
                             </v-col>
                             
                             
@@ -1046,9 +1046,9 @@
       >
           <v-card
           max-width="400"
-          prepend-icon="$error"
-          :text="commandeNotExist.new=='rien'?`La commande numéro ${commandeNotExist.numero} n'existe pas`:(commandeNotExist.new=='new'?`La commande numéro ${commandeNotExist.numero} a été créé`:`La commande numéro ${commandeNotExist.numero} a été importé`)"
-          title="Commande pas trouvé"
+          :prepend-icon="commandeNotExist.new=='rien' ? '$error' : '$success'"
+          :text="commandeNotExist.new=='rien'?`La commande numéro ${commandeNotExist.numero} n'existe pas`:(commandeNotExist.new=='new'?`La commande numéro ${commandeNotExist.numero} a été créée`:`La commande numéro ${commandeNotExist.numero} a été importée`)"
+          :title="commandeNotExist.new=='rien' ? 'Commande introuvable' : 'Commande'"
           >
           <template v-slot:actions>
               <v-btn
@@ -1112,6 +1112,12 @@
         </v-card>
       </v-dialog>
     </div>
+    <v-snackbar v-model="snackbar.visible" :color="snackbar.color" :timeout="snackbar.color==='error' ? 8000 : 3000" location="top">
+        {{ snackbar.message }}
+        <template #actions>
+            <v-btn variant="text" @click="snackbar.visible = false">Fermer</v-btn>
+        </template>
+    </v-snackbar>
     <!-- <div class="text-center pa-4">
       <v-dialog
           v-model="authentification"
@@ -1150,6 +1156,10 @@
     ArcElement,
     } from 'chart.js'
 
+    const API = 'https://my.edisac.com/api'
+    const GOAPI = 'https://my.edisac.com/goapi'
+    const entetes = () => ({ 'Content-Type': 'application/json', Authorization: `Bearer ${store.state.user.token}` })
+
     let deleteDialog=ref(false)
     let srcImage=ref()
     let imageDialog=ref(false)
@@ -1159,12 +1169,24 @@
     let language=ref('fr')
     let qteDateLivraison=(article)=>{
         let qte=0
-        for( let date in store.state.dateLivraisons){
-            if(article[store.state.dateLivraisons[date]].qte){
-                qte+=Number(article[store.state.dateLivraisons[date]].qte)
-            }  
-        }
-        return Number(qte)
+        for (const date of store.state.dateLivraisons) qte += nombre(article?.[date]?.qte)
+        return qte
+    }
+    /** "3", 3, "", undefined -> nombre (0 si invalide) : les input type=number peuvent renvoyer des chaînes */
+    const nombre = v => { const n = Number(v); return Number.isFinite(n) ? n : 0 }
+    /** Échappe la saisie avant de la mettre dans une RegExp ("FPD+150" ou "(" ne font plus planter) */
+    const echapperRegex = s => String(s ?? '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
+    // ------------------------------------------------------------ Messages ---
+    const snackbar = ref({ visible: false, message: '', color: 'success' })
+    function notifier(message, color = 'success') {
+        snackbar.value = { visible: true, message, color }
+    }
+    function erreurApi(contexte, error) {
+        console.error(`Frep, ${contexte} :`, error?.response?.status, error?.message)
+        notifier(error?.response?.status === 401
+            ? 'Session expirée, reconnectez-vous'
+            : `Erreur : ${contexte}${error?.response?.status ? ` (${error.response.status})` : ''}`, 'error')
     }
     function addDateLivraison (date){
         date=date.replace(/-/g, '')
@@ -1199,11 +1221,22 @@
         return `${year}${month}${day}`;
     }
     const lignesTriees = computed(() => {
+        // Indexé par thème puis référence : une même référence dans deux thèmes ne s'écrase plus
         const res = {}
-        for (const refsTheme of Object.values(store.state.frep.articles || {})) {
-            for (const [codeRef, lignes] of Object.entries(refsTheme)) {
-            res[codeRef] = Object.values(lignes).sort(comparerCouleurTaille)
+        for (const [codeTheme, refsTheme] of Object.entries(store.state.frep.articles || {})) {
+            res[codeTheme] = {}
+            for (const [codeRef, lignes] of Object.entries(refsTheme || {})) {
+                res[codeTheme][codeRef] = Object.values(lignes).sort(comparerCouleurTaille)
             }
+        }
+        return res
+    })
+    /** Premier article de chaque thème (en-tête du thème), calculé une fois par rendu */
+    const enteteTheme = computed(() => {
+        const res = {}
+        for (const [codeTheme, refsTheme] of Object.entries(store.state.frep.articles || {})) {
+            const premiereRef = Object.values(refsTheme || {})[0]
+            res[codeTheme] = (premiereRef && Object.values(premiereRef)[0]) || {}
         }
         return res
     })
@@ -1227,6 +1260,8 @@
                 return '£'
             case 'CNY':
                 return '¥'
+            case 'TND':
+                return 'DT'
             default:
             return devise
         }
@@ -1246,7 +1281,7 @@
         monStock : null
     })
     async function checkingRefToDupp(){
-        if(rechercherArticle.value.length!=12){
+        if(String(rechercherArticle.value || '').trim().length!=12){
             
             rechercherArticleStatut.value.statut=true
             rechercherArticleStatut.value.msg=`La référence n'est pas en bon format`
@@ -1264,7 +1299,7 @@
     let modifRef=ref(false)
     
     async function dupplicateReference(){
-        if(duppliquerArticleStatut.value.length!=12){
+        if(String(duppliquerArticle.value || '').trim().length==12){
             for (let theme in store.state.articles[store.state.marque]){
                 for(let ref in store.state.articles[store.state.marque][theme]){
                     if(ref==duppliquerArticle.value){
@@ -1293,7 +1328,7 @@
                                 "ean13_y2":'',
                                 "imagename":'',
                                 "new":'nouveau'
-                            },dateObject.value)
+                            },datesVides())
                             articleToAddTab.value.push(Object.assign({
                                 ...store.state.articles[store.state.marque][theme][rechercherArticle.value][cab],
                                 "reference_y2":duppliquerArticle.value,
@@ -1301,7 +1336,7 @@
                                 "ean13_y2":'',
                                 "imagename":'',
                                 "new":'nouveau'
-                            },dateObject.value))
+                            },datesVides()))
                             let val=Number(newCAB.value.substring(3))
                             newCAB.value=`CAB${val+1}`
                         }
@@ -1315,8 +1350,8 @@
                         return
                     }
                 }
-                duppliquerArticleStatut.value={statut:true,msg:"La référence à duppliquer n'existe pas ou n'est pas en bon format!"}
             }
+            duppliquerArticleStatut.value={statut:true,msg:"La référence à duppliquer n'existe pas ou n'est pas en bon format!"}
         }else{
             duppliquerArticleStatut.value={statut:true,msg:"La nouvelle référence n'est pas en bon format!"}
         }
@@ -1329,8 +1364,9 @@
 
         for (const [theme, refsTheme] of Object.entries(store.state.frep.articles || {})) {
             const t = (res.themes[theme] = { qte: 0, totalht: 0, totalhtremise: 0 })
+            res.refs[theme] = {}
             for (const [reference, lignes] of Object.entries(refsTheme)) {
-            const r = (res.refs[reference] = { qte: 0, totalht: 0, parDate: {} })
+            const r = (res.refs[theme][reference] = { qte: 0, totalht: 0, parDate: {} })
             for (const art of Object.values(lignes)) {
                 for (const d of dates) {
                 const q = Number(art[d]?.qte || 0)
@@ -1466,13 +1502,14 @@
 
     function setPrices(type,art,value){
         if(type=='achat_devise_dim'){
-            // console.log('setPrices',type,art,value);
-            store.state.frep.articles[art.code_theme][art.reference_y2][art.codebarre].achat_euro=(value*(1/rates.value.ratesDay.rates[devise.value])).toFixed(2)
+            const euro = enEuro(value)
+            if (euro !== null) store.state.frep.articles[art.code_theme][art.reference_y2][art.codebarre].achat_euro = euro
         }
         if(type=='achat_devise'){
+            const euro = enEuro(value)
             for(let cab in store.state.frep.articles[art.code_theme][art.reference_y2]){
                 store.state.frep.articles[art.code_theme][art.reference_y2][cab].achat_devise=value
-                store.state.frep.articles[art.code_theme][art.reference_y2][cab].achat_euro=(value*(1/rates.value.ratesDay.rates[devise.value])).toFixed(2)
+                if (euro !== null) store.state.frep.articles[art.code_theme][art.reference_y2][cab].achat_euro = euro
             }
         }
         if(type=='achat_euro'){
@@ -1508,7 +1545,6 @@
         }
     }
     let itemsmarques=computed(()=>{return store.state.marques})
-    let valid=ref(true)
     let classifications=ref({
         type:'',
         tab:[]
@@ -1537,102 +1573,38 @@
             dialogAjout.value=false
         }
     }
+    // Règles Vuetify : pures (n'écrivent plus dans un état partagé pendant le rendu)
     let rules=(value,libelle,reg)=>{
-        let regex = new RegExp(reg)
-        // console.log(regex);
-        
-        if (value){
-        if(value.toString().match(regex)){
-            valid.value=true
-            return [true]
-        } else{
-            valid.value=false
-            return [`Le ${libelle} n'est pas en bon format`]
-        }
-        }
-        else{
-        valid.value=false
-        return [`Vous devez renseigner le ${libelle}`]
-        }
-        
+        if (value === null || value === undefined || value === '') return [`Vous devez renseigner le ${libelle}`]
+        return new RegExp(reg).test(String(value)) ? [true] : [`Le ${libelle} n'est pas en bon format`]
     }
     let rules2=(value,libelle,reg)=>{
-        let regex = new RegExp(reg)
-        if (value){
-        if(value.toString().match(regex)){
-            valid.value=true
-            return [true]
-        } else{
-            valid.value=false
-            return [`Le ${libelle} n'est pas en bon format`]
-        }
-        }
+        if (value === null || value === undefined || value === '') return [true]
+        return new RegExp(reg).test(String(value)) ? [true] : [`Le ${libelle} n'est pas en bon format`]
     }
     let tabDupplicate=ref('one')
+    /** Nouvelle commande : vide les articles et les infos client/fournisseur (garde l'en-tête et l'établissement) */
     function nouvelleCommande(){
-        store.state.frep.articles={
-            title:{
-                libelle:'BON DE COMMANDE',
-                saison:'SPRING - SUMMER 2026',
-                dateModif:'2025-09-25'
+        if (Object.keys(store.state.frep.articles || {}).length
+            && !window.confirm('Vider la commande en cours pour en commencer une nouvelle ?')) return
+        const vider = obj => Object.fromEntries(Object.keys(obj || {}).map(k => [k, '']))
+        const ancien = store.state.frep
+        store.state.frep = {
+            title: { ...ancien.title, dateModif: aujourdhui },
+            fournisseur: {
+                ...vider(ancien.fournisseur),
+                date: aujourdhui,
+                type_commande: ancien.fournisseur?.type_commande || 'MEP',
+                etablissement: ancien.fournisseur?.etablissement || 'NEGO',
             },
-            fournisseur:{
-                date:'2025-10-01',
-                nomClient:'Test',
-                codeClient:'code_test',
-                agent:'agent_test',
-                codeAgent:'code_agent',
-                libCommande:'testcommande',
-                etablissement:'NEGO'
-            },
-            client:{
-                enseigne:'enseigne',
-                raisonSociale:'test',
-                tvaSiret:'TVA_TEST',
-                dateLivraison:'2025-10-15',
-                adresseLiv:'Adresse liv',
-                adresseFac:'Adresse Fac',
-                contact:'contact_test',
-                email:'emailtest',
-                telephone:'0769',
-                siteweb:'site',
-                remarque:'Remarque'
-            },
-            fraisPort:20,
-            remisePied1:10,
-            remisePied2:0,
-            articles:{
-                'ET90':
-                {
-                    '080-0EMAD013':{
-                        '1000005926069':
-                        {
-                            reference_y2:'080-0EMAD013',
-                            codebarre:'1000005926069',
-                            code_couleur:'01',
-                            couleur:'Noir',
-                            ean13_y2:'3663779244609',
-                            code_theme:'ET90',
-                            theme:'MADRAS',
-                            marque:'etrier',
-                            designation:'Porte-cartes',
-                            code_rayon:'F',
-                            code_sousfamille:'F1A',
-                            code_famille:'F1',
-                            collection:'E25',
-                            code_composition:'003',
-                            vte_euro:59,
-                            achat_euro:25,
-                            repart:{MN01:1,LI02:3},
-                            "20251013":{qte:0,export:false},
-                            qte:0
-                        }
-                    }
-                }
-            },
-            signature:{exist:false,link:'',file:''}
+            client: vider(ancien.client),
+            fraisPort: 0,
+            remisePied1: 0,
+            remisePied2: 0,
+            articles: {},
+            signature: { exist: false, link: '', file: '' },
         }
-        store.commit('addArticlesFrep',store.state.frep.articles)
+        notifier('Nouvelle commande prête')
     }
     const state = reactive({
         count: 0,
@@ -1679,105 +1651,104 @@
     let duppliquerArticleStatut=ref({statut:false,msg:''})
     let duppliquerArticle=ref()
     
-    function createAlphaCounterFrom(startValue) {
-        const MAX = Math.pow(36, 3); // 46656
-        if (typeof startValue !== 'string' || !/^[0-9A-Z]{1,3}$/i.test(startValue)) {
-            throw new Error("Valeur initiale invalide : doit être une chaîne de 1 à 3 caractères alphanumériques.");
-        }
-        let count = parseInt(startValue, 36);
-        if (isNaN(count) || count >= MAX - 1) {
-            throw new Error("Valeur initiale hors limites ou trop proche de 'ZZZ'.");
-        }
-        return function next() {
-            count++; 
-            return count.toString(36).toUpperCase().padStart(3, '0');
-        };
-    }
     let newColor=ref({code_couleur:'',couleur:''})
-    function addNewColor(){
-        //console.log(couleursTab.value);
-        
-        if(newColor.value.code_couleur!=''&&newColor.value.couleur!=''){
-            colorsToAddTab.value.push(newColor.value)
-            colorsToAddTabFilter.value.push(newColor.value)
-            colorsToAddTabFilterSelected.value.push(newColor.value)
-            if(articleRef.value.code_marque=='969'){
-                maxcouleur.value=newColor.value.code_couleur
-                newColor.value={
-                    code_couleur:createAlphaCounterFrom(maxcouleur.value)(),
-                    couleur:'',
-                    reference_y2:articleRef.value.reference_y2,
-                    codebarre:articleRef.value.codebarre,
-                    code_theme:articleRef.value.code_theme
-                }
-            }else if(couleursTab.value.length>0){
-                couleursTab.value.push(newColor.value.code_couleur)
-                let couleur=1
-                let codecouleur=''
-                //console.log(couleursTab.value);
-                while(couleursTab.value.find(el=>el==articleRef.value.reference_y2.substring(0,3)+couleur.toString().padStart(3, '0'))){
-                    couleur++
-                    codecouleur=articleRef.value.reference_y2.substring(0,3)+couleur.toString().padStart(3, '0')
-                }
-                newColor.value={
-                    code_couleur:codecouleur,
-                    couleur:'',
-                    reference_y2:articleRef.value.reference_y2,
-                    codebarre:articleRef.value.codebarre,
-                    code_theme:articleRef.value.code_theme
-                }
-                //console.log(newColor.value);
-                
-            }else{
-                maxcouleur.value=newColor.value.code_couleur
-                newColor.value={code_couleur:'',couleur:''}
+
+    // ------------------------------------------------- Codes couleur ---
+    // Marque 969 : code alphanumérique de 1 à 3 caractères (base 36), ex. "0A1".
+    // Autres marques : 3 premiers caractères de la référence + numéro sur 3 chiffres, ex. "080001".
+    const estMarque969 = () => articleRef.value?.code_marque == '969'
+    const FORMAT_969 = /^[0-9A-Z]{1,3}$/i
+    const prefixeCouleur = () => String(articleRef.value?.reference_y2 || '').substring(0, 3).toUpperCase()
+    const formatCouleurValide = code => estMarque969()
+        ? FORMAT_969.test(code)
+        : new RegExp(`^${echapperRegex(prefixeCouleur())}\\d{3}$`, 'i').test(code)
+
+    /** Codes couleur déjà pris : couleurs de la marque (goapi) + couleurs sélectionnées ou créées dans ce dialog */
+    function codesCouleurPris() {
+        return new Set([
+            ...couleursTab.value,
+            ...colorsToAddTab.value.map(c => c.code_couleur),
+            ...colorsToAddTabFilterSelected.value.map(c => c.code_couleur),
+        ].filter(Boolean).map(c => String(c).toUpperCase()))
+    }
+
+    /** Prochain code couleur libre pour la référence en cours ('' si impossible) */
+    function nextColorCode() {
+        const pris = codesCouleurPris()
+        if (estMarque969()) {
+            // Plus grand code existant (pas le dernier saisi), + 1
+            let max = -1
+            for (const code of pris) if (FORMAT_969.test(code)) max = Math.max(max, parseInt(code, 36))
+            if (maxcouleur.value && FORMAT_969.test(maxcouleur.value)) max = Math.max(max, parseInt(maxcouleur.value, 36))
+            for (let n = max + 1; n < 36 ** 3; n++) {
+                const code = n.toString(36).toUpperCase().padStart(3, '0')
+                if (!pris.has(code)) return code
             }
+            return ''
         }
+        const prefixe = prefixeCouleur()
+        if (prefixe.length < 3) return ''
+        for (let n = 1; n <= 999; n++) {
+            const code = prefixe + String(n).padStart(3, '0')
+            if (!pris.has(code)) return code
+        }
+        return ''
+    }
+
+    /** Nouvelle couleur pré-remplie avec le prochain code libre */
+    function preparerNouvelleCouleur(libelle = '') {
+        newColor.value = {
+            code_couleur: nextColorCode(),
+            couleur: libelle,
+            reference_y2: articleRef.value?.reference_y2,
+            codebarre: articleRef.value?.codebarre,
+            code_theme: articleRef.value?.code_theme,
+        }
+    }
+
+    function addNewColor(){
+        const code = String(newColor.value.code_couleur || '').trim().toUpperCase()
+        const libelle = String(newColor.value.couleur || '').trim()
+        if (!code || !libelle) { notifier('Saisissez le code et le libellé de la couleur', 'warning'); return }
+        if (!formatCouleurValide(code)) {
+            notifier(estMarque969()
+                ? `Code ${code} invalide : 1 à 3 lettres ou chiffres attendus`
+                : `Code ${code} invalide : ${prefixeCouleur()} suivi de 3 chiffres attendu`, 'warning')
+            return
+        }
+        if (codesCouleurPris().has(code)) {
+            const existante = colorsToAddTab.value.find(c => String(c.code_couleur).toUpperCase() === code)
+            notifier(existante
+                ? `Le code ${code} est déjà la couleur « ${existante.couleur} »${existante.reference_y2 ? ` (réf. ${existante.reference_y2})` : ''} : sélectionnez-la dans la liste des couleurs, ou gardez le code proposé ${nextColorCode()}`
+                : `Le code ${code} est déjà utilisé : gardez le code proposé ${nextColorCode()}`, 'warning')
+            return
+        }
+
+        // isNew : couleur créée ici (la poubelle peut la retirer de la liste de la marque)
+        const couleur = { ...newColor.value, code_couleur: code, couleur: libelle, isNew: true }
+        colorsToAddTab.value.push(couleur)
+        colorsToAddTabFilter.value.push(couleur)
+        colorsToAddTabFilterSelected.value.push(couleur)
+        preparerNouvelleCouleur()
     }
     function deleteNewColor(color){
-        colorsToAddTab.value=colorsToAddTab.value.filter(el=>el.code_couleur!=color.code_couleur)
-        colorsToAddTabFilter.value=colorsToAddTab.value.filter(el=>el.code_couleur!=color.code_couleur)
-        colorsToAddTabFilterSelected.value=colorsToAddTabFilterSelected.value.filter(el=>el.code_couleur!=color.code_couleur)
+        const autre = el => el.code_couleur != color.code_couleur
+        colorsToAddTabFilterSelected.value = colorsToAddTabFilterSelected.value.filter(autre)
+        // Une couleur existante de la marque reste dans la liste : seule une couleur créée ici en sort.
+        // Le filtre de recherche en cours est conservé.
+        if (color.isNew) {
+            colorsToAddTab.value = colorsToAddTab.value.filter(autre)
+            colorsToAddTabFilter.value = colorsToAddTabFilter.value.filter(autre)
+        }
+        if (!newColor.value.couleur) preparerNouvelleCouleur()
     }
     let colorsTabFilter=ref([])
-    function goToColor(){        
-        if(articleRef.value.code_marque=='969'){
-            newColor.value={
-                code_couleur:createAlphaCounterFrom(maxcouleur.value)(),
-                couleur:rechercher.value,
-                reference_y2:articleRef.value.reference_y2,
-                codebarre:articleRef.value.codebarre,
-                code_theme:articleRef.value.code_theme
-            }
-        }else if(colorsTabFilter.value.length>0){
-            let couleur=1
-            let codecouleur=''
-            while(colorsTabFilter.value.find(el=>el&&el===`${articleRef.value.reference_y2.substring(0,3)}${couleur.toString().padStart(3, '0')}`)){
-                couleur++
-                codecouleur=articleRef.value.reference_y2.substring(0,3)+couleur.toString().padStart(3, '0')
-
-            }
-            newColor.value={
-                code_couleur:codecouleur,
-                couleur:rechercher.value,
-                reference_y2:articleRef.value.reference_y2,
-                codebarre:articleRef.value.codebarre,
-                code_theme:articleRef.value.code_theme
-            }
-        }else{
-            let couleur=1
-            let codecouleur=`${articleRef.value.reference_y2.substring(0,3)}${couleur.toString().padStart(3, '0')}`
-            newColor.value={
-                code_couleur:codecouleur,
-                couleur:rechercher.value,
-                reference_y2:articleRef.value.reference_y2,
-                codebarre:articleRef.value.codebarre,
-                code_theme:articleRef.value.code_theme
-            }
-        }
+    function goToColor(){
+        preparerNouvelleCouleur(String(rechercher.value || '').trim())
+        if (!newColor.value.code_couleur) notifier('Aucun code couleur libre pour cette référence, saisissez-le', 'warning')
         tab.value='sixe'
     }
-        
+
     let collections=ref(['E23','E24','E25','E26','E27','H23','H24','H25','H26','H27','R23','R24','R25','R26','R27'])
     let articleToAdd=ref()
     function getColorNumber(ref){
@@ -1794,15 +1765,15 @@
         return {color:color.length,taille:taille.length}
     }
     function trierParCouleurEtTaille(tab) {
-        return tab.sort((a, b) => {
+        return [...(tab || [])].sort((a, b) => {
             // Trier par finded (boolean) - les true d'abord
             if (a.finded !== b.finded) {
                 return a.finded ? -1 : 1;
             }
 
             // Si finded identique, trier par couleur
-            const couleurA = a.couleur.toLowerCase();
-            const couleurB = b.couleur.toLowerCase();
+            const couleurA = String(a.couleur || '').toLowerCase();
+            const couleurB = String(b.couleur || '').toLowerCase();
             
             if (couleurA !== couleurB) {
                 return couleurA < couleurB ? -1 : 1;
@@ -1855,6 +1826,7 @@
                                 [articleToAddTabFilter.value[art].codebarre]:articleToAddTabFilter.value[art]
                             }
                         }
+                        completerDates(articleToAddTabFilter.value[art])
                         ean13Tab.value.push(articleToAddTabFilter.value[art])    
                     }else{
                         return
@@ -1895,11 +1867,12 @@
     function addQte(article){
         for(let art in articleToAddTabFilter.value){
             if(articleToAddTabFilter.value[art].codebarre==article.codebarre){
-                articleToAddTabFilter.value[art].qte=0
-                for(let date in store.state.dateLivraisons)
-                {
-                    articleToAddTabFilter.value[art][store.state.dateLivraisons[date]].qte++
-                    articleToAddTabFilter.value[art].qte+=articleToAddTabFilter.value[art][store.state.dateLivraisons[date]].qte
+                const ligne = articleToAddTabFilter.value[art]
+                ligne.qte = 0
+                for (const date of store.state.dateLivraisons) {
+                    ligne[date] ??= { qte: 0, export: false }
+                    ligne[date].qte = nombre(ligne[date].qte) + 1
+                    ligne.qte += ligne[date].qte
                 }
             }  
         }
@@ -1907,10 +1880,7 @@
     function calculQte(){
         let articleToAddqte=0
         for(let art in articleToAddTabFilter.value){
-            for(let date in store.state.dateLivraisons)
-            {
-                articleToAddqte+=articleToAddTabFilter.value[art][store.state.dateLivraisons[date]].qte
-            }
+            for (const date of store.state.dateLivraisons) articleToAddqte += nombre(articleToAddTabFilter.value[art][date]?.qte)
         }
         return {
             qte:articleToAddqte,
@@ -1919,10 +1889,7 @@
     }
     function calculQteColor(color){
         let articleToAddqte=0
-        for(let date in store.state.dateLivraisons)
-        {
-            articleToAddqte+=color[store.state.dateLivraisons[date]].qte
-        }
+        for (const date of store.state.dateLivraisons) articleToAddqte += nombre(color?.[date]?.qte)
         return {
             qte:articleToAddqte,
             statut:articleToAddqte>0?true:false
@@ -1982,6 +1949,10 @@
                 articleRef.value=article
                 if(!article.NEWREF){
                     newRef.value={...toRaw(articleRef.value)}
+                }else{
+                    // Création de référence : newRef garde la nouvelle référence. Drapeau retiré aussitôt, sinon il reste
+                    // sur l'article modèle du store et newRef ne serait plus réinitialisé à sa prochaine sélection.
+                    delete article.NEWREF
                 }
                 let regex=new RegExp(`^${articleRef.value.reference_y2?articleRef.value.reference_y2.substring(0,3):''}`,"i")
                 colorsTabFilter.value=couleursTab.value.filter(el=>el.match(regex))
@@ -2088,10 +2059,10 @@
     async function addColor(){
         ean13Statut.value=false
         qteStatut.value=false
-        let regex = new RegExp(rechercher.value, "i")
+        let regex = new RegExp(echapperRegex(rechercher.value), "i")
         colorsToAddTabFilterSelected.value=[]
-        colorsToAddTabFilter.value=colorsToAddTab.value.sort((a,b)=>{ return a.code_couleur-b.code_couleur}).filter(el=>(`${el.code_couleur}${el.couleur}`).match(regex))
-        taillesToAddTabFilter.value=taillesToAddTab.value.sort((a,b)=>{ return a.code_taille-b.code_taille})
+        colorsToAddTabFilter.value=[...colorsToAddTab.value].sort((a,b)=>String(a.code_couleur ?? '').localeCompare(String(b.code_couleur ?? ''),'fr',{numeric:true})).filter(el=>(`${el.code_couleur}${el.couleur}`).match(regex))
+        taillesToAddTabFilter.value=[...taillesToAddTab.value].sort(parCodeTaille)
     }
     let taillesToAddTab=ref([])
     let taillesToAddTabFilter=ref([])
@@ -2123,14 +2094,6 @@
         }
     }
     let newCAB=ref('CAB1')
-    watch(store.state.dateLivraisons,()=>{
-        for(let date in store.state.dateLivraisons){
-            dateObject.value={
-                ...dateObject.value,
-                [store.state.dateLivraisons[date]]:{qte:0,export:false}
-            }
-        }
-    })
          
     function gotTotailles(){
         if(colorsToAddTabFilterSelected.value.length>0){
@@ -2156,23 +2119,24 @@
         selectArticle(articleRef.value,newRef.value.code_theme,newRef.value.reference_y2)
         tab.value='four'
     }
-    let dateObject=ref({})
+    /** { "AAAAMMJJ": {qte:0, export:false}, ... } pour chaque date de livraison.
+     *  Nouveaux objets à chaque appel : sinon tous les articles partagent la même quantité. */
+    function datesVides() {
+        return Object.fromEntries(store.state.dateLivraisons.map(d => [d, { qte: 0, export: false }]))
+    }
+    /** Ajoute à l'article les dates de livraison qui lui manquent (date ajoutée avant ou après lui) */
+    function completerDates(article) {
+        if (article) for (const d of store.state.dateLivraisons) article[d] ??= { qte: 0, export: false }
+        return article
+    }
     let chekingArt=ref({statut:false,msg:''})
     function chekingArtToAdd(type){
-        let artTab={}
-        //console.log('newRef',newRef.value)
-        // console.log('Object.keys(articleRef.value)[0]',Object.keys(articleRef.value)[0])
-        if(Object.keys(articleRef.value).length>2){
-            artTab=articleRef.value
-            artTab=store.state.articles[store.state.marque][articleRef.value.code_theme][articleRef.value.reference_y2]
-            // store.state.articles[store.state.marque][articleRef.value[Object.keys(articleRef.value)[0]].code_theme][articleRef.value[Object.keys(articleRef.value)[0]].reference_y2]
-        }else{
-            if(newRef.value.reference_y2!=''){
-                artTab=store.state.articles[store.state.marque][articleRef.value.code_theme][newRef.value.reference_y2]
-            }else{
-                artTab=store.state.articles[store.state.marque][articleRef.value.code_theme][articleRef.value.reference_y2]
-            }             
-        }
+        // Référence à laquelle on ajoute les couleurs/tailles : la nouvelle référence (newRef) si on en crée une,
+        // sinon la référence choisie (newRef en est alors une copie). Avant, c'était toujours articleRef,
+        // c'est-à-dire la référence modèle : ses couleurs étaient signalées « existe déjà ».
+        const refCible = newRef.value?.reference_y2 || articleRef.value.reference_y2
+        const themeCible = newRef.value?.code_theme || articleRef.value.code_theme
+        const artTab = store.state.articles[store.state.marque]?.[themeCible]?.[refCible] || {}
         if(type=='color'){
             if(colorsToAddTabFilterSelected.value.length>0){    
                 for(let art in artTab){
@@ -2180,7 +2144,7 @@
                         //console.log('artTab[art]',artTab[art])
                         if(artTab[art].code_couleur==colorsToAddTabFilterSelected.value[color].code_couleur){
                             chekingArt.value.statut=true
-                            chekingArt.value.msg=`la couleur ${colorsToAddTabFilterSelected.value[color].code_couleur}-${colorsToAddTabFilterSelected.value[color].couleur} existe déjà pour la ref ${articleRef.value.reference_y2}`
+                            chekingArt.value.msg=`la couleur ${colorsToAddTabFilterSelected.value[color].code_couleur}-${colorsToAddTabFilterSelected.value[color].couleur} existe déjà pour la ref ${refCible}`
                             return 
                         }
                     }
@@ -2197,7 +2161,7 @@
                         for (let taille in taillesToAddTabFilterSelected.value){
                             if(artTab[art].code_couleur==colorsToAddTabFilterSelected.value[color].code_couleur && artTab[art].code_taille==taillesToAddTabFilterSelected.value[taille].code_taille){
                                 chekingArt.value.statut=true
-                                chekingArt.value.msg=`la couleur ${colorsToAddTabFilterSelected.value[color].code_couleur}-${colorsToAddTabFilterSelected.value[color].couleur} et la taille ${taillesToAddTabFilterSelected.value[taille].taille} existent déjà pour la ref ${articleRef.value.reference_y2}`
+                                chekingArt.value.msg=`la couleur ${colorsToAddTabFilterSelected.value[color].code_couleur}-${colorsToAddTabFilterSelected.value[color].couleur} et la taille ${taillesToAddTabFilterSelected.value[taille].taille} existent déjà pour la ref ${refCible}`
                                 return 
                             }
                         }
@@ -2247,7 +2211,7 @@
                         "couleur":colorsToAddTabFilterSelected.value[color].couleur,
                         "ean13_y2":'',
                         "new":'nouveau'
-                    },dateObject)  
+                    },datesVides())  
                     articleToAddTab.value.push(Object.assign({
                         ...store.state.articles[store.state.marque][articleRef.value.code_theme][articleRef.value.reference_y2][articleRef.value.codebarre],
                         "codebarre":newCAB.value,
@@ -2257,7 +2221,7 @@
                         "couleur":colorsToAddTabFilterSelected.value[color].couleur,
                         "ean13_y2":'',
                         "new":'nouveau'
-                    },dateObject)
+                    },datesVides())
                 )
 
                 }else{
@@ -2286,7 +2250,7 @@
                         "couleur":colorsToAddTabFilterSelected.value[color].couleur,
                         "ean13_y2":'',
                         "new":'nouveau'
-                    },dateObject)
+                    },datesVides())
                     articleToAddTab.value.push(Object.assign({
                         ...store.state.articles[store.state.marque][articleRef.value.code_theme][articleRef.value.reference_y2][articleRef.value.codebarre],
                         "codebarre":newCAB.value,
@@ -2296,7 +2260,7 @@
                         "couleur":colorsToAddTabFilterSelected.value[color].couleur,
                         "ean13_y2":'',
                         "new":'nouveau'
-                    },dateObject))
+                    },datesVides()))
                 }
                 let val=Number(newCAB.value.substring(3))
                 newCAB.value=`CAB${val+1}`
@@ -2424,21 +2388,33 @@
         }
         return totale.toFixed(2)
     }
+    /** Après envoi : les quantités envoyées sont marquées exportées (champ verrouillé) */
     function updateExportDateQte(){
-        let params=store.state.frep.articles
-        for(let el in params){
-            for (let el1 in params[el]){
-                for(let el2 in params[el][el1]){
-                    for(let date in store.state.dateLivraisons){
-                        if(params[el][el1][el2][store.state.dateLivraisons[date]].qte!=0){
-                           params[el][el1][el2][store.state.dateLivraisons[date]].export=true
-                        }
-                    }
-                }
-                
+        for (const refs of Object.values(store.state.frep.articles || {}))
+            for (const lignes of Object.values(refs || {}))
+                for (const article of Object.values(lignes || {}))
+                    for (const date of store.state.dateLivraisons)
+                        if (article?.[date] && nombre(article[date].qte) !== 0) article[date].export = true
+    }
+    /**
+     * Réponse de /freparticles : chaque article exporté est marqué created:true (la prochaine validation ne le recrée pas)
+     * et son code provisoire CABn est remplacé par le vrai code-barre attribué par l'API (clé et champ codebarre).
+     */
+    function appliquerExport(exported) {
+        let renommes = 0
+        for (const { theme, ref, cab, codebarre } of Array.isArray(exported) ? exported : []) {
+            const lignes = store.state.frep.articles?.[theme]?.[ref]
+            const article = lignes?.[cab]
+            if (!article) continue
+            article.created = true
+            if (codebarre && codebarre !== cab) {
+                article.codebarre = codebarre
+                lignes[codebarre] = article
+                delete lignes[cab]
+                renommes++
             }
         }
-        store.commit('addArticlesFrep',params)
+        return renommes
     }
     function totalCommande(params) {
         let totalht=0
@@ -2500,7 +2476,7 @@
     let rechercher=ref()
     let articleToAddTabFilter=ref([])
     watch(rechercher,()=>{
-        let regex = new RegExp(rechercher.value, "i")
+        let regex = new RegExp(echapperRegex(rechercher.value), "i")
         if(tab.value=='one'){
             articleToAddTabFilter.value=articleToAddTab.value.filter(el=>(`${el.code_couleur}${el.couleur}${el.codebarre}${el.ean13_y2}${el.new?el.new:''}`).match(regex))
         }else if(tab.value=='four'){
@@ -2530,6 +2506,10 @@
         // console.log('updateRates', devise.value, daysRate.value,rates.value.CurrentRates.rates[devise.value]);
         // store.state.frep
         await getCurrencyRates()
+        if (tauxDevise() === null) {
+            notifier(devise.value ? `Taux de change ${devise.value} indisponible : prix en euros non recalculés` : 'Choisissez une devise', 'warning')
+            return
+        }
         for (let theme in store.state.frep.articles){
             for(let ref in store.state.frep.articles[theme]){
                 for(let cab in store.state.frep.articles[theme][ref]){
@@ -2537,7 +2517,7 @@
                     // console.log(value);
                     
                     if(value && value!=0){
-                        store.state.frep.articles[theme][ref][cab].achat_euro=(value*(1/rates.value.ratesDay.rates[devise.value])).toFixed(2)
+                        store.state.frep.articles[theme][ref][cab].achat_euro=(nombre(value)/tauxDevise()).toFixed(2)
                     
                     }
                 }
@@ -2551,20 +2531,22 @@
     function getArticle(){
         articleFinded.value=''
         
-        let regexEAN13= new RegExp(`^${rechercherArticle.value.toString()}`,'gmi')
-        let regexRef= new RegExp(`${rechercherArticle.value.toString()}`,'gmi')
+        // Sans flag g : avec g, match/test gardent lastIndex et donnent des résultats différents d'un appel à l'autre
+        const saisie = echapperRegex(String(rechercherArticle.value ?? '').trim())
+        if (!saisie) { rechercherArticleStatut.value={statut:true,msg:"Saisissez une référence ou un code-barre"}; return }
+        let regexEAN13= new RegExp(`^${saisie}`,'i')
+        let regexRef= new RegExp(saisie,'i')
         for (let theme in store.state.articles[store.state.marque]){
             for(let ref in store.state.articles[store.state.marque][theme]){
                 // console.log('ref',ref,rechercherArticle.value,ref.match(regexRef));
                 if(ref==rechercherArticle.value || ref.match(regexRef)){
-                    console.log(regexRef)
                     selectArticle(store.state.articles[store.state.marque][theme][ref][Object.keys(store.state.articles[store.state.marque][theme][ref])[0]],theme,ref)
                     rechercherArticle.value=''
                     rechercherArticleStatut.value={statut:false}
                     return
                 }
                 for(let cab in store.state.articles[store.state.marque][theme][ref]){
-                    if(cab==rechercherArticle.value || cab.match(regexEAN13) ||  cab.match(regexEAN13) || rechercherArticle.value==store.state.articles[store.state.marque][theme][ref][cab].ean13_y2){                    
+                    if(cab==rechercherArticle.value || cab.match(regexEAN13) || rechercherArticle.value==store.state.articles[store.state.marque][theme][ref][cab].ean13_y2){                    
                         store.state.articles[store.state.marque][theme][ref][cab]={
                             ...store.state.articles[store.state.marque][theme][ref][cab],finded:true
                         }
@@ -2604,8 +2586,8 @@
             // if (findedA < findedB) return -1;
             // if (findedA > findedB) return 1;
 
-            const couleurA = a.couleur.toLowerCase();
-            const couleurB = b.couleur.toLowerCase();
+            const couleurA = String(a.couleur || '').toLowerCase();
+            const couleurB = String(b.couleur || '').toLowerCase();
 
             if (couleurA < couleurB) return -1;
             if (couleurA > couleurB) return 1;
@@ -2635,204 +2617,132 @@
         
     }
     async function getCurrencyRates(){
-        let params=
-        {   
-            days:daysRate.value.replace(/-/g,'')
+        try {
+            const { data } = await axios.get(`${API}/getrates`, {
+                headers: entetes(),
+                params: { days: daysRate.value.replace(/-/g,'') },
+            })
+            rates.value = data?.ratesDay ? data : { CurrentRates: data?.CurrentRates, ratesDay: data?.CurrentRates }
+        } catch (error) {
+            erreurApi('chargement des taux de change', error)
         }
-        // console.log('params',params);
-        let url=    `https://my.edisac.com/api/getrates`
-        let config = {
-        method: 'get',
-        url: url,
-        headers: { 
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${store.state.user.token}`   // ⬅️ Ajout du token
-        },
-        params:params
-        };
-        return   axios.request(config)
-        .then((response) => {
-            if(response && response.data && response.data.ratesDay){
-                rates.value=response.data
-            }else{
-                rates.value={
-                    CurrentRates:response.data.CurrentRates,
-                    ratesDay:response.data.CurrentRates
-                }
-            }
-            
-            
-        })
     }
-    async function getArticles(){
+    /** Taux de la devise choisie (null si taux non chargés ou devise vide) */
+    function tauxDevise() {
+        const taux = Number(rates.value?.ratesDay?.rates?.[devise.value])
+        return Number.isFinite(taux) && taux > 0 ? taux : null
+    }
+    /** Montant en devise -> euros (chaîne à 2 décimales), null si conversion impossible */
+    function enEuro(value) {
+        const taux = tauxDevise()
+        if (taux === null) {
+            notifier(devise.value ? `Taux de change ${devise.value} indisponible` : 'Choisissez une devise', 'warning')
+            return null
+        }
+        return (nombre(value) / taux).toFixed(2)
+    }
+    /** Charge les articles de la marque choisie dans la liste "Marque" */
+    function chargerMarque() {
+        const code = String(filtreParams.value.code_marque?.code ?? filtreParams.value.code_marque ?? '').split('-')[0].trim()
+        if (!code) { notifier('Choisissez une marque', 'warning'); return }
+        marque.value = code
+        getArticles(code)
+    }
+    async function getArticles(codeMarque){
         colorsToAddTab.value=[]
         colorsToAddTabFilter.value=[]
         colorsToAddTabFilterSelected.value=[]
         taillesToAddTab.value=[]
         taillesToAddTabFilter.value=[]
         taillesToAddTabFilterSelected.value=[]
+        const code = codeMarque || store.state.marque
+        if (!code) return
         store.commit('updateWaiting')
-        let params=
-        {   marques:store.state.marque?`{${store.state.marque}}`:`{${filtreParams.value.code_marque.split(" - ").splice(0,1)}}`
-        // ,
-        //     marques:`{${filtreParams.value.code_marque.split(" - ").splice(0,1)}}` 
-        }
-        let url=    `https://my.edisac.com/goapi/articlesdeep`
-        let config = {
-            method: 'get',
-            headers: { 
-                'Content-Type': 'application/json',
-                'Authorization': `Bearer ${store.state.user.token}`   // ⬅️ Ajout du token
-            },
-            url: url,
-            params:params
-        };
-        return  axios.request(config)
-        .then((response) => {
-            store.commit('addArticles',response.data.articles) 
-            taillesToAddTab.value=response.data.taillesToAddTab
-            colorsToAddTab.value=response.data.colorsToAddTab
-            taillesToAddTabFilter.value=response.data.taillesToAddTab.sort((a,b)=>{ return a.code_taille-b.code_taille})
-            colorsToAddTabFilter.value=response.data.colorsToAddTab.sort((a,b)=>{ return a.couleur-b.couleur})
-            maxcouleur.value=response.data.maxcouleur
-            ean13Tab.value=response.data.ean13Tab
-            if(store.state.frep.articles && Object.keys(store.state.frep.articles).length<2){
-                for(let date in store.state.dateLivraisons){
-                    dateObject.value={
-                        ...dateObject.value,
-                        [store.state.dateLivraisons[date]]:{qte:0,export:false}
-                    }
-                }
-                store.commit('addSingleArticlesFrep',Object.assign({...response.data.articles[getLibelleFournisseur(response.data.articles,2).code_marque][getLibelleFournisseur(response.data.articles,2).code_theme][getLibelleFournisseur(response.data.articles,2).reference_y2][getLibelleFournisseur(response.data.articles,2).codebarre]},dateObject.value))
-                
+        try {
+            const { data } = await axios.get(`${GOAPI}/articlesdeep`, { headers: entetes(), params: { marques: `{${code}}` } })
+            store.commit('addArticles', data.articles)
+            taillesToAddTab.value = data.taillesToAddTab || []
+            colorsToAddTab.value = data.colorsToAddTab || []
+            taillesToAddTabFilter.value = [...taillesToAddTab.value].sort(parCodeTaille)
+            colorsToAddTabFilter.value = [...colorsToAddTab.value].sort((a, b) => String(a.couleur || '').localeCompare(String(b.couleur || ''), 'fr'))
+            maxcouleur.value = data.maxcouleur
+            couleursTab.value = data.couleursTab || []
+            ean13Tab.value = data.ean13Tab || []
+            if (store.state.frep.articles && Object.keys(store.state.frep.articles).length < 2 && data.articles && Object.keys(data.articles).length) {
+                store.commit('addSingleArticlesFrep', Object.assign({ ...getLibelleFournisseur(data.articles, 2) }, datesVides()))
             }
+        } catch (error) {
+            erreurApi('chargement des articles de la marque', error)
+        } finally {
             store.commit('updateWaiting')
-        })
-        .catch((error) => {
-        //console.log(error);
-        });
-        
+        }
     }
+    /** Tri des tailles : numérique si possible ("36" < "100"), sinon alphabétique */
+    const parCodeTaille = (a, b) => String(a.code_taille ?? '').localeCompare(String(b.code_taille ?? ''), 'fr', { numeric: true })
     let maxcouleur=ref()
     async  function sendImages(){
-       if(store.state.frep.signature.exist){
-            let data = {
-                reception:Math.round(new Date().getTime() / 1000),
-                signature:store.state.frep.signature.link,
-                }
-            let config = {
-            method: 'post',
-            maxBodyLength: Infinity,
-            url: 'https://my.edisac.com/api/upload',
-            headers: { 
-                'Content-Type': 'application/json',
-                'Authorization': `Bearer ${store.state.user.token}`   // ⬅️ Ajout du token
-            },
-            data : data
-            }
-            return axios.request(config)
-            .then((response) => { 
-                
-                store.state.frep.signature.file=response.data.signature        
-            })
-            .catch((error) => {
-            //console.log(error);
-            });
-       }
+        if (!store.state.frep.signature?.exist) return
+        try {
+            const { data } = await axios.post(`${API}/upload`, {
+                reception: Math.round(Date.now() / 1000),
+                signature: store.state.frep.signature.link,
+            }, { headers: entetes(), maxBodyLength: Infinity })
+            store.state.frep.signature.file = data.signature
+        } catch (error) {
+            erreurApi('envoi de la signature', error)
+        }
     }
     let numneg=ref()
     async function getCommandeNegoce (numnegtoget){
         store.commit('updateWaiting')
-        let url=    `https://my.edisac.com/api/frep`
-        let config = {
-        method: 'get',
-        headers: { 
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${store.state.user.token}`   // ⬅️ Ajout du token
-        },
-        url: url,
-        params:{numero:numnegtoget}
-        };
-        return   axios.request(config)
-        .then((response) => {
-            store.commit('updateWaiting')
-            if(response.data.exist){
-                
-                store.state.frep=response.data
-                commandeNotExist.value={exist:true,numero:numnegtoget,new:'old'}
-            }else{
-                commandeNotExist.value={exist:true,numero:numnegtoget,new:'rien'}
+        try {
+            const { data } = await axios.get(`${API}/frep`, { headers: entetes(), params: { numero: numnegtoget } })
+            if (data.exist) {
+                store.state.frep = data
+                commandeNotExist.value = { exist: true, numero: numnegtoget, new: 'old' }
+            } else {
+                commandeNotExist.value = { exist: true, numero: numnegtoget, new: 'rien' }
             }
-        })
-        .catch((error) => {
-        //console.log(error);
-        });
-    }
-    async function getColors (){
-        let url=    `https://my.edisac.com/api/colors`
-        let config = {
-        method: 'get',
-        headers: { 
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${store.state.user.token}`   // ⬅️ Ajout du token
-        },
-        url: url,
-        };
-        return   axios.request(config)
-        .then((response) => {
-            couleursTab.value=response.data
-        })
-        .catch((error) => {
-        //console.log(error);
-        });
+        } catch (error) {
+            erreurApi('chargement de la commande', error)
+        } finally {
+            store.commit('updateWaiting')
+        }
     }
     let rayonTab=ref([])
     let familleTab=ref([])
     let sousFamilleTab=ref([])
     async function getClassification (){
-        let url=    `https://my.edisac.com/api/classificationfripe`
-        let config = {
-        method: 'get',
-        headers: { 
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${store.state.user.token}`   // ⬅️ Ajout du token
-        },
-        url: url,
-        };
-        return   axios.request(config)
-        .then((response) => {
-            rayonTab.value=response.data.rayon
-            familleTab.value=response.data.famille
-            sousFamilleTab.value=response.data.sousFamille
-        })
-        .catch((error) => {
-        //console.log(error);
-        });
-    }
-    async function sendCommandeFrep(){
-        await sendImages()
-        
-        let data = {...store.state.frep, dateLivraisons:store.state.dateLivraisons} 
-        let config = {
-            method: 'post',
-            maxBodyLength: Infinity,
-            url: 'https://my.edisac.com/api/freparticles',
-            headers: { 
-                'Content-Type': 'application/json',
-                'Authorization': `Bearer ${store.state.user.token}`   // ⬅️ Ajout du token
-            },
-            data : data
+        try {
+            const { data } = await axios.get(`${API}/classificationfripe`, { headers: entetes() })
+            rayonTab.value = data.rayon || []
+            familleTab.value = data.famille || []
+            sousFamilleTab.value = data.sousFamille || []
+        } catch (error) {
+            erreurApi('chargement des classifications', error)
         }
-        // console.log(data);
-        
-        return axios.request(config)
-        .then((response) => { 
-            // console.log(response.data);
+    }
+    let envoiEnCours = ref(false)
+    async function sendCommandeFrep(){
+        if (envoiEnCours.value) return
+        if (!Object.keys(store.state.frep.articles || {}).length) { notifier('La commande est vide', 'warning'); return }
+        envoiEnCours.value = true
+        try {
+            await sendImages()
+            for (const refs of Object.values(store.state.frep.articles))
+                for (const lignes of Object.values(refs || {}))
+                    for (const article of Object.values(lignes || {})) completerDates(article)
+            const { data } = await axios.post(`${API}/freparticles`,
+                { ...store.state.frep, dateLivraisons: store.state.dateLivraisons },
+                { headers: entetes(), maxBodyLength: Infinity })
+            const renommes = appliquerExport(data?.exported)
             updateExportDateQte()
-        })
-        .catch((error) => {
-        //console.log(error);
-        });
+            notifier(renommes ? `Commande envoyée, ${renommes} code(s)-barre(s) attribué(s)` : 'Commande envoyée')
+        } catch (error) {
+            erreurApi("envoi de la commande, rien n'a été marqué comme exporté", error)
+        } finally {
+            envoiEnCours.value = false
+        }
     }
     function getarticlefrep(){
         // store.state.frep.articles=store.state.frep
@@ -2851,17 +2761,13 @@
         getArticles()
         getClassification ()
         getCurrencyRates()
-        console.log('store.state.frep',store.state.frep.articles);
     })
     
 </script>
-<style>
+<style scoped>
 .bloc-ref {
   content-visibility: auto;
   contain-intrinsic-size: auto 250px; /* hauteur approximative d'une référence */
-}
-.v-expansion-panel-title{
-   height: 10px; 
 }
 .chart-container {
   width: 600px;    /* Largeur souhaitée */

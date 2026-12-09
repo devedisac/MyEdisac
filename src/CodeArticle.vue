@@ -478,9 +478,9 @@ async function enregistrerAlerte() {
     dialogAlerte.value = false
     const ref = premier.value.reference_y2
     const mail = data.email || {}
-    if (mail.envoyes?.length) showSnackbar(`Alerte enregistrée et envoyée à ${mail.envoyes.join(', ')}`, 'success')
-    else if (mail.erreur) showSnackbar(`Alerte enregistrée sur ${ref}, mais l'e-mail n'a pas pu être envoyé`, 'warning')
-    else showSnackbar(`Alerte enregistrée sur ${ref} (aucun acheteur à prévenir${mail.acheteurs ? ' pour ' + mail.acheteurs : ''})`, 'warning')
+    if (mail.sent?.length) showSnackbar(`Alerte enregistrée et envoyée à ${mail.sent.join(', ')}`, 'success')
+    else if (mail.error) showSnackbar(`Alerte enregistrée sur ${ref}, mais l'e-mail n'a pas pu être envoyé`, 'warning')
+    else showSnackbar(`Alerte enregistrée sur ${ref} (aucun acheteur à prévenir${mail.buyers ? ' pour ' + mail.buyers : ''})`, 'warning')
   } catch (error) {
     console.error('enregistrerAlerte :', error.response?.status, error.message)
     showSnackbar(error.response?.data?.message || "L'alerte n'a pas été enregistrée", 'error')

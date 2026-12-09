@@ -90,15 +90,9 @@
               <br>
               <br>
             </div>
-            
           </div>
-
-          <!-- <v-divider ></v-divider> -->
-          
           <v-row v-if="totalPages > 1">
-            
             <v-col cols="auto" v-if="hasData">
-             
               <v-speed-dial location="top center" transition="fade-transition" v-if="hasData">
                 <template v-slot:activator="{ props: activatorProps }">
                   <v-fab
@@ -108,7 +102,6 @@
                   >{{ store.state.itemsPerPage }}
                 </v-fab>
                 </template>
-                
                 <v-btn rounded="circle" 
                   v-for="(page,index) in [100, 200, 300, 400, 500]" :key="index"
                   @click="store.state.itemsPerPage=page">{{ page }}
@@ -127,7 +120,6 @@
             </v-col>
             <v-col cols="auto">
               <v-chip class="ml-2" size="small">
-
                 {{ startIndex + 1 }} - {{ endIndex }} sur {{ totalItems }} articles
               </v-chip>
             </v-col>
