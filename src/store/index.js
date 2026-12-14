@@ -34,17 +34,8 @@ import {createStore}  from 'vuex'
            codeFournisseur:{updated:false,code:'951263'},
            user:{},
            itemsSaisons:['E24','E25','E26','E27','E28','E29','H24','H25','H26','H27','H28','H29'],
-           itemsEtablissemnt:{
-              etabDEPO:{filliale:'DEPOT', etabliss:['DEPO','DWEB']},
-              etabAD:{filliale:'AD', etabliss:['DEFEC','DEPAD','LITIG','NEGO','PHOTO','RECEP','TRANS','NGEXT']},
-              etabReflex:{filliale:'Reflex', etabliss:['WEDI','WEBE','WENL','WETR','WOOM','WCAM','WAMZ']},
-              etabEtrier:{filliale:'Etrier', etabliss:['CA24','VX05','PR25']},
-              etabEdiBE:{filliale:'Edisac Belgique', etabliss:['BR08','NP19','GE22','OO10']},
-              etabEdiFrNord:{filliale:'Edisac Nord', etabliss:['DK03','MN01','EN11','FT04','LI02','RO06',]},
-              etabEdiPDC:{filliale:'Edisac PDC', etabliss:['AR09','CO18','HB21']},
-              etabLc:{filliale:'Lonchamp', etabliss:['LO07']}
-           },
-           itemsPoles:[{code:'ACC' , libelle :'Pôle Accessoires'},	{code:'BAG' , libelle :'Pôle Bagages'},	{code:'BUS' , libelle :'Pôle Business'},	{code:'CHA' , libelle :'Pôle Chaussures'},	{code:'EMB' , libelle :'Pôle Emballages'},	{code:'LIF' , libelle :'Pôle Lifestyle'},	{code:'LUX' , libelle :'Pôle Luxe'},	{code:'MAR' , libelle :'Pôle Maroquinerie'},	{code:'MIN' , libelle :'Pôle Miniprix'},	{code:'NOS' , libelle :'Pôle Marque Propres'},	{code:'SCO' , libelle :'Pôle Scolaire'},	{code:'SEC' , libelle :'Pôle Second Life'},	{code:'SER' , libelle :'Pôle Services'},	{code:'VET' , libelle :'Pôle Vêtements'}],
+           // Établissements : voir outils/etablissements.js (liste lue dans Cegid par GET /api/etablissements)
+itemsPoles:[{code:'ACC' , libelle :'Pôle Accessoires'},	{code:'BAG' , libelle :'Pôle Bagages'},	{code:'BUS' , libelle :'Pôle Business'},	{code:'CHA' , libelle :'Pôle Chaussures'},	{code:'EMB' , libelle :'Pôle Emballages'},	{code:'LIF' , libelle :'Pôle Lifestyle'},	{code:'LUX' , libelle :'Pôle Luxe'},	{code:'MAR' , libelle :'Pôle Maroquinerie'},	{code:'MIN' , libelle :'Pôle Miniprix'},	{code:'NOS' , libelle :'Pôle Marque Propres'},	{code:'SCO' , libelle :'Pôle Scolaire'},	{code:'SEC' , libelle :'Pôle Second Life'},	{code:'SER' , libelle :'Pôle Services'},	{code:'VET' , libelle :'Pôle Vêtements'}],
            itemsAcheteurs:[{code:'ALD' , libelle :'ALICE'},	{code:'ARD' , libelle :'ARNAUD'},	{code:'ATR' , libelle :'AUTRE'},	{code:'AUT' , libelle :'AURELIE'},	{code:'EML' , libelle :'EMMA'},	{code:'JMC' , libelle :'JULIETTE'},	{code:'JVP' , libelle :'JASPER'},	{code:'LVK' , libelle :'LISA'},	{code:'MDD' , libelle :'MAUD'},	{code:'NOP' , libelle :'NOEMIE'},	{code:'SHP' , libelle :'SHIRLEY'},	{code:'VAS' , libelle :'VANESSA'}],
            isChangedCol:{ficheArticle:false,prixBase:false,promo:false,repart:false},
            itemColors:['AA-BLACK',	'AB-BLUE',	'AC-GREY',	'AD-MULTICOLOR',	'AE-WHITE',	'AF-BEIGE',	'AG-TAUPE',	'AH-CAMEL',	'AI-BROWN',	'AJ-RED',	'AK-ORANGE',	'AL-PINK',	'AM-PURPLE',	'AN-GREEN',	'AO-YELLOW'],
@@ -779,6 +770,8 @@ import {createStore}  from 'vuex'
             article.vte_euro = vte_euro;
             article.prix_promo = prix_promo;
             article.type_promo = type_promo;
+            // promo en cours d'après les prix Cegid (sinon l'ancien promo:true de la table articles resterait)
+            article.promo = Number(prix_promo) > 0 && Number(prix_promo) < Number(vte_euro);
           },
         updateComposition(state, payload) {
         state.composition = payload;
@@ -788,6 +781,22 @@ import {createStore}  from 'vuex'
         },
         updateArticleStock(state, { marque, theme, reference, barcode, stock }) {
         state.articles[marque][theme][reference][barcode].stock = stock;
+        },
+        // Demandes de transfert en cours par établissement : { DEPO: -1, MN01: 1 } (expéditeur négatif, destinataire positif)
+        updateArticleTransfer(state, { marque, theme, reference, barcode, transfer }) {
+        state.articles[marque][theme][reference][barcode].transfer = transfer;
+        },
+        // transfer (quantités signées par établissement) et transferDetail (documents par établissement)
+        // de tous les articles chargés : { quantities: { codebarre: { etab: n } }, details: { codebarre: { etab: [texte] } } }
+        setAllTransfers(state, { quantities, details }) {
+        for (const m in state.articles) for (const t in state.articles[m]) for (const r in state.articles[m][t]) {
+          for (const cb in state.articles[m][t][r]) {
+            const a = state.articles[m][t][r][cb]
+            if (!a) continue
+            a.transfer = quantities[cb] || {}
+            a.transferDetail = details?.[cb] || {}
+          }
+        }
         },
         updateArticleRepartition(state, { marque, theme, reference, barcode, repart }) {
         state.articles[marque][theme][reference][barcode].repart = repart;

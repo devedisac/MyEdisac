@@ -1178,6 +1178,7 @@
 
 <script setup>
 import { reactive, onMounted, ref, computed, watch, toRaw, onUnmounted } from 'vue'
+import { listeCollections } from './outils/collections'
 import axios from 'axios'
 import store from './store'
 import router from './router'
@@ -1356,7 +1357,8 @@ let filterTiers=ref({
     nb_ventes_global:null
 
 })
-let itemsCollection=ref(['H21','R21','E21','H22','R22','E22','H23','R23','E23','H24','R24','E24','H25','R25','E25'])
+// Collections Cegid depuis 2021 (historique des ventes), par année, + PER
+let itemsCollection=computed(() => listeCollections({ depuis: 2021, ordre: 'annee', saisons: ['H', 'R', 'E'] }))
 function addTiers(tiers,value){
     if(value){
         filtreSingleParams.value.gp_tiers.push(tiers)
@@ -2013,7 +2015,8 @@ async function getStatsTiers(type,tiers){
             url: url,
             headers: { 
                 'Content-Type': 'application/json',
-                'Authorization': `Bearer ${store.state.user.token}`   // ⬅️ Ajout du token
+                'Authorization': `Bearer ${store.state.user.token}`,   // ⬅️ Ajout du token
+                ...enTeteLienClient()   // lien client signé (e-mail TVA)
             },
             data:filtreSingleParams.value
         }
@@ -2102,7 +2105,8 @@ async function getClients(code_tiers){
     url: url,
     headers: { 
         'Content-Type': 'application/json',
-        'Authorization': `Bearer ${store.state.user.token}`   // ⬅️ Ajout du token
+        'Authorization': `Bearer ${store.state.user.token}`,   // ⬅️ Ajout du token
+        ...enTeteLienClient()   // lien client signé (e-mail TVA)
     },
     params : {
         tiers:code_tiers
@@ -2177,7 +2181,8 @@ async function exportClient(){
     method: 'post',
     headers: { 
         'Content-Type': 'application/json',
-        'Authorization': `Bearer ${store.state.user.token}`   // ⬅️ Ajout du token
+        'Authorization': `Bearer ${store.state.user.token}`,   // ⬅️ Ajout du token
+        ...enTeteLienClient()   // lien client signé (e-mail TVA)
     },
     url: url,
     data: tiers.value
@@ -2444,6 +2449,10 @@ const lastPage = () => {
 // ajout params
 import { useRoute, onBeforeRouteUpdate } from 'vue-router'
 const route = useRoute()
+// Lien fiche client signé (/crm?client_id=…&token=…) : transmis à l'API, qui limite l'accès à ce client
+const enTeteLienClient = () => route.query.client_id && route.query.token
+    ? { 'X-Client-Link': `${String(route.query.client_id).trim()}|${route.query.token}` }
+    : {}
 const loadParams = () => {
       //console.log(route.query);
       if(route.query.client_id){
@@ -2453,7 +2462,8 @@ const loadParams = () => {
             getStatsTiers('search_ventes',route.query.client_id)
             getClients(route.query.client_id)
             //console.log(route);
-            store.commit('addUser',{groupe:'N'})
+            // Client sans compte : ne pas écraser la session d'un utilisateur connecté
+            if(!store.state.user?.token) store.commit('addUser',{groupe:'N'})
             tabTiers.value="tab_3"
             statsTiersDialog.value=true
                 // availableEtablissements.value = etab.value

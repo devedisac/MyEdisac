@@ -8,6 +8,8 @@ export const API_TRANSFERT = 'https://my.edisac.com/api/transfert'
 // (même structure que ButtonTransfert.vue). `article` : l'article transféré (toutes ses informations).
 export function construireBon(data, article) {
   return {
+    // Identifiant unique du bon : renvoyé tel quel en cas de nouvel essai, Cegid ne crée pas de doublon
+    operationUid: nouvelIdOperation(),
     originStore: data.etablissementOrigine,
     recipientStore: data.etablissementDestinataire,
     creator: data.createur,
@@ -46,8 +48,18 @@ export async function envoyerBonTransfert(bon) {
     const e = new Error(reponse.message || "Le transfert n'a pas été envoyé")
     e.statut = error.response?.status
     e.numero = reponse.numero || ''
+    e.created = reponse.created === true   // true : le transfert existe déjà, ne pas le renvoyer
     throw e
   }
+}
+
+// Identifiant d'opération Cegid (UUID)
+export function nouvelIdOperation() {
+  if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID()
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+    const r = Math.random() * 16 | 0
+    return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16)
+  })
 }
 
 // Nom proposé par le serveur (Content-Disposition), sinon nom construit avec le numéro du transfert

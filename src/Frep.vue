@@ -1145,7 +1145,8 @@
     import axios from 'axios'
     import store from './store'
     import { aAcces } from './outils/acces'
-    import FrepPieChart from './components/FrepPieChart.vue'
+    import { listeCollections } from './outils/collections'
+import FrepPieChart from './components/FrepPieChart.vue'
     import FrepPieChartDialog from './components/FrepPieChartDialog.vue'
     // import countries from 'i18n-iso-countries'
     import {
@@ -1749,7 +1750,8 @@
         tab.value='sixe'
     }
 
-    let collections=ref(['E23','E24','E25','E26','E27','H23','H24','H25','H26','H27','R23','R24','R25','R26','R27'])
+    // Collections Cegid : 2 années passées → futures, + PER (outils/collections.js)
+    let collections=computed(() => listeCollections())
     let articleToAdd=ref()
     function getColorNumber(ref){
         let color=[]

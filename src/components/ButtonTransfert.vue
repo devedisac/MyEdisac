@@ -173,19 +173,16 @@
 import { ref, computed, watch } from 'vue'
 import axios from 'axios'
 import store from '@/store'
+import { nouvelIdOperation } from '@/outils/transfert'
+import { chargerEtablissements, groupe } from '@/outils/etablissements'
 
 // Adresse du backend qui reçoit le bon de transfert (à adapter si besoin)
 const API_TRANSFERT = 'https://my.edisac.com/api/transfert'
 
-// Établissements proposés (mêmes codes que dans CodeArticle.vue)
-const DEPOTS = ['DEPO', 'DWEB']
-const BOUTIQUES = [
-  'DK03', 'MN01', 'EN11', 'FT04', 'LI02', 'RO06', // France Nord
-  'AR09', 'CO18', 'HB21', // Pas-de-Calais
-  'BR08', 'NP19', 'GE22', 'OO10', // Belgique
-  'LO07', // Longchamp
-  'CA24', 'VX05', 'PR25' // Etrier
-]
+// Établissements proposés : établissements ouverts dans Cegid (GET /api/etablissements)
+chargerEtablissements()
+const DEPOTS = computed(() => groupe('depot'))
+const BOUTIQUES = computed(() => ['france', 'belgique', 'longchamp', 'etrier'].flatMap(groupe))
 
 const dialog = ref(false)
 const envoi = ref(false)
@@ -210,7 +207,7 @@ const hasData = computed(() => !!store.state.articles && Object.keys(store.state
 
 // Liste des établissements (l'établissement courant est toujours proposé)
 const tousEtablissements = computed(() => {
-  const liste = [...DEPOTS, ...BOUTIQUES]
+  const liste = [...DEPOTS.value, ...BOUTIQUES.value]
   const courant = store.state.etablissement
   if (courant && !liste.includes(courant)) liste.unshift(courant)
   return liste
@@ -218,9 +215,9 @@ const tousEtablissements = computed(() => {
 const itemsOrigine = computed(() => tousEtablissements.value.map(e => ({ title: e, value: e })))
 const itemsDestinataire = computed(() => [
   { type: 'subheader', title: 'Dépôts' },
-  ...DEPOTS.filter(e => e !== origine.value).map(e => ({ title: e, value: e })),
+  ...DEPOTS.value.filter(e => e !== origine.value).map(e => ({ title: e, value: e })),
   { type: 'subheader', title: 'Boutiques' },
-  ...BOUTIQUES.filter(e => e !== origine.value).map(e => ({ title: e, value: e }))
+  ...BOUTIQUES.value.filter(e => e !== origine.value).map(e => ({ title: e, value: e }))
 ])
 
 // Tous les articles actuellement affichés (après filtrage) : store.state.articles est filtré en place
@@ -253,7 +250,7 @@ function construireLignes() {
 }
 
 function ouvrir() {
-  origine.value = store.state.etablissement || DEPOTS[0]
+  origine.value = store.state.etablissement || DEPOTS.value[0]
   destinataire.value = ''
   construireLignes()
   dialog.value = true
@@ -287,12 +284,19 @@ const estValide = computed(
     lignes.value.every(qteValide)
 )
 
+// Identifiant d'opération Cegid du bon en cours : gardé tant que le bon n'est pas créé,
+// pour qu'un nouvel essai après une erreur réseau ne crée pas un second transfert
+let essai = null   // { cle, operationUid } du dernier bon refusé
+
 async function validerTransfert() {
   if (!estValide.value || envoi.value) return
   envoi.value = true
+  const cle = JSON.stringify([origine.value, destinataire.value, lignes.value.map(l => [l.codeBarre, l.qte])])
+  const operationUid = essai?.cle === cle ? essai.operationUid : nouvelIdOperation()
 
   // JSON envoyé au backend (même structure que le bon de Transfert.vue)
   const bon = {
+    operationUid,
     originStore: origine.value,
     recipientStore: destinataire.value,
     creator: createur.value,
@@ -322,6 +326,7 @@ async function validerTransfert() {
     })
 
     const numero = res.headers?.['x-transfert-numero'] || ''
+    essai = null
     telechargerPdf(res, numero)
     afficher(
       `Transfert ${numero} envoyé : ${bon.totalQuantity} articles de ${bon.originStore} vers ${bon.recipientStore}`
@@ -332,16 +337,18 @@ async function validerTransfert() {
     const reponse = await lireErreur(error)
     console.error('transfert :', statut, reponse.message)
 
-    if (statut === 502) {
-      // Le fichier DTR est créé côté serveur mais l'envoi RFE a échoué : ne PAS renvoyer le bon
+    if (reponse.created === true) {
+      // Le transfert existe côté serveur (Cegid ou fichier DTR) : ne PAS renvoyer le bon
       // (cela créerait un second transfert). On ferme la fenêtre et on prévient.
+      essai = null
       dialog.value = false
       afficher(
-        `Transfert ${reponse.numero || ''} créé mais l'envoi RFE a échoué : ne pas renvoyer, contacter l'administrateur`,
+        `Transfert ${reponse.numero || ''} créé, mais : ${reponse.message || 'erreur'}. Ne pas renvoyer, contacter l'administrateur`,
         'warning',
         10000
       )
     } else {
+      essai = { cle, operationUid }   // rien de créé : un nouvel essai identique garde le même identifiant
       afficher(reponse.message || "Erreur : le transfert n'a pas été envoyé", 'error')
     }
   } finally {

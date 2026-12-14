@@ -153,12 +153,16 @@
     import store from './store'
     import barcodeScanner from './barcodeScanner.vue';
     import router from './router'
-    let waiting=ref(false)
+    import { chargerEtablissements, tousLesCodes } from './outils/etablissements'
+    import { etabPrix } from './outils/cegid'
+let waiting=ref(false)
     let timeout=ref(3000)
     let skill=ref(0)
     const roundingEnabled = ref(true)
     let itemsCollections=ref(['E23','E24','E25','E26','E27','H23','H24','H25','H26','H27','R23','R24','R25','R26','R27'])
-    const itemsEtabs = ref(['DK03','MN01','EN11','FT04','LI02','RO06','AR09','CO18','HB21','BR08','NP10','GE22','OO10','CA24','VX05','PR25','LO07','WEDI','WENL','WEBE','WOOM','WETR','WCAM','DEPO','DWEB','NEGO','NGEXT','SHOPR','PHOTO','RECEP','DEFEC'])
+    // Établissements ouverts dans Cegid (GET /api/etablissements), dans l'ordre des groupes
+    const itemsEtabs = computed(() => tousLesCodes())
+    chargerEtablissements()
     let filtreParams=ref({
         etablissement: [] ,
         code_acheteur: null ,
@@ -349,7 +353,7 @@
             store.commit('setArticlesBackUp',JSON.parse(JSON.stringify(response.data.articles))) 
             store.commit('updateComponent',router.currentRoute.value.name)
             store.commit('updateWaiting')    
-            refreshPricesTheme(store.state.itemsEtablissemnt.etabDEPO.etabliss.includes(store.state.etablissement)?'WEDI':store.state.etablissement, store.state.date)  
+            refreshPricesTheme(etabPrix(store.state.etablissement), store.state.date)
         })
         .catch((error) => {
         //console.log(error);

@@ -68,6 +68,8 @@ const router=createRouter({
 router.beforeEach((to) => {
   const user = store.state.user
   if (!user?.token) return true
+  // Lien fiche client signé (e-mail TVA) : l'API contrôle le jeton et limite l'accès à ce client
+  if (to.path === '/crm' && to.query.client_id && to.query.token) return true
   const droit = droitDuChemin(to.path)
   if (aAcces(user, droit)) return true
   const accueil = pageAccueil(user)

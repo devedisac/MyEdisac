@@ -155,6 +155,7 @@ import { ref, computed, watch } from 'vue'
 import axios from 'axios'
 import store from '@/store'
 import LecteurCodeBarres from '@/components/LecteurCodeBarresQr.vue'
+import { chargerEtablissements, groupe } from '@/outils/etablissements'
 
 // Adresses du backend (à adapter si besoin)
 const API_INVENTAIRE = 'https://my.edisac.com/api/inventaire' // reçoit l'inventaire validé
@@ -167,14 +168,10 @@ const DELAI_REPETITION = 900
 
 const CLE_STOCKAGE = 'inventaire_en_cours'
 
-const DEPOTS = ['DEPO', 'DWEB']
-const BOUTIQUES = [
-  'DK03', 'MN01', 'EN11', 'FT04', 'LI02', 'RO06',
-  'AR09', 'CO18', 'HB21',
-  'BR08', 'NP19', 'GE22', 'OO10',
-  'LO07',
-  'CA24', 'VX05', 'PR25'
-]
+// Établissements ouverts dans Cegid (GET /api/etablissements) : dépôts puis boutiques
+chargerEtablissements()
+const DEPOTS = computed(() => groupe('depot'))
+const BOUTIQUES = computed(() => ['france', 'belgique', 'longchamp', 'etrier'].flatMap(groupe))
 
 const dialog = ref(false)
 const scanActif = ref(true)
@@ -197,7 +194,7 @@ const afficher = (message, color = 'success') => {
 
 const createur = computed(() => store.state.user?.username || '')
 const itemsEtablissement = computed(() => {
-  const liste = [...DEPOTS, ...BOUTIQUES]
+  const liste = [...DEPOTS.value, ...BOUTIQUES.value]
   const courant = store.state.etablissement
   if (courant && !liste.includes(courant)) liste.unshift(courant)
   return liste
@@ -376,7 +373,7 @@ function vider() {
 }
 
 function ouvrir() {
-  etablissement.value = etablissement.value || store.state.etablissement || DEPOTS[0]
+  etablissement.value = etablissement.value || store.state.etablissement || DEPOTS.value[0]
   indexLocal = construireIndexLocal()
   scanActif.value = true
   dernier.value = null

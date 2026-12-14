@@ -3,6 +3,7 @@
 // il n'y a jamais plus de LIMITE_APPELS requêtes Cegid en même temps.
 import axios from 'axios'
 import store from '@/store'
+import { etablissementTarif } from '@/outils/etablissements'
 
 export const API_Y2 = '/cegid-api/Y2/98661025_001_PROD/api'
 export const LIMITE_PRIX = 50   // selling-prices : codes-barres par appel
@@ -40,9 +41,8 @@ export function decouper(liste, taille) {
   return lots
 }
 
-/** DEPO / DWEB n'ont pas de tarif propre : on utilise WEDI. */
-export const etabPrix = etab =>
-  !etab || store.state.itemsEtablissemnt?.etabDEPO?.etabliss?.includes(etab) ? 'WEDI' : etab
+/** Établissement dont on prend les prix : DEPO / DWEB n'ont pas de tarif propre (règle ETAB_TARIF du .env de l'API, défaut WEDI). */
+export const etabPrix = etab => etablissementTarif(etab)
 
 /** Date Cegid (UTC) -> date de Paris "15/10/2026", sans décalage d'un jour. */
 export const dateFR = iso => (iso ? new Date(iso).toLocaleDateString('fr-FR', { timeZone: 'Europe/Paris' }) : '')

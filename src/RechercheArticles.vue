@@ -74,16 +74,18 @@ import store from './store'
 import barcodeScanner from './barcodeScanner.vue'
 import router from './router'
 import { etabPrix } from './outils/cegid'
+import { chargerEtablissements, tousLesCodes } from './outils/etablissements'
+import { listeCollections } from './outils/collections'
 // Recherche goapi et mise à jour prix/stock/répartition : code commun avec components/Home.vue
 import { chercherArticles, chargerArticlesDansStore, rafraichirPrixEtStock, aujourdhui } from './outils/rechercheArticles'
 
 // ------------------------------------------------------------ Constantes ---
 
 const TYPES_PROMO = ['PBG', 'OUTLET', 'BF', 'SOLD1', 'SOLD2', 'SOLD3', 'SOLVP', 'BAG', 'PGEUSS', 'BRADER']
-const itemsCollections = ['E23', 'E24', 'E25', 'E26', 'E27', 'H23', 'H24', 'H25', 'H26', 'H27', 'R23', 'R24', 'R25', 'R26', 'R27']
-const itemsEtabs = ['DK03', 'MN01', 'EN11', 'FT04', 'LI02', 'RO06', 'AR09', 'CO18', 'HB21', 'BR08', 'NP10', 'GE22', 'OO10',
-  'CA24', 'VX05', 'PR25', 'LO07', 'WEDI', 'WENL', 'WEBE', 'WOOM', 'WETR', 'WCAM', 'DEPO', 'DWEB', 'NEGO', 'NGEXT',
-  'SHOPR', 'PHOTO', 'RECEP', 'DEFEC']
+const itemsCollections = computed(() => listeCollections())   // Cegid : 2 années passées → futures, + PER
+// Établissements ouverts dans Cegid (GET /api/etablissements), dans l'ordre des groupes
+const itemsEtabs = computed(() => tousLesCodes())
+chargerEtablissements()
 
 // ---------------------------------------------------------------- État ---
 const filtreParams = ref({

@@ -298,7 +298,8 @@
     import SalesDetails from './SalesDetails.vue'
     import store from '../store'
     import axios from 'axios'
-    const qteDialog = defineModel()
+    import { chargerTransferts as lireTransferts, demandesParDestinataire } from '@/outils/transfertsArticles'
+const qteDialog = defineModel()
     const props = defineProps({
       productData:{
         type: Object,
@@ -331,7 +332,6 @@
     const displayedQuantities = ref([])
     let selectedQuantityPrime=ref('frontOfficeSalesQuantity')
     // ---- Demandes de transfert de l'article par boutique (camembert « Qté demande transfert »)
-    const API_TRANSFERT = 'https://my.edisac.com/api/transfert'
     const transfertsParBoutique = ref(null)      // [{ storeId, total }] ; null tant que non chargé
     const transfertsChargement = ref(false)
     const transfertsErreur = ref('')
@@ -340,30 +340,26 @@
         selectedQuantityPrime.value = label
         if (label === 'transferRequestQuantity') chargerTransferts()
     }
+    // Codes-barres concernés : toutes les couleurs/tailles du modèle (type 'reference'), sinon le code-barres de la ligne
+    function codesBarresArticle() {
+        const a = props.article || {}
+        if (props.type?.type === 'reference') {
+            const modele = store.state.articles?.[a.code_marque]?.[a.code_theme]?.[a.reference_y2]
+            if (modele) return Object.keys(modele)
+        }
+        return [a.codebarre, props.productData?.barcode].filter(Boolean)
+    }
+    // Demandes de transfert déjà chargées par Produits.vue (outils/transfertsArticles.js) :
+    // pas de nouvel appel à Cegid, sauf si elles datent de plus de 2 minutes.
     async function chargerTransferts(){
-        const identifiants = [props.productData?.barcode, props.article?.codebarre, props.productData?.id].filter(Boolean)
-        console.log('identifiants', identifiants)
-        const cle = identifiants.join('|')
-        if (!identifiants.length || transfertsChargement.value || (cle === transfertsArticle && transfertsParBoutique.value)) return
+        const codes = codesBarresArticle()
+        const cle = codes.join('|')
+        if (!codes.length || transfertsChargement.value || (cle === transfertsArticle && transfertsParBoutique.value)) return
         transfertsChargement.value = true
         transfertsErreur.value = ''
         try {
-            let transferts = []
-            for (const item of [...new Set(identifiants)]) {       // code-barres d'abord, puis code article
-                const { data } = await axios.get(API_TRANSFERT, {
-                    params: { item, type: 'TransferRequest', months: 1 },
-                    headers: { Authorization: `Bearer ${store.state.user?.token}` }
-                })
-                transferts = data.transfers || []
-                if (transferts.length) break
-            }
-            // quantité restante à transférer, cumulée par boutique destinataire
-            const parBoutique = {}
-            for (const t of transferts) {
-                const boutique = t.recipient?.warehouse || '?'
-                parBoutique[boutique] = (parBoutique[boutique] || 0) + (Number(t.itemRemainingQuantity) || 0)
-            }
-            transfertsParBoutique.value = Object.entries(parBoutique).map(([storeId, total]) => ({ storeId, total })).filter(i => i.total > 0)
+            await lireTransferts()
+            transfertsParBoutique.value = demandesParDestinataire(codes)
             transfertsArticle = cle
         } catch (e) {
             transfertsParBoutique.value = []

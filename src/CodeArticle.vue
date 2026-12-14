@@ -1,16 +1,29 @@
 <template>
-  <table style="margin-top: -10px;">
+  <table >
     <tbody>
       <tr>
-        <td width="100"><v-switch :label="cab ? 'CAB' : 'EAN13'" v-model="cab"></v-switch></td>
-        <td width="100"></td>
-        <td width="200"><v-switch :label="repart ? 'Répartition' : 'Stock'" v-model="repart"></v-switch></td>
+        <td width="100">
+          <!-- <v-switch :label="cab ? 'CAB' : 'EAN13'" v-model="cab"></v-switch> -->
+          <v-btn-toggle border size="x-small"  style="max-height:20px" v-model="toggleEAN13" mandatory>
+            <v-btn  size="x-small" value="ean13">EAN13</v-btn>
+            <v-btn size="x-small" value="cab">CAB</v-btn>
+          </v-btn-toggle>
+        </td>
+        <td width="50"></td>
+        <td width="200">
+          <!-- <v-switch :label="repart ? 'Répartition' : 'Stock'" v-model="repart"></v-switch> -->
+          <v-btn-toggle border size="x-small"  style="max-height:20px" v-model="toggleRepart" mandatory>
+            <v-btn  size="x-small" value="stock">Stock</v-btn>
+            <v-btn size="x-small" value="repart">Répart.</v-btn>
+            <v-btn size="x-small" value="transfer" :loading="chargementTransferts">Transfert</v-btn>
+          </v-btn-toggle>
+        </td>
       </tr>
     </tbody>
   </table>
-
     
-    <table style="margin-top: -30px">
+    
+    <table style="margin-top: 5px;">
       <v-progress-linear v-if="waiting" color="antiquewhite" indeterminate></v-progress-linear>
       <v-sheet :elevation="10" :class="classeAlerte" :title="alerteActuelle ? `Alerte ${alerteActuelle.niveau} : ${alerteActuelle.description}` : undefined">
         <tbody>
@@ -112,8 +125,8 @@
                     :key="article.codebarre"
                     :article
                     :col
-                    :cab
-                    :repart
+                    :toggleEAN13
+                    :toggleRepart
                     v-model="visible"
                     :visiblefunction
                     @isChangedCol="value => { isChanged = value }"
@@ -334,32 +347,28 @@ import InfosQuantities from './components/InfosQuantities.vue'
 import PhotosFripe from './components/PhotosFripe.vue'
 import AjoutData from './components/AjoutData.vue'
 import { appelY2, decouper, etabPrix, dateFR, LIMITE_PRIX, LIMITE_STOCK } from './outils/cegid'
+import { chargerEtablissements, colonnesFiliales } from './outils/etablissements'
+import { collectionsAvec } from './outils/collections'
+import { chargerTransferts } from './outils/transfertsArticles'
 
 const props = defineProps({ references: { type: Object, required: true } })
 const visible = defineModel({ default: false })
 
 // ------------------------------------------------------------ Constantes ---
 const API = 'https://my.edisac.com/api'
-const COLLECTIONS = ['E23', 'E24', 'E25', 'E26', 'E27', 'H23', 'H24', 'H25', 'H26', 'H27', 'R23', 'R24', 'R25', 'R26', 'R27']
-const ETAB = {
-  depot: ['DEPO', 'DWEB'],
-  frNord: ['DK03', 'MN01', 'EN11', 'FT04', 'LI02', 'RO06'],
-  pdc: ['AR09', 'CO18', 'HB21'],
-  be: ['BR08', 'NP19', 'GE22', 'OO10'],
-  lc: ['LO07'],
-  etrier: ['CA24', 'VX05', 'PR25'],
-  reflex: ['WEDI', 'WEBE', 'WENL', 'WETR', 'WOOM', 'WCAM', 'WAMZ'],
-  ad: ['DEFEC', 'DEPAD', 'LITIG', 'NEGO', 'PHOTO', 'RECEP', 'TRANS', 'NGEXT'],
-}
-// Ordre des colonnes de l'en-tête (doit rester le même que dans Color.vue)
-const GROUPES = [
-  { cle: 'edisacFranceCol', libelle: 'France', etabs: [...ETAB.frNord, ...ETAB.pdc] },
-  { cle: 'edisacBelgiqueCol', libelle: 'Belgique', etabs: ETAB.be },
-  { cle: 'etabLcCol', libelle: 'Longchamp', etabs: ETAB.lc },
-  { cle: 'etabEtrierCol', libelle: 'Etrier', etabs: ETAB.etrier },
-  { cle: 'etabReflexCol', libelle: 'Reflex', etabs: ETAB.reflex },
-  { cle: 'etabADCol', libelle: 'AD', etabs: ETAB.ad },
-]
+// Établissements par filiale : établissements ouverts dans Cegid (GET /api/etablissements).
+// Color.vue utilise la même fonction colonnesFiliales() : l'en-tête et les lignes restent alignés.
+chargerEtablissements()
+const ETAB = computed(() => colonnesFiliales())
+// Ordre des colonnes de l'en-tête (le même que dans Color.vue)
+const GROUPES = computed(() => [
+  { cle: 'edisacFranceCol', libelle: 'France', etabs: [...ETAB.value.frNord, ...ETAB.value.pdc] },
+  { cle: 'edisacBelgiqueCol', libelle: 'Belgique', etabs: ETAB.value.be },
+  { cle: 'etabLcCol', libelle: 'Longchamp', etabs: ETAB.value.lc },
+  { cle: 'etabEtrierCol', libelle: 'Etrier', etabs: ETAB.value.etrier },
+  { cle: 'etabReflexCol', libelle: 'Reflex', etabs: ETAB.value.reflex },
+  { cle: 'etabADCol', libelle: 'AD', etabs: ETAB.value.ad },
+])
 
 // ---------------------------------------------------------- Données de base ---
 const lignes = computed(() => Object.values(props.references))
@@ -369,8 +378,8 @@ const bucket = () => store.state.articles?.[premier.value.code_marque]?.[premier
 const position = () => ({ marque: premier.value.code_marque, theme: premier.value.code_theme, reference: premier.value.reference_y2 })
 
 // ------------------------------------------------------------------- État ---
-const cab = ref(false)
-const repart = ref(false)
+const toggleEAN13 = ref('ean13')
+const toggleRepart = ref('stock')
 const dialog = ref(false)
 const repartDialog = ref(false)
 const dialogFinale = ref(false)
@@ -508,13 +517,16 @@ async function supprimerAlerte() {
 const colOuverte = ref(null)
 const basculerGroupe = cle => { colOuverte.value = colOuverte.value === cle ? null : cle }
 // Même forme qu'avant pour Color.vue : { edisacFranceCol: true/false, ... }
-const col = computed(() => Object.fromEntries(GROUPES.map(g => [g.cle, colOuverte.value === g.cle])))
+const col = computed(() => Object.fromEntries(GROUPES.value.map(g => [g.cle, colOuverte.value === g.cle])))
 
 // ------------------------------------------------------- Stock / promo ---
 const somme = etabs => lignes.value.reduce(
   (total, a) => total + etabs.reduce((t, e) => t + Number(a.stock?.[e] || 0), 0), 0)
-const stockDepot = computed(() => somme(ETAB.depot))
-const stockMagasins = computed(() => somme([...ETAB.frNord, ...ETAB.pdc, ...ETAB.be, ...ETAB.lc, ...ETAB.etrier]))
+const stockDepot = computed(() => somme(ETAB.value.depot))
+const stockMagasins = computed(() => {
+  const e = ETAB.value
+  return somme([...e.frNord, ...e.pdc, ...e.be, ...e.lc, ...e.etrier])
+})
 
 const visiblefunction = computed(() => lignes.value.some(a => a.type_promo))
 
@@ -625,10 +637,8 @@ function modifierFiche(champ, valeur) {
 
 // --------------------------------------------- Prix de base / collection ---
 const prixAffiche = computed(() => Number(premier.value.vte_euro || 0).toFixed(2))
-const collections = computed(() => {
-  const actuelle = premier.value.collection
-  return actuelle ? [actuelle, ...COLLECTIONS.filter(c => c !== actuelle)] : COLLECTIONS
-})
+// Collections Cegid : 2 années passées → futures, + PER (outils/collections.js), l'actuelle en premier
+const collections = computed(() => collectionsAvec(premier.value.collection))
 
 function demanderPrix(valeur) {
   allColors.value = {
@@ -728,6 +738,22 @@ async function supprimerPromo() {
   }
 }
 
+// ------------------------------------------- Demandes de transfert ---
+// Bouton « Transfert » : demandes de transfert déjà chargées au montage de Produits.vue
+// (outils/transfertsArticles.js), relues si elles datent de plus de 2 minutes ; toujours relues par « rafraîchir ».
+const chargementTransferts = ref(false)
+async function afficherTransferts(forcer = false) {
+  chargementTransferts.value = true
+  try {
+    await chargerTransferts({ forcer })
+  } catch (e) {
+    showSnackbar(`Transferts : ${e.response?.data?.message || e.message}`, 'error')
+  } finally {
+    chargementTransferts.value = false
+  }
+}
+watch(toggleRepart, (mode) => { if (mode === 'transfer') afficherTransferts() })
+
 // ------------------------------------------------- Prix et stock Cegid ---
 const codesBarres = () => lignes.value.map(a => a.codebarre).filter(Boolean)
 
@@ -772,6 +798,7 @@ async function refreshPrices(etablissement, date) {
 const rafraichir = () => Promise.all([
   refreshPrices(etabPrix(store.state.etablissement), store.state.date),
   getRepartition(),
+  afficherTransferts(true),   // demandes de transfert relues dans Cegid (toutes les boutiques)
 ])
 
 // Changement de date ou d'établissement : prix et stock de cette référence

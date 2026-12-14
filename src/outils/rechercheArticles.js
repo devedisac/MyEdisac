@@ -11,7 +11,6 @@ export const aujourdhui = () => new Date().toLocaleDateString('sv-SE') // AAAA-M
 
 /** Appelle goapi : renvoie { articles: { marque: { theme: { reference: { codebarre: article } } } }, ... } */
 export async function chercherArticles(params) {
-  console.log(params)
   const { data } = await axios.get(API_ARTICLES, {
     headers: { Authorization: `Bearer ${store.state.user.token}` },
     params,

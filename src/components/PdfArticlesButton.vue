@@ -58,6 +58,14 @@ async function genererPdf() {
     setTimeout(() => URL.revokeObjectURL(url), 10_000)
     emit('succes')
   } catch (error) {
+    // Réponse demandée en blob : le message JSON du serveur ({ message }) est à relire comme texte
+    const donnees = error.response?.data
+    if (donnees instanceof Blob) {
+      try {
+        const message = JSON.parse(await donnees.text())?.message
+        if (message) error.message = message
+      } catch (_) { /* réponse non JSON : message axios conservé */ }
+    }
     console.error('pdf_articles :', error.response?.status, error.message)
     emit('erreur', error)
   } finally {

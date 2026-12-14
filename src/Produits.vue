@@ -14,7 +14,7 @@
             <JsonToExcel  v-if="['A'].find(el=>el==store.state.user.groupe)" :type="type"></JsonToExcel>
           </v-col>
           <v-col v-if="!estTablette" cols="1">
-            <PdfArticlesButton />
+            <PdfArticlesButton @erreur="e => showSnackbar(`PDF : ${e.message}`, 'error')" />
           </v-col>
           <v-col cols="1">
             <v-btn density="compact" title="Mise à jour des données" v-if="['A'].find(el=>el==store.state.user.groupe)" @click="refreshPrices(store.state.etablissement,store.state.date)" color="primary">
@@ -165,7 +165,8 @@
 <script setup>
 import Theme from './Theme.vue';
 import axios from 'axios'
-import { onMounted, ref, computed } from 'vue'
+import { onMounted, ref, computed, watch } from 'vue'
+import { chargerTransferts, appliquerTransferts } from '@/outils/transfertsArticles'
 import store from './store'
 import JsonToExcel from './JsonToExcel.vue';
 import ButtonImport from '@/components/ButtonImport.vue'
@@ -567,6 +568,13 @@ async function exportPromo(){
     });
   // }
 }
+
+// Demandes de transfert de toutes les boutiques (champ transfer de chaque code-barres, bouton « Transfert »)
+onMounted(() => {
+  chargerTransferts().catch(e => showSnackbar(`Transferts : ${e.response?.data?.message || e.message}`, 'error'))
+})
+// Nouvelle recherche ou articles ajoutés : on range les transferts déjà lus (sans nouvel appel)
+watch(() => [store.state.articles, flattenedThemes.value.length], appliquerTransferts)
 
 // Fonction pour mettre à jour le backup (si besoin)
 function mettreAJourBackup() {

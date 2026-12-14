@@ -17,13 +17,13 @@
         <v-select
           v-model="mois"
           :items="[1, 3, 6, 12]"
-          label="Période (± mois)"
+          label="Période (± semaines)"
           variant="outlined"
           density="compact"
           hide-details
         ></v-select>
       </v-col>
-      <v-col cols="12" md="2" >
+      <v-col cols="12" md="3" >
         <v-btn-toggle v-model="sens" mandatory density="compact" color="primary" variant="outlined" divided>
           <v-btn value="incoming"><v-icon start>mdi-arrow-down-bold</v-icon>Entrants</v-btn>
           <v-btn value="outgoing"><v-icon start>mdi-arrow-up-bold</v-icon>Sortants</v-btn>
@@ -31,7 +31,7 @@
       </v-col>
       <v-col cols="12" md="2">
         <v-chip color="teal" variant="tonal" label>
-          {{ sens === 'incoming' ? 'Entrants : avis de transfert (TransferNotice)' : 'Sortants : demandes (TransferRequest)' }}
+          {{ sens === 'incoming' ? 'Entrants : avis de transfert' : 'Sortants : demandes' }}
         </v-chip>
       </v-col>
       <v-col cols="12" md="2">
@@ -78,7 +78,7 @@
           <th class="text-center">Articles</th>
           <th class="text-center">Quantité</th>
           <th class="text-center">Reste</th>
-          <th class="text-center" style="width: 130px"></th>
+          <th class="text-center" style="width: 240px"></th>
         </tr>
       </thead>
       <tbody>
@@ -94,11 +94,22 @@
           <td class="text-center">{{ t.totalItems }}</td>
           <td class="text-center">{{ t.totalQuantity }}</td>
           <td class="text-center">
-            <v-chip size="small" :color="t.remainingQuantity > 0 ? 'orange' : 'green'" variant="tonal">{{ t.remainingQuantity }}</v-chip>
+            <v-chip v-if="estRefusee(t)" size="small" color="error" variant="tonal">Refusée</v-chip>
+            <v-chip v-else size="small" :color="t.remainingQuantity > 0 ? 'orange' : 'green'" variant="tonal">{{ t.remainingQuantity }}</v-chip>
           </td>
           <td class="text-center">
-            <v-btn size="small" color="primary" variant="tonal" @click="ouvrir(t)">
+            <!-- Grisés pendant un chargement ou un refus en cours, et définitivement pour une demande refusée -->
+            <v-btn size="small" color="primary" variant="tonal" :disabled="boutonsBloques(t)" @click="ouvrir(t)">
               <v-icon start>mdi-barcode-scan</v-icon>Pointer
+            </v-btn>
+            <!-- Demande de transfert reçue (sortants) encore à traiter : refus du document entier -->
+            <v-btn
+              v-if="peutRefuser(t)"
+              size="small" color="error" variant="tonal" class="ml-1"
+              :disabled="boutonsBloques(t)"
+              @click="demanderRefus(t)"
+            >
+              <v-icon start>mdi-close-circle-outline</v-icon>Refuser
             </v-btn>
           </td>
         </tr>
@@ -234,6 +245,26 @@
       </v-card>
     </v-dialog>
 
+    <!-- Confirmation du refus d'une demande de transfert -->
+    <v-dialog v-model="refus.ouvert" max-width="460" persistent>
+      <v-card :title="`Refuser la demande ${refus.doc?.documentNumber || ''} ?`" prepend-icon="mdi-close-circle-outline">
+        <v-card-text>
+          <div>
+            Demande de {{ refus.doc?.recipient?.warehouse }} : {{ refus.doc?.remainingQuantity }} pièce(s) restante(s).
+          </div>
+          <v-alert type="warning" variant="tonal" density="compact" class="mt-3">
+            La demande entière sera refusée dans Cegid Y2.
+          </v-alert>
+          <div class="mt-3">Motif : <b>Indisponible</b></div>
+        </v-card-text>
+        <v-card-actions>
+          <v-spacer></v-spacer>
+          <v-btn variant="text" :disabled="refus.envoi" @click="refus.ouvert = false">Annuler</v-btn>
+          <v-btn color="error" :loading="refus.envoi" @click="refuser">Refuser la demande</v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
+
     <v-snackbar v-model="snackbar" :color="snackbarColor" :timeout="5000" location="top">{{ snackbarMessage }}</v-snackbar>
   </v-container>
 </template>
@@ -248,6 +279,7 @@ import LecteurCodeBarres from '@/components/LecteurCodeBarresQr.vue'
 const API_TRANSFERT = 'https://my.edisac.com/api/transfert'
 const API_RECEPTION = `${API_TRANSFERT}/reception`
 const API_EXPEDITION = `${API_TRANSFERT}/expedition`
+const API_REFUS = `${API_TRANSFERT}/refus`
 
 // Un même code vu à moins de DELAI_REPETITION ms d'intervalle n'est compté qu'une fois
 const DELAI_REPETITION = 900
@@ -299,7 +331,7 @@ async function charger() {
   avertissement.value = ''
   try {
     const { data } = await axios.get(API_TRANSFERT, {
-      params: { store: boutique.value, direction: sens.value, type: type.value, months: mois.value },
+      params: { store: boutique.value, direction: sens.value, type: type.value, weeks: mois.value },
       headers: entetes()
     })
     const liste = data[sens.value] || []
@@ -376,6 +408,7 @@ const estExpedition = computed(() => !!courant.value && courant.value.type === '
 const peutValiderCegid = computed(() => !!courant.value && (estExpedition.value || (courant.value.type === 'TransferNotice' && sens.value === 'incoming')))
 
 function ouvrir(t) {
+  if (boutonsBloques(t)) return
   courant.value = t
   const brouillon = brouillons.value[cleBrouillon(t)]?.pointees || {}
   lignes.value = t.lines.map(l => ({
@@ -480,6 +513,43 @@ function ajouterSaisie() {
 }
 
 // ------------------------------------------------------------- Validation ---
+// ------------------------------------------------------------------ Refus ---
+// Seulement pour une demande de transfert (sortants) qui a encore un reste à envoyer
+const peutRefuser = t => sens.value === 'outgoing' && t.type === 'TransferRequest' && Number(t.remainingQuantity) > 0
+const MOTIF_REFUS = 'IND'   // code motif Cegid « Indisponible »
+const refus = ref({ ouvert: false, doc: null, envoi: false })
+// Demandes refusées pendant la session : la ligne reste affichée avec ses boutons grisés (pas de rechargement de la liste)
+const refusees = ref({})
+const estRefusee = t => !!refusees.value[t.documentNumber]
+const boutonsBloques = t => chargement.value || refus.value.envoi || estRefusee(t)
+
+function demanderRefus(t) {
+  if (boutonsBloques(t)) return
+refus.value = { ouvert: true, doc: t, envoi: false }
+}
+
+async function refuser() {
+  const doc = refus.value.doc
+  if (!doc || refus.value.envoi) return
+  refus.value.envoi = true
+  try {
+    await axios.post(API_REFUS, {
+      stub: doc.stub,
+      number: doc.number,
+      reasonId: MOTIF_REFUS
+    }, { headers: entetes() })
+    supprimerBrouillon(doc)           // un pointage en cours de cette demande n'a plus lieu d'être
+    refusees.value = { ...refusees.value, [doc.documentNumber]: true }
+    refus.value.ouvert = false
+    afficher(`Demande ${doc.documentNumber} refusée`)
+  } catch (e) {
+    console.error('refus :', e.response?.status, e.message)
+    afficher(e.response?.data?.message || "Erreur : la demande n'a pas été refusée", 'error')
+  } finally {
+    refus.value.envoi = false
+  }
+}
+
 async function validerReception() {
   if (!estValide.value || envoi.value) return
   envoi.value = true

@@ -711,7 +711,8 @@
     import axios from 'axios'
     import store from './store'
     import { aAcces } from './outils/acces'
-    import * as XLSX from 'xlsx';
+    import { listeCollections } from './outils/collections'
+import * as XLSX from 'xlsx';
     import EmailComposer from './Email.vue'
     import InfosQuantities from './components/InfosQuantities.vue'
     import {
@@ -1233,7 +1234,8 @@
 
 
         
-    let collections=ref(['E23','E24','E25','E26','H23','H24','H25','H26','R23','R24','R25','R26'])
+    // Collections Cegid : 2 années passées → futures, + PER (outils/collections.js)
+    let collections=computed(() => listeCollections())
     let articleToAdd=ref()
     function getColorNumber(ref){
         let color=[]
