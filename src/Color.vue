@@ -19,8 +19,8 @@
         <td class="promo" :style="[codebarre.type_promo=='PBG'?typePromoPBG:typePromo]" v-if="(visible||visiblefunction)&&codebarre.type_promo!=''">{{ `${preciseDiscount(codebarre.prix_promo, codebarre.vte_euro).toFixed(0)}%` }}</td>
         <td class="promo" v-if="visible||visiblefunction" @dblclick="getPeriodePromo(codebarre.type_promo)">
         <select class="promo" :style="[codebarre.type_promo=='PBG'?typePromoPBG:typePromo]" @change="addTypePromo($event.target.value)" width="100%">
-            <option >{{codebarre.type_promo}}</option>
-            <option v-if="typesPromo.length>1" v-for="key in typesPromo">{{key}}</option>
+            <option :title="libellePeriode(codebarre.type_promo)">{{codebarre.type_promo}}</option>
+            <option v-if="typesPromo.length>1" v-for="key in typesPromo" :key="key" :value="key" :title="libellePeriode(key)">{{key}}</option>
         </select>
         </td >
         <td v-if="visible||visiblefunction" class="promo" :style="[codebarre.type_promo=='PBG'?typePromoPBG:typePromo]"><span v-if="codebarre.prix_promo">€</span><input class="promo"  :style="[codebarre.type_promo=='PBG'?typePromoPBG:typePromo]" type="text" :disabled="codebarre.type_promo==''?true:false" :value="codebarre.prix_promo?Number(codebarre.prix_promo).toFixed(1):''" size="4" @change="addPromo($event.target.value);emit('isChangedCol', isChanged)"/></td>
@@ -212,6 +212,7 @@
     import { construireBon, envoyerBonTransfert } from './outils/transfert'
     import { chargerEtablissements, colonnesFiliales } from './outils/etablissements'
     import { listeCollections } from './outils/collections'
+    import { codesPromo, libellePeriode } from './outils/periodesPromo'
 const props= defineProps({
         article :   Object,
         col     :   Object,
@@ -307,7 +308,8 @@ const props= defineProps({
     let collectionColor=computed(()=>{
         return codebarre.value.collection})
     let typesPromo=computed(()=>{
-        return codebarre.value.type_promo?[codebarre.value.type_promo]:['PBG','OUTLET','BF','SOLVP','SOLD1','SOLD2','SOLD3','BRADER','PGUESS','BAG','EXTRA']})
+        // Codes promo Cegid de l'établissement (outils/periodesPromo.js : un seul appel pour toutes les lignes)
+        return codebarre.value.type_promo?[codebarre.value.type_promo]:codesPromo()})
     // Collections Cegid : 2 années passées → futures, + PER (outils/collections.js), sans l'actuelle (déjà en 1re option)
     let collections=computed(() => listeCollections().filter(c => c !== codebarre.value.collection))
 

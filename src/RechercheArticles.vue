@@ -40,9 +40,13 @@
                   v-model="filtreParams.code_sousfamille" variant="outlined" density="compact" />
       <v-combobox clearable chips multiple label="Collections" :items="itemsCollections"
                   v-model="filtreParams.collection" variant="outlined" density="compact" />
-      <v-combobox clearable chips multiple label="promo" :items="TYPES_PROMO"
+      <v-autocomplete clearable chips multiple label="promo" :items="itemsPromo"
+                  item-title="title" item-value="value" :return-object="false"
+                  :loading="chargementPeriodes"
                   v-model="filtreParams.type_promo" variant="outlined" density="compact"
-                  @update:model-value="setPromo" />
+                  @update:model-value="setPromo">
+        <template #chip="{ props: p, item }"><v-chip v-bind="p" :text="item.value" /></template>
+      </v-autocomplete>
 
       <v-checkbox label="Stock?" style="margin-top: -10px" v-model="filtreParams.enStock" density="compact" />
       <v-checkbox label="MonStock?" style="margin-top: -30px" v-model="filtreParams.monStock" density="compact"
@@ -74,6 +78,7 @@ import store from './store'
 import barcodeScanner from './barcodeScanner.vue'
 import router from './router'
 import { etabPrix } from './outils/cegid'
+import { codesPromo, libellePeriode, chargementPeriodes } from './outils/periodesPromo'
 import { chargerEtablissements, tousLesCodes } from './outils/etablissements'
 import { listeCollections } from './outils/collections'
 // Recherche goapi et mise à jour prix/stock/répartition : code commun avec components/Home.vue
@@ -81,7 +86,9 @@ import { chercherArticles, chargerArticlesDansStore, rafraichirPrixEtStock, aujo
 
 // ------------------------------------------------------------ Constantes ---
 
-const TYPES_PROMO = ['PBG', 'OUTLET', 'BF', 'SOLD1', 'SOLD2', 'SOLD3', 'SOLVP', 'BAG', 'PGEUSS', 'BRADER']
+// Codes promo : périodes de prix Cegid « promotion » de l'établissement (outils/periodesPromo.js,
+// partagé avec Color.vue ; liste de secours si Cegid ne répond pas)
+const itemsPromo = computed(() => codesPromo().map(code => ({ value: code, title: libellePeriode(code) })))
 const itemsCollections = computed(() => listeCollections())   // Cegid : 2 années passées → futures, + PER
 // Établissements ouverts dans Cegid (GET /api/etablissements), dans l'ordre des groupes
 const itemsEtabs = computed(() => tousLesCodes())
@@ -184,7 +191,12 @@ async function getArticles() {
     await router.replace({ path: '/edisac' })
     chargerArticlesDansStore(data.articles, router.currentRoute.value.name)
 
-    rafraichirPrixEtStock(etabPrix(store.state.etablissement), store.state.date, suiviMaj) // sans await : la liste s'affiche, les prix arrivent ensuite
+    // sans await : la liste s'affiche, les prix arrivent ensuite.
+    // Promo : goapi renvoie tous les articles promo=true de la base ; les prix Cegid font le tri.
+    rafraichirPrixEtStock(etabPrix(store.state.etablissement), store.state.date, suiviMaj, {
+      promo: !!f.promo,
+      typesPromo: f.type_promo?.length ? [...f.type_promo] : [],
+    })
   } catch (error) {
     console.error('getArticles :', error.response?.status, error.message)
     showSnackbar(
@@ -206,10 +218,11 @@ const suiviMaj = {
     showSnackbar('Mise à jour des prix, stock et répartition en cours…', 'warning')
   },
   surProgression: p => { progression.value = p },
-  surFin: erreurs => {
+  surFin: (erreurs, retires = 0) => {
     majEnCours.value = false
+    const filtre = retires ? ` — ${retires} article(s) sans promo Cegid retiré(s)` : ''
     showSnackbar(
-      erreurs ? `Prix et stock mis à jour, ${erreurs} appel(s) en erreur` : 'Mise à jour des prix et stock réussie !',
+      (erreurs ? `Prix et stock mis à jour, ${erreurs} appel(s) en erreur` : 'Mise à jour des prix et stock réussie !') + filtre,
       erreurs ? 'warning' : 'success'
     )
   },

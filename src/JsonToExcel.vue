@@ -52,7 +52,7 @@
                     <v-btn   text="Annuler"  @click="exportDialog = false"    color="secondary"></v-btn>
                   </v-col>
                   <v-col>
-                    <v-combobox item-title="libelle"  item-value="code" density="compact" variant="outlined"  small-chips solo label="Promo" :items="itemPromos" v-model="codePromo" ></v-combobox>
+                    <v-autocomplete item-title="libelle" item-value="code" :return-object="false" density="compact" variant="outlined" small-chips solo label="Promo" :items="itemPromos" :loading="chargementPeriodes" v-model="codePromo" ></v-autocomplete>
                   </v-col>
                   <v-col>
                     <v-text-field density="compact" prefix="%" min="0" label="Promo" type="number" solo v-model="promo" variant="outlined" ></v-text-field>
@@ -73,8 +73,9 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import exportFromJSON from 'export-from-json'
+import { codesPromo, libellePeriode, chargementPeriodes } from './outils/periodesPromo'
 import * as XLSX from 'xlsx'
 import store from './store'
 
@@ -89,13 +90,12 @@ const SAISON_SOLDES = 'H25'
 
 const exportDialog = ref(false)
 const tab = ref(null)
-const itemPromos = ref([
-  { libelle: 'PBG', code: 'PBG' },
-  { libelle: 'Outlet', code: 'OUTLET' },
-  { libelle: 'SOLDES', code: 'SOLDES' },
-  { libelle: 'Black Friday', code: 'BF' },
-  { libelle: 'Braderie', code: 'BRADER' },
-  { libelle: 'Guess', code: 'PGUESS' }
+// Périodes promo Cegid de l'établissement (outils/periodesPromo.js, comme la recherche et Color.vue) :
+// le code finit dans le nom du fichier, que l'ETL envoie à Cegid comme période de prix.
+// « SOLDES » n'est pas une période Cegid : c'est le modèle de soldes (colonnes D1, D2, D3, VP).
+const itemPromos = computed(() => [
+  { libelle: 'SOLDES — modèle de soldes (D1, D2, D3, VP)', code: 'SOLDES' },
+  ...codesPromo().map(code => ({ libelle: libellePeriode(code), code }))
 ])
 const codePromo = ref()
 const promo = ref()
@@ -186,7 +186,7 @@ const arrondi = (valeur, decimales) => {
   return Math.round(valeur * k) / k
 }
 
-// Période choisie : le combobox peut renvoyer l'objet, le code ou un texte saisi
+// Période choisie : la liste renvoie le code (objet ou texte gardés par sécurité)
 function codePromoChoisi() {
   const v = codePromo.value
   if (!v) return ''

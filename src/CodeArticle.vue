@@ -1,10 +1,10 @@
 <template>
-  <table >
+  <table style="margin-top : 20px;">
     <tbody>
       <tr>
         <td width="100">
           <!-- <v-switch :label="cab ? 'CAB' : 'EAN13'" v-model="cab"></v-switch> -->
-          <v-btn-toggle border size="x-small"  style="max-height:20px" v-model="toggleEAN13" mandatory>
+          <v-btn-toggle class="toggle-inverse" border size="x-small"  style="max-height:20px" v-model="toggleEAN13" mandatory>
             <v-btn  size="x-small" value="ean13">EAN13</v-btn>
             <v-btn size="x-small" value="cab">CAB</v-btn>
           </v-btn-toggle>
@@ -12,7 +12,7 @@
         <td width="50"></td>
         <td width="200">
           <!-- <v-switch :label="repart ? 'Répartition' : 'Stock'" v-model="repart"></v-switch> -->
-          <v-btn-toggle border size="x-small"  style="max-height:20px" v-model="toggleRepart" mandatory>
+          <v-btn-toggle class="toggle-inverse" border size="x-small"  style="max-height:20px" v-model="toggleRepart" mandatory>
             <v-btn  size="x-small" value="stock">Stock</v-btn>
             <v-btn size="x-small" value="repart">Répart.</v-btn>
             <v-btn size="x-small" value="transfer" :loading="chargementTransferts">Transfert</v-btn>
@@ -905,6 +905,18 @@ onMounted(() => {
 </script>
 
 <style>
+/* Toggles EAN13/CAB et Stock/Répart./Transfert : choix sélectionné en blanc, les autres en gris */
+.toggle-inverse .v-btn {
+  background-color: #e0e0e0 !important;
+}
+.toggle-inverse .v-btn.v-btn--active {
+  background-color: #fff !important;
+}
+/* Vuetify grise le bouton actif avec un voile (.v-btn-toggle > .v-btn.v-btn--active:not(...) > .v-btn__overlay,
+   plus spécifique) : sans !important, le blanc redevient gris */
+.toggle-inverse .v-btn.v-btn--active > .v-btn__overlay {
+  opacity: 0 !important;
+}
 /* Fiche article en alerte acheteurs */
 .elevation-red {
   box-shadow: 0 10px 20px rgba(255, 0, 0, 0.4) !important;

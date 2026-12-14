@@ -883,6 +883,23 @@ itemsPoles:[{code:'ACC' , libelle :'Pôle Accessoires'},	{code:'BAG' , libelle :
         addArticles (state,payload){
           state.articles=payload
         },
+        // Retire des codes-barres de articles et articlesBackUp (références, thèmes, marques vides supprimés)
+        removeArticles (state, barcodes) {
+          const codes = new Set(barcodes)
+          for (const arbre of [state.articles, state.articlesBackUp]) {
+            for (const marque in arbre || {}) {
+              for (const theme in arbre[marque]) {
+                for (const reference in arbre[marque][theme]) {
+                  for (const barcode in arbre[marque][theme][reference])
+                    if (codes.has(barcode)) delete arbre[marque][theme][reference][barcode]
+                  if (!Object.keys(arbre[marque][theme][reference]).length) delete arbre[marque][theme][reference]
+                }
+                if (!Object.keys(arbre[marque][theme]).length) delete arbre[marque][theme]
+              }
+              if (!Object.keys(arbre[marque]).length) delete arbre[marque]
+            }
+          }
+        },
         stockArticles(state,payload){
           state.stockArticles=payload},
         updateCollection (state,payload){

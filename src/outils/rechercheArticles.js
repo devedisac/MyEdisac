@@ -42,9 +42,11 @@ const articleDe = (pos, barcode) => store.state.articles[pos.marque]?.[pos.theme
 
 /**
  * Met à jour prix, stock et répartition Cegid de tous les articles du store.
- * @param {object} suivi  surDebut(), surProgression(pourcentage), surFin(erreurs) : facultatifs (affichage)
+ * @param {object} suivi  surDebut(), surProgression(pourcentage), surFin(erreurs, retires) : facultatifs (affichage)
+ * @param {object} filtre { promo, typesPromo } : recherche « Promo? » — goapi renvoie tous les articles promo=true
+ *                        de la base ; on ne garde que ceux en promo d'après les prix Cegid (et du type demandé)
  */
-export async function rafraichirPrixEtStock(etablissement, dateJour, suivi = {}) {
+export async function rafraichirPrixEtStock(etablissement, dateJour, suivi = {}, filtre = {}) {
   const index = indexerArticles()
   const codes = [...index.keys()]
   if (!codes.length) return
@@ -57,7 +59,7 @@ export async function rafraichirPrixEtStock(etablissement, dateJour, suivi = {})
   let erreurs = 0
   const avancer = () => { suivi.surProgression?.((100 * ++faits) / total) }
 
-  const sub = { promo: new Set(), collec: new Set(), couleur: new Set(), taille: new Set() }
+  const prixCegid = new Map() // codebarre -> { enPromo, periodId } (codes dont Cegid a renvoyé le prix)
 
   suivi.surDebut?.()
 
@@ -78,11 +80,7 @@ export async function rafraichirPrixEtStock(etablissement, dateJour, suivi = {})
           prix_promo: enPromo ? p.unitPrice.current.toFixed(2) : 0,
           type_promo: enPromo ? p.periodId : '',
         })
-        const a = articleDe(pos, p.barcode)
-        if (enPromo && p.periodId) sub.promo.add(p.periodId)
-        if (a?.collection) sub.collec.add(a.collection)
-        if (a?.code_couleur) sub.couleur.add(a.code_couleur)
-        if (a?.taille) sub.taille.add(a.taille)
+        prixCegid.set(p.barcode, { enPromo, periodId: p.periodId || '' })
       }
     } catch (error) {
       erreurs++
@@ -140,13 +138,37 @@ export async function rafraichirPrixEtStock(etablissement, dateJour, suivi = {})
 
   await Promise.all([prix, stock, repartition])
 
+  // Filtre promo après tous les appels (les mises à jour de stock visent encore les articles retirés)
+  let retires = 0
+  if (filtre.promo) {
+    const types = (filtre.typesPromo || []).map(t => String(t).trim()).filter(Boolean)
+    const aRetirer = codes.filter(code => {
+      const p = prixCegid.get(code)
+      if (!p) return false // prix Cegid non reçu (lot en erreur) : on ne sait pas, on garde
+      return !p.enPromo || (types.length > 0 && !types.includes(p.periodId))
+    })
+    if (aRetirer.length) store.commit('removeArticles', aRetirer)
+    retires = aRetirer.length
+  }
+
+  // Sous-filtres (promo, collection, couleur, taille) d'après les articles restants
+  const sub = { promo: new Set(), collec: new Set(), couleur: new Set(), taille: new Set() }
+  for (const [code, pos] of index) {
+    const a = articleDe(pos, code)
+    if (!a) continue
+    const p = prixCegid.get(code)
+    if (p?.enPromo && p.periodId) sub.promo.add(p.periodId)
+    if (a.collection) sub.collec.add(a.collection)
+    if (a.code_couleur) sub.couleur.add(a.code_couleur)
+    if (a.taille) sub.taille.add(a.taille)
+  }
   store.commit('setSubTypeMap', {
     promo: [...sub.promo],
     collec: [...sub.collec],
     couleur: [...sub.couleur],
     taille: [...sub.taille],
   })
-  suivi.surFin?.(erreurs)
+  suivi.surFin?.(erreurs, retires)
   return erreurs
 }
 
