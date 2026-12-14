@@ -354,8 +354,6 @@ const updateArticles = async (excelData, fileType, demarque = null) => {
   store.state.mode = 'import'
   const articles = store.state.articles
   const totalRows = excelData.length
-  // Copie de l'état d'origine, avant toute modification (pour la restauration)
-  const sauvegarde = JSON.parse(JSON.stringify(articles ?? {}))
   let trouves = 0
   const enPromo = new Set() // articles passés en promo / solde par cet import
   const stats = Object.fromEntries(DEMARQUES.map(d => [d, 0]))
@@ -457,8 +455,6 @@ const updateArticles = async (excelData, fileType, demarque = null) => {
   const avant = compterArticles(articles)
   let supprimes = 0
   if (enPromo.size > 0) {
-    // Sauvegarde pour pouvoir tout restaurer avec le bouton « recycler » de la page Produits
-    store.commit('setArticlesBackUp', sauvegarde)
     store.commit('addArticles', purgerArticles(articles, enPromo))
     store.state.currentPage = 1
     supprimes = avant - enPromo.size

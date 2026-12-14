@@ -63,10 +63,6 @@
                   <v-btn v-for="(value,index) in store.state.subTypeMap[type]" :key="index" style="width: 64px;height: 24px;" @click="filterArticles(type,value);filtreSpeedDial=false">{{ value }}</v-btn>
               </v-speed-dial>
           </v-col>
-          <v-col v-if="filtreSpeedDial" cols="1" style="margin-left: -20px;">
-            <v-btn  icon="mdi-recycle" density="compact" @click="restaurerBackup();filtreSpeedDial=false" color="blue"
-            > </v-btn>
-          </v-col>
           <v-col cols="1" title="exporter un fichier Excel">
             <barcodeScanner  v-if="['A'].find(el=>el==store.state.user.groupe)" ></barcodeScanner>
           </v-col>
@@ -522,13 +518,6 @@ async function refreshStock(reference) {
       console.log(error);
     })  
 }
-let articlesBackUp={}
-// onMounted(()=>{
-//   articlesBackUp=JSON.parse(JSON.stringify(store.state.articles))
-// })
-function restaurerBackup() {
-    store.commit('addArticles',store.state.articlesBackUp) 
-}
 const snackbar = ref(false)
 const snackbarMessage = ref('')
 const snackbarColor = ref('success')
@@ -575,9 +564,4 @@ onMounted(() => {
 })
 // Nouvelle recherche ou articles ajoutés : on range les transferts déjà lus (sans nouvel appel)
 watch(() => [store.state.articles, flattenedThemes.value.length], appliquerTransferts)
-
-// Fonction pour mettre à jour le backup (si besoin)
-function mettreAJourBackup() {
-    store.commit('setArticlesBackUp',store.state.articles);
-}
 </script>

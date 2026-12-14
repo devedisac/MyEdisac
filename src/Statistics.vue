@@ -1988,6 +1988,17 @@ let itemsSousFamilles = computed(() => {
 })
 let loading=ref(false)
 let dialogSpin=ref(false)
+// Lignes de search_ventes -> { établissement: { ticket: { n° de ligne: ligne } } }, comme l'ancien « stats » de l'API.
+// Copie de chaque ligne (visible est un état d'affichage : il ne doit pas partir dans l'export Excel de tiersTable).
+function regrouperVentes(lignes) {
+    const groupes = {}
+    for (const l of lignes || []) {
+        const etab = (groupes[l.gl_etablissement] ??= {})
+        const ticket = (etab[l.numero] ??= {})
+        ticket[l.gl_numligne] = { ...l, visible: { ticket: false, ligne: false } }
+    }
+    return groupes
+}
 async function getStatsTiers(type,tiers){
     
     dialogSpin.value=true
@@ -2031,7 +2042,8 @@ async function getStatsTiers(type,tiers){
                 }else{
                     //console.log(response.data.tiersTable);
                     
-                    statsTiers.value=response.data.stats
+                    // L'API ne renvoie plus que les lignes : regroupement reconstruit ici (ancienne API : stats fourni)
+                    statsTiers.value=response.data.stats || regrouperVentes(response.data.tiersTable)
                     tiersTable.value=response.data.tiersTable
                     dialogStatsTiers.value=true;
                     statsTiersDialog.value=true

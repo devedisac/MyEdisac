@@ -350,7 +350,6 @@ let waiting=ref(false)
             store.commit('addArticles',response.data.articles) 
             store.state.currentPage=1
             store.state.itemsPerPage=100
-            store.commit('setArticlesBackUp',JSON.parse(JSON.stringify(response.data.articles))) 
             store.commit('updateComponent',router.currentRoute.value.name)
             store.commit('updateWaiting')    
             refreshPricesTheme(etabPrix(store.state.etablissement), store.state.date)

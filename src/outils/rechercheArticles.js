@@ -18,13 +18,12 @@ export async function chercherArticles(params) {
   return data
 }
 
-/** Place les articles dans le store, comme après une recherche (page Produits, 100 par page, sauvegarde). */
+/** Place les articles dans le store, comme après une recherche (page Produits, 100 par page). */
 export function chargerArticlesDansStore(articles, nomComposant = 'produits') {
   store.state.mode = ''
   store.commit('addArticles', articles)
   store.state.currentPage = 1
   store.state.itemsPerPage = 100
-  store.commit('setArticlesBackUp', structuredClone(articles))
   store.commit('updateComponent', nomComposant)
 }
 

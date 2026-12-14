@@ -13,7 +13,6 @@ import {createStore}  from 'vuex'
            date:'',
            barcodeFinded:'',
            articles: {},
-           articlesBackUp: {},
            stockArticles:{},
            clients:[],
            waiting:false,
@@ -825,9 +824,6 @@ itemsPoles:[{code:'ACC' , libelle :'Pôle Accessoires'},	{code:'BAG' , libelle :
         addArticlesFrep (state,payload){
           state.frep.articles=payload
         },
-        setArticlesBackUp (state,payload){
-          state.articlesBackUp=payload
-        },
         addSingleArticlesFrep (state,payload){
           
           // state.frep.articles=payload
@@ -883,10 +879,10 @@ itemsPoles:[{code:'ACC' , libelle :'Pôle Accessoires'},	{code:'BAG' , libelle :
         addArticles (state,payload){
           state.articles=payload
         },
-        // Retire des codes-barres de articles et articlesBackUp (références, thèmes, marques vides supprimés)
+        // Retire des codes-barres de articles (références, thèmes, marques vides supprimés)
         removeArticles (state, barcodes) {
           const codes = new Set(barcodes)
-          for (const arbre of [state.articles, state.articlesBackUp]) {
+          for (const arbre of [state.articles]) {
             for (const marque in arbre || {}) {
               for (const theme in arbre[marque]) {
                 for (const reference in arbre[marque][theme]) {
