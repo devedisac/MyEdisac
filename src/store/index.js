@@ -34,7 +34,7 @@ import {createStore}  from 'vuex'
            user:{},
            itemsSaisons:['E24','E25','E26','E27','E28','E29','H24','H25','H26','H27','H28','H29'],
            // Établissements : voir outils/etablissements.js (liste lue dans Cegid par GET /api/etablissements)
-itemsPoles:[{code:'ACC' , libelle :'Pôle Accessoires'},	{code:'BAG' , libelle :'Pôle Bagages'},	{code:'BUS' , libelle :'Pôle Business'},	{code:'CHA' , libelle :'Pôle Chaussures'},	{code:'EMB' , libelle :'Pôle Emballages'},	{code:'LIF' , libelle :'Pôle Lifestyle'},	{code:'LUX' , libelle :'Pôle Luxe'},	{code:'MAR' , libelle :'Pôle Maroquinerie'},	{code:'MIN' , libelle :'Pôle Miniprix'},	{code:'NOS' , libelle :'Pôle Marque Propres'},	{code:'SCO' , libelle :'Pôle Scolaire'},	{code:'SEC' , libelle :'Pôle Second Life'},	{code:'SER' , libelle :'Pôle Services'},	{code:'VET' , libelle :'Pôle Vêtements'}],
+           itemsPoles:[{code:'ACC' , libelle :'Pôle Accessoires'},	{code:'BAG' , libelle :'Pôle Bagages'},	{code:'BUS' , libelle :'Pôle Business'},	{code:'CHA' , libelle :'Pôle Chaussures'},	{code:'EMB' , libelle :'Pôle Emballages'},	{code:'LIF' , libelle :'Pôle Lifestyle'},	{code:'LUX' , libelle :'Pôle Luxe'},	{code:'MAR' , libelle :'Pôle Maroquinerie'},	{code:'MIN' , libelle :'Pôle Miniprix'},	{code:'NOS' , libelle :'Pôle Marque Propres'},	{code:'SCO' , libelle :'Pôle Scolaire'},	{code:'SEC' , libelle :'Pôle Second Life'},	{code:'SER' , libelle :'Pôle Services'},	{code:'VET' , libelle :'Pôle Vêtements'}],
            itemsAcheteurs:[{code:'ALD' , libelle :'ALICE'},	{code:'ARD' , libelle :'ARNAUD'},	{code:'ATR' , libelle :'AUTRE'},	{code:'AUT' , libelle :'AURELIE'},	{code:'EML' , libelle :'EMMA'},	{code:'JMC' , libelle :'JULIETTE'},	{code:'JVP' , libelle :'JASPER'},	{code:'LVK' , libelle :'LISA'},	{code:'MDD' , libelle :'MAUD'},	{code:'NOP' , libelle :'NOEMIE'},	{code:'SHP' , libelle :'SHIRLEY'},	{code:'VAS' , libelle :'VANESSA'}],
            isChangedCol:{ficheArticle:false,prixBase:false,promo:false,repart:false},
            itemColors:['AA-BLACK',	'AB-BLUE',	'AC-GREY',	'AD-MULTICOLOR',	'AE-WHITE',	'AF-BEIGE',	'AG-TAUPE',	'AH-CAMEL',	'AI-BROWN',	'AJ-RED',	'AK-ORANGE',	'AL-PINK',	'AM-PURPLE',	'AN-GREEN',	'AO-YELLOW'],
@@ -878,6 +878,18 @@ itemsPoles:[{code:'ACC' , libelle :'Pôle Accessoires'},	{code:'BAG' , libelle :
         },
         addArticles (state,payload){
           state.articles=payload
+        },
+        // Ajoute des articles (même structure marque > thème > référence > code-barres) sans écraser ceux déjà présents
+        mergeArticles (state, payload) {
+          if (!state.articles || typeof state.articles !== 'object') state.articles = {}
+          for (const marque in payload || {})
+            for (const theme in payload[marque])
+              for (const reference in payload[marque][theme])
+                for (const barcode in payload[marque][theme][reference]) {
+                  const refs = ((state.articles[marque] ??= {})[theme] ??= {})
+                  const lignes = (refs[reference] ??= {})
+                  if (!lignes[barcode]) lignes[barcode] = payload[marque][theme][reference][barcode]
+                }
         },
         // Retire des codes-barres de articles (références, thèmes, marques vides supprimés)
         removeArticles (state, barcodes) {
